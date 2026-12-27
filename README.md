@@ -17,7 +17,7 @@ Forever.
 
 | Part | Content |
 |---|---|
-| **Look** | theme engine, the three themes of the whole family, colours for colour blindness, shapes, fonts, icons, motion, the Escape key and the keyboard |
+| **Look** | theme engine, the three themes of the whole family (Nebula, Aurora, Comet), colours for colour blindness, shapes, fonts, icons, motion, the Escape key and the keyboard |
 | **Widgets** | 46 components in the first version, from the button to the window and the table ([catalogue](docs/catalogue.md)) |
 | **Tools** | mock client for the tests, checks, package, release, reusable workflows |
 

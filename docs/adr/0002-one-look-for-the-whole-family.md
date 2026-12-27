@@ -1,6 +1,6 @@
 # 0002. One look for the whole family
 
-- Status: Accepted (the owner's decision, 2026-12-27; the name of the third theme is still to be chosen). Amends point 6 of
+- Status: Accepted (the owner's decision, 2026-12-27). Amends point 6 of
   [ADR 0001](0001-how-the-kit-reaches-an-addon.md)
 - Date: 2026-12-27
 
@@ -13,8 +13,9 @@ themes to come later.
 
 ## Decision
 
-1. **The same three themes in every addon**, in the same order and with the same default, Nebula. An addon does not bring a theme.
-2. **The third theme is one for all, with the values of Threatwarden's *Warden*** and a name that belongs to no addon, still to be chosen. It takes the place of *Accord*, *Warden*, *Prestige* and
+1. **The same three themes in every addon: Nebula, Aurora and Comet**, in this order and with the same default, Nebula. An addon does not bring a theme.
+2. **Comet is the green theme** (id `comet`): dark green surfaces, with gold and mint. Its name is of the sky, like the other two, and of no addon: many comets shine green and have a golden
+   tail. It starts from the values of Threatwarden's *Warden*, with the surfaces moved a little from blue towards green, and takes the place of *Accord*, *Warden*, *Prestige* and
    *Drago*. A player who had chosen one of the four finds the new one. The owner thought *Warden* more correct than *Accord*, and the measures say so
    ([comparison](../comparison/theme-and-media.md#the-third-theme-accord-against-warden)).
 3. **A new theme is data, not code.** It is one table in the kit with every token and every palette. A test refuses it when a token is missing, a text cannot be read or two colours are too

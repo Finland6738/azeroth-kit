@@ -94,7 +94,7 @@ The darker values are a contrast fix (Accord commits 64323913, e391fcc0; tw a5b7
 
 ### The third theme: Accord against Warden
 
-Measured on 2026-12-27 on Accord `fc18c658` and Threatwarden `8ca9611` **[S]**. *Accord* does not follow *Warden*: it was written first (2026-11-23 and 2026-11-25), and each comes from the
+The third theme of the family is **Comet**, which starts from *Warden* ([ADR 0002](../adr/0002-one-look-for-the-whole-family.md)). Measured on 2026-12-27 on Accord `fc18c658` and Threatwarden `8ca9611` **[S]**. *Accord* does not follow *Warden*: it was written first (2026-11-23 and 2026-11-25), and each comes from the
 logo of its addon. The same `ok`, `warn` and `on-error` are in both; every other common token differs.
 
 | | Accord | Warden | At least |

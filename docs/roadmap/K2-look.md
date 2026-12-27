@@ -8,7 +8,7 @@
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md), and the owner's answers to its questions
-- Scope: one page with the tokens and what each is for; the three themes of the family, Nebula, Aurora and the one with the values of *Warden*
+- Scope: one page with the tokens and what each is for; the three themes of the family, Nebula, Aurora and Comet, which starts from the values of *Warden*
   ([ADR 0002](../adr/0002-one-look-for-the-whole-family.md)); the palettes *standard*, *red-green* and
   *blue-yellow*, and high contrast; every group of colours the addons use today; the states and the three sizes ([ADR 0003](../adr/0003-how-a-component-is-described.md)); spaces and shapes; the
   fonts and their scale; the list of the icons, one meaning each; the contrast to reach. The
@@ -16,6 +16,7 @@
 - Proposed: Opus, high effort. This is the design everything else follows.
 - Done when:
   - [ ] An ADR and the page of the rules are written, and each contradiction between the five specifications of today has one answer.
+  - [ ] The surfaces of Comet are greener than those of *Warden*, and its colours are measured again; the page of K2.2 shows both side by side.
   - [ ] The data file has every token in every theme and palette, checked by a test. A fourth theme, made up for the test, is added with a table and nothing else.
   - [ ] A test computes the contrast of every permitted pair of text and surface, in every theme and palette, and the distance of the colours for colour
     blindness with the published matrices.
