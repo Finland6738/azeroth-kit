@@ -1,0 +1,101 @@
+# 0001. How the kit reaches an addon
+
+- Status: Accepted (the mechanism is not built yet: milestone K1 builds and proves it)
+- Date: 2026-12-27
+
+## Context
+
+The kit holds two kinds of files: some run in the game, inside an addon (theme, motion, widgets, media), and some run on the developer's
+computer (mock client, checks, package, release). Six addons will use them. An addon must be able to stay on an older kit, to raise it when it
+wants, and to look different where that is wanted, without a change to the files of the kit.
+
+Today four of the addons list their libraries in `.pkgmeta`, each at a tag. `tools/fetch_libs.py` reads the list for the tests, the BigWigs packager
+reads it for the release, and the fetched files are not committed. Unspoken has no libraries and a packager of its own.
+
+## Decision
+
+### A copy at a tag
+
+1. The addon names the kit in the `externals` of its `.pkgmeta`, like its libraries, and **always at a tag**:
+
+   ```yaml
+   externals:
+     <AddonFolder>/Libs/AzerothKit:
+       url: https://github.com/Finland6738/azeroth-kit
+       tag: v0.3.0
+   ```
+
+2. The copy is fetched, never committed and never edited. A correction is made in the kit. A release is always built from a clean fetch, so a
+   change made by hand in the copy cannot reach the players.
+3. The `.pkgmeta` of the kit keeps documents, tests, mock client, gallery and tools out of the addon's zip. Large files that only some addons
+   need, such as the fonts of other alphabets, live in a folder that the addon names as one more external, with `path:`.
+
+### In the game
+
+4. The addon loads one file with its settings, then the kit, then its own interface:
+
+   ```xml
+   <Script file="KitSettings.lua"/>
+   <Include file="Libs\AzerothKit\Kit.xml"/>
+   ```
+
+5. The files of the kit receive the namespace of that addon and write only in `ns.Kit`: `ns.Kit.Theme`, `ns.Kit.Motion`, `ns.Kit.Widgets`. No LibStub
+   and no global, so two addons with two versions of the kit do not meet. The few frames that need a global name begin with the addon's prefix.
+6. **The kit never looks into the addon.** What differs is given in `ns.KitSettings`:
+
+   | Given by the addon | Why |
+   |---|---|
+   | name and prefix | title of a window, names of the frames |
+   | folder of the kit | path of fonts, icons and shapes |
+   | how to read, write and follow a setting | theme, colours for colour blindness, effects, animations, font, size, places of the windows |
+   | how to get a text | the kit has a list of keys with their English text; the addon translates them in its own language tables, and a missing one is shown in English |
+   | its own theme and colours | an addon can add a theme or a group of colours with every token; it cannot change a common theme |
+   | style | compact for a window over the game, full for the others |
+
+   Something required and missing stops the loading with a clear message. The exact names are decided with the rules of the look (K2.1).
+
+### On the computer
+
+7. A file `kit.toml` at the root of the addon says what differs for the tools: name, folders, `.toc` files, languages, prefix, checks that do not
+   apply, each with its reason. It is read with the `tomllib` of Python, without a package to install. Personal paths stay in the git-ignored
+   `tools/local.ini`.
+8. The addon keeps **one** small file of the kit in its own repository, `tools/kit.py`, because something has to fetch the rest. It fetches the kit and
+   the libraries at their tags and passes every other command to the tools of the fetched copy (`python tools/kit.py check`, `test`, `package`…). It is
+   the same in every addon, and the check fails when it differs from the one of the kit.
+9. The workflows of an addon call those of the kit at the same tag: `uses: Finland6738/azeroth-kit/.github/workflows/<file>.yml@<tag>`. No workflow runs
+   the tests.
+
+### Raising the tag
+
+10. One pull request in the addon, for the tag only. `python tools/kit.py raise <tag>` writes the new tag in `.pkgmeta` and in the workflows, and
+    replaces `tools/kit.py`. Then: the part *What an addon must do* of the kit's changelog, the addon's tests, its previews compared with those of
+    before, the addon's changelog. The check fails when the places do not name the same tag.
+11. To try a kit that is not released, `python tools/kit.py use <folder>` takes a local folder in place of the tag. The check fails while it is in use, so it
+    cannot be shipped.
+
+### Versions of the kit
+
+12. A tag `vX.Y.Z` is published only with the owner's yes, and never moved. Milestone N is `v0.N.0`; corrections raise the last number. Before
+    `v1.0.0` a new middle number can ask something of the addon, and the changelog says what. A last number never does.
+
+## Alternatives considered
+
+- **The copy committed in each addon.** The tests need no network and the pull request shows every changed line. But the same files, about ten
+  megabytes with all the alphabets, would be in the history of six repositories at every version, and a copy that is committed gets edited: that is
+  how the five copies of today were born.
+- **Git submodule or subtree.** Exact, but each is one more thing to learn, forget or break in every clone and worktree, and the packager and the tools
+  already know the `externals`.
+- **A LibStub library, or a separate addon.** Ruled out by
+  [ADR 0003 of azeroth-lib](https://github.com/Finland6738/azeroth-lib/blob/main/docs/adr/0003-one-library-for-everybody-one-kit-for-the-owners-addons.md):
+  the release of one addon would change the look of the others.
+- **The texts translated in the kit.** One translation for all. But the addons speak from two to more than twenty languages, with checks of their own on
+  their tables, and the texts are few. It can be added later without breaking an addon.
+
+## Consequences
+
+- A correction reaches the players of an addon only when that addon raises its tag and is released. That is wanted.
+- With several addons on, the kit is loaded once for each. The memory of one copy is measured in K2.
+- The first fetch needs the network; after that the tests work without it.
+- Unspoken needs an `externals` list and a packager that reads it before it can take the kit.
+- **Read in the script of the packager on 2026-12-27, not tried yet:** the ignore list of an external's own `.pkgmeta`, and `path:` for a folder of it. K1 tries both
+  with a real package.

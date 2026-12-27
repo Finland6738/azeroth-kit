@@ -1,0 +1,11 @@
+# Read by the packager of the addon that embeds this repository: what stays out of its zip. The game files and the licences
+# go in; what begins with a dot, and what git does not track, stays out without being listed.
+package-as: AzerothKit
+
+ignore:
+  - docs
+  - Gallery
+  - Mock
+  - Tests
+  - tools
+  - "*.md"

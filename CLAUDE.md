@@ -1,0 +1,65 @@
+# Instructions for development sessions
+
+The kit is the common base of the interface and of the development tools of the owner's addons: Accord, Threatwarden, Unspoken,
+Finland Dragon Credit Points (FDCP), Prestige and Chronicle. Client: WoW Forever, Lua 5.1. What it holds is in [README.md](README.md), how
+it reaches an addon in [ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md).
+
+**Languages.** Code, commits, pull requests, ADRs and documents are in simple English. The owner speaks Italian: talk to them in Italian,
+short and plain.
+
+## Rules
+
+1. **The kit first, complete and proved; then the addons.** No addon is changed before the kit is finished, checked in the game and
+   approved by the owner. Then Accord, Threatwarden and Unspoken, which are released and in use; FDCP and Prestige after them. Until then
+   the kit is proved with its own gallery addon.
+2. **One new session for each step**, and never two that write the same files. The coordinating session reads the diff and runs the
+   tests, not only the report, keeps the roadmap up to date, and does not write the code of the modules.
+3. **Model and effort are chosen for each step**, for the best balance of quality, time and cost, with one line of reason. Sonnet for clear
+   or mechanical work; Opus with high effort only for real design or hard judgements.
+4. **No test runs on GitHub.** Tests in Python and Lua run only on the owner's computer (4 cores), split into parts that run together when
+   they are slow. On GitHub only the documentation check, the wiki and the release.
+5. **Checks in the game:** one client, WoW Forever, and never two characters online together. Every check must work with one client and one
+   character, and be short. What was not checked in the game is said, in the pull request and in the changelog.
+6. **Ask the owner first**, every time, before: publishing a version or a tag; changing an addon; changing the settings or the protections of
+   a repository.
+7. **Git:** see below.
+8. **Licence:** GPL-3.0. Before a file is moved here, check its history for other authors, and the licence of every font, icon and image.
+   Write the source and the licence next to the file.
+9. **No personal data** in the repository: no name of an account, a character or a guild, no personal path, no email address other than the
+   noreply one. `tools/check_docs.py` looks for them; names to look for go in the git-ignored `tools/local.ini`.
+10. **Inside the addons the only link is Ko-fi.** No widget, text or default of the kit shows another address.
+11. `azeroth-lib` is another project with its own coordinating session: read it, never change it from here. The addons too are read only, with
+    `git show origin/main:<file>` after a fetch: other sessions work in those folders, so never change their branch or their files.
+
+## Git
+
+- One branch and one pull request for each step: `step/k<N>-<k>-<name>`, or `fix/…`, `docs/…`.
+- Author and committer of every commit and tag: `Finland6738 <200480737+Finland6738@users.noreply.github.com>`. A new clone does not have it.
+  Set it before the first commit and check it after each one:
+
+  ```
+  git config --local user.name Finland6738
+  git config --local user.email 200480737+Finland6738@users.noreply.github.com
+  git log -1 --format='%an %ae %cn %ce'
+  ```
+
+- One commit for a step, on top of `origin/main`. Its last line is the `Co-Authored-By` of the model that wrote it.
+- Never `gh pr merge`, and never the merge button of the site: GitHub would write the commit with the owner's personal address. When the pull
+  request is reviewed and its check is green, `main` is moved forward to that same commit: `git push origin <sha>:refs/heads/main`. GitHub then
+  marks the pull request as merged.
+- Never rewrite `main`, never move a tag.
+
+## A step
+
+1. Read the step in the roadmap and the documents it names. Take the code from the copy the comparison names, with the fixes of the others.
+2. Write the tests with the code. Run what you touched, and `python -I -X utf8 tools/check_docs.py`.
+3. In the same branch: `CHANGELOG.md`, the ADR when a decision was taken (and its index), the boxes of the step that are really done.
+4. In the pull request: what and why, how it was tested, **what was not checked in the game**.
+5. Stop and ask when a choice belongs to the owner: names, look, scope, licence, anything of rule 6.
+
+## Lua in this repository
+
+- Lua 5.1 as the client has it. No global is written, except the names of frames the client needs, which begin with the addon's prefix.
+- A file receives the addon's namespace (`local addonName, ns = ...`) and writes only in `ns.Kit`.
+- No file of the kit names an addon. What differs from one addon to another arrives as a setting (ADR 0001).
+- No text the player reads is written in a widget, and no colour outside the themes.
