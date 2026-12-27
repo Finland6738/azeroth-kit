@@ -1,0 +1,79 @@
+# K2 — The look
+
+**Goal:** themes, palettes, media, motion and keyboard, five copies today, come from one place.
+
+**Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
+
+*State (2026-12-27): proposed. K2.1 needs only K1.1, so the design can start before the tools.*
+
+### K2.1 — The rules of the look
+- Depends on: K1.1, the [comparison](../comparison.md), and the owner's answers to its questions
+- Scope: one page with the tokens and what each is for; the common themes; the palettes for colour blindness; the states (rest, pointer over, pressed, focus,
+  chosen, disabled, error); sizes, spaces and shapes; the contrast to reach; the compact and the full style; what an addon may change and what it may not. The
+  values in one Lua data file, which the page of K2.2 and the theme engine both read. The exact names of `ns.KitSettings`.
+- Proposed: Opus, high effort. This is the design everything else follows.
+- Done when:
+  - [ ] An ADR and the page of the rules are written, and each contradiction between the five specifications of today has one answer.
+  - [ ] The data file has every token in every theme, checked by a test.
+  - [ ] A test computes the contrast of every permitted pair of text and surface, in every theme and palette, and the distance of the colours for colour
+    blindness with the published matrices.
+
+### K2.2 — The page the owner approves
+- Depends on: K2.1
+- Scope: a page to open in the browser, **drawn from the data file** and not by hand: every theme, every palette, every widget in every state, compact
+  and full, with short and long texts, in the fonts of the kit. The players of three addons have probably never seen those fonts
+  ([comparison](../comparison.md#defects-of-today), 1), so the page also shows the font of the game beside them.
+- Proposed: Opus, high effort. The owner decides on it, and the widgets are built to look like it.
+- Done when:
+  - [ ] Each widget of [K3](K3-widgets.md) is there in every state, in every theme and palette.
+  - [ ] The owner approved it. What was approved is written, with the date. **No widget is written before.**
+
+### K2.3 — The theme engine
+- Depends on: K2.2, K1.4
+- Scope: `ns.Kit.Theme`: reading the settings, painting, change of theme or palette while the windows are open, glow, lines of one real pixel, text sizes. Fonts
+  through K2.4.
+- Proposed: Opus, high effort. It is the piece with most users, and its cost at each change is felt in the game.
+- Done when:
+  - [ ] After a change of theme no object keeps an old colour, and the time for 2,000 objects is measured.
+  - [ ] An addon adds its own theme without touching the kit; one with a missing token is refused with its name.
+  - [ ] The memory of one copy is measured and written in [ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md).
+
+### K2.4 — Media
+- Depends on: K2.1
+- Scope: fonts, icons and shapes with the tools that make them, and the fonts of other alphabets as a part that an addon may leave out.
+- Proposed: Sonnet, high effort. The tools exist in the addons.
+- Done when:
+  - [ ] Each file has source, author and licence in `Media/README.md`, and the tools make it again with the same bytes.
+  - [ ] A font that does not load falls back to one of the game, with a line in the report and no error.
+  - [ ] An icon has one name, the same in every addon.
+
+### K2.5 — Motion
+- Depends on: K2.3
+- Scope: fade, rise, slide, press, pulse, rotate. All off with the setting *animations*. A panel opened twice in a row stays in its place.
+- Proposed: Sonnet, medium effort. A small file.
+- Done when:
+  - [ ] Tests cover an animation stopped in the middle, begun twice, and switched off while it runs.
+
+### K2.6 — Escape and the keyboard
+- Depends on: K1.4
+- Scope: one press of Escape closes one thing, the topmost. Tab and Enter in a form. No protected call when a fight starts with something open, and the
+  game keeps its keys.
+- Proposed: Opus, high effort. Keyboard and combat are where the client punishes a mistake.
+- Done when:
+  - [ ] Tests cover a menu over a dialog over a window, and a fight that starts with each of them open.
+
+### K2.7 — The gallery in the game
+- Depends on: K2.3 to K2.6, K1.8
+- Scope: the gallery shows themes, palettes, texts, icons, shapes and motion, with a command that walks through them and a report that can be copied. It takes the place of
+  the pilot in Prestige, which comes after the gate ([K4](K4-addons.md)).
+- Proposed: Sonnet, high effort.
+- Done when:
+  - [ ] The owner ran it in the game, in less than ten minutes, with one character: every theme and palette, a change of scale, Escape, and a fight with a
+    window open.
+  - [ ] What differs from the approved page is corrected or accepted.
+
+### K2.R — Release
+- Depends on: K2.7
+- Scope: `v0.2.0`, after the owner's yes.
+- Done when:
+  - [ ] The owner said yes, and the gallery works with the tag.

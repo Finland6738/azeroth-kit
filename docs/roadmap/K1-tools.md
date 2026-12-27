@@ -1,0 +1,95 @@
+# K1 — Tools and mock client
+
+**Goal:** the development tools and the mock client the addons copy from each other come from one place, at a tag.
+
+**Exit criterion:** the gallery addon is tested, checked and packaged with the tools of the kit taken at a tag, exactly as an addon would do it.
+No addon is touched.
+
+*State (2026-12-27): K1.1 done, the rest proposed.*
+
+### K1.1 — Foundations
+- Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
+- Done when:
+  - [x] [ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md) says how the files reach an addon at a tag, how the addon gives its differences and how
+    the tag is raised.
+  - [x] The documentation check passes on the computer and on GitHub.
+
+### K1.2 — The entry point
+- Depends on: K1.1
+- Scope: `tools/kit.py` (`fetch`, `raise`, `use`, `check` and the passing of the other commands) and the reading of `kit.toml`. Starts from
+  `fetch_libs.py`; adds `path:`, and fetches again when the tag in `.pkgmeta` changed.
+- Proposed: Sonnet, high effort. Clear work, but every addon will depend on it.
+- Done when:
+  - [ ] An example addon in the tests takes the kit from a local archive, raises its tag and is refused when two places name different tags.
+  - [ ] A wrong or missing entry of `kit.toml` gives a message that names the entry. The network is never needed by the tests.
+
+### K1.3 — The mock client: the core
+- Depends on: K1.1
+- Scope: the environment of Lua 5.1 as the client has it, clock, timers, secret values, errors, and the runner that divides the tests among the cores. The
+  copies disagree on facts: a timer's handle that is not a table, functions of Lua the client does not have, what `type` answers for a secret value.
+- Proposed: Opus, high effort. To decide which copy is right about the real client is a hard judgement, and a wrong fact spoils every test.
+- Done when:
+  - [ ] Every fact on which the copies disagree is in a table with its source, and has a test. What only the game can tell is in a list of short checks.
+  - [ ] A test that fails is shown with its file and line, and the runner stops nothing else.
+
+### K1.4 — The mock client: frames
+- Depends on: K1.3
+- Scope: frames, textures, texts and their measure, animations, keyboard, the special frames Escape closes, protected calls in combat. One strict core:
+  a method the client does not have is an error.
+- Proposed: Sonnet, high effort. Four related copies to put together, on the base of K1.3.
+- Done when:
+  - [ ] The methods used by the five interfaces exist, each with a test; a method that no copy needs is not there.
+  - [ ] A protected call in combat fails here as in the game.
+  - [ ] The two answers that hid defects are corrected: setting the file of a font object answers nothing, and `SetScript` removes the hooks set before it
+    ([comparison](../comparison.md#defects-of-today), 1 and 7).
+
+### K1.5 — The simple tools
+- Depends on: K1.2
+- Scope: wiki publication, release notes, shipping a step, the rule on documents, installing in the game folder. Notes cut at the length GitHub
+  accepts, links that work outside the repository, work from a second working copy, settings files with a BOM or a `%`.
+- Proposed: Sonnet, medium effort. Small files, each with several copies to compare.
+- Done when:
+  - [ ] Each tool has a test of its own and no name of an addon in its code.
+  - [ ] Shipping a step stops on a commit that is not made with the noreply identity.
+
+### K1.6 — The larger checks
+- Depends on: K1.2
+- Scope: the check of the addon (files of the `.toc`, globals, colours and texts outside their place, languages, links: only Ko-fi) and of the package, with what
+  differs read from `kit.toml`. The first real package with the packager: the ignore list of an external and `path:`.
+- Proposed: Sonnet, high effort. Much code, clear rules.
+- Done when:
+  - [ ] For each rule, an example that breaks it is refused.
+  - [ ] A package built from the example addon holds the game files and the licences of the kit, and nothing else of it.
+
+### K1.7 — The workflows
+- Depends on: K1.5, K1.6
+- Scope: reusable workflows for documents, wiki and release. **None runs the tests.**
+- Proposed: Sonnet, medium effort.
+- Done when:
+  - [ ] The three run from this repository on a trial that publishes nothing.
+  - [ ] No secret and no permission more than the job needs.
+
+### K1.8 — The proof
+- Depends on: K1.4 to K1.7
+- Scope: the gallery addon, still empty, uses the kit like an addon: `.pkgmeta`, `kit.toml`, `tools/kit.py`. It takes the place of the adoption in an
+  addon, which comes after the gate ([K4](K4-addons.md)).
+- Proposed: Sonnet, medium effort.
+- Done when:
+  - [ ] From an empty folder, three commands fetch the kit, run the tests and build the package.
+  - [ ] The package loads in the game without an error.
+
+### K1.9 — The mock client: the domains
+- Depends on: K1.3. Not needed by K2 and K3; it is finished before the gate.
+- Scope: files an addon takes only if it needs them: guild, group, chat, encoding, units, items. What only one addon uses stays in that addon. Unspoken and
+  Chronicle have a mock client of their own, and take its facts.
+- Proposed: Sonnet, high effort.
+- Done when:
+  - [ ] Each file works without the others.
+  - [ ] On a copy outside the repositories, the tests of Accord run on this mock client. Each one that fails shows a wrong fact here or a defect there,
+    and is written down.
+
+### K1.R — First release of the kit
+- Depends on: K1.8
+- Scope: `v0.1.0`, after the owner's yes.
+- Done when:
+  - [ ] The owner said yes, and the gallery works with the tag in place of the local folder.

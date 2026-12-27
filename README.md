@@ -9,7 +9,8 @@ Azeroth Threatwarden, Azeroth Unspoken, Azeroth Prestige, Finland Dragon Credit 
 Forever.
 
 > [!IMPORTANT]
-> **Nothing can be used yet.** The repository holds its rules, its decisions and the documentation check. There is no release, and no
+> **Nothing can be used yet.** The repository holds its rules, its decisions, the [roadmap](ROADMAP.md), the
+> [comparison](docs/comparison.md) of the copies the addons have today, and the documentation check. There is no release, and no
 > addon uses the kit.
 
 ## What it will hold
@@ -41,7 +42,7 @@ namespace**, so that an update of one addon never changes the look of another
 
 ## Work on it
 
-The rules are in [CLAUDE.md](CLAUDE.md), what changed is in the [changelog](CHANGELOG.md). Before a pull request:
+The rules are in [CLAUDE.md](CLAUDE.md), the plan in the [roadmap](ROADMAP.md), what changed is in the [changelog](CHANGELOG.md). Before a pull request:
 
 ```
 python -I -X utf8 tools/check_docs.py

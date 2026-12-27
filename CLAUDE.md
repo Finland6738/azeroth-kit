@@ -2,7 +2,8 @@
 
 The kit is the common base of the interface and of the development tools of the owner's addons: Accord, Threatwarden, Unspoken,
 Finland Dragon Credit Points (FDCP), Prestige and Chronicle. Client: WoW Forever, Lua 5.1. What it holds is in [README.md](README.md), how
-it reaches an addon in [ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md).
+it reaches an addon in [ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md), the plan in [ROADMAP.md](ROADMAP.md), and where each piece starts from in
+[docs/comparison.md](docs/comparison.md).
 
 **Languages.** Code, commits, pull requests, ADRs and documents are in simple English. The owner speaks Italian: talk to them in Italian,
 short and plain.

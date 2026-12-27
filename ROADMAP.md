@@ -1,0 +1,36 @@
+# Roadmap
+
+The short version, and the rules of every step. **The steps of each milestone are in [docs/roadmap/](docs/roadmap/README.md)**, one file for
+each milestone.
+
+## Where things stand (2026-12-27)
+
+- **Built:** the foundations (K1.1): rules, folders, documentation check, and
+  [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md).
+- **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
+- **Next:** K2.1, the rules of the look, and K1.2, the entry point of the tools. They write in different files and can go on together.
+- **Everything else is proposed.** Order and content may change until a step starts. Nothing was checked in the game yet.
+
+## Milestones
+
+| Milestone | Content | Exit criterion | Release |
+|---|---|---|---|
+| **[K1 – Tools](docs/roadmap/K1-tools.md)** | entry point, mock client, checks, package, workflows | the gallery addon is tested, checked and packaged by the kit at a tag, as an addon would do it | `v0.1.0` |
+| **[K2 – Look](docs/roadmap/K2-look.md)** | rules of the look, **a page the owner approves**, themes, media, motion, Escape and keyboard | the gallery shows every theme and palette in the game, and every text can be read on every surface | `v0.2.0` |
+| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the common widgets, window, table | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
+| **[K4 – The addons](docs/roadmap/K4-addons.md)** | the gate, then one addon after the other | no copy of the kit's files is left in the addons | `v1.0.0` |
+
+## Rules for every step
+
+1. **No addon is changed before the gate K4.1**: the kit is complete, checked in the game and approved by the owner. The proof before that is the
+   gallery addon of this repository.
+2. One step is one new session, one branch and one pull request. Two steps that write the same files never run together.
+3. **No widget is written before the owner approved the page of K2.2.**
+4. The code starts from the copy the [comparison](docs/comparison.md) names and takes the corrections of the others. Each correction taken gets a
+   test that fails without it.
+5. Before a file moves here: its history is checked for other authors, and media for their licence. The pull request says it.
+6. The tests run on the owner's computer, in parts that run together when they are slow. No workflow runs them.
+7. A check in the game needs one client and one character, and a few minutes. What was not checked is written in the pull request, in the changelog
+   and in the step.
+8. A version or a tag is published only when the owner says yes.
+9. Each step names the model and the effort proposed for it, with the reason.
