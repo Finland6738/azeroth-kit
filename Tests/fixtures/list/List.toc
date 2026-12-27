@@ -1,0 +1,5 @@
+## Title: For test_mock_lua.lua
+# a comment
+
+inside\Inside.xml
+inside\One.lua

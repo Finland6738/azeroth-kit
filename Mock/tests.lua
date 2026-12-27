@@ -111,6 +111,8 @@ end
 
 local tests, setups, path = {}, {}, {}   -- `setups` and `path` are those of the group that is being read
 
+-- clock(): the seconds of the computer, and the KB of Lua. Only in what Tests/measure_components.py runs: a test never sees them.
+if H.clock then function T.clock() return H.clock(), lua.collectgarbage("count") end end
 function T.describe(name, fn)
 	local outer = #setups
 	path[#path + 1] = name

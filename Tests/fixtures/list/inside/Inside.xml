@@ -1,0 +1,5 @@
+<!-- <Script file="None.lua"/> -->
+<Ui>
+	<Script file="One.lua"/>
+	<Script file="..\Two.lua"/>
+</Ui>

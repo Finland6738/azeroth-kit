@@ -13,6 +13,7 @@ KitSettings.lua
 Libs\AzerothKit\UI\ThemeData.lua
 Contrast.lua
 Libs\AzerothKit\Kit.xml
+# @families@: tools/gallery_addon.py writes here the list of each family of the kit, so a new one is shown without a change of this file
 Checks.lua
 Runner.lua
 Report.lua
@@ -33,5 +34,7 @@ PageShapes.lua
 PageBars.lua
 PageMotion.lua
 PageKeys.lua
+Cases.lua
+PageComponents.lua
 Walk.lua
 Commands.lua

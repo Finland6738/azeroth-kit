@@ -1,7 +1,7 @@
 # UI
 
-The Lua files an addon loads: theme, media, motion, keyboard, and later widgets. An addon includes [`Kit.xml`](../Kit.xml), which names them in their order: each file uses only those above it
-([the layers](../docs/adr/0006-how-the-code-is-built.md#layers)).
+The Lua files an addon loads: theme, media, motion, keyboard, components. An addon includes [`Kit.xml`](../Kit.xml), which names them in their order: each file uses only those above it
+([the layers](../docs/adr/0006-how-the-code-is-built.md#layers)). After it, it includes the list of each family of components it uses: `UI\Base\Base.xml`.
 
 | Layer | File | What it is |
 |---|---|---|
@@ -18,6 +18,37 @@ The Lua files an addon loads: theme, media, motion, keyboard, and later widgets.
 | | `Theme.lua`, `ThemeShape.lua`, `ThemeText.lua` | `ns.Kit.Theme`, the theme engine: colours; corners, edges, glow and lines; texts |
 | | `Keys.lua` | `ns.Kit.Keys`: one Escape for one thing, Tab and Enter in a form, in a fight too |
 | | `Motion.lua` | `ns.Kit.Motion`: how things come, go and [move](#moving) |
+| 3, base of the components | `Pool.lua` | `ns.Kit.Pool`: what is used again |
+| | `Options.lua` | `ns.Kit.Options`: the kinds of value an option takes, and what is wrong with one |
+| | `States.lua` | `ns.Kit.States`: the flags of a component, and what they draw |
+| | `Behaviours.lua` | `ns.Kit.Behaviours`: pressable, focusable, selectable |
+| | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
+| 4, components | `Base/` | Text, Icon, Divider, Layout, Skeleton, Spinner. One folder for each family, with one list, `<Family>/<Family>.xml` |
+
+## A component
+
+How one is used, and the name of every option, is in [the page of the components](../docs/components.md). How one is **written**:
+
+1. `UI/<Family>/<Name>.lua`, one `Kit.Registry.Add(description, methods, how)`: the head of [`Registry.lua`](Registry.lua) says each field. One line in `UI/<Family>/<Family>.xml`, under `<!-- components -->`.
+   When it uses a component of another family, that list includes the one of the other: `<Include file="..\Base\Base.xml"/>`. This is the only place that says what a family needs.
+2. The names of its options are those of the page. A new name enters its tables first.
+3. `python -X utf8 tools/components_page.py` writes its part of the page.
+4. What only it does is tested in `Tests/test_family_<family>.lua`. What every component does is tested already, and the gallery shows it already: both take their cases from the description.
+
+| To | Do |
+|---|---|
+| have a ground, a line, the layer of the pointer and the ring | `States.Box(self, "button", height)` in `build`; the colours are in the variant (`fill`, `text`, `ink`, `line`) |
+| have texts and icons that take the colour of the state | put them in `self.kit.parts.texts` and `self.kit.parts.icons` |
+| draw a state in another way here | `look = { disabled = { fill = false } }` in the description, or in one variant |
+| give its options to a component inside it | `Registry.Pass(options, self.kit.label, "text", "width")`. **Not `label:Set({ width = options.width })`**: when it is `nil` the table is empty, and the old width stays |
+| be as large as its content | `Registry.Resize(self, width, height)`: who holds it hears of it |
+| know how large a thing is | `Registry.Size(thing)`, `Registry.Room(self)`: never `GetWidth` alone, which is hidden for what hangs on a hidden value ([V13](../docs/client-facts.md)) |
+| hold other components | `Registry.Hold(self, child)`, and `how.arrange`, `how.drop` |
+| do something at a click | `how.click`; else the addon hears `onClick`. Neither is called when it is disabled or waits |
+
+- **The `kind` of a pressable one is `"Button"`.** Nobody sets a script on a component: they go in `how.scripts`, put together with those of the behaviours.
+- **`clear` leaves nothing for the next one.** The common tests make each case out of each other one and compare it with a new one.
+- What is wrong is said with `Client.Wrong`: an error in the tests, one line in the report in the game.
 
 ## Painting
 
@@ -29,6 +60,7 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 | a plain square colour | `Theme.Fill(texture, "surface-1")` |
 | a round one | `Theme.Shape(texture, "fill", "card")`, then `Theme.Tint` |
 | a border | `Theme.Edge(frame, "field", "outline")`; `edge:SetPixels(2)` |
+| an icon of the kit | `Theme.Icon(texture, "star", 16, filled)`: from the sheet that fits its size in pixels, chosen again when that changes |
 | a line of one real pixel | `Theme.Line(texture)`, then `Theme.Fill` |
 | the layer of a state | `Theme.Layer(texture, "hover")` |
 | a gradient, a glow | `Theme.Gradient(texture, "grad-1", "grad-2")`; `Theme.Glow(frame, "glow_s")`, `Theme.TextGlow(fontString)` |
@@ -59,6 +91,8 @@ How it works, and what is different in a fight, is in [ADR 0007](../docs/adr/000
 - An edit box is added **after** its scripts and `SetMultiLine`: `SetScript` would remove what the form adds, and in a text of several lines Enter stays a new line.
 - **The functions receive the frame and are not made around it**, or it would never be let go.
 - Nothing of the kit goes in `UISpecialFrames`.
+- `form:Remove(widget)` takes one out, with its keys: a component does it when it is released.
+
 ## Moving
 
 A component moves things through `ns.Kit.Motion`, never with an animation of its own. A call puts the region where it ends **at once**, and the animation only draws the way there: no anchor is written, so a panel opened twice,
@@ -73,6 +107,7 @@ or closed while it opens, stays in its place. With the setting *animations* off 
 | the arrow of a menu | `Motion.Rotate(texture, radians)` |
 | the mouse down and up | `Motion.Press(frame)`, `Motion.Release(frame)` |
 | a placeholder that waits | `Motion.Pulse(region)`, `Motion.StopPulse(region)` |
+| a sign that turns while one waits | `Motion.Turn(texture)`, `Motion.StopTurn(texture)`: `Finish` leaves it going, as a pulse |
 | end what goes once | `Motion.Finish(region)` |
 | what moves behind a window | `Motion.Behind(window, draw, compact)`, `Motion.Update(window)` |
 

@@ -1,0 +1,69 @@
+-- The base of the components: what an option takes (docs/components.md). Lua 5.1. GPL-3.0. Written for the kit.
+-- After the data and Client.lua. A description says of each of its options { kind = "number", least = 0, usual = 4 }:
+--   kind      one of the kinds below
+--   usual     the value when nobody says one. Without it the component decides: the entry of its variant, or its content
+--   needed    true when the component shows nothing without it
+--   values    of a "choice": the list; `least` and `most` of a "number"
+local _, ns = ...
+local Kit = ns.Kit
+local D, Client = Kit.ThemeData, Kit.Client
+
+local Options = {}
+Kit.Options = Options
+
+local function is(kind) return function(value) return type(value) == kind end end
+local function frame(value) return type(value) == "table" and type(value.GetObjectType) == "function" end
+
+-- kind -> { whether a value is one, how the message calls it }. Only a text may be a value the game hides: the others are looked at.
+local kinds = {
+	text = { function(value) return type(value) == "string" or type(value) == "number" end, "a text" },
+	number = { function(value, spec)
+		return type(value) == "number" and value == value and value >= (spec.least or value) and value <= (spec.most or value)
+	end, "a number" },
+	flag = { is("boolean"), "true or false" },
+	-- the state `error`, with the words that explain it when the component has a place for them
+	error = { function(value) return type(value) == "boolean" or type(value) == "string" end, "true, false or a text" },
+	choice = { function(value, spec)
+		for _, one in ipairs(spec.values) do
+			if one == value then return true end
+		end
+		return false
+	end },
+	call = { is("function"), "a function" },
+	token = { function(value) return D.shared.colours[value] ~= nil or D.themes[1].colours[value] ~= nil end, "a token of a colour" },
+	font = { function(value) return D.type[value] ~= nil end, "a kind of text (ThemeData.type)" },
+	icon = { function(value) return Kit.IconData.places[value] ~= nil end, "the name of an icon" },
+	-- a distance: a name of ThemeData.space, or points
+	space = { function(value) return D.space[value] ~= nil or type(value) == "number" and value >= 0 end, "a space (ThemeData.space) or points" },
+	-- things on the screen: a list of frames, or of { frame, ... } with more words on its place
+	children = { function(value)
+		if type(value) ~= "table" or frame(value) then return false end
+		for _, one in ipairs(value) do
+			if not frame(one) and not (type(one) == "table" and frame(one[1])) then return false end
+		end
+		return true
+	end, "a list of frames" },
+	list = { function(value) return type(value) == "table" and not frame(value) end, "a list" },
+	form = { function(value) return type(value) == "table" and type(value.Add) == "function" and type(value.Remove) == "function" end,
+		"a form (Keys.Form)" },
+}
+
+function Options.Has(kind) return kinds[kind] ~= nil end
+
+-- Nothing when `value` fits, otherwise what the option wants, in words.
+function Options.Wrong(spec, value)
+	local kind = kinds[spec.kind]
+	if Client.IsSecret(value) then
+		if spec.kind == "text" then return end
+		return "a value that is not hidden by the game"
+	end
+	if kind[1](value, spec) then return end
+	if spec.values then return "one of " .. table.concat(spec.values, ", ") end
+	local words = kind[2]
+	if spec.least then words = words .. " from " .. spec.least end
+	if spec.most then words = words .. " to " .. spec.most end
+	return words
+end
+
+-- The points of a "space".
+function Options.Space(value) return D.space[value] or value end

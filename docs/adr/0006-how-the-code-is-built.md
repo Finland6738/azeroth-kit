@@ -1,6 +1,6 @@
 # 0006. How the code is built: layers, classes, patterns
 
-- Status: Accepted. Decided on paper and from the code of today; used first by K2.3, with [what it taught](#what-k23-taught). K3.1 is the next, and corrects it here if something proves wrong
+- Status: Accepted. Decided on paper and from the code of today; used first by K2.3, with [what it taught](#what-k23-taught), then by the base of the components, with [what that taught](#what-k31-taught)
 - Date: 2026-12-27
 
 ## Context
@@ -85,6 +85,32 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
     ([facts](../client-facts.md), X1, X2, X10). So only an error refuses a file, and it is the ground that catches it (`Client.SetFont`). `Media` does the rest, so nobody can forget it: a font object takes the file itself, and a
     text given to `Media` wears a font object of the kit, one for each file, size and flags. There is no trial of a file beforehand. A file that is there and does not draw raises nothing: the report of the gallery says the width. Seen in the game the same day: all six fonts of the kit drawn.
 
+### What K3.1 taught
+
+18. **The scripts of a component are put together once for each component, not for each object**, from its behaviours and its own. They are set when the object is made, before anybody can hook one. So point 6 holds without
+    a wrapper on `SetScript`.
+19. **Every component is taken from a pool**, not only rows and menus (point 7): the life is the same for all, `Release` is in all, and the common tests make each case out of each other one. A script the **addon** hooked on an object
+    stays on it: who hooks one does not release it.
+20. **A table cannot carry a `nil`.** `label:Set({ width = options.width })` leaves the old width when the option is taken away. The common tests found it in the made-up component; `Registry.Pass` gives the options of the same name, `nil` too.
+21. **Who places others is told, and does not ask at each frame**: `Registry.Hold` and `Registry.Resize`. It works between components of the kit. For a frame of the addon the addon calls `Arrange`.
+22. **The cost**, 1,000 of each, on the mock client and on the owner's computer with other programs running (`Tests/measure_components.py`, the least of three runs). The milliseconds are of the mock with the kit, so they compare one component with
+    another and **are not those of the game**:
+
+    | Component | Made new, ms | KB | Used again, ms | Another theme, ms |
+    |---|---|---|---|---|
+    | Text | 176 to 348 | 4,659 | 145 to 236 | 108 |
+    | Icon | 102 to 121 | 4,361 | 81 to 103 | 2 |
+    | Divider | 109 to 145 | 4,790 | 61 to 92 | 3 |
+    | Skeleton | 142 to 155 | 7,874 | 79 to 84 | 4 |
+    | Spinner | 175 to 275 | 7,436 | 72 to 91 | 3 |
+    | Layout, with five texts in it | 1,657 to 2,707 | 31,208 | 1,658 to 2,561 | 433 |
+
+    The two numbers are two measures, one busier than the other. **Copying the methods costs about 2 ms and 336 KB for 1,000 objects**, with the table of the private values: the way of point 3 is not what weighs. A list of a thousand rows still
+    makes only those it shows.
+
+23. **A size may be hidden too** ([facts](../client-facts.md), V13): the width of what hangs on a hidden value is secret, and an addon that puts a name over a nameplate meets it. So the base asks sizes in two places only, `Registry.Room` (a hidden room is no
+    room) and `Registry.Size` (the size the component took by its content, else a fixed one). A Layout there takes what it holds off its anchors, asks its size, and puts it back.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.
@@ -99,4 +125,4 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 - K3.1 writes the base and proves it with six small components before the others start.
 - The components are written again around the look and the corrections of today, not copied line by line. The tests of the addons come with them.
 - `frame.kit` is a field on a frame of the kit only. On a frame of the client nothing is written, or a protected action could be blocked in a fight.
-- Not tried in the game: the cost of copying the methods for thousands of objects is measured in K3.1.
+- The cost of copying the methods is measured on the computer (point 22), not in the game.

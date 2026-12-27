@@ -115,6 +115,13 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   fonts of the kit drawn.
 - The marks the game places are made and filled by time, about 2 ms of a frame and at least one bar, in place of two bars a frame: in the game a frame
   took up to 8.5 ms. Then, in the game, 2.1 ms as a mean and 6.2 at most.
+- The base of the components and the first six ([how one is used](docs/components.md), [how one is written](UI/README.md#a-component)): `ns.Kit.Widgets.Text`, `Icon`, `Divider`, `Layout`, `Skeleton` and `Spinner`, in the family
+  Base. A component registers itself from a table with its variants, sizes, states and options; `Set`, `Get` and `Release` are the same in all. The common tests and the gallery's new page take their cases from that table. The names of the
+  options for all the 46 components, with what each is called today in the five addons, were approved by the owner on 2026-12-28. Nothing of it was seen in the game.
+- Under the components: `Motion.Turn`, `Theme.Icon`, `Keys.Form(...):Remove` and `Client.Wrong`; the mock client loads what a `.toc` or an XML names (`Mock.LoadList`), and hides the size of what
+  hangs on a hidden fill, as the game does.
+
+**What an addon must do** (when it uses the components): include the list of each family after `Kit.xml`, as `UI\Base\Base.xml`. A family includes those it needs.
 
 **What an addon must do** (when it adopts the workflows): call them as in [the tools' page](tools/README.md#the-workflows), rename its required
 checks, and give each comment of a `tag:` line of `.pkgmeta` a line of its own.

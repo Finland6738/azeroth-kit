@@ -1,4 +1,5 @@
-<!-- What an addon includes, after its KitSettings.lua (docs/adr/0001-how-the-kit-reaches-an-addon.md). Every file of UI/, in the order of the
+<!-- What an addon includes, after its KitSettings.lua (docs/adr/0001-how-the-kit-reaches-an-addon.md). Every file of UI/ but for the families of the
+     components, which an addon includes after this one, each by its own list, as UI\Base\Base.xml (ADR 0003, point 7). In the order of the
      layers of docs/adr/0006-how-the-code-is-built.md: a file uses only those above it. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!-- data -->
@@ -19,4 +20,10 @@
 	<Script file="UI\ThemeText.lua"/>
 	<Script file="UI\Keys.lua"/>
 	<Script file="UI\Motion.lua"/>
+	<!-- base -->
+	<Script file="UI\Pool.lua"/>
+	<Script file="UI\Options.lua"/>
+	<Script file="UI\States.lua"/>
+	<Script file="UI\Behaviours.lua"/>
+	<Script file="UI\Registry.lua"/>
 </Ui>

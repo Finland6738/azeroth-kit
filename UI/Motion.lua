@@ -35,6 +35,7 @@ local running = setmetatable({}, weak)       -- play -> its region, while it has
 local byGroup = setmetatable({}, weak)       -- group -> play
 local angles = setmetatable({}, weakKeys)    -- texture -> the angle it was turned to
 local pulses = setmetatable({}, weakKeys)    -- region that pulses -> its own opacity
+local turning = setmetatable({}, weakKeys)   -- texture that turns and turns -> true
 local behind = setmetatable({}, weakKeys)    -- window -> { draw, compact }
 
 local GRACE = 0.1     -- seconds the client has to say that a fade has ended, before the timer does
@@ -132,7 +133,7 @@ local function tellAll()
 	for window, one in pairs(all) do tell(window, one) end
 end
 
-local setPulse
+local setPulse, setTurn
 
 local function onTheme(_, changed)
 	if changed.animations then
@@ -142,6 +143,7 @@ local function onTheme(_, changed)
 			for _, play in ipairs(all) do finish(play) end
 		end
 		for region in pairs(pulses) do setPulse(region) end
+		for texture in pairs(turning) do setTurn(texture) end
 	end
 	tellAll()
 end
@@ -196,6 +198,35 @@ end
 
 -- The region has its own opacity again.
 function Motion.StopPulse(region) endPulse(region) end
+
+-- --- turn, again and again ---------------------------------------------------------------------------------------------------
+
+local function makeTurns(group, play)
+	group:SetLooping("REPEAT")
+	play.turn = animation(group, "Rotation", 1, data.turn)
+	play.turn:SetSmoothing("NONE")   -- the same speed all the way, or each turn would begin with a stop
+	play.turn:SetOrigin("CENTER", 0, 0)
+	play.turn:SetRadians(-2 * math.pi)
+end
+
+function setTurn(texture)
+	local play = playOf(texture, "turns", makeTurns)
+	if Motion.On() then play.group:Play() else play.group:Stop() end
+end
+
+-- Turns a texture, clockwise, until StopTurn (what waits). With the animations off it stands still. Like a pulse, Finish leaves it going: on a
+-- texture that is not seen it goes on unseen.
+function Motion.Turn(texture)
+	follow()
+	turning[texture] = true
+	setTurn(texture)
+end
+
+function Motion.StopTurn(texture)
+	if not turning[texture] then return end
+	turning[texture] = nil
+	plays[texture].turns.group:Stop()
+end
 
 -- --- fades ------------------------------------------------------------------------------------------------------------------
 
@@ -407,7 +438,7 @@ end
 
 local ONCE = { "fade", "rise", "slide", "rotate", "press", "release" }
 
--- Everything that moves this region reaches its end now; a pulse goes on. For the base of the components, when the region is hidden.
+-- Everything that moves this region reaches its end now; a pulse and a turn that repeats go on. For the base of the components, when the region is hidden.
 function Motion.Finish(region)
 	local of = plays[region]
 	if not of then return end

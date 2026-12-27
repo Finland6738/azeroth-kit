@@ -1,0 +1,244 @@
+# The components and their options
+
+*State (2026-12-28): the names below were fixed in K3.1 for the 46 components of the first version, and **the owner approved them on 2026-12-28**. The components under [What is built](#what-is-built) are
+in the code; of the others only the names are here. Nothing was seen in the game.*
+
+One thing has one name, the same in every component. What a component is, its variants and its sizes are in [the catalogue](catalogue.md); how it is described in
+[ADR 0003](adr/0003-how-a-component-is-described.md); how it is written in [UI/README.md](../UI/README.md#a-component).
+
+## How a component is used
+
+```lua
+local title = ns.Kit.Widgets.Text(parent, { variant = "title", text = L["GUILD"] })
+title:Set("text", L["BANK"])                          -- one option
+title:Set({ text = L["BANK"], width = 200 })          -- more than one, drawn once
+title:Set("width", nil)                               -- the usual value again
+title:Get("text")
+title:Release()                                       -- hidden, and used again by the next one that is made
+```
+
+- **`Set`, `Get` and `Release` are in every component**, and an option is changed with `Set` only: there is no `SetText` here and `SetLabel` there. What a component does beside that (`Text:IsCut`, `Layout:Add`) is in its file.
+- **`Set` tells nobody.** `onChange` and the others speak only of what the player did. This ends the four meanings that `Select`, `Set` and `silent` have today.
+- **A wrong name or value** (a variant, a size, an option that is not there) is an error in the tests. In the game it is one line in the report of the kit, and the option stays as it was.
+- The table that is given is read and not kept. The list of `children`, `choices` or `rows` too: after a change it is given again.
+- **Over a nameplate**, on something whose size the game hides (the fill of a bar with a hidden health), a Text, an Icon or a Layout works as if its anchors gave it no room: say its `width`, or it is as large as its content. Its own
+  `GetWidth()` is hidden there too: an addon does not compare it or count with it.
+- A component is a frame: `SetPoint`, `Show` and `Hide` are those of the client. Its size is an option, `width` and `height`, where it has one.
+
+## The options
+
+*Takes* is a kind of `UI/Options.lua`: `space` is a distance, a name such as `"sm"` or a number of points; `flag` is true or false; `call` is a function. *Today* says how the same thing is called now: A Accord, T Threatwarden, U Unspoken,
+P Prestige, F FDCP; "by place" is an argument without a name.
+
+### How it looks
+
+| Option | Takes | What it is | Components | Today |
+|---|---|---|---|---|
+| `variant` | choice | which kind it is | all | A T P F `style`; U `kind`; `outlined`, `filled` (A U P), `secondary` (P), `flat` (U), `search` (A U); the tone of a badge, by place |
+| `size` | choice | `sm`, `md`, `lg`; without it the one of the addon's windows | all those with a size | A `dense`, `compact`, `size`; T `compact`, `small`, `large`; U `compact`, `size`; P `dense`, `size` |
+| `width` | number | in points | Text, Icon, Divider, Layout, Skeleton, Button, Card, ProgressBar, Slider, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, SidePanel, Window, Navigation, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm | `width` in all; by place in Skeleton, Slider (U), Window (U) |
+| `height` | number | in points | Divider, Layout, Skeleton, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar | `height` in all; T `h` |
+| `align` | choice | `start`, `center`, `end` across the line, and `stretch` in a Layout; for a text, where its letters are | Text, Layout, Table | `justify`, by place; `align` of a column (A U P F) |
+| `justify` | choice | `start`, `center`, `end`, `between`: where the room that is left goes | Layout | none |
+| `gap` | space | between two things | Layout, Toolbar | A P F `gap`; by place in `Flow` (A U) |
+| `padding` | space | from the edge to what is inside | Layout, Card, ScrollArea | A U P F `pad` |
+| `perRow` | number | how many things in a line | Layout, SegmentedButtons | U `Columns(width, most)`, by place; T `wrap` |
+| `token` | token | the colour of the thing itself, by its role | Text, Icon, Divider, Spinner, ProgressBar | `ink` (A U P), `token` (A U), `hue` (A); by place in `Text`, `Icon`, `Divider` |
+| `font` | font | the kind of text, when the variant has another | Text | `font` (A U P F); by place in `Text` |
+
+### What it says and shows
+
+| Option | Takes | What it is | Components | Today |
+|---|---|---|---|---|
+| `text` | text | the main words: of a button, beside a box, over a field | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Notice, EmptyState, Tooltip, Dialog, FormField, StatusBar, Sheet, CopyBox | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
+| `title` | text | the words over other words | Card, Disclosure, Tooltip, Dialog, SidePanel, EmptyState, TitleBar, Window, Notice | A T U P F `title` |
+| `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
+| `hint` | text | the help under a field | FormField | U `desc` |
+| `placeholder` | text | what an empty field shows | TextBox, TextArea, Select | A T P F `placeholder`; U `hint`; A `filterHint` |
+| `icon` | icon | the icon beside or over the words | Icon, Button, IconButton, Badge, Chip, Card, EmptyState, TitleBar, Window, TextBox | A U P `icon`; A U `emptyIcon` |
+| `texture` | text | a picture of the game | IconSlot, Card | by place |
+| `count` | number | how many | Badge, IconSlot | A F `count`; `SetBadge` (all), by place |
+| `prefix` | text | before what is written | TextBox | none |
+| `suffix` | text | after it: a unit | TextBox, Slider | A `unit` |
+| `format` | call | a number into words | Slider, ProgressBar, StatusBar, LineChart | T `format`; A `yText` |
+| `tooltip` | text | what the pointer reads; a table for a title and lines | Button, IconButton, Chip, Checkbox, Switch, SegmentedButtons, Select, TextBox, Slider, IconSlot | A P `tooltip`; A U `tip` |
+| `actions` | list | the buttons at the end: `{ text, variant, onClick }` | Card, Dialog, SidePanel, Notice, EmptyState, Message, Toast | `SetActions` (A P); A U `emptyAction`; U `buttons`; A `act` |
+| `children` | children | the things in it | Layout, Card, Disclosure, ScrollArea, Dialog, SidePanel, Window, FormField, Form, Toolbar | `items` of `Flow` (A U), by place |
+
+### What the player chooses or writes
+
+| Option | Takes | What it is | Components | Today |
+|---|---|---|---|---|
+| `value` | text, number or flag | what is chosen, written or measured now | Checkbox, RadioGroup, Switch, SegmentedButtons, Slider, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Navigation, ProgressBar, StatusBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
+| `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, SegmentedButtons, Tabs, Menu, Select, List, Navigation, Chip | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
+| `multiple` | flag | more than one can be chosen | Select, List, SegmentedButtons, Chip | none |
+| `min` | number | the least value | Slider, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
+| `max` | number | the greatest | Slider, TextBox, ProgressBar, StatusBar, LineChart | A T P F `max`; U `most`, by place |
+| `step` | number | from one value to the next | Slider, TextBox | A T U P F `step` |
+| `stepButtons` | flag | a button for less and one for more | Slider, TextBox | U `buttons` |
+| `maxLetters` | number | how long a text may be | TextBox, TextArea | A T P F `maxLetters`; U `letters` |
+| `maxBytes` | number | the same, as the game counts it | TextBox, TextArea | A `maxBytes` |
+| `search` | flag | a field that filters the choices | Select, Menu, Table | A U `filter` |
+| `confirm` | text | asks for a second click, with these words | Button | A `confirm`; U `ask`; F `confirm` |
+| `menu` | list | what a button opens | Button, IconButton, Table | A U P `menu` |
+
+### How it is now
+
+| Option | Takes | What it is | Components | Today |
+|---|---|---|---|---|
+| `chosen` | flag | the addon says it is the chosen one | Button, IconButton, Chip, Card | A P `isSelected`; U F `selected`; T `state` |
+| `disabled` | flag | it answers to nothing | all those that are pressed or written in | `SetEnabled` (all), the other way round; F `enabled` |
+| `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState | none |
+| `error` | error | something is wrong; the words that say what, where there is a place for them | Checkbox, RadioGroup, Select, TextBox, TextArea, FormField | none |
+| `readonly` | flag | it can be read and copied, not changed | TextBox, TextArea | T U `readOnly` |
+| `indeterminate` | flag | some yes and some no | Checkbox | none |
+| `required` | flag | a mark: it cannot stay empty | FormField | none |
+| `open` | flag | its content is seen | Disclosure, SidePanel, Dialog, Select, Menu | `Open`, `Close` |
+
+### How it behaves
+
+| Option | Takes | What it is | Components | Today |
+|---|---|---|---|---|
+| `wrap` | flag | goes to a new line where it has no room | Text, Tabs, SegmentedButtons, Sheet | T `wrap` |
+| `maxLines` | number | how many lines at most | Text, Tooltip | T `maxLines` of its tooltip |
+| `visibleRows` | number | how many rows are seen without scrolling | List, Select, Menu, Table | A T U P F `rows`; A P `defaultRows` |
+| `closable` | flag | has a button that closes it | Dialog, SidePanel, Notice, Toast, Chip, Window | `closeLabel` (A T P), `closeTip` (U) |
+| `veil` | flag | what is under it is covered and does not answer | Dialog, SidePanel | T `veil`; U `free`, the other way round |
+| `seconds` | number | how long it stays | Toast, Message | U `duration` |
+| `side` | choice | where it opens: `left`, `right`, `top`, `bottom` | SidePanel, Tooltip, Menu | A T U P `anchor` |
+| `movable` | flag | the player can move it | Window, Dialog | none |
+| `resizable` | flag | the player can change its size | Window | none |
+| `locked` | flag | for now neither of the two | Window | by place (T) |
+| `minWidth` | number | how narrow it can be made | Window, Button | by place |
+| `minHeight` | number | how low | Window | by place |
+| `id` | text | its name in the saved places | Window, Table | A U P `memory`; by place in `Dialog` |
+| `form` | form | the order of Tab it is in (`Keys.Form`) | all those that take the keyboard | `FormKeys` (A U), by place |
+
+### Rows and data
+
+| Option | Takes | What it is | Components | Today |
+|---|---|---|---|---|
+| `rows` | list | the data, one for each row | List, Table, Sheet | `SetData` (A U P F), `lines` (F) |
+| `columns` | list | `{ id, title, width, align, sortable, value, text }` | Table | by place; `name`, `title` |
+| `rowHeight` | number | when the size is not enough | List, Table | A T U P F `rowHeight` |
+| `sort` | list | `{ column, descending }` | Table | A U P `sort` |
+| `tree` | call | the rows under a row | Table | A `tree`, `level` |
+| `makeRow` | call | makes what a row holds, once | List, Table | A U P F `rowSetup` |
+| `fillRow` | call | fills it with one of the data | List, Table | A U P F `rowUpdate` |
+| `empty` | text | what is said when there are no rows | List, Table, LineChart | A P `emptyText`; A `empty` |
+| `series` | list | the lines of a chart: `{ text, token, points }` | LineChart | A `points`, `alts` |
+| `power` | choice | whose bar it is, and of what: the colours follow | StatusBar | T `fill`, `state` |
+
+### What it tells
+
+The first thing they receive is the component, then what is new.
+
+| Option | Takes | When | Components | Today |
+|---|---|---|---|---|
+| `onClick` | call | it was pressed, with the mouse or a key: `(widget, button)` | Button, IconButton, Chip, Card, IconSlot | A T U P F `onClick`; A P `press` |
+| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, Switch, SegmentedButtons, Slider, Tabs, Select, TextBox, TextArea, List, Table, Navigation | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
+| `onCommit` | call | the player ended: let go of the slider, pressed Enter | Slider, TextBox | A T U P `onEnter`; T `commit` |
+| `onOpen` | call | it was opened | Disclosure, Dialog, SidePanel, Select, Menu, Window | none |
+| `onClose` | call | it was closed | Disclosure, Dialog, SidePanel, Select, Menu, Window, Toast, Notice, Chip | A T U P F `onClose`; U `onHide` |
+| `onFocus` | call | the keyboard came or went: `(widget, on)` | TextBox, TextArea | U `onFocus`, `onBlur` |
+| `onRowClick` | call | a row was pressed: `(widget, row, button)` | Table, List | A U P F `onRowClick` |
+| `onSort` | call | the player chose another order | Table | A P `onSort`, `onSorted` |
+| `onResize` | call | it has another size | Window | A P `onResize` |
+
+### What has no option any more
+
+| Today | Why |
+|---|---|
+| `fill`, `shadow`, `shadowAlpha`, `border`, `radius`, `alpha`, `highlight`, `layer` | the look says them, by token and by kind of thing ([docs/look.md](look.md)) |
+| `hover`, `hit` | the states and the sizes say them |
+| `silent`, by place | `Set` never tells |
+| `moreText`, `more`, `newText`, `clearLabel`, `clearTip`, `closeLabel`, `closeTip`, `words` | words that are the same everywhere: the kit asks them to the addon with `KitSettings.text` |
+| `iconOnly`, `noCheck`, `bare`, `framed` | variants |
+| `wheelStep`, `noScrollbar`, `scrollbar`, `headerHeight`, `pool`, `maxPool` | the same for all, in the kit |
+
+## What is built
+
+<!-- begin: tools/components_page.py -->
+
+A usual value of — is decided by the variant, or by what is in the component.
+
+### Text
+
+Family Base; variants `body`, `title`, `heading`, `caption`, `label`, `number`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `body`, `title`, `heading`, `caption`, `label`, `number` | `body` |
+| `size` | `sm`, `md` | `md` |
+| `align` | `start`, `center`, `end` | `start` |
+| `font` | font | — |
+| `maxLines` | number from 0 | — |
+| `text` | text | needed |
+| `token` | token | — |
+| `width` | number from 0 | — |
+| `wrap` | flag | — |
+
+### Icon
+
+Family Base; variants `outlined`, `filled`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `outlined`, `filled` | `outlined` |
+| `size` | `sm`, `md` | `md` |
+| `icon` | icon | needed |
+| `text` | text | — |
+| `token` | token | `text-2` |
+| `width` | number from 0 | — |
+
+### Divider
+
+Family Base; variants `horizontal`, `vertical`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `horizontal`, `vertical` | `horizontal` |
+| `height` | number from 0 | — |
+| `token` | token | `border-subtle` |
+| `width` | number from 0 | — |
+
+### Layout
+
+Family Base; variants `row`, `column`, `flow`, `grid`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `row`, `column`, `flow`, `grid` | `row` |
+| `align` | `start`, `center`, `end`, `stretch` | — |
+| `children` | children | needed |
+| `gap` | space | `sm` |
+| `height` | number from 0 | — |
+| `justify` | `start`, `center`, `end`, `between` | `start` |
+| `padding` | space | `0` |
+| `perRow` | number from 1 | `3` |
+| `width` | number from 0 | — |
+
+### Skeleton
+
+Family Base; variants `line`, `block`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `line`, `block` | `line` |
+| `size` | `sm`, `md` | `md` |
+| `height` | number from 0 | — |
+| `width` | number from 0 | — |
+
+### Spinner
+
+Family Base; variants `ring`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `ring` | `ring` |
+| `size` | `sm`, `md` | `md` |
+| `token` | token | `control-active` |
+
+<!-- end -->
+
+The component [**Keyboard**](catalogue.md#the-first-version) is a behaviour of all of them: the option `form`.

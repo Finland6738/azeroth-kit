@@ -1,0 +1,3 @@
+-- For test_mock_lua.lua: says that it ran.
+local name, ns = ...
+ns[#ns + 1] = "One of " .. name

@@ -70,8 +70,9 @@ def watch_parent():
     threading.Thread(target=wait, daemon=True).start()
 
 
-def lua_tests(root, file, wanted):
-    """Runs one test file in a new Lua state. Gives {"passed": [names], "failed": [failures], "skipped": [...], "found": number}."""
+def lua_tests(root, file, wanted, clock=None):
+    """Runs one test file in a new Lua state. Gives {"passed": [names], "failed": [failures], "skipped": [...], "found": number}.
+    `clock` is for a measure: the tests can then read it."""
     from lupa import lua51
     # encoding=None: a text of Lua is bytes, as in the game
     lua = lua51.LuaRuntime(encoding=None, unpack_returned_tuples=True, register_eval=False, register_builtins=False)
@@ -84,6 +85,13 @@ def lua_tests(root, file, wanted):
             with open(os.path.join(folder, *text(name).split("/")), "rb") as f:
                 return f.read().removeprefix(b"\xef\xbb\xbf")
         return read
+
+    def listed(folder):
+        out = []
+        for here, dirs, names in os.walk(os.path.join(root, *text(folder).split("/"))):
+            dirs.sort()
+            out += [os.path.relpath(os.path.join(here, name), root).replace(os.sep, "/").encode("utf-8") for name in sorted(names)]
+        return lua.table_from(out)
 
     result = {"passed": [], "failed": [], "skipped": [], "found": 0}
 
@@ -99,6 +107,7 @@ def lua_tests(root, file, wanted):
     plain = lua.table_from({name: lua.globals()[name] for name in lua.globals() if name != b"python"})
     given = lua.table_from({
         b"lua": plain, b"read": reader(root), b"readMock": reader(os.path.join(KIT, "Mock")), b"testFile": file.encode("utf-8"),
+        b"list": listed, b"clock": clock,
         # The game has the kit inside an addon; its own files are named after its folder there.
         b"prefix": b"AzerothKit/" if os.path.samefile(root, KIT) else b"",
         b"wanted": lambda name: wanted.lower() in f"{file} > {text(name)}".lower()})

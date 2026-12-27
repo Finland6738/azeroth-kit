@@ -93,6 +93,16 @@ describe("Lua", function()
 		raises(function() Mock.Read("Tests/fixtures/none.lua") end, "none")
 	end)
 
+	it("the files of a folder can be listed, and those a list names are loaded in its order", function()
+		local names = Mock.List("Tests/fixtures/list")
+		deepEq(names, { "Tests/fixtures/list/List.toc", "Tests/fixtures/list/Two.lua", "Tests/fixtures/list/inside/Inside.xml",
+			"Tests/fixtures/list/inside/One.lua" })
+		local ns = {}
+		Mock.LoadList("Tests/fixtures/list/List.toc", "Name", ns)
+		deepEq(ns, { "One of Name", "Two of Name", "One of Name" })
+		raises(function() Mock.LoadList("../List.toc") end, "leaves the repository")
+	end)
+
 	it("E8 an error names the file from the folder of the game", function()
 		local message = raises(function() Mock.Load("Tests/fixtures/error.lua", "Name", {}) end)
 		eq(message, "Interface/AddOns/AzerothKit/Tests/fixtures/error.lua:3: raised on purpose for Name")

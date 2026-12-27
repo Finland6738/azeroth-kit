@@ -6,6 +6,7 @@
 --
 -- The rectangle is worked out from the anchors each time it is asked. Screen units are those of the game: the screen is 768
 -- high, and a region's own units are those times its effective scale. OnSizeChanged runs at the next frame (W14).
+-- What hangs, also through others, on the fill of a StatusBar that holds a secret has a secret size (V13).
 --
 -- Gives the tests:
 --   Mock.SetScreen(width, height, uiScale)   another screen: the pixels and the scale of the interface; UIParent follows, and
@@ -247,9 +248,25 @@ function m.SetHeight(self, height)
 	record.height = ui.number(height, "SetHeight(height)")
 end
 
-function m.GetWidth(self) ui.rec(self, "GetWidth") local width = size(self) return width end
-function m.GetHeight(self) ui.rec(self, "GetHeight") local _, height = size(self) return height end
-function m.GetSize(self) ui.rec(self, "GetSize") return size(self) end
+-- V13: is it the fill of a bar that holds a secret, or does it hang on one? `record.fillOf` is written by controls.lua.
+local function onHiddenFill(record)
+	local bar = record.fillOf and records[record.fillOf]
+	if bar and (G.issecretvalue(bar.value) or G.issecretvalue(bar.minimum) or G.issecretvalue(bar.maximum)) then return true end
+	for _, p in ipairs(record.points) do
+		if p.to and onHiddenFill(records[p.to]) then return true end   -- SetPoint refuses a loop
+	end
+	return false
+end
+-- The size as the addon hears it.
+local function told(widget)
+	local width, height = size(widget)
+	if onHiddenFill(records[widget]) then return Mock.Secret(width), Mock.Secret(height) end
+	return width, height
+end
+
+function m.GetWidth(self) ui.rec(self, "GetWidth") local width = told(self) return width end
+function m.GetHeight(self) ui.rec(self, "GetHeight") local _, height = told(self) return height end
+function m.GetSize(self) ui.rec(self, "GetSize") return told(self) end
 
 -- The sides, each in the region's own units; nothing when the region has no place.
 local function sides(name, pick)
@@ -283,7 +300,7 @@ function ui.layoutPass()
 		local width, height = size(record.object)
 		if width ~= record.sizeSeen[1] or height ~= record.sizeSeen[2] then
 			record.sizeSeen = { width, height }
-			ui.run(record.object, "OnSizeChanged", width, height)
+			ui.run(record.object, "OnSizeChanged", told(record.object))
 		end
 	end
 end

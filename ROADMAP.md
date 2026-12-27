@@ -3,14 +3,15 @@
 The short version, and the rules of every step. **The steps of each milestone are in [docs/roadmap/](docs/roadmap/README.md)**, one file for
 each milestone.
 
-## Where things stand (2026-12-27)
+## Where things stand (2026-12-28)
 
 - **Built:** the foundations (K1.1): rules, folders, documentation check, and
   [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md); [the entry point of the tools](tools/README.md) (K1.2);
   [the rules of the look](docs/look.md) and their data (K2.1); the mock client with its frames, and the runner of the tests (K1.3, K1.4);
   [fonts, icons and shapes](Media/README.md) (K2.4); [the theme engine](UI/README.md) and the ground under it (K2.3), with motion (K2.5) and Escape and the keyboard (K2.6); the simple tools (K1.5) and the larger checks, with a first package made by the packager (K1.6); the reusable workflows, tried without publishing (K1.7);
   the data, the signs and the page of [the bars of who is on the screen](docs/look.md#the-bars-of-who-is-on-the-screen) (K2.8);
-  [the gallery](Gallery/README.md) as an addon that uses the kit, with the checks for the game in it (K1.8, run once in the game) and the pages of the look with a walk through them (K2.7, not run in the game yet).
+  [the gallery](Gallery/README.md) as an addon that uses the kit, with the checks for the game in it (K1.8, run in the game) and the pages of the look with a walk through them (K2.7, run in the game for the fonts and for the bars over the real units, not for the walk);
+  [the base of the components](UI/README.md#a-component) and the first six (K3.1, not seen in the game; [the names of the options](docs/components.md) are approved).
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved, with the colours of a player's bars. The page of the bars and their signs was approved the same day (K2.8).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
@@ -18,7 +19,7 @@ each milestone.
   the structure has a place for all of them: 136 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
-- **Next:** the fonts of the kit, which did not load in the game, and the lines still to ask, which close K1.8; and the walk through the look in the game, which closes K2.7.
+- **Next:** K3.2 to K3.5. For the owner, in the game: the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. Then the tags `v0.1.0` and `v0.2.0`, each with the owner's yes.
 - **Everything else is proposed.** Order and content may change until a step starts. Most of the [53 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game; the widgets of the kit were not drawn there yet.
 
 ## Milestones

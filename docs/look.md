@@ -154,6 +154,7 @@ The same in every theme (`motion` in the data file). With the setting *animation
 | a tab, a chip, a handle that moves | fade, slide | 0.20 s (`base`) |
 | a panel that enters, an arrow that turns | rise from 12 points below while it grows visible; rotate | 0.32 s (`slow`) |
 | a placeholder that waits | pulse down to 35 % of its opacity and back | 0.9 s each way |
+| a ring that waits | turns, always at the same speed; still with the animations off (*proposed, K3.1*) | 1 s a turn (`turn`) |
 
 ## Sizes
 
@@ -605,7 +606,7 @@ The test names the token, the theme and the palette of what is missing. Groups s
 
 ### A new component
 
-Its description names states of `stateOrder`, sizes of `sizeOrder`, and pairs of `contrast`. It brings its own measures, on the grid of 4 points. Nothing in the data file changes for it. The form of a description is decided in K3.1.
+Its description names states of `stateOrder`, sizes of `sizeOrder`, and pairs of `contrast`. It brings its own measures, on the grid of 4 points. Nothing in the data file changes for it. The form of a description is at the head of [`UI/Registry.lua`](../UI/Registry.lua), and how one is written in [UI/README.md](../UI/README.md#a-component).
 
 ### Extra themes
 

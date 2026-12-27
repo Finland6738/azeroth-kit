@@ -92,8 +92,8 @@ local function build()
 
 	window.tabs = {}
 	for i, id in ipairs(Look.order) do
-		local tab = Parts.button(window, L["PAGE_" .. id], 104, 28, function() Look.Open(id) end)
-		tab:SetPoint("TOPLEFT", 16 + (i - 1) * 110, -48)
+		local tab = Parts.button(window, L["PAGE_" .. id], 93, 28, function() Look.Open(id) end)
+		tab:SetPoint("TOPLEFT", 16 + (i - 1) * 98, -48)
 		window.tabs[i] = { button = tab, id = id }
 	end
 	choices(window)

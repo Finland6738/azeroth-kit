@@ -6,12 +6,16 @@ It needs the Python package lupa. The files load in a plain Lua 5.1 without the 
 test also says that nothing is made in the game before it is used."""
 import os
 import re
+import sys
 import unittest
 import xml.etree.ElementTree as ElementTree
 
 from lupa import lua51
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+import check_structure  # noqa: E402
+import lua_source as source  # noqa: E402
 
 
 def read(path):
@@ -24,10 +28,24 @@ def files():
     return [one.get("file").replace("\\", "/") for one in ElementTree.fromstring(read("Kit.xml"))]
 
 
+def families():
+    """The files of the families, each after the list of its family names it."""
+    out = []
+    for path in check_structure.families(ROOT):
+        folder = path.rpartition("/")[0]
+        out += [f"{folder}/{one}" for one in source.xml_files(read(path)) if one.endswith(".lua")]
+    return out
+
+
 class Files(unittest.TestCase):
     def test_kit_xml_names_every_file_once(self):
         there = [f"UI/{name}" for name in os.listdir(os.path.join(ROOT, "UI")) if name.endswith(".lua")]
         self.assertEqual(sorted(files()), sorted(there))
+
+    def test_each_file_of_a_family_is_in_its_list_once(self):
+        there = [f"UI/{folder}/{name}" for folder in os.listdir(os.path.join(ROOT, "UI")) if os.path.isdir(os.path.join(ROOT, "UI", folder))
+                 for name in os.listdir(os.path.join(ROOT, "UI", folder)) if name.endswith(".lua")]
+        self.assertEqual(sorted(families()), sorted(there))
 
     def test_the_tests_load_them_in_the_same_order(self):
         in_test = re.search(r"local FILES = \{(.*?)\}", read("Tests/test_theme.lua"), re.S)[1]
@@ -47,7 +65,7 @@ class Files(unittest.TestCase):
                 for key in pairs(ns) do assert(key == "Kit" or key == "KitSettings", key) end
             end
         end)()""")
-        for path in files():
+        for path in files() + families():
             with self.subTest(path):
                 load(read(path).encode(), b"@" + path.encode())
 

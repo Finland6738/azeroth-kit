@@ -10,7 +10,7 @@ It is built and installed on the owner's computer only, **never published**. One
 | File | What it is |
 |---|---|
 | `.pkgmeta`, `kit.toml`, `tools/kit.py` | what every addon has ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)). `tools/kit.py` is a copy of the one of the kit |
-| `AzerothKitGallery/` | the addon: its `.toc`, the languages (enUS, itIT), `KitSettings.lua`, the checks, and the pages of the look |
+| `AzerothKitGallery/` | the addon: its `.toc`, the languages (enUS, itIT), `KitSettings.lua`, the checks, and the pages of the look. `gallery_addon.py` writes in the `.toc` one line for each family of components |
 | `Tests/test_checks.lua`, `Tests/test_look.lua` | its tests, on the mock client of the kit it fetched |
 
 `.pkgmeta` takes the kit and, as a second library, the fonts of the other alphabets (`Media/Alphabets`): the gallery shows a line in each.
@@ -79,7 +79,7 @@ character, the realm, the guild and the account are taken out.
 
 ## The look
 
-`/kitg look` opens one window with seven pages. From it the theme, the palette, high contrast, the size of the text and the animations change, and
+`/kitg look` opens one window with eight pages. From it the theme, the palette, high contrast, the size of the text and the animations change, and
 everything is painted again at once.
 
 | Page | What it shows |
@@ -90,9 +90,10 @@ everything is painted again at once.
 | Shapes | radii with what has them, edges of one and two pixels, lines, the shadow, the glows, the gradients |
 | Bars | the bars of who is on the screen, large and small, with every relation, sign and control, on a dark, a light and a snowy ground |
 | Motion | fade, rise, slide, press, pulse, rotate, each with a button that starts it again |
+| Components | every component of the kit in every variant, size and state, and with each option, taken from its description: a new one is there by itself |
 | Keys | a window, a menu above it and a dialog with two edit boxes above that, for Escape, Tab and Enter |
 
-These are plain frames of the gallery painted with the theme, not components of the kit. The bars are drawn here from the data of the kit (sizes,
+The others are plain frames of the gallery painted with the theme, not components of the kit. The bars are drawn here from the data of the kit (sizes,
 marks, signs): the component comes in K3. One thing is not as the page: the ring of a control is whole and does not empty.
 
 `/kitg walk` is the check of K2.7, under ten minutes with one character. A panel at the right goes through 19 stops: every theme with every palette,

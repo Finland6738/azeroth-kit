@@ -6,6 +6,8 @@
 -- Gives the tests:
 --   Mock.Load(path, ...)     runs a file of the repository as the client does; `...` is what the file receives (name, namespace)
 --   Mock.Read(path)          the text of a file of the repository: for a test that loads what a .toc or an XML names
+--   Mock.LoadList(path, ...) runs every file that a .toc or an XML names, in its order, with those of the XML files it includes
+--   Mock.List(folder)        the files of a folder of the repository and of those inside it, as paths, in order
 --   Mock.MayAsk(name, ...)   reading this missing name answers nil and is no error: a saved variable at the first start, another
 --                            addon, "math.randomseed" for a file that asks first and does without
 --   Mock.Remove(path)        takes something out of the client ("C_Timer.NewTicker"): "this client does not have it"
@@ -103,6 +105,7 @@ for name in pairs(set([[assert error ipairs pairs next pcall select tonumber tos
 	G[name] = lua[name]
 end
 G._G = G
+G.KIT_TESTS = true   -- the only name that is not of the client: UI/Client.lua makes a wrong use of the kit an error (Client.Wrong)
 
 -- The environment of the tests must not be reached from the client: level 0 is `_G`, and so is the one of a C function.
 function G.getfenv(what)
@@ -306,4 +309,39 @@ function Mock.Load(path, ...)
 	if not chunk then error(err, 0) end
 	setfenv(chunk, env)
 	return chunk(...)
+end
+
+function Mock.List(folder) return H.list(folder) end
+
+-- "A/B/../C.lua" -> "A/C.lua"
+local function plain(path)
+	local out = {}
+	for part in gmatch(gsub(path, "\\", "/"), "[^/]+") do
+		if part == ".." then
+			if not out[1] then error(path .. ": it leaves the repository", 0) end
+			out[#out] = nil
+		elseif part ~= "." then
+			out[#out + 1] = part
+		end
+	end
+	return concat(out, "/")
+end
+
+-- A file that two lists name runs twice: whether the client does the same was not asked, and what is loaded has to bear it.
+function Mock.LoadList(path, ...)
+	path = plain(path)
+	local folder, text = lua.string.match(path, "^(.*/)") or "", H.read(path)
+	local names = {}
+	if find(path, "%.toc$") then
+		for line in gmatch(text, "[^\r\n]+") do
+			if not find(line, "^%s*#") and find(line, "%S") then names[#names + 1] = lua.string.match(line, "^%s*(.-)%s*$") end
+		end
+	else
+		for tag, name in gmatch(gsub(text, "<!%-%-.-%-%->", ""), '<(%a+)%s+file="([^"]+)"') do
+			if tag == "Script" or tag == "Include" then names[#names + 1] = name end
+		end
+	end
+	for _, name in ipairs(names) do
+		if find(name, "%.lua$") then Mock.Load(plain(folder .. name), ...) else Mock.LoadList(folder .. name, ...) end
+	end
 end

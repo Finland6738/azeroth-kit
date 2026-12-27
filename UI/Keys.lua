@@ -8,6 +8,7 @@
 --   Keys.Form(frame, confirm)         the order of Tab, and confirm(frame) for Enter
 --     form:Add(widget, options)       the next one. An edit box after its scripts and SetMultiLine. For the others `options.focus(widget, on)`
 --                                     draws the focus and `options.keys` = { SPACE = fn, ENTER = fn } are its keys, fn(widget)
+--     form:Remove(widget)             it is not in the form any more
 --     form:Focus(widget)              the keyboard goes there; without a widget, to the first. Gives whether it went
 --
 -- Out of a fight one frame, the ear, hears the keys, and only while something is open or a control has the focus. In a fight a key cannot
@@ -107,7 +108,7 @@ local function leave(frame)
 		return
 	end
 	local widget = entry.back and entry.back.widget
-	if widget and not focus.widget and not edited() then formOf[widget]:Focus(widget) end
+	if widget and formOf[widget] and not focus.widget and not edited() then formOf[widget]:Focus(widget) end
 end
 
 local function onHide(frame)
@@ -311,10 +312,12 @@ function Keys.Form(frame, confirm)
 end
 
 local function onEscapePressed(box) box:ClearFocus() end
-local function onTabPressed(box) formOf[box]:Move(box, Client.IsHeld("shift")) end
+local function onTabPressed(box)
+	if formOf[box] then formOf[box]:Move(box, Client.IsHeld("shift")) end
+end
 local function onEnterPressed(box)
 	local form = formOf[box]
-	if form.confirm then form.confirm(form.of.frame) end
+	if form and form.confirm then form.confirm(form.of.frame) end
 end
 
 function Form:Add(widget, options)
@@ -330,6 +333,14 @@ function Form:Add(widget, options)
 		widget:HookScript("OnTabPressed", onTabPressed)
 		if not widget:IsMultiLine() then widget:HookScript("OnEnterPressed", onEnterPressed) end   -- there Enter is a new line
 	end
+end
+
+-- Out of the form: Tab does not stop there any more. The scripts of an edit box stay, and do nothing.
+function Form:Remove(widget)
+	if formOf[widget] ~= self then return end
+	if focus.widget == widget then letGo() end
+	self.items[widget], formOf[widget] = nil, nil
+	refresh()
 end
 
 -- Whether the keyboard can go on this widget now. In a fight only on an edit box: the client gives it the keys by itself.

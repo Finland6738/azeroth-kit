@@ -1,4 +1,4 @@
--- The theme engine, second part: corners, edges, glow and lines of real pixels. After Theme.lua. Lua 5.1. GPL-3.0.
+-- The theme engine, second part: corners, edges, icons, glow and lines of real pixels. After Theme.lua. Lua 5.1. GPL-3.0.
 --
 -- A theme may change the radius of any kind of thing (`shape`), so a shape is remembered like a colour and is drawn again at a change.
 -- A line is so many real pixels of the screen at every scale: it is measured again when the scale of the interface, the screen or the
@@ -52,6 +52,33 @@ end
 -- `height`; or "circle", "shadow", "glow_s" or "glow_l", alone. The colour is a call apart: Theme.Tint.
 function Theme.Shape(texture, drawing, kind, height)
 	return shapes:Set(texture, pieceOf(drawing), kind or "", height or 0)
+end
+
+-- --- icons ------------------------------------------------------------------------------------------------------------------
+
+local icons = Painter.New()
+
+-- The sheet an icon is taken from follows its size in pixels of the screen, so it is chosen again when a pixel changes (Theme.Measure).
+local ICON = {
+	mix = function() end,
+	put = function(texture, style)
+		local points, form = style.how.points, style.how.form
+		local file, left, right, top, bottom = Media.Icon(style.what, form, points / Client.Pixel(texture:GetParent()))
+		texture:SetTexture(file)
+		texture:SetTexCoord(left, right, top, bottom)
+		texture:SetSize(points, points)
+	end,
+	leave = function(texture) texture:SetTexCoord(0, 1, 0, 1) end,
+}
+local drawings = {}   -- "points form" -> { points, form }: the styles are found by it
+
+-- Puts an icon of the kit on a texture, `points` wide and high; `form` true for the filled one, "under" for the larger shape beneath it
+-- (Media.Icon). The colour is a call apart: Theme.Tint.
+function Theme.Icon(texture, name, points, form)
+	Theme.Now("scale")   -- the scale is followed from now on
+	local key = points .. " " .. tostring(form or false)
+	drawings[key] = drawings[key] or { points = points, form = form }
+	return icons:Set(texture, ICON, name, drawings[key])
 end
 
 -- --- glow -------------------------------------------------------------------------------------------------------------------
@@ -219,12 +246,14 @@ function Theme.Measure()
 	for texture, pixels in pairs(flat) do texture:SetHeight(pixels * Client.Pixel(texture:GetParent())) end
 	for texture, pixels in pairs(upright) do texture:SetWidth(pixels * Client.Pixel(texture:GetParent())) end
 	for edge in pairs(edges) do edge:Measure() end
+	icons:Again()
 end
 
 -- --- when something changes --------------------------------------------------------------------------------------------------
 
 function inside.unshape(object)
 	shapes:Forget(object)
+	icons:Forget(object)
 	glows:Forget(object)
 end
 

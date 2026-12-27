@@ -92,6 +92,36 @@ class Layers(Case):
         self.refused("writes ns.Button", self.add("UI/Button.lua", "ns.Button = Kit.Button"))
 
 
+LIST = '<Ui>\n    <!-- components -->\n    %s\n</Ui>\n'
+
+
+def component(name, family, more=""):
+    return HEAD + f'Kit.Registry.Add({{\n    name = "{name}", family = "{family}",\n    variants = {{ {{ id = "one" }} }},\n}})\n{more}'
+
+
+class Families(Case):
+    def kit(self, changes=None):
+        files = {"UI/Ground.lua": GOOD["UI/Ground.lua"] + "Kit.Registry, Kit.Widgets = {}, {}\nKit.Registry = {}\nKit.Widgets = {}\n",
+                 "UI/One/One.xml": LIST % '<Script file="Lamp.lua"/>', "UI/One/Lamp.lua": component("Lamp", "One"),
+                 "UI/Two/Two.xml": LIST % '<Include file="..\\One\\One.xml"/><Script file="Desk.lua"/>',
+                 "UI/Two/Desk.lua": component("Desk", "Two", "Kit.Widgets.Lamp()\n")}
+        return dict(files, **(changes or {}))
+
+    def test_a_family_is_loaded_by_its_own_list_and_names_those_it_needs(self):
+        self.passes(self.kit())
+        self.refused("UI/Two/Desk.lua:8: uses Lamp, and UI/Two/Two.xml does not include the list of its family",
+                     self.kit({"UI/Two/Two.xml": LIST % '<Script file="Desk.lua"/>'}))
+        self.refused("there is no component Chair", self.kit({"UI/Two/Desk.lua": component("Desk", "Two", "Kit.Widgets.Chair()\n")}))
+
+    def test_kit_xml_does_not_load_a_family(self):
+        self.refused("Kit.xml: loads UI/One/One.xml", self.kit(
+            {"Kit.xml": KIT_XML.replace("</Ui>", '    <Include file="UI\\One\\One.xml"/>\n</Ui>')}))
+
+    def test_a_file_no_list_names_and_a_component_out_of_its_place(self):
+        self.refused("UI/One/Extra.lua: Kit.xml does not load it", self.kit({"UI/One/Extra.lua": HEAD}))
+        self.refused("the component Bulb of the family One is in UI/One/Bulb.lua", self.kit({"UI/One/Lamp.lua": component("Bulb", "One")}))
+
+
 class Client(Case):
     def test_only_the_ground_calls_the_client(self):
         for line, expected in (("local t = C_Timer", "calls the client (C_Timer)"),

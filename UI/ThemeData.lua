@@ -530,11 +530,12 @@ D.measures = { toastWidth = 360, panelWidth = 400, tooltipWidth = 280, tooltipPa
 -- --- motion -----------------------------------------------------------------------------------------------------------------
 
 -- How long a movement takes, in seconds: `fast` for states and buttons, `base` for tabs and chips, `slow` for panels. `rise`: how many
--- points below its place a panel begins. `pulse`: the seconds from strong to weak, and how weak, of the opacity of the thing. `easing`: the
+-- points below its place a panel begins. `turn`: the seconds of one turn of what waits. `pulse`: the seconds from strong to weak, and how weak, of the opacity of the thing. `easing`: the
 -- curve of the client. How small a pressed thing is: `states.pressed.shrink`. The values are those of the addons in use.
 D.motion = {
 	seconds = { fast = .12, base = .20, slow = .32 },
 	rise = 12,
+	turn = 1,
 	pulse = { seconds = .9, low = .35 },
 	easing = "OUT",
 }

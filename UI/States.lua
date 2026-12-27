@@ -1,0 +1,172 @@
+-- The base of the components: what the states draw (ADR 0003, point 1; docs/look.md, "States"). Lua 5.1. GPL-3.0. Written for the kit.
+-- After the services. The states of a component are flags, and one function, States.Pick, chooses what is drawn from them, in the order of
+-- ThemeData.stateOrder. No component asks "is the pointer over it, and is it not disabled, and...".
+--
+-- What a state changes is written in three places, the nearest first:
+--   description.variants[n].look[state]     only that variant          { fill = "accent-hover", layer = 0 }
+--   description.look[state]                 the whole component        { fill = false }: here this state says nothing of the ground
+--   ThemeData.states[state]                 every component
+-- and at rest the entry of the variant itself: fill, text, ink (an icon), line, lineWidth, fillOpacity, textOpacity.
+--
+-- What is painted is in `frame.kit.parts`, each part only if the component has it:
+--   ground, layer    textures in the shape of the component          States.Box makes them
+--   edge             its line, made when a state or the variant wants one
+--   ring             the ring of the keyboard focus, made at the first focus
+--   texts, icons     lists of FontStrings and textures that take the colour of the state
+local _, ns = ...
+local Kit = ns.Kit
+local D, Client, Theme, Motion = Kit.ThemeData, Kit.Client, Kit.Theme, Kit.Motion
+
+local States = {}
+Kit.States = States
+
+-- What cannot be clicked does not answer to the mouse or to the keyboard, whatever they do.
+local ANSWERS = { hover = true, pressed = true, dragged = true, focus = true }
+
+function States.CanClick(widget)
+	for name in pairs(widget.kit.flags) do
+		if D.states[name].click == false then return false end
+	end
+	return true
+end
+
+-- What is drawn now for `key` (fill, text, line, layer...), and the state that says it: none when it is the variant, at rest.
+function States.Pick(widget, key)
+	local kit = widget.kit
+	local flags = kit.flags
+	if next(flags) ~= nil then
+		local ofVariant, ofAll = kit.variant.look, kit.component.look
+		local clicks = States.CanClick(widget)
+		for _, name in ipairs(D.stateOrder) do
+			if flags[name] and (clicks or not ANSWERS[name]) then
+				local value = ofVariant and ofVariant[name] and ofVariant[name][key]
+				if value == nil then value = ofAll and ofAll[name] and ofAll[name][key] end
+				if value == nil then value = D.states[name][key] end
+				if value then return value, name end
+			end
+		end
+	end
+	return kit.variant[key]
+end
+
+-- --- the parts --------------------------------------------------------------------------------------------------------------
+
+-- Gives a component the box its states are drawn on: `shape` is a kind of thing (ThemeData.radius), `height` that of a round one.
+function States.Box(widget, shape, height)
+	local parts = widget.kit.parts
+	parts.shape, parts.height = shape, height
+	parts.ground = widget:CreateTexture(nil, "BACKGROUND")
+	parts.layer = widget:CreateTexture(nil, "BORDER")
+	for _, texture in ipairs({ parts.ground, parts.layer }) do
+		texture:SetAllPoints()
+		Theme.Shape(texture, "fill", shape, height)
+	end
+	Theme.Ink(parts.layer, "text-1")
+	parts.layer:SetAlpha(0)
+	parts.opacity = 0
+end
+
+-- The box has another height: what is round follows it.
+function States.Height(widget, height)
+	local parts = widget.kit.parts
+	if parts.height == height then return end
+	parts.height = height
+	Theme.Shape(parts.ground, "fill", parts.shape, height)
+	Theme.Shape(parts.layer, "fill", parts.shape, height)
+	if parts.edge then parts.edge:SetRound(height) end
+	if parts.ring then parts.ring:SetRound(height + 2 * parts.out) end
+end
+
+local function drawGround(widget, parts)
+	local fill, state = States.Pick(widget, "fill")
+	parts.ground:SetShown(fill ~= nil)
+	if fill then
+		local opacity = state and D.states[state].fillOpacity or not state and widget.kit.variant.fillOpacity or 1
+		Theme.Tint(parts.ground, fill, opacity)
+	end
+	local opacity = States.Pick(widget, "layer") or 0
+	if opacity ~= parts.opacity then
+		parts.opacity = opacity
+		Motion.Fade(parts.layer, opacity, "fast")
+	end
+	return state
+end
+
+-- A disabled box has a ground and no line, but for the one of an error.
+local function drawEdge(widget, parts, ground)
+	local line, state = States.Pick(widget, "line")
+	if ground == "disabled" and state ~= "error" then line = nil end
+	if not line then
+		if parts.edge then parts.edge:Hide() end
+		return
+	end
+	local pixels = state and D.states[state].lineWidth or widget.kit.variant.lineWidth or D.line.edge
+	if parts.edge then
+		parts.edge:SetPixels(pixels)
+		Theme.Tint(parts.edge, line)
+		parts.edge:Show()
+	else
+		parts.edge = Theme.Edge(widget, parts.shape, line, pixels, parts.height)
+	end
+end
+
+-- The ring is outside the box, and as wide in points as the look says: a square one is of real pixels, so they are counted.
+local function drawRing(widget, parts)
+	local focus = D.states.focus
+	local on = widget.kit.flags.focus and States.CanClick(widget)
+	if not on then
+		if parts.ring then parts.ring:Hide() end
+		return
+	end
+	local pixels = math.max(focus.ringWidth, math.floor(focus.ringWidth / Client.Pixel(widget) + .5))
+	if parts.ring then
+		parts.ring:SetPixels(pixels)
+		parts.ring:Show()
+		return
+	end
+	local out = focus.ringGap + focus.ringWidth
+	parts.out = out
+	parts.ring = Theme.Edge(widget, parts.shape, focus.ring, pixels, parts.height and parts.height + 2 * out)
+	parts.ring:ClearAllPoints()
+	parts.ring:SetPoint("TOPLEFT", -out, out)
+	parts.ring:SetPoint("BOTTOMRIGHT", out, -out)
+end
+
+local NONE = {}
+
+local function drawWords(widget, parts)
+	local text, state = States.Pick(widget, "text")
+	local opacity = state and D.states[state].textOpacity or not state and widget.kit.variant.textOpacity or 1
+	if text then
+		for _, one in ipairs(parts.texts or NONE) do Theme.Text(one, text, opacity) end
+	end
+	local ink = not state and widget.kit.variant.ink or text
+	if ink then
+		for _, one in ipairs(parts.icons or NONE) do Theme.Tint(one, ink, opacity) end
+	end
+end
+
+-- Paints a component as it is now: the parts above, then what only it knows (`how.paint`).
+function States.Draw(widget)
+	local kit = widget.kit
+	local parts = kit.parts
+	if parts.ground then
+		drawEdge(widget, parts, (drawGround(widget, parts)))
+		drawRing(widget, parts)
+	end
+	if parts.texts or parts.icons then drawWords(widget, parts) end
+	local paint = kit.component.how.paint
+	if paint then paint(widget, kit.options) end
+end
+
+-- A state begins or ends. For the behaviours, and for who has to show a state without the mouse (the gallery, the tests).
+function States.Put(widget, name, on)
+	local flags, component = widget.kit.flags, widget.kit.component
+	if not component.has[name] then
+		return Client.Wrong(("%s has no state %s: it has %s"):format(component.name, tostring(name), table.concat(component.states, ", ")), 2)
+	end
+	on = on and true or nil
+	if flags[name] == on then return end
+	flags[name] = on
+	States.Draw(widget)
+end

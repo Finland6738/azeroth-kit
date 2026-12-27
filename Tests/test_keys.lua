@@ -434,6 +434,40 @@ describe("two addons with a copy each", function()
 end)
 
 describe("a form", function()
+	it("lets go what is taken out of it, with its focus and its keys", function()
+		local Keys = load()
+		local window, off = thing(Keys), 0
+		local form = Keys.Form(window, function() end)
+		local function add(kind, options)
+			local one = CreateFrame(kind, nil, window)
+			one:SetSize(80, 20)
+			one:SetPoint("CENTER")
+			form:Add(one, options)
+			return one
+		end
+		local field = add("EditBox")
+		local button = add("Button", { focus = function(_, on) if not on then off = off + 1 end end, keys = { SPACE = hide } })
+		form:Focus(button)
+		form:Remove(button)
+		eq(off, 1)
+		press("SPACE")
+		truthy(button:IsShown())
+		Keys.Form(window):Remove(field)   -- it is in another one
+		truthy(form:Focus())
+		truthy(field:HasFocus())
+		form:Remove(field)
+		press("TAB")
+		press("ENTER")
+		falsy(form:Focus())
+		-- what was over the window when it was taken out does not look for it
+		form:Add(button, { keys = { SPACE = hide } })
+		form:Focus(button)
+		local dialog = thing(Keys, window)
+		form:Remove(button)
+		dialog:Hide()
+		deepEq(Mock.errors, {})
+	end)
+
 	-- A window with a field, a control, a text of several lines and a button. `log` tells what happened.
 	local function form(Keys)
 		local window, log = thing(Keys), {}

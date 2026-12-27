@@ -1,6 +1,8 @@
 """The structure of the code of the kit (docs/adr/0006-how-the-code-is-built.md), offline: what a machine can see.
 
-  loaded    every file of UI/ is loaded by Kit.xml, under one of the comments that name its layer;
+  loaded    every file of UI/ is loaded by Kit.xml or, in a folder of UI/, by the list of that family, UI/<Family>/<Family>.xml,
+            under one of the comments that name its layer;
+  families  a component uses (`Kit.Widgets.Name`) only what is in its family and in those its list includes;
   layers    a file uses (`Kit.Name`) only what its layer or one under it defines, it calls the table `Kit`, and it writes
             nothing else in the namespace of the addon;
   client    only the ground calls the client and reads _G: the others have Lua, and making a frame, a font, a colour, the time
@@ -32,12 +34,20 @@ LUA = {"assert", "error", "getmetatable", "ipairs", "math", "next", "pairs", "pc
 FREE = {"CreateFrame", "CreateFont", "CreateColor", "GetTime", "UIParent"}
 
 
+def families(root):
+    """The lists of the families, UI/<Family>/<Family>.xml, in order."""
+    return [path for path in source.walk(root, "UI") if re.fullmatch(r"UI/([^/]+)/\1\.xml", path)]
+
+
 def load_list(root, problems):
-    """{path: layer} of what Kit.xml loads, in its order. The layer of a file is the last comment above it that is a layer."""
+    """({path: layer} of what Kit.xml and the lists of the families load, in their order; {list of a family: what it loads, with the lists
+    it includes}). The layer of a file is the last comment above it that is a layer."""
     out, seen, unnamed, read = {}, set(), set(), source.reader(root)
+    needs = {}
 
     def visit(path, layer):
         seen.add(path)
+        needs[path] = set()
         folder = path.rpartition("/")[0]
         for entry in ENTRY.finditer(read(path)):
             if entry["comment"] is not None:
@@ -51,17 +61,25 @@ def load_list(root, problems):
             elif found.lower().endswith(".xml"):
                 if found not in seen:
                     visit(found, layer)
+                needs[path] |= {found} | needs[found]
             elif layer is None:
                 unnamed.add(found)
                 problems.append(f"{path}: {found} is under no comment that names its layer ({', '.join(LAYERS)})")
             else:
                 out[found] = layer
+                needs[path].add(found)
 
     visit("Kit.xml", None)
+    lists = families(root)
+    for path in lists:
+        if path in seen and path in needs["Kit.xml"]:
+            problems.append(f"Kit.xml: loads {path}: a family is included by the addon that uses it")
+        elif path not in seen:
+            visit(path, None)
     for path in source.walk(root, "UI"):
         if path.lower().endswith((".lua", ".xml")) and path not in out and path not in seen and path not in unnamed:
-            problems.append(f"{path}: Kit.xml does not load it")
-    return out
+            problems.append(f"{path}: Kit.xml does not load it, and no list of a family does")
+    return out, {path: needs[path] for path in lists}
 
 
 def names_used(tok):
@@ -99,6 +117,35 @@ def names_used(tok):
     return defined, used, refused
 
 
+COMPONENT = re.compile(r"\bWidgets\.(\w+)")
+REGISTERS = re.compile(r"\bRegistry\.Add\(\s*\{(.*?)\bvariants\b", re.S)
+FIELD = re.compile(r"\b(name|family)\s*=\s*\"([^\"]*)\"")
+
+
+def check_families(needs, texts, problems):
+    """A component is in the folder of its family and in a file of its name, and uses only what its list loads."""
+    where = {}
+    texts = {path: re.sub(r"--[^\n]*", "", text) for path, text in texts.items()}
+    for path, text in texts.items():
+        for found in REGISTERS.finditer(text):
+            fields = dict(FIELD.findall(found[1]))
+            name, family = fields.get("name"), fields.get("family")
+            where[name] = path
+            if path != f"UI/{family}/{name}.lua":
+                problems.append(f"{path}: the component {name} of the family {family} is in UI/{family}/{name}.lua")
+    for path, text in texts.items():
+        parts = path.split("/")
+        if len(parts) != 3:
+            continue
+        family = f"UI/{parts[1]}/{parts[1]}.xml"
+        for number, line in enumerate(text.splitlines(), 1):
+            for name in COMPONENT.findall(line):
+                if name not in where:
+                    problems.append(f"{path}:{number}: there is no component {name}")
+                elif where[name] not in needs.get(family, ()):
+                    problems.append(f"{path}:{number}: uses {name}, and {family} does not include the list of its family")
+
+
 def check_file(path, layer, data, problems):
     text = data.decode("utf-8-sig", errors="replace")
     tok = source.tokens(text)
@@ -130,12 +177,14 @@ def run(root):
     if not os.path.isfile(os.path.join(root, "Kit.xml")):
         raise repo.ToolError(f"no Kit.xml in {root}: this is the check of the kit")
     problems = []
-    layers = load_list(root, problems)
-    files, defines = {}, {}
+    layers, needs = load_list(root, problems)
+    files, defines, texts = {}, {}, {}
     for path, layer in layers.items():
         with open(os.path.join(root, *path.split("/")), "rb") as f:
             files[path] = f.read()
+        texts[path] = files[path].decode("utf-8-sig", errors="replace")
         check_file(path, layer, files[path], problems)
+    check_families(needs, texts, problems)
     for path, layer in layers.items():
         defined, used, refused = names_used(source.tokens(files[path].decode("utf-8-sig", errors="replace")))
         files[path] = (used, refused)
@@ -150,8 +199,9 @@ def run(root):
             elif defines[name] > layer:
                 problems.append(f"{path}:{line}: a file of the layer {LAYERS[layer]} uses Kit.{name}, of the layer "
                                 f"{LAYERS[defines[name]]} above it")
-    xml = source.reader(root)("Kit.xml")
-    problems += [f"Kit.xml:{line}: the link {link} (only Ko-fi)" for line, link in source.links("Kit.xml", xml)]
+    for path in ("Kit.xml", *needs):
+        xml = source.reader(root)(path)
+        problems += [f"{path}:{line}: the link {link} (only Ko-fi)" for line, link in source.links(path, xml)]
     return problems
 
 

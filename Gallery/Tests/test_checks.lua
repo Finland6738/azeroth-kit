@@ -19,18 +19,7 @@ end
 local function load(broken)
 	game()
 	ns = {}
-	local toc = Mock.Read(ADDON .. "/" .. ADDON .. ".toc")
-	for line in toc:gmatch("[^\r\n]+") do
-		line = line:gsub("\\", "/")
-		if line:find("%.lua$") then
-			Mock.Load(ADDON .. "/" .. line, ADDON, ns)
-		elseif line:find("%.xml$") then
-			local folder = ADDON .. "/" .. line:match("^(.*/)")
-			for file in Mock.Read(ADDON .. "/" .. line):gmatch('<Script file="([^"]+)"') do
-				Mock.Load(folder .. file:gsub("\\", "/"), ADDON, ns)
-			end
-		end
-	end
+	Mock.LoadList(ADDON .. "/" .. ADDON .. ".toc", ADDON, ns)
 	if type(broken) == "string" then CallErrorHandler(broken) end
 	Mock.Fire("PLAYER_LOGIN")
 	-- the font proof asks again for some seconds (FontTries.lua): its last copy now, and time for all, so no timer of its own is left

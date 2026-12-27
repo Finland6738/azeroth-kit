@@ -1,0 +1,86 @@
+-- The cases of a component, worked out from its description: every variant in every size and state, and every option. The page of the components
+-- shows them and Tests/test_components.lua of the kit goes through them, so a variant that is added to a description is in both.
+local _, ns = ...
+
+local Cases = {}
+ns.Cases = Cases
+
+-- A value for each kind of option (UI/Options.lua). A number has one for its name, or one between its limits.
+local NUMBERS = { width = 160, height = 40, maxLines = 1, perRow = 2 }
+local VALUES = { flag = true, error = true, token = "accent", font = "title-large", icon = "info", space = "lg" }
+
+-- What a thing that holds others holds here: boxes that differ in height, the last with a longer word. `parent` is where they are made.
+local function children(parent, words)
+	local out = {}
+	for i = 1, 5 do
+		out[i] = ns.Kit.Widgets.Text(parent, { variant = i % 2 == 0 and "body" or "label", text = i == 5 and words.text or words.text:sub(1, 1) .. i })
+	end
+	return out
+end
+
+-- The values to show of one option: none when a sample says nothing (a function, a form).
+local function samples(name, spec, words)
+	if spec.kind == "choice" then return spec.values end
+	if spec.kind == "text" then return { words.text } end
+	if spec.kind == "number" then
+		return { NUMBERS[name] or spec.most and ((spec.least or 0) + spec.most) / 2 or (spec.least or 0) + 1 }
+	end
+	if spec.kind == "children" or spec.kind == "list" then return { children } end
+	return { VALUES[spec.kind] }
+end
+
+local function sorted(map)
+	local out = {}
+	for key in pairs(map) do out[#out + 1] = key end
+	table.sort(out)
+	return out
+end
+
+-- The cases of a component (Registry.Get), in order: { label, options, state }. `words`: { text, long }, what the texts say.
+function Cases.Of(component, words)
+	local out, needed = {}, {}
+	for name, spec in pairs(component.options) do
+		if spec.needed then needed[name] = samples(name, spec, words)[1] end
+	end
+	local function add(label, options, state)
+		for name, value in pairs(needed) do
+			if options[name] == nil then options[name] = value end
+		end
+		out[#out + 1] = { label = label, options = options, state = state }
+	end
+	for _, variant in ipairs(component.variants) do
+		for _, size in ipairs(component.sizes or { false }) do
+			local label = variant.id .. (size and " " .. size or "")
+			add(label, { variant = variant.id, size = size or nil })
+			for _, state in ipairs(component.states) do add(label .. " " .. state, { variant = variant.id, size = size or nil }, state) end
+		end
+	end
+	for _, name in ipairs(sorted(component.options)) do
+		local spec = component.options[name]
+		if name ~= "variant" and name ~= "size" and not component.has[component.stateOf[name] or name] then
+			for _, value in ipairs(samples(name, spec, words)) do
+				add(name .. (type(value) == "function" and "" or " = " .. tostring(value)), { [name] = value })
+			end
+			if spec.kind == "text" then add(name .. ", long", { [name] = words.long, width = component.options.width and 160 or nil }) end
+		end
+	end
+	return out
+end
+
+-- Makes one of them on `parent`.
+function Cases.Make(component, case, parent, words)
+	local options = {}
+	for name, value in pairs(case.options) do
+		options[name] = value == children and children(parent, words) or value
+	end
+	local byOption
+	for option, state in pairs(component.stateOf) do
+		if state == case.state then
+			options[option] = true
+			byOption = true
+		end
+	end
+	local widget = ns.Kit.Widgets[component.name](parent, options)
+	if case.state and not byOption then ns.Kit.States.Put(widget, case.state, true) end
+	return widget
+end

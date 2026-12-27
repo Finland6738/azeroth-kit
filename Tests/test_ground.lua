@@ -270,3 +270,15 @@ describe("what the player chose", function()
 		load(given)
 	end)
 end)
+
+describe("a wrong use of the kit", function()
+	it("is an error in the tests, on the line that is said, and one line of the report in the game", function()
+		local Kit = load()
+		local function asks(level) Kit.Client.Wrong("no such thing", level) end
+		contains(raises(function() asks(2) end), "test_ground.lua")
+		_G.KIT_TESTS = nil
+		asks()
+		asks()
+		deepEq(Kit.Report, { "no such thing" })
+	end)
+end)

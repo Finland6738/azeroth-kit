@@ -5,8 +5,7 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- The order of Kit.xml: test_ui_files.py compares the two.
 local FILES = { "UI/ThemeData.lua", "UI/ThemeCheck.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/Class.lua", "UI/Signal.lua",
 	"UI/Client.lua", "UI/Settings.lua", "UI/Media.lua", "UI/Painter.lua", "UI/Theme.lua", "UI/ThemeShape.lua", "UI/ThemeText.lua",
-	"UI/Keys.lua",
-	"UI/Motion.lua" }
+	"UI/Keys.lua", "UI/Motion.lua", "UI/Pool.lua", "UI/Options.lua", "UI/States.lua", "UI/Behaviours.lua", "UI/Registry.lua" }
 
 -- The kit in an addon with these choices. `change(ThemeData, MediaData)` runs on the data before anything reads them. Gives ns.Kit and
 -- `choose(key, value)`, which is the player.
@@ -668,5 +667,24 @@ describe("what the data say", function()
 			deepEq(vertex(texture), rgb("#F3EEF7", opacity))
 		end
 		eq(texture:GetTexture(), KIT .. "Media\\Shapes\\fill_16.tga")
+	end)
+end)
+
+describe("an icon", function()
+	it("is taken from the sheet for its size in pixels, again when a pixel changes, and is let go whole", function()
+		local Theme = load().Theme
+		local texture = CreateFrame("Frame", nil, UIParent):CreateTexture()
+		Theme.Icon(texture, "info", 16)
+		eq(texture:GetWidth(), 16)
+		local before = Mock.Look(texture).texture
+		local cell = CopyTable(Mock.Look(texture).texCoord)
+		Mock.SetScreen(3840, 2160, 1)
+		ne(Mock.Look(texture).texture, before)
+		Theme.Icon(texture, "info", 16, true)
+		ne(table.concat(Mock.Look(texture).texCoord, " "), table.concat(cell, " "))
+		Theme.Forget(texture)
+		deepEq(Mock.Look(texture).texCoord, { 0, 1, 0, 1 })
+		Theme.Measure()
+		deepEq(Mock.Look(texture).texCoord, { 0, 1, 0, 1 })
 	end)
 end)

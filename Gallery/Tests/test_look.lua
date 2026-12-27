@@ -17,17 +17,7 @@ end
 local function load()
 	game()
 	ns = {}
-	for line in Mock.Read(ADDON .. "/" .. ADDON .. ".toc"):gmatch("[^\r\n]+") do
-		line = line:gsub("\\", "/")
-		if line:find("%.lua$") then
-			Mock.Load(ADDON .. "/" .. line, ADDON, ns)
-		elseif line:find("%.xml$") then
-			local folder = ADDON .. "/" .. line:match("^(.*/)")
-			for file in Mock.Read(ADDON .. "/" .. line):gmatch('<Script file="([^"]+)"') do
-				Mock.Load(folder .. file:gsub("\\", "/"), ADDON, ns)
-			end
-		end
-	end
+	Mock.LoadList(ADDON .. "/" .. ADDON .. ".toc", ADDON, ns)
 	Mock.Fire("PLAYER_LOGIN")
 	Kit = ns.Kit
 end
@@ -69,7 +59,7 @@ describe("the window of the look", function()
 	before_boot(function() load() end)
 
 	it("has a page for each part, and each is built, drawn in every theme and palette, hidden and shown again", function()
-		deepEq(ns.Look.order, { "colours", "texts", "icons", "shapes", "bars", "motion", "keys" })
+		deepEq(ns.Look.order, { "colours", "texts", "icons", "shapes", "bars", "motion", "keys", "components" })
 		for _, id in ipairs(ns.Look.order) do
 			command("look " .. id)
 			truthy(window():IsShown(), id)
@@ -386,7 +376,7 @@ local function seen(bar)
 						local _, fill = mark:GetPoint(1)
 						local ruler = rulers[fill]
 						local at = bar.box.length * math.min(1, ruler.amount / Mock.Reveal(Mock.Look(ruler.bar).limits[2]))
-						if at - mark:GetWidth() / 2 < part.ends:GetWidth() then marks[#marks + 1] = ruler.amount end
+						if at - Mock.Reveal(mark:GetWidth()) / 2 < part.ends:GetWidth() then marks[#marks + 1] = ruler.amount end
 					end
 				end
 			end
@@ -1094,3 +1084,60 @@ describe("the control of a unit of the game", function()
 	end)
 end)
 
+describe("the page of the components", function()
+	before_boot(function() load() end)
+
+	it("shows every component that is registered, in every case of its description, and in every look", function()
+		command("look components")
+		local page, names = ns.ComponentsPage, Kit.Registry.Names()
+		truthy(names[1], "no family is loaded")
+		for _, name in ipairs(names) do
+			page.Show(name)
+			ns.Look.Refresh()
+			local shown = texts(ns.Look.pages.components.content)
+			truthy(shown[name], name)
+			local cases = 0
+			for _, variant in ipairs(Kit.Registry.Get(name).variants) do
+				for _, case in ipairs(page.cases) do
+					if case.options.variant == variant.id then
+						cases = cases + 1
+						truthy(shown[case.label], name .. ": " .. case.label)
+					end
+				end
+			end
+			truthy(cases > 0, name)
+			truthy(page.cells:GetHeight() > 0, name)
+			-- the cells stay inside the page
+			for _, item in ipairs(page.cells:Get("children")) do
+				local _, _, _, x = item[1]:GetPoint(1)
+				truthy(x + item[1]:GetWidth() <= ns.Look.WIDTH + 0.5, name .. ": a cell leaves the page")
+			end
+			looks(function() end)
+		end
+		deepEq(Mock.errors, {})
+	end)
+
+	it("uses again the things of the component it showed before", function()
+		command("look components")
+		local page, names = ns.ComponentsPage, Kit.Registry.Names()
+		local make, made = CreateFrame, 0
+		for _ = 1, 2 do for _, name in ipairs(names) do page.Show(name) end end
+		CreateFrame = function(...)
+			made = made + 1
+			return make(...)
+		end
+		for _, name in ipairs(names) do page.Show(name) end
+		CreateFrame = make
+		eq(made, 0)
+	end)
+
+	it("opens in a fight, and changes component there", function()
+		Mock.EnterCombat()
+		command("look components")
+		for _, name in ipairs(Kit.Registry.Names()) do ns.ComponentsPage.Show(name) end
+		Mock.Advance(1)
+		Mock.LeaveCombat()
+		deepEq(Mock.errors, {})
+		deepEq(Mock.blocked, {})
+	end)
+end)

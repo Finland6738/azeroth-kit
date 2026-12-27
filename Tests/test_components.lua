@@ -1,0 +1,369 @@
+-- What every component of the kit has to do, whatever it is: the tests go through all those that are registered, and take their cases from the
+-- descriptions (Gallery/AzerothKitGallery/Cases.lua). A new component, or a new variant, is in them by itself. What only one component does
+-- is in a file of its family, test_family_<name>.lua.
+local ADDON = "ExampleAddon"
+local WORDS = { text = "Ready", long = "The quick brown fox jumps over the lazy dog, and then it comes back to see whether the dog is still there" }
+
+local ns, Kit, choose, prefixes = nil, nil, nil, 0
+
+local function families()
+	local out = {}
+	for _, path in ipairs(Mock.List("UI")) do
+		local folder, name = path:match("^UI/([^/]+)/([^/]+)%.xml$")
+		if folder and folder == name then out[#out + 1] = path end
+	end
+	return out
+end
+
+local function load(style)
+	prefixes = prefixes + 1
+	local saved = {}
+	ns = { KitSettings = { name = "Example Addon", prefix = "ExampleComponents" .. prefixes, style = style,
+		path = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKit\\", get = function(key) return saved[key] end,
+		set = function(key, value) saved[key] = value end, watch = function() end, text = function() end } }
+	Mock.LoadList("Kit.xml", ADDON, ns)
+	for _, path in ipairs(families()) do Mock.LoadList(path, ADDON, ns) end
+	Mock.Load("Gallery/AzerothKitGallery/Cases.lua", ADDON, ns)
+	Kit = ns.Kit
+	choose = function(key, value) Kit.Settings.Set(key, value) end
+end
+
+local function window()
+	local frame = CreateFrame("Frame", nil, UIParent)
+	frame:SetSize(400, 300)
+	frame:SetPoint("CENTER")
+	return frame
+end
+
+-- Makes a case and puts it in the middle of `parent`.
+local function made(component, case, parent)
+	local widget = ns.Cases.Make(component, case, parent, WORDS)
+	widget:SetPoint("CENTER")
+	return widget
+end
+
+local function said(value)
+	if type(value) ~= "table" then return tostring(value) end
+	if value.GetObjectType then return "<" .. value:GetObjectType() .. ">" end
+	local keys, out = {}, {}
+	for key in pairs(value) do keys[#keys + 1] = tostring(key) end
+	table.sort(keys)
+	for i, key in ipairs(keys) do
+		local one = value[key]
+		if one == nil then one = value[tonumber(key)] end
+		out[i] = key .. "=" .. said(one)
+	end
+	return "{" .. table.concat(out, " ") .. "}"
+end
+
+-- Everything that is seen of a thing, in words: what is shown in it, how large, where, and how it is painted.
+local function seen(widget)
+	local out = {}
+	local function visit(one, depth)
+		local points = {}
+		for i = 1, one:GetNumPoints() do
+			local point, _, other, x, y = one:GetPoint(i)
+			points[i] = ("%s %s %.2f %.2f"):format(point, other, x, y)
+		end
+		table.sort(points)
+		-- in the game the opacity of SetVertexColor and SetAlpha are one value (Theme.Ink); here they are two
+		local looks = CopyTable(Mock.Look(one))
+		if looks.vertexColor and looks.vertexColor[4] == one:GetAlpha() then looks.vertexColor[4] = 1 end
+		out[#out + 1] = ("%d %s %.2f x %.2f alpha %.2f at %s: %s %s"):format(depth, one:GetObjectType(), one:GetWidth(), one:GetHeight(),
+			one:GetAlpha(), table.concat(points, ", "), said(looks), one.GetText and tostring(one:GetText()) or "")
+		if one.GetRegions then
+			for _, region in ipairs({ one:GetRegions() }) do if region:IsShown() then visit(region, depth + 1) end end
+			for _, child in ipairs({ one:GetChildren() }) do if child:IsShown() then visit(child, depth + 1) end end
+		end
+	end
+	visit(widget, 0)
+	table.sort(out)
+	return table.concat(out, "\n")
+end
+
+local function same(a, b, note)
+	if a == b then return end
+	local x, y = a:gmatch("[^\n]+"), b:gmatch("[^\n]+")
+	for p in x do
+		local q = y()
+		if p ~= q then fail(note .. "\n  this one: " .. p .. "\n  another:  " .. tostring(q)) end
+	end
+	fail(note .. "\n  one more: " .. tostring(y()))
+end
+
+local function has(component, behaviour)
+	for _, one in ipairs(component.behaviours) do
+		if one == Kit.Behaviours[behaviour] then return true end
+	end
+	return false
+end
+
+local function first(component) return ns.Cases.Of(component, WORDS)[1] end
+
+load()
+local names = Kit.Registry.Names()
+
+describe("the components", function()
+	it("are found in the families", function() truthy(names[1], "no component is registered") end)
+end)
+
+for _, name in ipairs(names) do
+	describe(name, function()
+		local component
+		before_boot(function()
+			load()
+			component = Kit.Registry.Get(name)
+		end)
+
+		it("is described with names that exist, each once", function()
+			local D, ids = Kit.ThemeData, {}
+			-- a token that does not exist is an error of the theme, with its name
+			local function colours(entry)
+				for _, key in ipairs({ "fill", "text", "ink", "line", "token" }) do
+					if entry[key] then Kit.Theme.Colour(entry[key]) end
+				end
+			end
+			local function looks(ofStates, whose)
+				for state, entry in pairs(ofStates or {}) do
+					truthy(component.has[state], whose .. ": a look for the state " .. state)
+					colours(entry)
+				end
+			end
+			matches(component.name, "^%u%a+$")
+			for _, variant in ipairs(component.variants) do
+				matches(variant.id, "^%l[%l-]*$")
+				falsy(ids[variant.id], variant.id .. " is there twice")
+				ids[variant.id] = true
+				colours(variant)
+				looks(variant.look, variant.id)
+				if variant.font then notNil(D.type[variant.font], variant.font) end
+			end
+			for _, size in ipairs(component.sizes or {}) do contains(D.sizeOrder, size) end
+			for state in pairs(component.has) do contains(D.stateOrder, state) end
+			looks(component.look, "the component")
+			for option, spec in pairs(component.options) do
+				truthy(Kit.Options.Has(spec.kind), option .. ": the kind " .. tostring(spec.kind))
+				if spec.usual ~= nil then isNil(Kit.Options.Wrong(spec, spec.usual), option .. ": its usual value") end
+			end
+		end)
+
+		it("is made in every case, and follows every look while it is visible", function()
+			local parent, all = window(), {}
+			for i, case in ipairs(ns.Cases.Of(component, WORDS)) do
+				all[i] = made(component, case, parent)
+				truthy(all[i]:IsVisible(), case.label)
+				truthy(all[i]:GetWidth() > 0 and all[i]:GetHeight() > 0, case.label .. ": it has no size")
+			end
+			for _, theme in ipairs(Kit.ThemeData.themes) do
+				choose("theme", theme.id)
+				for _, palette in ipairs(Kit.ThemeData.palettes) do choose("palette", palette) end
+				-- one made now is painted as the one that was there
+				local case = first(component)
+				same(seen(all[1]), seen(made(component, case, parent)), "theme " .. theme.id)
+			end
+			choose("highContrast", true)
+			choose("textSize", 130)
+			choose("animations", false)
+			Mock.NextFrame()
+			same(seen(all[1]), seen(made(component, first(component), parent)), "larger texts, high contrast, no animations")
+			deepEq(Mock.errors, {})
+		end)
+
+		it("takes each option, gives it back, and has the usual one again without it", function()
+			local parent = window()
+			local widget = made(component, first(component), parent)
+			for _, case in ipairs(ns.Cases.Of(component, WORDS)) do
+				for option, value in pairs(case.options) do
+					local spec = component.options[option]
+					if type(value) ~= "function" and not spec.needed then
+						widget:Set(option, value)
+						eq(widget:Get(option), value, option)
+						widget:Set(option, nil)
+						eq(widget:Get(option), spec.usual, option)
+					end
+				end
+			end
+			local usual = made(component, first(component), parent)
+			if component.sizes then usual:Set("size", nil) end
+			same(seen(widget), seen(usual), "all the options taken away")
+			widget:Set({})
+			local given = {}
+			made(component, first(component), parent)
+			Kit.Widgets[name](parent, given)
+			deepEq(given, {}, "the table of the caller")
+		end)
+
+		it("refuses in the tests a variant, a size, a state and an option it does not have, and says those it has", function()
+			local widget = made(component, first(component), window())
+			matches(raises(function() widget:Set("variant", "nothing") end, name .. ".-nothing"), component.variants[1].id)
+			raises(function() Kit.Widgets[name](UIParent, { variant = "nothing" }) end, "nothing")
+			raises(function() widget:Set("size", "enormous") end, component.sizes and "enormous.-" .. component.sizes[1] or "no option size")
+			raises(function() Kit.States.Put(widget, "burning", true) end, "no state burning")
+			raises(function() widget:Set("nothing", true) end, "no option nothing")
+			raises(function() widget:Get("nothing") end, "no option nothing")
+			-- the error is on the line of who wrote it
+			matches(raises(function() widget:Set("nothing", true) end), "test_components%.lua")
+			matches(raises(function() Kit.Widgets[name](UIParent, { nothing = true }) end), "test_components%.lua")
+		end)
+
+		it("does nothing of it in the game, and leaves one line in the report", function()
+			local widget = made(component, first(component), window())
+			local before = seen(widget)
+			_G.KIT_TESTS = nil
+			for _ = 1, 3 do
+				widget:Set("variant", "nothing")
+				widget:Set("size", "enormous")
+				widget:Set("nothing", true)
+				Kit.States.Put(widget, "burning", true)
+			end
+			same(seen(widget), before, "after a wrong option")
+			eq(#Kit.Report, 4)
+			local other = Kit.Widgets[name](UIParent, { variant = "nothing" })
+			eq(other:Get("variant"), component.variants[1].id)
+			eq(#Kit.Report, 4)
+		end)
+
+		it("is hidden and shown, and keeps nothing of the mouse", function()
+			local parent = window()
+			local widget = made(component, first(component), parent)
+			local before = seen(widget)
+			if component.has.hover then
+				Mock.Hover(widget)
+				Mock.MouseDown(widget)
+				Mock.Advance(0.05)
+			end
+			widget:Hide()
+			widget:Show()
+			parent:Hide()
+			parent:Show()
+			Mock.Advance(1)
+			same(seen(widget), before, "after it was hidden")
+		end)
+
+		it("is released and used again as a new one, in every case", function()
+			local parent, other = window(), window()
+			local cases = ns.Cases.Of(component, WORDS)
+			for i, case in ipairs(cases) do
+				local widget = made(component, case, parent)
+				if component.has.hover then Mock.Hover(widget) end
+				widget:SetAlpha(.3)
+				widget:Release()
+				falsy(widget:IsShown())
+				eq(widget:GetNumPoints(), 0)
+				raises(function() widget:Set("variant", component.variants[1].id) end, "released")
+				raises(function() widget:Release() end, "released already")
+				local next_ = cases[i % #cases + 1]
+				local again = made(component, next_, other)
+				eq(again, widget, "another object was made")
+				eq(again:GetParent(), other)
+				Mock.Advance(1)
+				local new = made(component, next_, other)
+				Mock.Advance(1)
+				same(seen(again), seen(new), case.label .. ", then " .. next_.label)
+				again:Release()
+			end
+			deepEq(Mock.errors, {})
+		end)
+
+		it("shows a long text inside its width, and one the game hides without reading it", function()
+			for option, spec in pairs(component.options) do
+				if spec.kind == "text" then
+					local case = first(component)
+					case.options[option] = WORDS.long
+					if component.options.width then case.options.width = 100 end
+					local widget = made(component, case, window())
+					if component.options.width then near(widget:GetWidth(), 100, 0.01, option) end
+					widget:Set(option, Mock.Secret(WORDS.long))
+					truthy(widget:GetWidth() > 0 and widget:GetHeight() > 0, option)
+					if component.options.width then widget:Set("width", nil) end
+					widget:Set(option, Mock.Secret(WORDS.text))
+					widget:Set(option, WORDS.text)
+					widget:Set(option, Mock.Secret(WORDS.text))
+					choose("textSize", 115)
+					widget:Release()
+					choose("textSize", 100)
+				elseif spec.kind ~= "error" then
+					local widget = made(component, first(component), window())
+					raises(function() widget:Set(option, Mock.Secret(1)) end, "hidden", option)
+				end
+			end
+			deepEq(Mock.errors, {})
+		end)
+
+		it("is there when a fight starts, and is made, set and released in it", function()
+			local parent = window()
+			local cases = ns.Cases.Of(component, WORDS)
+			local before = made(component, cases[1], parent)
+			Mock.EnterCombat()
+			local during = made(component, cases[#cases], parent)
+			for option, value in pairs(cases[#cases].options) do
+				if type(value) ~= "function" then before:Set(option, value) end
+			end
+			before:Release()
+			during:Release()
+			made(component, cases[1], parent)
+			Mock.Advance(1)
+			Mock.LeaveCombat()
+			deepEq(Mock.errors, {})
+			deepEq(Mock.blocked, {})
+		end)
+
+		it("answers to a click and to the keyboard if it can be pressed, and to nothing when it is disabled", function()
+			if not has(component, "pressable") then return end
+			local parent, clicks = window(), 0
+			local case = first(component)
+			local widget = made(component, case, parent)
+			local own = component.how.click ~= nil
+			widget:Set("onClick", function(who, button)
+				eq(who, widget)
+				eq(button, "LeftButton")
+				clicks = clicks + 1
+			end)
+			Mock.Click(widget)
+			if not own then eq(clicks, 1, "one click") end
+			local form = has(component, "focusable") and Kit.Keys.Form(parent)
+			if form then
+				widget:Set("form", form)
+				form:Focus()
+				truthy(widget.kit.flags.focus, "the ring of the focus")
+				if not component.how.keys then
+					Mock.Key("ENTER")
+					Mock.NextFrame()
+					Mock.Key("SPACE")
+					Mock.NextFrame()
+					if not own then eq(clicks, 3, "Enter and Space") end
+				end
+			end
+			clicks = 0
+			for _, state in ipairs({ "disabled", "loading" }) do
+				if component.has[state] then
+					widget:Set(state, true)
+					falsy(widget:IsEnabled(), state)
+					local at = seen(widget)
+					Mock.Hover(widget)
+					Mock.Click(widget)
+					widget:Click()
+					eq(clicks, 0, state)
+					Mock.Advance(1)
+					same(seen(widget), at, state .. ", under the mouse")
+					Mock.Unhover(widget)
+					if form then falsy(form:Focus(widget), "the keyboard goes on it, " .. state) end
+					widget:Set(state, false)
+					truthy(widget:IsEnabled(), state)
+				end
+			end
+			-- the call of the client is followed too
+			widget:Disable()
+			eq(widget:Get("disabled"), true)
+			widget:Enable()
+			eq(widget:Get("disabled"), false)
+			deepEq(Mock.errors, {})
+		end)
+
+		it("is made with the functions of its class, the same for all", function()
+			local a, b = made(component, first(component), UIParent), made(component, first(component), UIParent)
+			eq(a.Set, b.Set)
+			for script in pairs(component.scripts) do eq(a:GetScript(script), b:GetScript(script), script) end
+		end)
+	end)
+end

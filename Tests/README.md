@@ -22,7 +22,10 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 | `test_look.py` | the data of the look: every token in every theme and palette, contrast, colours for colour blindness, sizes, and that `docs/look.md` and ADR 0004 say the same. It needs the package `lupa` | `python -X utf8 Tests/test_look.py` |
 | `test_ground.lua` | classes, signals, the access to the client, the settings | `python -X utf8 tools/run_tests.py test_ground` |
 | `test_theme.lua` | the theme engine: nothing keeps an old look after a change, a new theme is only a table, titles, glow, lines of one real pixel, what is let go | `python -X utf8 tools/run_tests.py test_theme.lua` |
-| `test_ui_files.py` | `Kit.xml` names every file of `UI/`, and loading them makes nothing in the game and writes only in `ns.Kit`. It needs `lupa` | `python -X utf8 Tests/test_ui_files.py` |
+| `test_components.lua` | what every component does, from its description: made in every case, each option set and taken away, wrong names, hidden, released and used again, long and hidden texts, a fight, the mouse and the keyboard. A new component is in it by itself | `python -X utf8 tools/run_tests.py test_components.lua` |
+| `test_components.py` | [the page of the components](../docs/components.md) agrees with them and with the catalogue; a component made up in a family made up enters a copy of the kit with new files only | `python -X utf8 Tests/test_components.py` |
+| `test_base.lua`, `test_family_base.lua` | the base of the components, with some made up there; what each of the six of the family Base does by itself | `python -X utf8 tools/run_tests.py base.lua` |
+| `test_ui_files.py` | `Kit.xml` and the lists of the families name every file of `UI/`, and loading them makes nothing in the game and writes only in `ns.Kit`. It needs `lupa` | `python -X utf8 Tests/test_ui_files.py` |
 | `test_media.lua` | `UI/Media.lua`: the paths, and the font of the game in place of one that does not load, with stand-ins for the frames | `python -X utf8 tools/run_tests.py test_media.lua` |
 | `test_media.py` | the files of `Media/`: names, places of the atlas, shapes, fonts, licences, the hashes of `Media/README.md`, and the tools making the same bytes. It needs `lupa`; the rebuild needs Pillow, fontTools and `tools/.cache/`, and is skipped without them, and the runner says why | `python -X utf8 Tests/test_media.py` |
 | `test_media_alphabets.py` | the fonts of the other alphabets are made again with the same bytes; some minutes | `python -X utf8 Tests/test_media_alphabets.py` |
@@ -30,3 +33,6 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 
 `measure_theme.py` is not a test: run by hand, it says the memory of one copy of the kit and the time to paint 2,000 objects again, on this computer (`python -X utf8 Tests/measure_theme.py`, some seconds). Its last
 answers are in [ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md#consequences) and in [K2.3](../docs/roadmap/K2-look.md).
+
+`measure_components.py` is not a test either: what 1,000 of each component cost, new and used again, on the mock client (`python -X utf8 Tests/measure_components.py`, under a minute). Its answers are in
+[ADR 0006](../docs/adr/0006-how-the-code-is-built.md#what-k31-taught).

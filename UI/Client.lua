@@ -19,11 +19,29 @@ end
 -- Calls `fn` so that its error goes to the error handler of the game and does not stop who called. Gives whether it went well.
 function Client.Call(fn, ...) return (xpcall(fn, caught, ...)) end
 
+local said = {}
+
+-- Somebody uses the kit in a way it does not have (an option nobody defined, a value that does not fit). In the tests it is an error, at `level`
+-- above who calls this: the mock client says that it is one, with KIT_TESTS. In the game nothing stops: one line in ns.Kit.Report, once.
+function Client.Wrong(words, level)
+	if _G.KIT_TESTS then error(words, (level or 1) + 1) end
+	if said[words] then return end
+	said[words] = true
+	Kit.Report = Kit.Report or {}
+	Kit.Report[#Kit.Report + 1] = words
+end
+
 -- Runs `fn` after `seconds`. A timer of the game has no handle that is the same everywhere, so none is given back.
 function Client.After(seconds, fn) C_Timer.After(seconds, fn) end
 
 -- A value the client gives and does not let anybody read. To ask before a comparison, a condition or a key.
 function Client.IsSecret(value) return _G.issecretvalue ~= nil and _G.issecretvalue(value) end
+
+-- `value` when it can be read, otherwise `other`.
+function Client.Plain(value, other)
+	if Client.IsSecret(value) then return other end
+	return value
+end
 
 local watcher            -- the one frame that hears the events of the game
 local events = {}        -- event -> its signal

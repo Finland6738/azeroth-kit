@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-27): proposed. Nothing starts before the owner approved the page of [K2.2](K2-look.md).*
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 is written, not seen in the game; the others are proposed.*
 
 The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -12,18 +12,19 @@ The 46 components and their variants, states and sizes are in [the catalogue](..
 change of theme while it is visible, a secret value where a text can come from the client, use again in a list, and no error when a fight starts.
 
 ### K3.1 — The common ground
-- Depends on: K2.R
+- Depends on: K2.2 to K2.6, all done. It was K2.R: the kit needs no tag to be built, and what K2.7 still asks the game is the walk through the look. A correction from that walk enters with a step of its own, never while this one writes
+  the same files.
 - Scope: the families and how a component registers itself ([ADR 0003](../adr/0003-how-a-component-is-described.md), points 7 to 10); the table that describes a component ([ADR 0003](../adr/0003-how-a-component-is-described.md)) and what draws its states from it; classes, behaviours and pools
   ([ADR 0006](../adr/0006-how-the-code-is-built.md)); one name for each option, from the tables of the
   [comparison](../comparison.md). Then Text, Icon, Divider, Layout, Skeleton, Spinner.
 - Proposed: Opus, high effort. The names stay for years.
 - Done when:
-  - [ ] A component made up for the test, in a family made up for the test, enters with new files only: page, gallery and tests find it.
-  - [ ] Every registered component passes the same tests: made, set, disabled, hidden, released and used again. The cost of making 1,000 objects is measured.
-  - [ ] An addon that loads one family does not load the others, except those the family says it needs.
-  - [ ] A page lists every component with its options, and says how each option of today is called.
-  - [ ] An unknown variant, state or size is an error in the tests and nothing in the game.
-  - [ ] Tests and gallery take their cases from the table: a variant added there appears in both.
+  - [x] A component made up for the test, in a family made up for the test, enters with new files only: page, gallery and tests find it.
+  - [x] Every registered component passes the same tests: made, set, disabled, hidden, released and used again. The cost of making 1,000 objects is measured.
+  - [x] An addon that loads one family does not load the others, except those the family says it needs.
+  - [x] A page lists every component with its options, and says how each option of today is called.
+  - [x] An unknown variant, state or size is an error in the tests and nothing in the game.
+  - [x] Tests and gallery take their cases from the table: a variant added there appears in both.
 
 ### K3.2 — Buttons, badges, cards
 - Depends on: K3.1

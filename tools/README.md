@@ -16,6 +16,7 @@
 | `check_addon.py` | the check of an addon: files, globals, colours, texts, languages, links: [below](#check_addonpy-the-check-of-an-addon) |
 | `check_package.py` | the check of a package: the game files and the licences, nothing else: [below](#check_packagepy-the-check-of-a-package) |
 | `check_structure.py` | the check of the structure of the code of the kit: [below](#check_structurepy-the-structure-of-the-kit) |
+| `components_page.py` | writes the list of the components in [docs/components.md](../docs/components.md) from what they say of themselves, and refuses an option whose name is not in its tables; `--check` writes nothing |
 | `lua_source.py` | what the checks share to read Lua, `.toc` and XML. Not a command |
 | `kit.py` | the entry point an addon keeps: fetches the kit and the libraries, raises the tag, checks, passes the other commands: [below](#kitpy-the-entry-point-of-an-addon) |
 | `run_tests.py` | runs the tests of the kit or of an addon, divided among the cores: [below](#run_testspy-the-tests) |
@@ -111,7 +112,8 @@ runs on the zip, and a package with a problem is not left. It is for a proof on 
 ## check_structure.py, the structure of the kit
 
 `python -X utf8 tools/check_structure.py`, on the kit itself ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 11): every file of `UI/` is in `Kit.xml`
-under the comment of its layer; a file uses `Kit.Name` only of its layer or one under it; only the ground calls the client (but making a frame, a font,
+under the comment of its layer, or in the list of its family, `UI/<Family>/<Family>.xml`, which `Kit.xml` does not load; a component is in the folder of its family, and uses only those of
+its family and of the families its list includes; a file uses `Kit.Name` only of its layer or one under it; only the ground calls the client (but making a frame, a font,
 a colour, the time and `UIParent`); no global; no colour outside the data; no link but Ko-fi; a file over 500 lines says why in its first 30 lines, with
 `Over 500 lines: …`.
 

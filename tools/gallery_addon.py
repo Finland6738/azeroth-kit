@@ -8,11 +8,13 @@ In <folder> then: tools/kit.py test, check-addon, build-package, install-addon.
 """
 import argparse
 import os
+import re
 import shutil
 import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_structure  # noqa: E402
 import install_addon  # noqa: E402
 import kit  # noqa: E402
 import repo  # noqa: E402
@@ -20,6 +22,7 @@ import trial_addon  # noqa: E402  (a repository of one commit)
 
 GALLERY = "Gallery"
 TOC = "AzerothKitGallery/AzerothKitGallery.toc"
+FAMILIES = re.compile(r"^# @families@.*$", re.M)
 # Six copies of one font at the root of the gallery, each asked for the first time at another moment (FontTries.lua), with its licence.
 MOMENTS = ("File", "Loaded", "Login", "World", "Later", "Report")
 COPIES = tuple(("Media/Fonts/Outfit-Regular.ttf", f"AzerothKitGallery/Outfit-{moment}.ttf") for moment in MOMENTS) + (
@@ -39,6 +42,15 @@ def version():
     return f"kit-{commit}" + ("+changes" if dirty else "")
 
 
+def with_families(toc, lists):
+    """The .toc of the gallery with one line for the list of each family of the kit."""
+    lines = "\n".join("Libs\\AzerothKit\\" + path.replace("/", "\\") for path in lists)
+    text, count = FAMILIES.subn(lambda _: lines, toc)
+    if count != 1:
+        raise repo.ToolError("the .toc of the gallery has no line # @families@")
+    return text
+
+
 def make(out):
     """The gallery as an addon in the folder `out`, with the kit fetched in it."""
     out = os.path.abspath(out)
@@ -54,7 +66,8 @@ def make(out):
     toc = os.path.join(out, *TOC.split("/"))
     with open(toc, "rb") as f:
         data = f.read()
-    kit.write_bytes(toc, data.replace(install_addon.VERSION.encode(), version().encode()))
+    text = with_families(data.decode("utf-8"), check_structure.families(repo.KIT))
+    kit.write_bytes(toc, text.replace(install_addon.VERSION, version()).encode("utf-8"))
     trial_addon.repository(out, "main")
     done = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(out, "tools", "kit.py"), "use", repo.KIT],
                           cwd=out, capture_output=True, encoding="utf-8", errors="replace")

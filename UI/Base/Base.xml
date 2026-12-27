@@ -1,0 +1,11 @@
+<!-- The family Base: what every other family is made with. An addon includes it after Kit.xml. A family that needs another one includes the list of
+     that one here, before its own files: it is the only place where that is said, and tools/check_structure.py keeps it true. Base needs none. -->
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- components -->
+	<Script file="Text.lua"/>
+	<Script file="Icon.lua"/>
+	<Script file="Divider.lua"/>
+	<Script file="Layout.lua"/>
+	<Script file="Skeleton.lua"/>
+	<Script file="Spinner.lua"/>
+</Ui>

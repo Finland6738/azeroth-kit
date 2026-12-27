@@ -246,7 +246,12 @@ function sb.GetValue(self)
 	if secretNumber(value) or secretNumber(low) or secretNumber(high) then return value end
 	return max(low, min(high, value))
 end
-function sb.SetStatusBarTexture(self, asset) part(ui.rec(self, "SetStatusBarTexture"), "barTexture", asset) end
+function sb.SetStatusBarTexture(self, asset)
+	local record = ui.rec(self, "SetStatusBarTexture")
+	if record.barTexture then records[record.barTexture].fillOf = nil end
+	part(record, "barTexture", asset)
+	records[record.barTexture].fillOf = self   -- for the size of what hangs on it (V13)
+end
 function sb.GetStatusBarTexture(self) return ui.rec(self, "GetStatusBarTexture").barTexture end
 ui.keep(bar, "SetOrientation", "orientation", ui.check.one("HORIZONTAL VERTICAL"))
 function sb.SetTimerDuration(self, duration, ...)
