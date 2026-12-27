@@ -1,0 +1,25 @@
+# IDE settings
+.idea/
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# System files
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Development session worktrees and local settings
+.claude/
+
+# Personal paths and names (see tools/local.example.ini)
+tools/local.ini
+
+# What the tools fetch or build
+tools/.cache/
+Tests/.libs/
+.release/
+build/
