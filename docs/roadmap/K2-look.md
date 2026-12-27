@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
 
-*State (2026-12-27): K2.1 done. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. One choice is open: the colours of a player's bars ([proposal](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars-proposed), shown on the page).*
+*State (2026-12-27): K2.1 and K2.4 done. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. One choice is open: the colours of a player's bars ([proposal](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars-proposed), shown on the page).*
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md). It starts from the interface Accord has today; the new mockups of Accord stay out (the owner, 2026-12-27)
@@ -41,7 +41,7 @@
 ### K2.3 — The theme engine
 - Depends on: K2.2, K1.4
 - Scope: the ground and the services of [ADR 0006](../adr/0006-how-the-code-is-built.md) it needs: access to the client, settings, signals, classes. `ns.Kit.Theme`: reading the settings, painting, change of theme or palette while the windows are open, glow, lines of one real pixel, text sizes. Fonts
-  through K2.4. A theme may set `shape`, `frame`, `font` and what moves behind a window ([K5.2](K5-more.md)): the engine reads them from the start, also if the three themes set none.
+  through K2.4; a title with a letter Orbitron does not have is written in `text-strong` ([media](../../Media/README.md#to-know-before-using-them)). A theme may set `shape`, `frame`, `font` and what moves behind a window ([K5.2](K5-more.md)): the engine reads them from the start, also if the three themes set none.
 - Proposed: Opus, high effort. It is the piece with most users, and its cost at each change is felt in the game.
 - Done when:
   - [ ] After a change of theme no object keeps an old colour, and the time for 2,000 objects is measured.

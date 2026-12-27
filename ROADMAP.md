@@ -7,7 +7,8 @@ each milestone.
 
 - **Built:** the foundations (K1.1): rules, folders, documentation check, and
   [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md); [the entry point of the tools](tools/README.md) (K1.2);
-  [the rules of the look](docs/look.md) and their data (K2.1); the core of the mock client and the runner of the tests (K1.3).
+  [the rules of the look](docs/look.md) and their data (K2.1); the mock client with its frames, and the runner of the tests (K1.3, K1.4);
+  [fonts, icons and shapes](Media/README.md) (K2.4).
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved; the colours of a player's bars are still to be chosen.
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
@@ -15,8 +16,8 @@ each milestone.
   the structure has a place for all of them: 136 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
-- **Going on together,** in different files: K1.4, the frames of the mock client; K2.4, fonts, icons and shapes. **Next:** K2.3, the theme engine.
-- **Everything else is proposed.** Order and content may change until a step starts. Nothing was checked in the game yet.
+- **Next,** together and in different files: K2.3, the theme engine; K1.5, the simple tools. Then K1.6, the larger checks, and K2.6, Escape and the keyboard.
+- **Everything else is proposed.** Order and content may change until a step starts. Nothing was checked in the game yet: [36 short checks](docs/client-facts.md#checks-for-the-game) wait for it.
 
 ## Milestones
 

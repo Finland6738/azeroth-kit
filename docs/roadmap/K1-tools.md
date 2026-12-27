@@ -46,7 +46,8 @@ No addon is touched.
 ### K1.5 — The simple tools
 - Depends on: K1.2
 - Scope: wiki publication, release notes, shipping a step, the rule on documents, installing in the game folder. Notes cut at the length GitHub
-  accepts, links that work outside the repository, work from a second working copy, settings files with a BOM or a `%`.
+  accepts, links that work outside the repository, work from a second working copy, settings files with a BOM or a `%`. Two corrections: the runner counts a
+  skipped test as passed, and `check_docs.py` run from an addon checks the folder of the kit.
 - Proposed: Sonnet, medium effort. Small files, each with several copies to compare.
 - Done when:
   - [ ] Each tool has a test of its own and no name of an addon in its code.
