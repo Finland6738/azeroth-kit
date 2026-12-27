@@ -92,6 +92,28 @@ Token names [S]:
 
 The darker values are a contrast fix (Accord commits 64323913, e391fcc0; tw a5b7de8) that pr and FDCP do not have. `control-active` in Aurora is `#00695F` in all three that have it. The accord theme is identical in Accord and Unspoken.
 
+### The third theme: Accord against Warden
+
+Measured on 2026-12-27 on Accord `fc18c658` and Threatwarden `8ca9611` **[S]**. *Accord* does not follow *Warden*: it was written first (2026-11-23 and 2026-11-25), and each comes from the
+logo of its addon. The same `ok`, `warn` and `on-error` are in both; every other common token differs.
+
+| | Accord | Warden | At least |
+|---|---|---|---|
+| `text-3`, worst surface (`raised`) | 4.47 | 4.65 | 4.5 |
+| `err`, worst surface | 4.52 | 4.70 | 4.5 |
+| `outline`, worst surface | **2.65** | 3.04 | 3 |
+| `control-active`, worst surface | 5.94 | 4.92 | 4.5 |
+| `on-accent` on `accent` | 8.55 | 6.99 | 4.5 |
+| `accent` from `warn`: normal, protan, deutan, tritan | 7.0, **2.5**, **3.3**, 4.8 | 10.5, 10.6, 10.5, 7.7 | 10 |
+| `ok` from `control-active`: the same four | 10.0, 10.3, 13.5, **4.8** | 14.3, 15.9, 20.2, **4.3** | 10 |
+| `ok` from `err`: the same four | 60.8, 11.0, 6.3, 62.7 | 61.5, 13.0, 8.6, 64.5 | 10 |
+| red-green states, closest two: protan, deutan | 22.4, 18.2 | 27.3, 22.8 | 10 |
+| blue-yellow states, closest two: tritan | **7.1** | 21.7 | 10 |
+| one surface from the next (contrast) | 1.12 to 1.18 | 1.08 to 1.15 | — |
+
+The first five rows and the last are WCAG contrast, the others CIEDE2000 distances with the published Machado matrices. *Warden* is better on almost everything. To correct in K2.1: `accent` from `warn` and
+`ok` from `control-active` in the blue-yellow palette, and its surfaces, which are a little closer to each other.
+
 ### 2.2 Registry, repaint and cost
 
 - All five keep a weak-keyed registry (AT:278, TT:418, UT:205, PT:174, FT:92) and repaint all of it on a theme change, with `pcall` around each entry [R].

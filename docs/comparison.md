@@ -102,7 +102,7 @@ means a **size** (compact windows) or a **group of colours** kept in the kit, an
 
 | | Still open | Today | Proposal |
 |---|---|---|---|
-| 1 | Which is the third theme | *Accord* in Accord and Unspoken; *Warden*; *Prestige*; *Drago*: four dark greens with gold | the values of *Accord*, already the same in two released addons, with a name for the whole family |
+| 1 | The name of the third theme. Its values are decided: those of *Warden* ([measures](comparison/theme-and-media.md#the-third-theme-accord-against-warden)) | *Accord*, *Warden*, *Prestige*, *Drago* | a name of the sky, like Nebula and Aurora |
 | 2 | Is the new look on which the mockups of Accord are working decided? | open | if it is, K2.1 starts from it |
 
 These are proposals that the page of K2.2 will show, and the owner says yes or no there:

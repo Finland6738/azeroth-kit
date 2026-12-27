@@ -8,7 +8,8 @@
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md), and the owner's answers to its questions
-- Scope: one page with the tokens and what each is for; the three themes of the family ([ADR 0002](../adr/0002-one-look-for-the-whole-family.md)); the palettes *standard*, *red-green* and
+- Scope: one page with the tokens and what each is for; the three themes of the family, Nebula, Aurora and the one with the values of *Warden*
+  ([ADR 0002](../adr/0002-one-look-for-the-whole-family.md)); the palettes *standard*, *red-green* and
   *blue-yellow*, and high contrast; every group of colours the addons use today; the states and the three sizes ([ADR 0003](../adr/0003-how-a-component-is-described.md)); spaces and shapes; the
   fonts and their scale; the list of the icons, one meaning each; the contrast to reach. The
   values in one Lua data file, which the page of K2.2 and the theme engine both read. The exact names of `ns.KitSettings`.

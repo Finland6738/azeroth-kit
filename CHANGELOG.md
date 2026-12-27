@@ -9,4 +9,5 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - Roadmap in four milestones, K1 to K4: the kit is completed and proved with its own gallery addon before any addon changes.
 - Comparison of the five copies of the interface the addons have today: where each piece starts from, what to correct, what stays different.
 - One look for the whole family ([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md)) and how a component is described ([ADR 0003](docs/adr/0003-how-a-component-is-described.md)).
+- The third theme of the family has the values of Threatwarden's *Warden*, measured against *Accord* ([measures](docs/comparison/theme-and-media.md#the-third-theme-accord-against-warden)). Its name is open.
 - The owner's catalogue of 955 names, each with what it became: 46 components in the first version, 26 later ([catalogue](docs/catalogue.md)).
