@@ -114,6 +114,9 @@
   - **The marks along the health are amounts of it: a short one every 200, a long one every 1,000.** Over a certain health the scale is larger, chosen from the amount, so a boss has marks too. This takes the place of the parts of the whole in the first drawing.
   - Neutral enemies, `plate-neutral`, are orange and no more yellow, because that yellow is too near yours: `#FF9A3C` in *standard* and *blue-yellow*, and ivory `#E6E2D0` in *red-green*, where the orange too is near the yellow.
   - A neutral enemy that is attacked, and in a fight with you, becomes red as an enemy: fill, number and inside of the square together.
+  - The scales of the marks: 200 and 1,000 up to 10,000 of health, then ten times as much at each ten times: 2,000 and 10,000 up to 100,000, and so on. A long one is always five short ones, and there are never more than 9 long and 40 short.
+    The owner had this table before them when they chose the text of the next line; they were not asked about it apart.
+  - Beside a bar over 10,000 of health there is what a long mark is worth: "10k", "100k", "1M". Up to 10,000 there is no text.
   - The square keeps the proportions of the drawing approved above: about 1.2 times the height of the two bars together, with the number **in its middle**. A sign can lie on its top edge (cannot die, can come back to life) and one on its bottom edge (who it is).
   - The signs of more and less armour and magic resistance are **above the square, with no ground and no border**. This takes the place of an earlier choice, the top edge of the bar.
   - Shield for armour, disc for magic resistance, shield with a disc for both. The full shape is more, always at the right; the shape with a cut across it is less, always at the left: a sign on the top edge has its place between them.
@@ -124,8 +127,7 @@
   - The 15 signs, new drawings made for the kit: stunned (spiral), afraid (ghost), charmed (heart), asleep (two Z), changed into something (sheep), disoriented (looping arrow), under control of an unknown kind (chain); silenced (bubble with
     a slash), a school of magic locked (padlock), disarmed (broken sword), taunted (angry eyes); rooted (anchor), slowed (snail); immune to control (broken chain), coming back to life (person rising).
 - **Proposed, to see on the page:**
-  - The scales of the marks: 200 and 1,000 up to 10,000 of health, then ten times as much at each ten times: 2,000 and 10,000 up to 100,000, and so on. A long one is always five short ones, and there are never more than 9 long and 40 short.
-    Short ones nearer than 4 points are not drawn, and in the small size there are only the long ones.
+  - Short marks nearer than 4 points are not drawn, and in the small size there are only the long ones.
   - The red of a neutral enemy goes back to orange when the fight with it ends, and the grey of an enemy taken by others wins over the red.
   - The measures, read from that drawing, in points. The signs are in the colour of the bar, with the edge open around them.
 
@@ -168,7 +170,8 @@
   - The greatest health can be secret. When it can be read, a mark is at its part of the width. When not, a way read in the documentation: for each mark a bar that is not seen, with the secret as its greatest value (`SetMinMaxValues`), and the
     mark anchored to the end of its fill. To try in the game: whether it works, and what so many bars cost. The scale cannot be chosen by reading it either: from the level and the
     class of the unit, which is a guess, or with a hidden bar that is full only over the limit.
-  - Whether a bar over the first scale says what a long mark is worth ("10k", "1M"): the same mark means another amount there. A choice of the owner.
+  - The worth of a long mark is a text the player reads: it comes from the translations, not from the bar. Drawn so far: 6 points at the right of the bar, `#B4C3C9`, 12 points, 11 in the small size. Where it goes in a raid frame, which may
+    have no room there, was not asked.
 - **What the game allows is not known.** Read in its documentation, not tried: the kind of a control is always secret, and the auras, the armour and the resistances of others can be secret. First of all, a short check in the game,
   with one character: what can be read, whether a neutral animal turns red when attacked and orange again after, and whether a texture takes a path made with a secret value, which would show the right sign without anybody reading it. If it does, the colour is in the file, one file for each sign and palette, because it cannot depend
   on a secret value. What cannot be told gets one sign, the chain, with the icon of the spell and the time if the game draws them. The game may also give one kind for changed, asleep and disoriented.
