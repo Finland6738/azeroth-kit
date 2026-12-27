@@ -19,6 +19,9 @@ end
 -- Calls `fn` so that its error goes to the error handler of the game and does not stop who called. Gives whether it went well.
 function Client.Call(fn, ...) return (xpcall(fn, caught, ...)) end
 
+-- Runs `fn` after `seconds`. A timer of the game has no handle that is the same everywhere, so none is given back.
+function Client.After(seconds, fn) C_Timer.After(seconds, fn) end
+
 -- A value the client gives and does not let anybody read. To ask before a comparison, a condition or a key.
 function Client.IsSecret(value) return _G.issecretvalue ~= nil and _G.issecretvalue(value) end
 
@@ -39,7 +42,7 @@ function Client.Listen(event, owner, fn)
 end
 
 -- `fn()` runs at the next frame.
-function Client.NextFrame(fn) C_Timer.After(0, fn) end
+function Client.NextFrame(fn) Client.After(0, fn) end
 
 -- --- keyboard and fight ---------------------------------------------------------------------------------------------------------
 

@@ -55,3 +55,6 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   a fight, and no forbidden function is called when a fight starts, goes on or ends. Tab, Shift+Tab and Enter in a form. Every key the kit does not use reaches the game. In a fight the windows of the game close
   together with ours, and Tab goes only from field to field. The mock client knows `GLOBAL_MOUSE_DOWN` and says whether a frame hears the keyboard. Nothing was seen in the game: two more checks are
   [there](docs/client-facts.md#checks-for-the-game).
+- Motion, `ns.Kit.Motion` ([how to move](UI/README.md#moving)): fade, rise, slide, press, pulse and rotate, with the durations and distances in `UI/ThemeData.lua` (`motion`, new: [the values](docs/look.md#motion)). A panel is put in its place
+  at once and the animation only draws the way, so one opened twice, or closed while it opens, stays there. With the setting *animations* off everything is at its end at once, also what is running. A theme that names layers to move
+  behind a window has its rules (still with animations off, in a fight and with the window closed; none in a compact window); nothing draws them yet. Nothing was seen in the game: four checks are [there](docs/client-facts.md#checks-for-the-game).

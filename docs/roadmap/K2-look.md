@@ -70,7 +70,8 @@
   Room for slow movements behind a window, named by a theme as data, off in a fight and when the window is closed: none is made now ([K5.2](K5-more.md)).
 - Proposed: Sonnet, medium effort. A small file.
 - Done when:
-  - [ ] Tests cover an animation stopped in the middle, begun twice, and switched off while it runs.
+  - [x] Tests cover an animation stopped in the middle, begun twice, and switched off while it runs.
+    `Tests/test_motion.lua`, on the mock client. Nothing was seen in the game: it is, with the gallery (K2.7).
 
 ### K2.6 — Escape and the keyboard
 - Depends on: K1.4

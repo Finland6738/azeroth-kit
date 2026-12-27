@@ -140,6 +140,17 @@ cannot be used is seen at once. A checkbox, a radio button, a row, a tab and a l
 
 Three veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %.
 
+## Motion
+
+The same in every theme (`motion` in the data file). With the setting *animations* off, everything is at its end at once.
+
+| What | How | How long |
+|---|---|---|
+| a state, a button | fade; a pressed one shrinks to 97 % | 0.12 s (`fast`) |
+| a tab, a chip, a handle that moves | fade, slide | 0.20 s (`base`) |
+| a panel that enters, an arrow that turns | rise from 12 points below while it grows visible; rotate | 0.32 s (`slow`) |
+| a placeholder that waits | pulse down to 35 % of its opacity and back | 0.9 s each way |
+
 ## Sizes
 
 `sm` is for the compact windows over the game, `md` for every other window, `lg` for the one main action of a page. The list is open (`sizeOrder`), and a component names the ones it has. Measures are in

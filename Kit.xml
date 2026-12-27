@@ -18,4 +18,5 @@
 	<Script file="UI\ThemeShape.lua"/>
 	<Script file="UI\ThemeText.lua"/>
 	<Script file="UI\Keys.lua"/>
+	<Script file="UI\Motion.lua"/>
 </Ui>

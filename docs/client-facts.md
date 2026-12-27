@@ -197,6 +197,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | N2 | `Finish` runs `OnFinished` with `requested` true; `Stop` runs none | `Finish`: A T P F run it, U does not | as the fact | wiki, `OnFinished`, for `requested`; that `Stop` runs none is our guess | guessed |
 | N3 | the animations of a region that is not seen wait | no copy moves them | they wait | none | guessed |
 | N4 | what a script reads while an animation plays | all: the value set by a script | the same: an animation changes only its time | in the client some values move; no interface of ours should read them then | chosen |
+| N5 | `GetSmoothProgress` of an animation that plays says how far it has got, from 0 to 1, after the curve of its smoothing | no copy asks it | the share of its time that has passed: the curve is not imitated | none: the name of the method | guessed |
 
 ## Combat and protected calls
 
@@ -212,7 +213,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 18 minutes.** Lines 15 to 40 are for the widgets; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 19 minutes.** Lines 15 to 44 are for the widgets and for motion; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
 anyway; nothing in K1 stops for them. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
@@ -261,6 +262,10 @@ The third column is what the mock client answers today. A different answer is no
 | 38 | `/run local U,f=UIParent,CreateFrame("Frame")f:RegisterEvent("UI_SCALE_CHANGED")f:SetScript("OnEvent",function()local a=U:GetEffectiveScale()C_Timer.After(1,function()print("G10",a==U:GetEffectiveScale(),a)end)end)` | change the scale of the interface in the options of the game: `G10 true` and the new scale |
 | 39 | `/run local n,f=0,CreateFrame("Frame",nil,UIParent)f:SetPropagateKeyboardInput(true)f:EnableKeyboard(true)f:SetScript("OnKeyDown",function(_,k)if k=="B"then n=n+1 end end)C_Timer.After(6,function()f:Hide()print("I16",n)end)` | hold B down for three seconds, once: `I16 1`, and the bags open, although the frame heard the key |
 | 40 | `/run local f=CreateFrame("Frame","KitZ")tinsert(UISpecialFrames,"KitZ")f:SetScript("OnHide",function()print("I8",InCombatLockdown())C_Timer.After(0,function()f:Show()end)end)` | in a fight with a weak creature press Escape twice, a second apart: `I8 true` twice, no message of a blocked action, and the menu of the game does not open. Then `/reload` |
+| 41 | `/run local f=CreateFrame("Frame",nil,UIParent)f:SetSize(50,50)f:SetPoint("CENTER")local t=f:CreateTexture()t:SetAllPoints()t:SetColorTexture(1,0,0)KitA=f:CreateAnimationGroup()` | nothing yet but a red square at the centre: line 42 moves it |
+| 42 | `/run for i=1,2 do local a=KitA:CreateAnimation("Translation")a:SetOrder(i)a:SetDuration((i-1)*2)a:SetOffset(0,(i*2-3)*99)end KitA:Play()` | it jumps 99 points down, comes up in 2 seconds and stops where it was: a panel rises this way (`UI/Motion.lua`) |
+| 43 | `/run local t=UIParent:CreateTexture()t:SetSize(50,50)t:SetPoint("LEFT")t:SetColorTexture(0,1,0)t:SetAlpha(.5)local g=t:CreateAnimationGroup()local a=g:CreateAnimation("Alpha")a:SetFromAlpha(.5)a:SetToAlpha(.5)a:SetDuration(5)g:Play()` | a green square that looks the same during the 5 seconds and after them: the animation takes the place of the opacity, it does not multiply it |
+| 44 | `/run local g=CreateFrame("Frame",nil,UIParent):CreateAnimationGroup()local a=g:CreateAnimation("Alpha")a:SetDuration(4)a:SetSmoothing("OUT")g:Play()C_Timer.After(2,function()print("N5",a:GetSmoothProgress(),a:GetProgress())end)` | `N5`, a number over 0.5, then 0.5: the first is after the curve. The mock client answers 0.5 for the first |
 
 ## Seen already, for the next steps
 

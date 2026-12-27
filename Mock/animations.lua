@@ -1,7 +1,7 @@
 -- Part 15: animations, moved by the clock.
 --
 -- Imitates: CreateAnimationGroup, CreateAnimation (Alpha, Translation, Rotation, Scale), Play, Stop, Pause, Finish, IsPlaying,
--- SetLooping and the settings of an animation, OnPlay, OnStop, OnFinished. Facts N1 to N4 of docs/client-facts.md.
+-- SetLooping and the settings of an animation, GetSmoothProgress, OnPlay, OnStop, OnFinished. Facts N1 to N5 of docs/client-facts.md.
 --
 -- An animation changes no value a script can read (N4): only its time and its scripts are here. A group runs its animations
 -- order by order; the group of a region that is not seen waits (N3).
@@ -142,6 +142,16 @@ function ui.animate(elapsed)
 			end
 		end
 	end
+end
+
+-- N5: how far an animation of a group that plays has got. The curve of the smoothing is not imitated.
+function a.GetSmoothProgress(self)
+	local record = ui.rec(self, "GetSmoothProgress")
+	local whole = ui.rec(record.parent, "GetSmoothProgress")
+	if not whole.playing then return 0 end
+	local passed = whole.time - plan(whole)[record.order] - record.delay
+	if record.duration <= 0 then return passed >= 0 and 1 or 0 end
+	return max(0, lua.math.min(1, passed / record.duration))
 end
 
 -- The settings of one animation -----------------------------------------------------------------------------------------

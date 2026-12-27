@@ -1,6 +1,6 @@
 # UI
 
-The Lua files an addon loads: theme, media, keyboard, and later motion and widgets. An addon includes [`Kit.xml`](../Kit.xml), which names them in their order: each file uses only those above it
+The Lua files an addon loads: theme, media, motion, keyboard, and later widgets. An addon includes [`Kit.xml`](../Kit.xml), which names them in their order: each file uses only those above it
 ([the layers](../docs/adr/0006-how-the-code-is-built.md#layers)).
 
 | Layer | File | What it is |
@@ -17,6 +17,7 @@ The Lua files an addon loads: theme, media, keyboard, and later motion and widge
 | | `Painter.lua` | `ns.Kit.Painter`: remembers how each object was painted, without keeping it alive |
 | | `Theme.lua`, `ThemeShape.lua`, `ThemeText.lua` | `ns.Kit.Theme`, the theme engine: colours; corners, edges, glow and lines; texts |
 | | `Keys.lua` | `ns.Kit.Keys`: one Escape for one thing, Tab and Enter in a form, in a fight too |
+| | `Motion.lua` | `ns.Kit.Motion`: how things come, go and [move](#moving) |
 
 ## Painting
 
@@ -58,6 +59,28 @@ How it works, and what is different in a fight, is in [ADR 0007](../docs/adr/000
 - An edit box is added **after** its scripts and `SetMultiLine`: `SetScript` would remove what the form adds, and in a text of several lines Enter stays a new line.
 - **The functions receive the frame and are not made around it**, or it would never be let go.
 - Nothing of the kit goes in `UISpecialFrames`.
+## Moving
+
+A component moves things through `ns.Kit.Motion`, never with an animation of its own. A call puts the region where it ends **at once**, and the animation only draws the way there: no anchor is written, so a panel opened twice,
+or closed while it opens, stays in its place. With the setting *animations* off everything reaches its end at once, also what is running.
+
+| To | Call |
+|---|---|
+| go to an opacity | `Motion.Fade(region, to, speed, done)`; `speed` is `"fast"`, `"base"` or `"slow"` (`ThemeData.motion`) |
+| come and go | `Motion.FadeIn(region)`, `Motion.FadeOut(region, speed, done)`: hidden at its end |
+| a panel that enters | `Motion.Rise(frame)` |
+| the handle of a switch, the line under the tabs | `Motion.Slide(region, dx, dy, place)`: `place()` anchors it at once |
+| the arrow of a menu | `Motion.Rotate(texture, radians)` |
+| the mouse down and up | `Motion.Press(frame)`, `Motion.Release(frame)` |
+| a placeholder that waits | `Motion.Pulse(region)`, `Motion.StopPulse(region)` |
+| end what goes once | `Motion.Finish(region)` |
+| what moves behind a window | `Motion.Behind(window, draw, compact)`, `Motion.Update(window)` |
+
+- **A thing whose opacity is moved is painted with `Theme.Ink`, never with `Theme.Tint`**: Tint writes its own opacity again at each change of look.
+- **Motion sets no script on a region.** The base of the components calls `Press` and `Release` from the mouse and `Finish` when the region is hidden; a window calls `Update` when it is shown or hidden.
+- `done(region)` receives the region and runs once. A call that takes the place of a movement drops its `done`.
+- A fade that takes the place of one still running (a panel closed while it opens) begins from the opacity seen at that moment.
+- **In a fight** the animations are free. `FadeIn` and `Rise` show and `FadeOut` hides: fine on an ordinary frame of the addon, not on a secure frame, nor on one that holds it or that it is anchored to.
 
 ## Fonts, icons, shapes
 

@@ -468,6 +468,18 @@ D.sizes = {
 D.measures = { toastWidth = 360, panelWidth = 400, tooltipWidth = 280, tooltipPadding = 12, focusRing = 2, highContrastBar = 2,
 	scrollbarWidth = 6 }
 
+-- --- motion -----------------------------------------------------------------------------------------------------------------
+
+-- How long a movement takes, in seconds: `fast` for states and buttons, `base` for tabs and chips, `slow` for panels. `rise`: how many
+-- points below its place a panel begins. `pulse`: the seconds from strong to weak, and how weak, of the opacity of the thing. `easing`: the
+-- curve of the client. How small a pressed thing is: `states.pressed.shrink`. The values are those of the addons in use.
+D.motion = {
+	seconds = { fast = .12, base = .20, slow = .32 },
+	rise = 12,
+	pulse = { seconds = .9, low = .35 },
+	easing = "OUT",
+}
+
 -- --- spaces and shapes -----------------------------------------------------------------------------------------------------
 
 -- Every distance is one of these. `page` is the margin of a page, `cards` between two cards, `card` inside a card.
