@@ -194,6 +194,24 @@ class Fonts(unittest.TestCase):
                          media_sources.SOURCES["Orbitron"][3])
 
 
+class Letters(unittest.TestCase):
+    """The lists the theme engine looks at before it writes a title: the game cannot say which letters a font has."""
+
+    def test_every_font_of_a_title_has_a_list(self):
+        titles = {spec["font"] for spec in THEME_DATA["type"].values() if spec.get("capitals")}
+        self.assertEqual({THEME_DATA["fonts"][font]["file"] for font in titles}, set(MEDIA_DATA["letters"]))
+
+    def test_the_list_is_what_the_font_draws(self):
+        if not importlib.util.find_spec("fontTools"):
+            self.skipTest("the Python package fontTools is not installed")
+        from fontTools.ttLib import TTFont
+        for file, letters in MEDIA_DATA["letters"].items():
+            with TTFont(os.path.join(MEDIA, "Fonts", file + ".ttf")) as font:
+                drawn = "".join(chr(code) for code in sorted(font.getBestCmap()) if code >= 32)
+            drawn = re.sub("[\ue000-\uf8ff]", "", drawn)   # the private characters of the font: nobody writes them
+            self.assertEqual("".join(sorted(letters)), drawn, file)
+
+
 class Package(unittest.TestCase):
     def test_the_other_alphabets_are_left_out_of_the_zip_and_nothing_else_of_the_media(self):
         ignored = re.findall(r'^  - "?([^"\n]+?)"?$', read(".pkgmeta").decode("utf-8"), re.M)

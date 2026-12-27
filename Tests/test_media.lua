@@ -3,7 +3,8 @@
 local KIT = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKit\\"
 local GAME, NUMBERS = "Fonts\\GAME.TTF", "Fonts\\NUMBERS.TTF"
 local OUTFIT = KIT .. "Media\\Fonts\\Outfit-Regular.ttf"
-local FILES = { "UI/ThemeData.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/Media.lua" }
+local FILES = { "UI/ThemeData.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/Class.lua", "UI/Signal.lua", "UI/Client.lua",
+	"UI/Media.lua" }
 
 -- A font object of the client: its SetFont answers nothing.
 local function fontObject(file)

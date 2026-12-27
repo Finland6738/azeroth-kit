@@ -22,6 +22,13 @@ describe("points", function()
 		eq(Minimap:GetParent(), UIParent)
 		near(Minimap:GetRight(), 1356)
 	end)
+	it("G10 UI_SCALE_CHANGED comes when the scale is the new one", function()
+		local frame, heard = CreateFrame("Frame"), {}
+		frame:RegisterEvent("UI_SCALE_CHANGED")
+		frame:SetScript("OnEvent", function() heard = { UIParent:GetEffectiveScale(), (select(2, GetPhysicalScreenSize())) } end)
+		Mock.SetScreen(1920, 1080, 0.8)
+		deepEq(heard, { 0.8, 1080 })
+	end)
 	it("Mock.SetScreen changes the screen and says so", function()
 		local heard = {}
 		local frame = CreateFrame("Frame")

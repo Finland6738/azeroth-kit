@@ -412,6 +412,10 @@ D.states = {
 -- Opacities that are not a state.
 D.veils = { badge = .16, menuChosen = .24, textSelected = .40 }
 
+-- How strong the glow is behind a thing, and behind the letters of a title. Only with `effects` on; the one of the letters in dark themes only.
+-- 45 % is on the page the owner approved; 55 % is what the addons in use have today (docs/look.md), and was not on that page.
+D.glow = { behind = .45, letters = .55 }
+
 -- The sizes there are, from the smallest: `sm` is for the compact windows over the game, `md` is the normal one, `lg` for the one
 -- main action of a page. A component names the sizes it has.
 D.sizeOrder = { "sm", "md", "lg" }

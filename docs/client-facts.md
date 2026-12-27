@@ -151,6 +151,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | G7 | the size of the screen, in the units of the interface | A T P F: 1920 by 1080; U: 1024 by 768 | 1366 by 768, scale 1; `Mock.SetScreen` changes it | in the client it is the player's screen; the height of 768 is what the game counts at scale 1 | chosen |
 | G8 | a frame that was moved is left with one anchor, `TOPLEFT` on the screen's `BOTTOMLEFT` | A T P F keep the anchor it had | as the fact | none | guessed |
 | G9 | the alpha of a texture and the alpha of its vertex colour are one value | A P: one; T F U: two | one | none: a comment in Accord's mock client says that the game does so | guessed |
+| G10 | when `UI_SCALE_CHANGED` comes, `GetEffectiveScale` and `GetPhysicalScreenSize` already say the new measures | not measured | as the fact | none: a line of one real pixel is measured again there | guessed |
 
 ## Texts and fonts
 
@@ -164,6 +165,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | X6 | colour codes and the codes of a link have no width | all count them | no width | none: the wiki's page lists the codes and does not say it | guessed |
 | X7 | the game's font objects: `FRIZQT__.TTF`, 10, 12 and 16, gold or white, with a shadow | not measured | the six the interfaces use | Blizzard code, `FontStyles.xml` and `Fonts.xml` | read |
 | X8 | `SetFont` of a font object needs the flags | not measured | raises without them | Blizzard's documentation in its code: the argument cannot be `nil` | read |
+| X9 | `SetFontObject` gives a text also the colour and the shadow of that font: what `SetTextColor` said before is lost | not measured | as the fact | none: the wiki says that a text inherits every attribute of the font, not what becomes of its own colour. The kit gives the colour again after it, so both answers are right for it | guessed |
 
 ## Mouse and keyboard
 
@@ -205,7 +207,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 15 minutes.** Lines 15 to 36 are for the widgets; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 16 minutes.** Lines 15 to 38 are for the widgets; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
 anyway; nothing in K1 stops for them. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
@@ -250,6 +252,8 @@ The third column is what the mock client answers today. A different answer is no
 | 34 | `/run local s,C="",CreateFrame local p=C("Frame")local c=C("Frame",nil,p)p:SetScript("OnShow",function()s=s.."p"end)c:SetScript("OnShow",function()s=s.."c"end)p:Hide()p:Show()print("W6",s)` | `W6 pc` |
 | 35 | `/run local e,n=CreateFrame("EditBox"),0 e:SetAutoFocus(false)e:SetScript("OnTextChanged",function()n=n+1 end)e:SetText("a")e:SetText("a")C_Timer.After(1,function()print("I4",n)end)` | `I4 1` |
 | 36 | `/run local T=GameTooltip print("W19",T:HasScript("OnTooltipSetItem"),T:HasScript("OnTooltipSetUnit"))` | `W19 false false` |
+| 37 | `/run local s=CreateFrame("Frame"):CreateFontString()s:SetFontObject(GameFontNormal)s:SetTextColor(0,0,1)s:SetFontObject(GameFontHighlight)print("X9",s:GetTextColor())` | `X9 1 1 1 1`. `X9 0 0 1 1` would mean that the text keeps its colour |
+| 38 | `/run local U,f=UIParent,CreateFrame("Frame")f:RegisterEvent("UI_SCALE_CHANGED")f:SetScript("OnEvent",function()local a=U:GetEffectiveScale()C_Timer.After(1,function()print("G10",a==U:GetEffectiveScale(),a)end)end)` | change the scale of the interface in the options of the game: `G10 true` and the new scale |
 
 ## Seen already, for the next steps
 

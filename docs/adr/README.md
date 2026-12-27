@@ -5,11 +5,11 @@ replaces it, and the old one says so.
 
 | No. | Decision | Status |
 |---|---|---|
-| [0001](0001-how-the-kit-reaches-an-addon.md) | How the kit reaches an addon | accepted (point 6 amended by 0002); its mechanism is not built yet |
+| [0001](0001-how-the-kit-reaches-an-addon.md) | How the kit reaches an addon | accepted (point 6 amended by 0002); `Kit.xml` is there since K2.3, no addon uses it yet |
 | [0002](0002-one-look-for-the-whole-family.md) | One look for the whole family | accepted |
 | [0003](0003-how-a-component-is-described.md) | How a component is described | accepted |
 | [0004](0004-the-rules-of-the-look.md) | The rules of the look | accepted; the points marked K2.2 wait for the owner's yes on that page |
 | [0005](0005-how-strict-the-mock-client-is.md) | How strict the mock client is | accepted |
-| [0006](0006-how-the-code-is-built.md) | How the code is built: layers, classes, patterns | accepted; K2.3 and K3.1 are the first to use it |
+| [0006](0006-how-the-code-is-built.md) | How the code is built: layers, classes, patterns | accepted; used first by K2.3, which added a pattern and four rules |
 
 Why the kit exists, apart from the library: [ADR 0003 of azeroth-lib](https://github.com/Finland6738/azeroth-lib/blob/main/docs/adr/0003-one-library-for-everybody-one-kit-for-the-owners-addons.md).

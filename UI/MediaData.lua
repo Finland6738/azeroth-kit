@@ -17,6 +17,13 @@ ns.Kit.MediaData = {
 	-- The last font: when not even the game says where its own is.
 	lastFont = "Fonts\\FRIZQT__.TTF",
 
+	-- The characters a font draws, for a font that has few: a text with another one is written in another font (ThemeText.lua). The space
+	-- that does not break is \194\160. A theme with a title font of its own adds it here. Tests/test_media.py reads the file and compares.
+	letters = {
+		["Orbitron-Bold"] = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]_`abcdefghijklmnopqrstuvwxyz{|}~\194\160"
+			.. "¡¢£¨°´¶¸¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝßàáâãäåæçèéêëìíîïñòóôõö÷ùúûüýÿıŒœŠšŸŽžˆˇ˘˙˚˜–—‘’“”•…€−",
+	},
+
 	-- The shapes cut in nine of which there is one file for each radius (fill_8, ring_8, ring2_8): their margin is the radius.
 	-- "Full", half the height, is among these radii for every height of ThemeData.sizes.
 	nine = { fill = true, ring = true, ring2 = true },

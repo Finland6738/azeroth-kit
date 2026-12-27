@@ -1,0 +1,20 @@
+<!-- What an addon includes, after its KitSettings.lua (docs/adr/0001-how-the-kit-reaches-an-addon.md). Every file of UI/, in the order of the
+     layers of docs/adr/0006-how-the-code-is-built.md: a file uses only those above it. -->
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- data -->
+	<Script file="UI\ThemeData.lua"/>
+	<Script file="UI\ThemeCheck.lua"/>
+	<Script file="UI\IconData.lua"/>
+	<Script file="UI\MediaData.lua"/>
+	<!-- ground -->
+	<Script file="UI\Class.lua"/>
+	<Script file="UI\Signal.lua"/>
+	<Script file="UI\Client.lua"/>
+	<Script file="UI\Settings.lua"/>
+	<!-- services -->
+	<Script file="UI\Media.lua"/>
+	<Script file="UI\Painter.lua"/>
+	<Script file="UI\Theme.lua"/>
+	<Script file="UI\ThemeShape.lua"/>
+	<Script file="UI\ThemeText.lua"/>
+</Ui>

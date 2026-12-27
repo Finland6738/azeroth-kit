@@ -124,6 +124,6 @@ Not chosen: the colours each theme already has (`ok`, `series-1`, `err`, `warn`,
 - A group of colours that a later component needs is added with a value in each theme and palette; the test names what is missing.
 - The extra themes *Polestar* and *OneForAll* of K5 need no change to the form of the data; *Finland*, added later, has the field it needs, `ambient`, for what moves behind a window ([K5.2](../roadmap/K5-more.md)). The engine (K2.3) and the window (K3) have to read `shape`, `frame`, `font` and `ambient` from the start, also if the three themes set none.
 - Groups of all the families stay in one file, so an addon also loads colours it does not use. The whole file takes
-  about 120 KB for each addon, measured with Lua 5.1 on the computer, and 97 without `contrast` and `distance`, which the engine can let go after loading. K2.3 measures it in the game.
+  about 120 KB for each addon, measured with Lua 5.1 on the computer, and 97 without `contrast` and `distance`, which the engine lets go once it has read them. The memory of a whole copy is in [ADR 0001](0001-how-the-kit-reaches-an-addon.md#consequences).
 - Threatwarden, Prestige and FDCP change more than the others: square fields, teal for "on", other sizes. [The names of today](../look.md#the-names-of-today) help the steps of K4.
 - Nothing here was seen in the game. How the colours look on the real screen, and how the fonts read at 10 and 12 points, is seen with the gallery.

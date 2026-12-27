@@ -1,9 +1,6 @@
 -- The media of the kit: fonts, icons and shapes, as paths built from ns.KitSettings.path (K2.4). A service (layer 2 of ADR 0006).
 -- A font file that does not load gives its place to the font of the game, with one line in ns.Kit.Report and no error.
--- It is loaded after ThemeData.lua, IconData.lua and MediaData.lua. Lua 5.1. GPL-3.0.
---
--- Written for the kit. How a font file is tried comes from UI/Theme.lua of Azeroth Threatwarden, same owner, GPL-3.0: on this
--- client SetFont of a FONT OBJECT answers nothing, so its answer never says that a file failed; a FontString answers.
+-- It is loaded after ThemeData.lua, IconData.lua, MediaData.lua and Client.lua. Lua 5.1. GPL-3.0. Written for the kit.
 local _, ns = ...
 ns.Kit = ns.Kit or {}
 
@@ -15,6 +12,7 @@ ns.Kit.Report = ns.Kit.Report or {}
 local Data = ns.Kit.MediaData
 local Theme = ns.Kit.ThemeData
 local Icons = ns.Kit.IconData
+local Client = ns.Kit.Client
 local floor = math.floor
 
 local said = {}
@@ -22,44 +20,6 @@ local function report(line)
 	if said[line] then return end
 	said[line] = true
 	ns.Kit.Report[#ns.Kit.Report + 1] = line
-end
-
--- --- the client ------------------------------------------------------------------------------------------------------------
--- Every call of the client is in these two, until the ground of K2.3 takes them (ADR 0006, point 2).
-
--- The file of a font object of the game.
-local function gameFile(name)
-	local object = _G[name]
-	local file = object and object:GetFont()
-	if type(file) ~= "string" then file = _G.STANDARD_TEXT_FONT end
-	return type(file) == "string" and file or Data.lastFont
-end
-
-local probe   -- a FontString that is never shown
-
-local function samePath(a, b)
-	return a:gsub("/", "\\"):lower() == b:gsub("/", "\\"):lower()
-end
-
-local tried = {}   -- file -> whether it loads
-
--- Whether a font file loads. `known` is a file that does, set first so that a failure cannot be read back as a success.
-local function loads(file, known)
-	if tried[file] ~= nil then return tried[file] end
-	if not probe then
-		if not _G.UIParent then return true end   -- nothing to try it on: trusted, and tried again the next time
-		probe = _G.UIParent:CreateFontString(nil, "OVERLAY")
-	end
-	probe:SetFont(known, 12, "")
-	local done, ok = pcall(probe.SetFont, probe, file, 12, "")
-	if not done then
-		ok = false
-	elseif type(ok) ~= "boolean" then   -- no answer: read it back, and trust the file when that says nothing either
-		local got = probe:GetFont()
-		ok = type(got) ~= "string" or samePath(got, file)
-	end
-	tried[file] = ok
-	return ok
 end
 
 -- --- what the kit asks -------------------------------------------------------------------------------------------------------
@@ -71,8 +31,8 @@ end
 
 -- Sets `file` when it loads, else the game's font `name`, with a line in the report.
 local function setFile(object, file, name, size, flags)
-	local game = gameFile(name)
-	if file and loads(file, game) then
+	local game = Client.GameFont(name, Data.lastFont)
+	if file and Client.FontLoads(file, game) then
 		object:SetFont(file, size, flags or "")
 		return "kit"
 	end

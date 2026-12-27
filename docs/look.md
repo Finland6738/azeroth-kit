@@ -30,7 +30,7 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `line` | `border-subtle` between rows, `border` around a card and a window, `border-strong` where the edge must be seen more, `outline` around a control, `highlight` the light on the top edge | only `outline` is enough to say "here is a control" |
 | `text` | `text-1` texts, `text-2` second texts, `text-3` captions and hints | a text that is needed is never `text-3` |
 | `accent` | `accent` ground of the main button, with `on-accent` on it; `accent-text` links and titles; `accent-hover`; `accent-2` ornament | one main button for each view. Never for "on" |
-| `glow` | `neon`, `neon-core` and the gradient `grad-1` to `grad-4` | ornament: at most one glow in a view, none in compact windows, none with the effects off |
+| `glow` | `neon`, `neon-core` and the gradient `grad-1` to `grad-4` | ornament: at most one glow in a view, none in compact windows, none with the effects off. Its strength is in `glow` of the data file: 45 % behind things, 55 % around the letters of a title, where only a dark theme has it (the value of Accord, Threatwarden and Unspoken today; it was not on the approved page) |
 | `container` | `secondary-container` chosen row and tab, with `on-secondary-container` on it; `inverse-surface` snackbar | inside a chosen row the colours of outcomes give way to `on-secondary-container` |
 | `control` | `control-active`: **whatever is on**, in every control: switch, checkbox, radio, slider, chosen segment, ring of the focus | the text or the tick on it is `surface-1` |
 | `outcome` | `ok`, `warn`, `err`: how something went | always with its icon |
@@ -558,22 +558,22 @@ A theme may name drawings that move slowly behind a window ([K5.2](roadmap/K5-mo
 
 ## What an addon gives: KitSettings
 
-The addon writes one table, `ns.KitSettings`, before it loads the kit ([ADR 0001](adr/0001-how-the-kit-reaches-an-addon.md)). The names are these, and no others: an unknown one is an error in the tests.
+The addon writes one table, `ns.KitSettings`, before it loads the kit ([ADR 0001](adr/0001-how-the-kit-reaches-an-addon.md)). The names are these, and no others: an unknown one stops the loading, like a needed one that is missing.
 
 | Name | What | Needed |
 |---|---|---|
 | `name` | the name of the addon, for the title of a window | yes |
 | `prefix` | how the names of its frames begin | yes |
-| `path` | folder of the kit in the addon: `Interface\\AddOns\\<addon>\\Libs\\AzerothKit\\` | yes |
+| `path` | folder of the kit in the addon: `Interface\\AddOns\\<addon>\\Libs\\AzerothKit\\`, with the bar at the end | yes |
 | `get(key)` | the value the player chose, or nothing | yes |
 | `set(key, value)` | keeps a value | yes |
-| `watch(callback)` | the addon calls `callback(key)` when a value changes without the kit: another profile, a command, a reset | yes |
+| `watch(callback)` | the addon calls `callback(key)` when a value changes without the kit: another profile, a command, a reset. Without a key it means that anything may have changed. It is called once, when the kit is first used | yes |
 | `text(key)` | the text in the language of the player, or nothing: then the kit shows the English one | yes |
 | `style` | `"full"` (as when it is missing) or `"compact"`: the size `md` or `sm` when a component does not say its own | no |
 | `logo` | path of the logo for the title of the window | no |
 | `alphabets` | folder of the fonts of the other alphabets | no |
 
-If a needed one is missing, the loading stops and the message names it. An addon gives no theme, colour, font or icon.
+The message names all that is wrong at once. An addon gives no theme, colour, font or icon.
 
 ### What the player chooses
 

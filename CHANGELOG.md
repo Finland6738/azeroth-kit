@@ -42,3 +42,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   About 6 MB in each addon, 15 MB with the other alphabets. Tried with stand-ins only: nothing of it was seen in the game.
 - The colours of a player's bars are in `UI/ThemeData.lua`, as [the owner chose](docs/adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars): those known from the game, the same in every theme, on a
   dark trough also in Aurora. They are the group `vital`, and a test measures them. On the page, choice 6 shows only these, and in a narrow window the bars are no longer thin lines. Nothing was seen in the game.
+- The theme engine, `ns.Kit.Theme` ([how to paint](UI/README.md)), and the ground under it: classes, signals, the access to the client, the settings. Everything painted by token is painted again at a change of theme,
+  palette, contrast, effects, font, size of the text or scale, open windows too. A theme is only a table, also when it changes shapes, window, title font and what moves behind; one that is not whole stops the loading and
+  names theme, palette and token. A title with a letter Orbitron lacks is written in Outfit. An addon includes one file, `Kit.xml`. About 225 KB for the first copy and 1.5 to 3 ms for 2,000 objects, measured with Lua 5.1 on
+  the computer. Nothing was seen in the game: two more checks are [there](docs/client-facts.md#checks-for-the-game).

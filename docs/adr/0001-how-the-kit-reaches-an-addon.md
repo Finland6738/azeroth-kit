@@ -95,7 +95,9 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
 ## Consequences
 
 - A correction reaches the players of an addon only when that addon raises its tag and is released. That is wanted.
-- With several addons on, the kit is loaded once for each. The memory of one copy is measured in K2.
+- With several addons on, the kit is loaded once for each. **Measured at K2.3**, with the data, the ground, the media and the theme engine: about **225 KB** for the first copy, of which 126 are the data of the look
+  before the measuring rules are let go (about 23), and about **175 KB** for each copy after it, because all the addons live in one Lua and share its texts. The six addons together: about 1.1 MB. How: Lua 5.1, 64-bit, on the
+  computer (`Tests/measure_theme.py`), after a full collection of the garbage, and not in the game. The components of K3 come on top.
 - The first fetch needs the network; after that the tests work without it.
 - Unspoken needs an `externals` list and a packager that reads it before it can take the kit.
 - **Read in the script of the packager on 2026-12-27, not tried yet:** the ignore list of an external's own `.pkgmeta`, and `path:` for a folder of it. K1 tries both

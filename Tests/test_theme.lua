@@ -1,0 +1,670 @@
+-- The theme engine: UI/Painter.lua, Theme.lua, ThemeShape.lua, ThemeText.lua and ThemeCheck.lua, on the mock client. The colours themselves
+-- are measured in test_look.py. The time and the memory: Tests/measure_theme.py.
+local KIT = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKit\\"
+local WHITE = "Interface\\Buttons\\WHITE8X8"
+-- The order of Kit.xml: test_ui_files.py compares the two.
+local FILES = { "UI/ThemeData.lua", "UI/ThemeCheck.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/Class.lua", "UI/Signal.lua",
+	"UI/Client.lua", "UI/Settings.lua", "UI/Media.lua", "UI/Painter.lua", "UI/Theme.lua", "UI/ThemeShape.lua", "UI/ThemeText.lua" }
+
+-- The kit in an addon with these choices. `change(ThemeData, MediaData)` runs on the data before anything reads them. Gives ns.Kit and
+-- `choose(key, value)`, which is the player.
+local prefixes = 0
+local function load(saved, change, style)
+	saved = saved or {}
+	prefixes = prefixes + 1
+	local ns = { KitSettings = { name = "Example Addon", prefix = "ExampleAddon" .. prefixes, path = KIT, style = style,
+		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end,
+		watch = function() end, text = function() end } }
+	Mock.Load(FILES[1], "ExampleAddon", ns)
+	if change then change(ns.Kit.ThemeData) end
+	for i = 2, #FILES do Mock.Load(FILES[i], "ExampleAddon", ns) end
+	return ns.Kit, function(key, value) ns.Kit.Settings.Set(key, value) end
+end
+
+local function rgb(hex, opacity)
+	local n = tonumber(hex:sub(2), 16)
+	return { math.floor(n / 65536) / 255, math.floor(n / 256) % 256 / 255, n % 256 / 255, opacity or 1 }
+end
+local function vertex(texture) return Mock.Look(texture).vertexColor end
+local function ink(fontString) return Mock.Look(fontString).textColor end
+
+-- A theme nobody wrote a line of code for: a copy of Nebula with another name, one colour and what a theme may set.
+local function plate(more)
+	return function(D)
+		local theme = CopyTable(D.themes[1])
+		theme.id, theme.name, theme.extra = "plate", "Plate", true
+		theme.colours["surface-1"] = "#102030"
+		theme.shape = { card = 0, field = 8, button = 4 }
+		theme.frame = { line = "accent", lineWidth = 2, inner = "border-subtle", corner = { file = "corner-a", size = 24, colour = "accent-2" } }
+		theme.font = { title = { file = "Other-Bold", game = "GameFontNormalLarge" } }
+		theme.ambient = { layers = { { file = "ribbon", size = 400, colour = "neon", opacity = .2, move = "drift", seconds = 40, count = 2 } } }
+		if more then more(theme, D) end
+		D.themes[#D.themes + 1] = theme
+	end
+end
+
+describe("a colour", function()
+	it("is that of the theme, of the palette and of high contrast", function()
+		local Kit, choose = load()
+		local Theme = Kit.Theme
+		deepEq({ Theme.Colour("accent") }, rgb("#FC7E46"))
+		deepEq({ Theme.Colour("scrim") }, rgb("#05020A", .72))
+		deepEq({ Theme.Colour("ok") }, rgb("#46C28F"))
+		choose("palette", "red-green")
+		deepEq({ Theme.Colour("ok") }, rgb("#268AF5"))
+		deepEq({ Theme.Colour("state-safe") }, rgb("#0D7FF2"))
+		deepEq({ Theme.Colour("accent") }, rgb("#FC7E46"))
+		choose("theme", "aurora")
+		deepEq({ Theme.Colour("ok") }, rgb("#065BB5"))
+		deepEq({ Theme.Colour("state-safe") }, rgb("#0D7FF2"))
+		choose("highContrast", true)
+		deepEq({ Theme.Colour("text-3") }, rgb("#3C4E60"), "one step, not two")
+		deepEq({ Theme.Colour("text-2") }, rgb("#0B1B2B"))
+	end)
+
+	it("that does not exist is refused with theme, palette and token", function()
+		local Kit = load({ theme = "comet", palette = "blue-yellow" })
+		local words = 'theme "comet", palette "blue%-yellow": there is no token "gold"'
+		local texture, text = UIParent:CreateTexture(), UIParent:CreateFontString()
+		for name, call in pairs({
+			Colour = function() local _ = Kit.Theme.Colour("gold") end, OnChosen = function() local _ = Kit.Theme.OnChosen("gold") end,
+			Tint = function() local _ = Kit.Theme.Tint(texture, "gold") end, Ink = function() local _ = Kit.Theme.Ink(texture, "gold") end,
+			Fill = function() local _ = Kit.Theme.Fill(texture, "gold") end, Text = function() local _ = Kit.Theme.Text(text, "gold") end,
+			Gradient = function() local _ = Kit.Theme.Gradient(texture, "accent", "gold") end,
+			TextGlow = function() local _ = Kit.Theme.TextGlow(text, "gold") end,
+			Edge = function() local _ = Kit.Theme.Edge(UIParent, "card", "gold") end,
+		}) do
+			raises(call, words, name)
+		end
+		matches(raises(function() local _ = Kit.Theme.Tint(texture, "gold") end), "^Tests/test_theme.lua:%d+: ", "the line of who asked")
+		raises(function() Kit.Theme.Tint(texture, nil) end, 'no token "nil"')
+	end)
+
+	it("gives way on a chosen row when it cannot be read there", function()
+		local Theme = load().Theme
+		for _, token in ipairs({ "ok", "warn", "err", "text-3", "accent-text" }) do eq(Theme.OnChosen(token), "on-secondary-container") end
+		for _, token in ipairs({ "text-1", "text-2", "level-3" }) do eq(Theme.OnChosen(token), token) end
+	end)
+
+	it("of the game is darkened in a light theme only", function()
+		local Kit, choose = load()
+		local text = UIParent:CreateFontString()
+		Kit.Theme.GameText(text, 0.12, 1, 0)
+		deepEq(ink(text), { 0.12, 1, 0, 1 })
+		choose("theme", "aurora")
+		truthy(ink(text)[2] < 0.6)
+		near(ink(text)[1] / ink(text)[2], 0.12, 1e-6, "the same tone")
+		Kit.Theme.GameText(text, 1, 1, 1)
+		deepEq(ink(text), rgb("#0B1B2B"))
+		choose("theme", "comet")
+		deepEq(ink(text), { 1, 1, 1, 1 })
+	end)
+end)
+
+-- Everything the engine paints, on new objects. Gives what the eye sees of each, by name.
+local function scene(Kit)
+	local Theme, frame = Kit.Theme, CreateFrame("Frame", nil, UIParent)
+	frame:SetSize(200, 100)
+	frame:SetPoint("CENTER")
+	local of = {}
+	local function texture(name)
+		of[name] = frame:CreateTexture()
+		return of[name]
+	end
+	local function text(name, kind, words)
+		of[name] = frame:CreateFontString()
+		Theme.Text(of[name], "text-1")
+		Theme.Font(of[name], kind)
+		Theme.SetText(of[name], words)
+		return of[name]
+	end
+	for _, group in ipairs(Kit.ThemeData.groups) do
+		for _, token in ipairs(group.tokens) do Theme.Tint(texture("tint " .. token), token, .5) end
+	end
+	Theme.Fill(texture("fill"), "surface-1")
+	local layer = texture("ink")
+	layer:SetAlpha(.3)
+	Theme.Ink(layer, "text-1")
+	Theme.Layer(texture("layer"), "hover")
+	Theme.Tint(Theme.Shape(texture("card"), "fill", "card"), "surface-1")
+	Theme.Tint(Theme.Shape(texture("button"), "fill", "button", 32), "accent")
+	Theme.Tint(Theme.Shape(texture("shadow"), "shadow"), "scrim")
+	Theme.Gradient(texture("gradient"), "grad-1", "grad-2")
+	Theme.Fill(Theme.Line(texture("line")), "border-subtle")
+	of.glow = Theme.Glow(frame, "glow_s")
+	of.hiddenGlow = Theme.Glow(frame, "glow_l", "neon")
+	Theme.ShowGlow(of.hiddenGlow, false)
+	Theme.Text(text("text", "body-medium", "abc"), "text-2")
+	Theme.Text(text("outcome", "label-small", "abc"), "ok")
+	Theme.GameText(text("quality", "body-medium", "abc"), 0, .44, .87)
+	Theme.TextGlow(text("title", "display", "Accord"))
+	text("polish", "display", "Światło")
+	for _, kind in ipairs({ "field", "card", "button" }) do of["edge " .. kind] = Theme.Edge(frame, kind, "outline", 1, 32) end
+	return of
+end
+
+local function seen(of)
+	local out = {}
+	local function look(widget)
+		local found = Mock.Look(widget)
+		found.shown, found.alpha = widget:IsShown(), widget:GetAlpha()
+		found.width, found.height = widget:GetWidth(), widget:GetHeight()
+		if widget.GetFont then found.font, found.text = { widget:GetFont() }, widget:GetText() end
+		return found
+	end
+	for name, widget in pairs(of) do
+		out[name] = look(widget)
+		if widget.kit then   -- an edge: what it draws now
+			for _, region in ipairs({ widget:GetRegions() }) do
+				-- by its place: an edge that was a ring made its lines later
+				if region:IsShown() then
+					out[("%s %s %.1f %.1f"):format(name, region:GetTexture(), region:GetLeft(), region:GetBottom())] = look(region)
+				end
+			end
+			out[name] = nil
+		end
+	end
+	return out
+end
+
+describe("after a change", function()
+	it("no object keeps anything old: all is as if it had been painted in the new look", function()
+		local steps = { { "theme", "aurora" }, { "palette", "red-green" }, { "highContrast", true }, { "theme", "plate" }, { "effects", false },
+			{ "palette", "blue-yellow" }, { "textSize", 130 }, { "theme", "comet" }, { "font", "game" }, { "scale", 80 }, { "effects", true },
+			{ "highContrast", false }, { "theme", "plate" }, { "font", "kit" }, { "palette", "standard" }, { "theme", "nebula" } }
+		local saved = {}
+		local Kit, choose = load(saved, plate())
+		local old = scene(Kit)
+		for _, step in ipairs(steps) do
+			choose(step[1], step[2])
+			local fresh = scene((load(CopyTable(saved), plate())))
+			local before, now = seen(old), seen(fresh)
+			for name, look in pairs(now) do deepEq(before[name], look, step[1] .. " " .. tostring(step[2]) .. ": " .. name) end
+			for name in pairs(before) do notNil(now[name], step[1] .. ": more than the new one: " .. name) end
+		end
+	end)
+
+	it("what is hidden is painted too", function()
+		local Kit, choose = load()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		local texture = frame:CreateTexture()
+		Kit.Theme.Fill(texture, "surface-1")
+		frame:Hide()
+		choose("theme", "aurora")
+		deepEq(vertex(texture), rgb("#FFFFFF"))
+	end)
+
+	it("an edge nobody holds is painted too", function()
+		local Kit, choose = load()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		Kit.Theme.Edge(frame, "field", "outline")
+		collectgarbage()
+		choose("theme", "aurora")
+		for _, side in ipairs({ (frame:GetChildren()):GetRegions() }) do deepEq(vertex(side), rgb("#748493")) end
+	end)
+
+	it("who listens is told once, after everything was painted, with what changed", function()
+		local Kit, choose = load()
+		local texture, told = Kit.Theme.Fill(UIParent:CreateTexture(), "surface-1"), {}
+		Kit.Theme.Changed:Listen(told, function(self, changed)
+			self[#self + 1] = CopyTable(changed)
+			self.colour = vertex(texture)
+		end)
+		choose("theme", "aurora")
+		choose("theme", "aurora")
+		choose("animations", false)
+		choose("window.main", { x = 1 })
+		eq(#told, 2)
+		deepEq(told[1], { theme = true })
+		deepEq(told[2], { animations = true })
+		deepEq(told.colour, rgb("#FFFFFF"))
+	end)
+
+	it("the values the addon loads late are read when the player enters", function()
+		local saved = {}
+		local Kit = load(saved)
+		local texture = Kit.Theme.Fill(UIParent:CreateTexture(), "surface-1")
+		saved.theme = "comet"
+		Mock.Fire("PLAYER_LOGIN")
+		deepEq(vertex(texture), rgb("#0E1E1E"))
+	end)
+
+	it("an object that fails stops no other", function()
+		local Kit, choose = load()
+		local bad, good = { SetVertexColor = function() end }, {}
+		Kit.Theme.Tint(bad, "accent")
+		for i = 1, 20 do good[i] = Kit.Theme.Tint(UIParent:CreateTexture(), "surface-1") end
+		bad.SetVertexColor = function() error("wanted") end
+		choose("theme", "aurora")
+		for i = 1, 20 do deepEq(vertex(good[i]), rgb("#FFFFFF")) end
+		eq(#Mock.errors, 1)
+		contains(Mock.errors[1].message, "wanted")
+		Mock.ClearErrors()
+	end)
+end)
+
+describe("what is remembered", function()
+	it("is the last way an object was painted", function()
+		local Kit, choose = load()
+		local Theme, texture, text = Kit.Theme, UIParent:CreateTexture(), UIParent:CreateFontString()
+		Theme.Gradient(texture, "grad-1", "grad-2")
+		Theme.Tint(texture, "accent")
+		deepEq(Mock.Look(texture).gradient, { "HORIZONTAL", { 1, 1, 1, 1 }, { 1, 1, 1, 1 } }, "no gradient under the colour")
+		Theme.Fill(texture, "ok")
+		Theme.GameText(text, 1, 0, 0)
+		Theme.Text(text, "warn")
+		choose("theme", "aurora")
+		deepEq(vertex(texture), rgb("#156A44"))
+		deepEq(ink(text), rgb("#835300"))
+	end)
+
+	it("does not keep an object alive", function()
+		local Kit, choose = load()
+		local painted, alive = 0, setmetatable({}, { __mode = "k" })
+		local methods = { SetVertexColor = function() painted = painted + 1 end, SetTextColor = function() painted = painted + 1 end }
+		methods.__index = methods
+		do   -- stand-ins: the mock client holds its own widgets, as the game does
+			for i = 1, 50 do
+				local object = setmetatable({}, methods)
+				alive[object] = true
+				Kit.Theme.Tint(object, "accent", i / 50)
+				Kit.Theme.GameText(setmetatable({}, methods), i / 50, 0, 0)
+			end
+		end
+		collectgarbage()
+		collectgarbage()
+		isNil(next(alive))
+		painted = 0
+		choose("theme", "aurora")
+		eq(painted, 0)
+		isNil(next(Kit.Theme.inside.colours.of))
+	end)
+
+	it("makes nothing new when an object takes a colour it had before", function()
+		local Theme = load().Theme
+		local objects = {}
+		for i = 1, 10 do objects[i] = Theme.Tint(UIParent:CreateTexture(), "accent") end
+		local of = Theme.inside.colours.of
+		for i = 2, 10 do eq(of[objects[i]], of[objects[1]]) end
+		local accent = of[objects[1]]
+		Theme.Tint(objects[1], "ok")
+		Theme.Tint(objects[1], "accent")
+		eq(of[objects[1]], accent)
+	end)
+
+	it("is forgotten for a picture of the game", function()
+		local Kit, choose = load()
+		local texture = Kit.Theme.Tint(Kit.Theme.Shape(UIParent:CreateTexture(), "fill", "card"), "accent")
+		Kit.Theme.Forget(texture)
+		texture:SetTexture("Interface\\Icons\\X")
+		choose("theme", "aurora")
+		deepEq(vertex(texture), { 1, 1, 1, 1 })
+		eq(texture:GetTexture(), "Interface\\Icons\\X")
+	end)
+
+	it("lets somebody else move the opacity of an ink", function()
+		local Kit, choose = load()
+		local texture = UIParent:CreateTexture()
+		texture:SetAlpha(0)
+		Kit.Theme.Ink(texture, "text-1")
+		eq(texture:GetAlpha(), 0)
+		texture:SetAlpha(.08)
+		choose("theme", "aurora")
+		eq(texture:GetAlpha(), .08)
+		deepEq(vertex(texture), rgb("#0B1B2B", .08))
+	end)
+end)
+
+describe("a theme", function()
+	it("is only a table: a new one also changes shapes, window, font and what moves", function()
+		local Kit, choose = load({}, plate())
+		local Theme = Kit.Theme
+		eq(Theme.Radius("card"), 12)
+		eq(Theme.Radius("button", 32), 16)
+		eq(Theme.Frame("line"), "border")
+		eq(Theme.Frame("corner"), false)
+		deepEq(Theme.Ambient(), {})
+		local of = scene(Kit)
+		choose("theme", "plate")
+		deepEq({ Theme.Colour("surface-1") }, rgb("#102030"))
+		eq(Theme.Radius("card"), 0)
+		eq(Theme.Radius("button", 32), 4)
+		eq(Theme.Radius("dialog"), 28, "what it does not say stays")
+		eq(Theme.Frame("line"), "accent")
+		eq(Theme.Frame("highlight"), true)
+		eq(Theme.Frame("corner").file, "corner-a")
+		eq(Theme.Ambient()[1].move, "drift")
+		eq(of.card:GetTexture(), WHITE)
+		eq(of.button:GetTexture(), KIT .. "Media\\Shapes\\fill_4.tga")
+		eq((of.title:GetFont()), KIT .. "Media\\Fonts\\Other-Bold.ttf")
+		eq((of.polish:GetFont()), KIT .. "Media\\Fonts\\Other-Bold.ttf", "its letters have no list: it draws them")
+		choose("theme", "nebula")
+		eq(of.card:GetTexture(), KIT .. "Media\\Shapes\\fill_12.tga")
+		eq((of.polish:GetFont()), KIT .. "Media\\Fonts\\Outfit-SemiBold.ttf")
+	end)
+
+	it("may bring a new group of colours, shared or not", function()
+		local Kit = load({ palette = "red-green" }, function(D)
+			D.groups[#D.groups + 1] = { id = "spark", shared = true, palette = true, tokens = { "spark-1" } }
+			D.shared.colours["spark-1"] = "#2FB84D"
+			D.shared.palettes["red-green"]["spark-1"], D.shared.palettes["blue-yellow"]["spark-1"] = "#4BC76E", "#4BC76E"
+		end)
+		deepEq({ Kit.Theme.Colour("spark-1") }, rgb("#4BC76E"))
+	end)
+
+	local function refused(more, words)
+		return raises(function() load({}, plate(more)) end, words)
+	end
+
+	it("without a token, or with one too many, is refused by name", function()
+		refused(function(theme) theme.colours.accent = nil end, 'theme "plate", palette "standard": the token "accent" is missing')
+		refused(function(theme) theme.palettes["blue-yellow"].ok = nil end, 'theme "plate", palette "blue%-yellow": the token "ok" is missing')
+		refused(function(theme) theme.palettes["red-green"] = nil end, 'theme "plate", palette "red%-green": the token "err" is missing')
+		refused(function(theme) theme.colours.gold = "#FFFFFF" end, 'theme "plate", palette "standard": the token "gold" does not exist')
+		refused(function(theme) theme.colours["state-safe"] = "#FFFFFF" end, 'the token "state%-safe" is the same in every theme')
+		refused(function(theme) theme.palettes["red-green"].accent = "#FFFFFF" end, 'the token "accent" has one value in every palette')
+		refused(function(theme) theme.palettes.grey = {} end, 'theme "plate": the palette "grey" does not exist')
+		refused(function(theme) theme.colours.accent = "orange" end, 'the token "accent" is not a colour')
+		refused(function(theme) theme.colours.accent = { "#FFFFFF", 2 } end, 'the token "accent" is not a colour')
+		refused(function(_, D) D.shared.colours["on-state"] = nil end, 'every theme, palette "standard": the token "on%-state" is missing')
+	end)
+
+	it("says everything that is wrong at once", function()
+		local words = refused(function(theme) theme.colours.accent, theme.colours.neon, theme.shape.wheel = nil, nil, 4 end)
+		contains(words, '"accent" is missing')
+		contains(words, '"neon" is missing')
+		contains(words, "shape has no wheel")
+	end)
+
+	it("sets nothing but what a theme may set", function()
+		refused(function(theme) theme.sizes = {} end, 'theme "plate": a theme does not set sizes')
+		refused(function(theme) theme.shape.card = 5 end, "shape: card has a value it cannot have")
+		refused(function(theme) theme.frame.line = "gold" end, "frame: line has a value it cannot have")
+		refused(function(theme) theme.frame.corner = { file = "x" } end, "frame: corner has a value it cannot have")
+		refused(function(theme) theme.font.title = { file = "x" } end, "font: title has a value it cannot have")
+		refused(function(theme) theme.ambient.layers[1].move = "jump" end, "ambient: layers has a value it cannot have")
+		refused(function(theme) theme.ambient.layers[1].count = nil end, "ambient: layers has a value it cannot have")
+		refused(function(theme) theme.id = "nebula" end, "there are two with this id")
+		refused(function(_, D) D.themes[2].extra = true end, "a theme of the family comes before the extra ones")
+	end)
+end)
+
+describe("glow", function()
+	it("is light on a dark theme, a shadow on a light one, and off with the effects", function()
+		local Kit, choose = load()
+		local glow = Kit.Theme.Glow(UIParent, "glow_s")
+		eq(Mock.Look(glow).blendMode, "ADD")
+		deepEq(vertex(glow), rgb("#FC7E46", .45))
+		choose("theme", "aurora")
+		eq(Mock.Look(glow).blendMode, "BLEND")
+		choose("effects", false)
+		falsy(glow:IsShown())
+		Kit.Theme.ShowGlow(glow, true)
+		falsy(glow:IsShown(), "wanted, but the effects are off")
+		choose("effects", true)
+		truthy(glow:IsShown())
+		Kit.Theme.ShowGlow(glow, false)
+		choose("theme", "nebula")
+		falsy(glow:IsShown())
+	end)
+
+	it("of the letters is in dark themes only, and can be taken away", function()
+		local Kit, choose = load()
+		local title = Kit.Theme.TextGlow(UIParent:CreateFontString())
+		deepEq(Mock.Look(title).shadowColor, rgb("#FC7E46", .55))
+		choose("theme", "aurora")
+		eq(Mock.Look(title).shadowColor[4], 0)
+		choose("theme", "comet")
+		eq(Mock.Look(title).shadowColor[4], .55)
+		Kit.Theme.TextGlow(title, false)
+		choose("theme", "nebula")
+		eq(Mock.Look(title).shadowColor[4], 0)
+	end)
+
+	it("off leaves one colour of a gradient", function()
+		local Kit = load({ effects = false })
+		local texture = Kit.Theme.Gradient(UIParent:CreateTexture(), "grad-1", "grad-2", "VERTICAL")
+		deepEq(Mock.Look(texture).gradient, { "VERTICAL", rgb("#FC8C46"), rgb("#FC8C46") })
+	end)
+end)
+
+describe("a line", function()
+	local function pixels(region, size) return size / (768 / select(2, GetPhysicalScreenSize()) / region:GetEffectiveScale()) end
+
+	it("is whole real pixels at every scale and on every screen", function()
+		local Kit = load()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		local lying, upright = Kit.Theme.Line(frame:CreateTexture()), Kit.Theme.Line(frame:CreateTexture(), 2, true)
+		local edge = Kit.Theme.Edge(frame, "field", "outline")
+		for _, screen in ipairs({ { 1920, 1080, 1 }, { 2560, 1440, .64 }, { 3840, 2160, .9 }, { 1366, 768, .7 } }) do
+			Mock.SetScreen(unpack(screen))
+			near(pixels(frame, lying:GetHeight()), 1)
+			near(pixels(frame, upright:GetWidth()), 2)
+			near(pixels(frame, (edge:GetRegions()):GetHeight()), 1)
+		end
+	end)
+
+	it("is measured after who listens gave its window the new scale", function()
+		local Kit, choose = load()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		local line = Kit.Theme.Line(frame:CreateTexture())
+		Kit.Theme.Changed:Listen(frame, function(self, changed)
+			if changed.scale then self:SetScale(Kit.Theme.Now("scale") / 100) end
+		end)
+		choose("scale", 130)
+		eq(frame:GetScale(), 1.3)
+		near(pixels(frame, line:GetHeight()), 1)
+	end)
+
+	it("of an edge is measured again when it is shown", function()
+		local Kit = load()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		local edge = Kit.Theme.Edge(frame, "field")
+		frame:Hide()
+		frame:SetScale(.5)
+		frame:Show()
+		near(pixels(frame, (edge:GetRegions()):GetHeight()), 1)
+	end)
+end)
+
+describe("an edge", function()
+	it("is four lines around a square thing, that do not lie on each other", function()
+		local Kit = load()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetSize(100, 40)
+		frame:SetPoint("CENTER")
+		local edge = Kit.Theme.Edge(frame, "field", "outline")
+		local top, bottom, left, right = edge:GetRegions()
+		near(top:GetWidth(), 100)
+		near(left:GetHeight(), 40 - top:GetHeight() - bottom:GetHeight())
+		near(right:GetRight(), frame:GetRight())
+		near(bottom:GetBottom(), frame:GetBottom())
+		deepEq(vertex(right), rgb("#6D637D"))
+		Kit.Theme.Tint(edge, "err")
+		edge:SetPixels(2)
+		deepEq(vertex(right), rgb("#FF6369"))
+		near(right:GetWidth(), 2 * Kit.Client.Pixel(edge))
+	end)
+
+	it("is a ring around a round thing, and changes when the theme changes the shape", function()
+		local Kit, choose = load({}, plate())
+		local frame = CreateFrame("Frame", nil, UIParent)
+		local function drawn(edge)
+			local out = {}
+			for _, region in ipairs({ edge:GetRegions() }) do
+				if region:IsShown() then out[#out + 1] = region:GetTexture() end
+			end
+			return out
+		end
+		local button, card = Kit.Theme.Edge(frame, "button", "outline", 1, 32), Kit.Theme.Edge(frame, "card")
+		deepEq(drawn(button), { KIT .. "Media\\Shapes\\ring_16.tga" })
+		button:SetPixels(2)
+		button:SetRound(40)
+		deepEq(drawn(button), { KIT .. "Media\\Shapes\\ring2_20.tga" })
+		deepEq(drawn(card), { KIT .. "Media\\Shapes\\ring_12.tga" })
+		choose("theme", "plate")
+		deepEq(drawn(card), { WHITE, WHITE, WHITE, WHITE })
+		choose("theme", "comet")
+		deepEq(drawn(card), { KIT .. "Media\\Shapes\\ring_12.tga" })
+	end)
+end)
+
+describe("a shape", function()
+	it("needs a kind of thing that exists, and its height when it is round", function()
+		local Theme = load().Theme
+		local texture = UIParent:CreateTexture()
+		raises(function() Theme.Radius("wheel") end, "no shape for a kind of thing named wheel")
+		raises(function() Theme.Radius("button") end, "button is round: its height is needed")
+		raises(function() Theme.Shape(texture, "fill") end, "a fill needs a kind of thing")
+		Theme.Shape(texture, "fill", "card")
+		deepEq(Mock.Look(texture).sliceMargins, { 12, 12, 12, 12 })
+		Theme.Fill(texture, "accent")
+		deepEq(Mock.Look(texture).sliceMargins, { 0, 0, 0, 0 })
+		eq(texture:GetTexture(), WHITE)
+	end)
+end)
+
+describe("a text", function()
+	local FONTS = KIT .. "Media\\Fonts\\"
+
+	it("has the font and the size of its kind", function()
+		local Kit = load()
+		local text = Kit.Theme.Font(UIParent:CreateFontString(), "body-medium")
+		deepEq({ text:GetFont() }, { FONTS .. "Outfit-Regular.ttf", 13, "" })
+		Kit.Theme.Font(text, "number", "sm")
+		deepEq({ text:GetFont() }, { FONTS .. "JetBrainsMono-Medium.ttf", 11, "" })
+		Kit.Theme.Font(text, "title-medium", "sm")
+		eq(select(2, text:GetFont()), 16, "a kind without a small size")
+		raises(function() Kit.Theme.Font(text, "huge") end, "no kind of text of this name: huge")
+		local small = load({}, nil, "compact")
+		eq(select(2, small.Theme.Font(UIParent:CreateFontString(), "body-medium"):GetFont()), 11)
+	end)
+
+	it("follows the size of the text, the font and the scale, without being touched", function()
+		local Kit, choose = load()
+		local text = Kit.Theme.Font(UIParent:CreateFontString(), "body-medium")
+		local small = Kit.Theme.Font(UIParent:CreateFontString(), "body-small", "sm")
+		choose("textSize", 115)
+		eq(select(2, text:GetFont()), 15)
+		choose("textSize", 130)
+		eq(select(2, text:GetFont()), 17)
+		choose("font", "game")
+		eq((text:GetFont()), "Fonts\\FRIZQT__.TTF")
+		choose("textSize", 100)
+		eq(select(2, small:GetFont()), 10)
+		choose("scale", 80)
+		eq(select(2, small:GetFont()), 12.5, "drawn at 10")
+		choose("scale", 150)
+		eq(select(2, small:GetFont()), 10)
+	end)
+
+	it("is in the game's font when the file does not load, with a line in the report", function()
+		Mock.MissingFile(FONTS .. "Outfit-Regular.ttf")
+		local Kit = load()
+		eq((Kit.Theme.Font(UIParent:CreateFontString(), "body-medium"):GetFont()), "Fonts\\FRIZQT__.TTF")
+		eq(#Kit.Report, 1)
+	end)
+
+	it("keeps its colour when it takes another font", function()
+		local Kit = load()
+		local text = Kit.Theme.Text(UIParent:CreateFontString(), "warn")
+		Kit.Theme.Font(text, "body-medium")
+		deepEq(ink(text), rgb("#F2B33D"))
+	end)
+
+	it("makes one font object for all the texts of a kind", function()
+		local Kit = load()
+		local a, b = UIParent:CreateFontString(), UIParent:CreateFontString()
+		eq(Kit.Theme.Font(a, "body-small"):GetFontObject(), Kit.Theme.Font(b, "body-small"):GetFontObject())
+		truthy(a:GetFontObject():GetName():find("^ExampleAddon"), "its name begins with the prefix")
+	end)
+end)
+
+describe("a title", function()
+	local ORBITRON, OUTFIT = KIT .. "Media\\Fonts\\Orbitron-Bold.ttf", KIT .. "Media\\Fonts\\Outfit-SemiBold.ttf"
+	local function title(Kit) return Kit.Theme.Text(Kit.Theme.Font(UIParent:CreateFontString(), "display"), "accent-text") end
+
+	it("is in capitals, with every letter of its language", function()
+		local Kit = load()
+		local text = title(Kit)
+		for small, large in pairs({ ["Qualità, élite: ÷ 10"] = "QUALITÀ, ÉLITE: ÷ 10", ["Größe"] = "GRÖSSE", ["Œuvre ÿ ž š"] = "ŒUVRE Ÿ Ž Š",
+			["łódź čřňťů ąęś țș ğı"] = "ŁÓDŹ ČŘŇŤŮ ĄĘŚ ȚȘ ĞI", ["Настройки ёжик"] = "НАСТРОЙКИ ЁЖИК", ["설정"] = "설정" }) do
+			Kit.Theme.SetText(text, small)
+			eq(text:GetText(), large)
+		end
+	end)
+
+	it("with a letter its font lacks is written whole in text-strong", function()
+		local Kit = load()
+		local text = title(Kit)
+		for words, file in pairs({ Accord = ORBITRON, ["Qualità"] = ORBITRON, ["Žena"] = ORBITRON, ["Światło"] = OUTFIT, ["Ærø"] = OUTFIT,
+			["A · B"] = OUTFIT, ["2^3"] = OUTFIT, ["Ayarlar ğ"] = OUTFIT, ["Привет"] = OUTFIT, ["A → B"] = OUTFIT }) do
+			Kit.Theme.SetText(text, words)
+			eq((text:GetFont()), file, words)
+			eq(select(2, text:GetFont()), 22)
+			deepEq(ink(text), rgb("#FC8C46"), "the colour stays")
+		end
+	end)
+
+	it("with a code of the game is left as it is written", function()
+		local Kit = load()
+		local text = title(Kit)
+		Kit.Theme.SetText(text, "|cffff0000Accord|r")
+		eq(text:GetText(), "|cffff0000Accord|r")
+	end)
+
+	it("may be a secret, a number or nothing", function()
+		local Kit = load()
+		local text = title(Kit)
+		Kit.Theme.SetText(text, Mock.Secret("Name"))
+		eq((text:GetFont()), OUTFIT)
+		eq(Mock.Reveal(text:GetText()), "Name")
+		Kit.Theme.SetText(text, 12)
+		eq(text:GetText(), "12")
+		eq((text:GetFont()), ORBITRON)
+		Kit.Theme.SetText(text, nil)
+		isNil(text:GetText())
+	end)
+
+	it("that becomes another kind of text is written as it was given", function()
+		local Kit = load()
+		local text = title(Kit)
+		Kit.Theme.SetText(text, "Światło")
+		Kit.Theme.Font(text, "display-small")
+		eq((text:GetFont()), OUTFIT)
+		eq(select(2, text:GetFont()), 15)
+		Kit.Theme.Font(text, "body-medium")
+		eq(text:GetText(), "Światło")
+		Kit.Theme.SetText(text, "abc")
+		eq(text:GetText(), "abc")
+	end)
+end)
+
+describe("what the data say", function()
+	it("of a size, a state and a bar", function()
+		local Kit, choose = load()
+		local Theme = Kit.Theme
+		eq(Theme.Size("control").height, 32)
+		eq(Theme.Size("control", "lg").height, 40)
+		eq(load({}, nil, "compact").Theme.Size("control").height, 24)
+		raises(function() Theme.Size("badge", "lg") end, 'no size "lg" of "badge"')
+		raises(function() Theme.Size("wheel") end, 'of "wheel"')
+		eq(Theme.State("pressed").shrink, .97)
+		raises(function() Theme.State("sleepy") end, "no state of this name: sleepy")
+		eq(Theme.ThickerBar(), 0)
+		choose("highContrast", true)
+		eq(Theme.ThickerBar(), 2)
+		raises(function() Theme.Now("colour") end, "no setting of this name")
+		raises(function() Theme.Frame("door") end, "a window has no door")
+	end)
+
+	it("of the layer of a state", function()
+		local Theme = load().Theme
+		local texture = Theme.Shape(UIParent:CreateTexture(), "fill", "button", 32)
+		for state, opacity in pairs({ hover = .08, pressed = .10, dragged = .16, normal = 0 }) do
+			Theme.Layer(texture, state)
+			deepEq(vertex(texture), rgb("#F3EEF7", opacity))
+		end
+		eq(texture:GetTexture(), KIT .. "Media\\Shapes\\fill_16.tga")
+	end)
+end)

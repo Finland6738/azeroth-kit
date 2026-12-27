@@ -66,7 +66,8 @@ Logos, badges, emblems and effects of the addons stay out, and so does anything 
 ## To know before using them
 
 - **Orbitron** has no `ø č ł ő ű Ğ ğ İ ş Ș ț Ț · « »`, arrows or triangles: a title with one of them is written in `text-strong` (Polish,
-  Czech, Hungarian, Turkish and Romanian among others). Its licence does not let the file be cut or filled in. **Outfit** has no `▲ ▼`:
+  Czech, Hungarian, Turkish and Romanian among others). The theme engine does it: what the font draws is the list `letters` of `UI/MediaData.lua`, which a test compares
+  with the file. Its licence does not let the file be cut or filled in. **Outfit** has no `▲ ▼`:
   use an icon.
 - **Icons.** The sheet of 24 px cells serves up to 28 pixels of the screen, the other above. A cell is the square of the symbol; an empty
   line is between two cells. 327 cells of 400 are used. Above 48 pixels of the screen (an icon of 24 points at 150 % on a 1440p screen,

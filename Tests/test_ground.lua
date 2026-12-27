@@ -1,0 +1,238 @@
+-- The ground of the kit (layer 1 of ADR 0006): UI/Class.lua, Signal.lua, Client.lua and Settings.lua, on the mock client. How a font file
+-- is tried is in test_media.lua.
+local KIT = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKit\\"
+local FILES = { "UI/ThemeData.lua", "UI/Class.lua", "UI/Signal.lua", "UI/Client.lua", "UI/Settings.lua" }
+
+-- What an addon gives, over a table of saved values. `change(key, value)` is the addon changing one by itself.
+local function addon(saved)
+	local given = { name = "Example Addon", prefix = "ExampleAddon", path = KIT, text = function() end }
+	local callback
+	given.get = function(key) return saved[key] end
+	given.set = function(key, value) saved[key] = value end
+	given.watch = function(fn) callback = fn end
+	return given, function(key, value)
+		saved[key] = value
+		callback(key)
+	end
+end
+
+local function load(given)
+	local ns = { KitSettings = given or addon({}) }
+	for _, file in ipairs(FILES) do Mock.Load(file, "ExampleAddon", ns) end
+	return ns.Kit
+end
+
+describe("a class", function()
+	it("gives its methods to an object, with those of its behaviours", function()
+		local Class = load().Class
+		local loud = { Say = function(self) return self.word:upper() end }
+		local Dog = Class.New("Dog", loud)
+		function Dog:Legs() return 4 end
+		local dog = Class.Object(Dog, { word = "wow" })
+		eq(dog:Say(), "WOW")
+		eq(dog:Legs(), 4)
+		raises(function() Class.New("Two", loud, { Say = print }) end, "Two: two behaviours have the method Say")
+	end)
+
+	it("puts the same functions on every frame, and a table for the private values", function()
+		local Class = load().Class
+		local Lamp = Class.New("Lamp")
+		function Lamp:Light() self.kit.lit = true end
+		local a, b = Class.Put(CreateFrame("Frame"), Lamp), Class.Put(CreateFrame("Frame"), Lamp)
+		a:Light()
+		truthy(a.kit.lit)
+		isNil(b.kit.lit)
+		eq(rawget(a, "Light"), rawget(b, "Light"))
+		isNil(a.__index)
+	end)
+
+	it("never takes the place of a method of the client", function()
+		local Class = load().Class
+		local Bad = Class.New("Bad")
+		function Bad:Hide() end
+		raises(function() Class.Put(CreateFrame("Button"), Bad) end, "Bad: a Button of the client has already Hide")
+	end)
+end)
+
+describe("a signal", function()
+	it("tells everybody who listens, with who they are", function()
+		local Signal = load().Signal
+		local signal, heard = Signal.New(), {}
+		local function hear(owner, word) heard[owner] = (heard[owner] or "") .. word end
+		local a, b = {}, {}
+		signal:Listen(a, hear)
+		signal:Listen(a, hear)
+		signal:Listen(b, hear)
+		signal:Fire("x")
+		eq(heard[a], "x", "the same function twice counts once")
+		signal:Leave(a)
+		signal:Fire("y")
+		eq(heard[a], "x")
+		eq(heard[b], "xy")
+	end)
+
+	it("keeps two functions of one owner, and takes away one", function()
+		local signal, said = load().Signal.New(), ""
+		local owner, one, two = {}, function() said = said .. 1 end, function() said = said .. 2 end
+		signal:Listen(owner, one)
+		signal:Listen(owner, two)
+		signal:Fire()
+		eq(said, "12")
+		signal:Leave(owner, one)
+		signal:Fire()
+		eq(said, "122")
+	end)
+
+	it("lets go who listens when nobody else holds it", function()
+		local signal, heard = load().Signal.New(), 0
+		do signal:Listen({}, function() heard = heard + 1 end) end
+		collectgarbage()
+		signal:Fire()
+		eq(heard, 0)
+	end)
+
+	it("goes on after an error, which reaches the handler of the game", function()
+		local signal, heard = load().Signal.New(), 0
+		signal:Listen({ 1 }, function() error("wanted") end)
+		local keep = { 2 }
+		signal:Listen(keep, function() heard = heard + 1 end)
+		local bad = { 3 }
+		signal:Listen(bad, function() error("wanted") end)
+		signal:Fire()
+		eq(heard, 1)
+		truthy(#Mock.errors >= 1)
+		contains(Mock.errors[1].message, "wanted")
+		Mock.ClearErrors()
+	end)
+
+	it("can be changed by who hears it", function()
+		local signal, late = load().Signal.New(), 0
+		local a, b, c = {}, {}, {}
+		local other = { [a] = b, [b] = a }
+		local calls = 0
+		local function leave(owner)
+			calls = calls + 1
+			signal:Leave(other[owner])
+			signal:Listen(c, function() late = late + 1 end)
+		end
+		signal:Listen(a, leave)
+		signal:Listen(b, leave)
+		signal:Fire()
+		eq(calls, 1, "who was taken away is not called")
+		eq(late, 0, "who came is called the next time")
+	end)
+end)
+
+describe("the client", function()
+	it("sends an event of the game to who listens, from one frame", function()
+		local Client = load().Client
+		local owner, heard = {}, nil
+		Client.Listen("ADDON_LOADED", owner, function(self, name) heard = self == owner and name end)
+		Client.Listen("PLAYER_LOGIN", owner, function() heard = "in" end)
+		Mock.Fire("ADDON_LOADED", "Other")
+		eq(heard, "Other")
+		Mock.Fire("PLAYER_LOGIN")
+		eq(heard, "in")
+	end)
+
+	it("says how large a real pixel is", function()
+		local Client = load().Client
+		local frame = CreateFrame("Frame", nil, UIParent)
+		Mock.SetScreen(2560, 1440, 0.8)
+		near(Client.Pixel(frame), 768 / 1440 / 0.8)
+		frame:SetScale(1.5)
+		near(Client.Pixel(frame), 768 / 1440 / 0.8 / 1.5)
+		near(Client.Pixel(), 768 / 1440 / 0.8)
+	end)
+
+	it("says whether a value is secret, also where there are none", function()
+		local Client = load().Client
+		eq(Client.IsSecret(Mock.Secret("a")), true)
+		eq(Client.IsSecret("a"), false)
+		Mock.Remove("issecretvalue")
+		eq(Client.IsSecret("a"), false)
+	end)
+end)
+
+describe("what the addon gives", function()
+	local function refused(change, words)
+		local given = addon({})
+		change(given)
+		raises(function() load(given) end, words)
+	end
+
+	it("stops the loading when something needed is missing, by name", function()
+		refused(function(given) given.prefix, given.watch = nil, nil end, "prefix is missing; watch is missing")
+		raises(function()
+			local ns = {}
+			for _, file in ipairs(FILES) do Mock.Load(file, "ExampleAddon", ns) end
+		end, "ns.KitSettings is missing")
+	end)
+
+	it("stops the loading for a wrong or unknown one", function()
+		refused(function(given) given.get = "x" end, "get is not a function")
+		refused(function(given) given.theme = "x" end, "theme is not a name of the kit")
+		refused(function(given) given.style = "tiny" end, 'style is not "full" or "compact"')
+		refused(function(given) given.path = "Interface\\AddOns\\X" end, "path does not end with")
+	end)
+
+	it("says the size of the windows", function()
+		eq(load().Settings.size, "md")
+		local given = addon({})
+		given.style = "compact"
+		eq(load(given).Settings.size, "sm")
+	end)
+end)
+
+describe("what the player chose", function()
+	it("is the first value when there is none, or when it cannot be", function()
+		local saved = {}
+		local Settings = load((addon(saved))).Settings
+		eq(Settings.Get("theme"), "nebula")
+		eq(Settings.Get("effects"), true)
+		saved.theme, saved.scale, saved.highContrast = "warden", 85, "yes"
+		eq(Settings.Get("theme"), "nebula")
+		eq(Settings.Get("scale"), 100)
+		eq(Settings.Get("highContrast"), false)
+		saved.theme, saved.scale, saved.effects, saved.palette = "comet", 150, false, "blue-yellow"
+		eq(Settings.Get("theme"), "comet")
+		eq(Settings.Get("scale"), 150)
+		eq(Settings.Get("effects"), false)
+		eq(Settings.Get("palette"), "blue-yellow")
+	end)
+
+	it("is kept through the addon, and told", function()
+		local saved = {}
+		local Settings, heard = load((addon(saved))).Settings, {}
+		Settings.Listen(heard, function(_, key) heard[#heard + 1] = key end)
+		Settings.Set("theme", "aurora")
+		eq(saved.theme, "aurora")
+		deepEq(heard, { "theme" })
+		raises(function() Settings.Set("theme", "warden") end, "theme cannot be warden")
+		eq(saved.theme, "aurora")
+	end)
+
+	it("has the places of the windows, and no other name", function()
+		local saved = {}
+		local Settings = load((addon(saved))).Settings
+		Settings.Set("window.main", { x = 1 })
+		deepEq(Settings.Get("window.main"), { x = 1 })
+		raises(function() Settings.Get("colour") end, "no setting of this name: colour")
+	end)
+
+	it("is followed when the addon changes it, and read again when the player enters", function()
+		local given, change = addon({})
+		local Settings, heard = load(given).Settings, {}
+		Settings.Listen(heard, function(_, key) heard[#heard + 1] = tostring(key) end)
+		change("palette", "red-green")
+		Mock.Fire("PLAYER_LOGIN")
+		deepEq(heard, { "palette", "nil" })
+	end)
+
+	it("asks nothing to the addon while the files load", function()
+		local given = addon({})
+		local function never() error("asked too early") end
+		given.get, given.set, given.watch, given.text = never, never, never, never
+		load(given)
+	end)
+end)

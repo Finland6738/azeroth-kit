@@ -1,7 +1,7 @@
 -- Part 12: font objects, font strings and the measure of a text.
 --
 -- Imitates: CreateFont, CreateFontFamily, the game's font objects (GameFontNormal and the others), STANDARD_TEXT_FONT,
--- CreateFontString, and the methods of a text. Facts X1 to X8 of docs/client-facts.md.
+-- CreateFontString, and the methods of a text. Facts X1 to X9 of docs/client-facts.md.
 --
 -- THE MEASURE IS NOT THE CLIENT'S (X5): the mock has no font files. A character is half the height of the font wide, one of the
 -- East Asian scripts the whole height, and a line is as high as the font. It is the same on every computer and for every font.
@@ -159,6 +159,7 @@ function ui.fontMethods(kind, isObject)
 			up, guard = records[up].fontObject, guard + 1
 		end
 		record.fontObject, record.look.font = font, nil
+		record.look.textColor, record.look.shadowColor, record.look.shadowOffset = nil, nil, nil   -- X9
 	end
 	function m.GetFontObject(self) return ui.rec(self, "GetFontObject").fontObject end
 	function m.SetTextColor(self, red, green, blue, alpha)

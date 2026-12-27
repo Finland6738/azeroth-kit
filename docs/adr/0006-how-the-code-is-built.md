@@ -1,6 +1,6 @@
 # 0006. How the code is built: layers, classes, patterns
 
-- Status: Accepted. Decided on paper and from the code of today; K2.3 and K3.1 are the first to use it, and correct it here if something proves wrong
+- Status: Accepted. Decided on paper and from the code of today; used first by K2.3, with [what it taught](#what-k23-taught). K3.1 is the next, and corrects it here if something proves wrong
 - Date: 2026-12-27
 
 ## Context
@@ -56,6 +56,7 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 | **Object pool** | rows of lists and tables, menus, messages | 1,000 rows for a table that shows 20 |
 | **Model and view apart** | Table, List, Tree, Calendar, charts | sorting that can be tested only with a window |
 | **Composite** | Layout, Form, Toolbar | places computed by hand in each window |
+| **Flyweight** (from K2.3) | `UI/Painter.lua`: all the objects painted in the same way share one small table with the colour already worked out, instead of a function or a table each | two thousand closures, one for each object, that also keep it alive |
 
 8. **No pattern without a need.** A function is enough when there is one case, and three similar lines are better than a layer nobody uses twice. A new pattern is added here first, with its reason.
 
@@ -68,6 +69,15 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 
 11. The check of K1.6 refuses what a machine can see: a layer that names a higher one, a client function outside the ground, a colour outside the data, a global, a file too long. K3.1 adds common tests that go through
     every registered component: made, set, disabled, hidden, released and used again.
+
+### What K2.3 taught
+
+12. **What is remembered of an object never holds it.** Lua 5.1 lets go an object in a weak table only if nothing in its value leads back to it. So who listens gives a function that **receives** the object
+    (`signal:Listen(frame, Class.OnTheme)`) and never one made around it, and what the painter remembers is shared and speaks of no object.
+13. **A check that must stop the loading is a file of its own** (`UI/ThemeCheck.lua`), beside the data, the one exception to "no function" there: it runs once and leaves nothing in memory.
+14. **The settings are asked at the first use, not when the files load**: many addons have their saved values only later. At `PLAYER_LOGIN` they are read again.
+15. A copied method that has the name of one of the client is refused by `Class.Put` at the first object of its kind, not by a tool: only the client knows its own methods.
+16. Not a correction, but a limit: the engine is three files (`Theme`, `ThemeShape`, `ThemeText`) that share one private table, `Theme.inside`. Nobody else reads it.
 
 ## Alternatives considered
 

@@ -44,9 +44,13 @@
   through K2.4; a title with a letter Orbitron does not have is written in `text-strong` ([media](../../Media/README.md#to-know-before-using-them)). A theme may set `shape`, `frame`, `font` and what moves behind a window ([K5.2](K5-more.md)): the engine reads them from the start, also if the three themes set none.
 - Proposed: Opus, high effort. It is the piece with most users, and its cost at each change is felt in the game.
 - Done when:
-  - [ ] After a change of theme no object keeps an old colour, and the time for 2,000 objects is measured.
-  - [ ] A new theme is a table of data: no line of code changes. One with a missing token is refused with the name of the token.
-  - [ ] The memory of one copy is measured and written in [ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md).
+  - [x] After a change of theme no object keeps an old colour, and the time for 2,000 objects is measured.
+    `Tests/test_theme.lua`: after each of sixteen changes, a scene painted in every way there is looks like one painted new in that look. For 2,000 objects the kit takes from 1.5 to 3 ms, with Lua 5.1 on the
+    computer and stand-ins for the objects: the time of the game to paint them is not in it, and is looked at with the gallery (K2.7).
+  - [x] A new theme is a table of data: no line of code changes. One with a missing token is refused with the name of the token.
+    The test adds one that also sets `shape`, `frame`, `font` and `ambient`.
+  - [x] The memory of one copy is measured and written in [ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md).
+    About 225 KB, measured in the same way.
 
 ### K2.4 — Media
 - Depends on: K2.1
