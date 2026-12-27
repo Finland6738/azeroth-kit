@@ -6,6 +6,8 @@
 | `kit.py` | the entry point an addon keeps: fetches the kit and the libraries, raises the tag, checks, passes the other commands: [below](#kitpy-the-entry-point-of-an-addon) |
 | `run_tests.py` | runs the tests of the kit or of an addon, divided among the cores: [below](#run_testspy-the-tests) |
 | `look_page.py` | the page on which the owner approves the look, made from `UI/ThemeData.lua`: [below](#look_pagepy-the-page-of-the-look) |
+| `make_fonts.py`, `make_icons.py`, `make_shapes.py` | make the files of `Media/`: [below](#the-makers-of-the-media) |
+| `media_sources.py`, `own_glyphs.py` | used by the makers: the pinned sources with their SHA-256, and the owner's drawings |
 | `local.example.ini` | copy it to `local.ini` (never committed) for the folder of the game, the names to look for, and where the fonts of the page are |
 
 Every other tool comes with milestone K1. A tool has a test of its own and no name of an addon in its code: what differs is read from the `kit.toml` of
@@ -25,6 +27,23 @@ the addon ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)).
 - **Fonts and icons** are not in the kit before K2.4. They are read, never written, from a git repository that has them: `--media <folder>`, or `media`
   in `local.ini`. Without them the page works and says what is missing.
 - **The font of the game** is Blizzard's: it is not in the page, and it is seen in the gallery (K2.7).
+
+## The makers of the media
+
+```
+python -X utf8 tools/make_fonts.py
+python -X utf8 tools/make_icons.py
+python -X utf8 tools/make_shapes.py
+```
+
+They write [Media/](../Media/README.md), and `make_icons.py` also `UI/IconData.lua`. They need Pillow and fontTools; without `-I`, which hides
+packages installed for the user. What they download is kept in `tools/.cache/`, which git ignores, and checked against the SHA-256 in
+`media_sources.py`: with `--offline` nothing is downloaded. `--cache <folder>` reads another cache, `--out <folder>` writes elsewhere.
+
+- **A new icon:** its line in [docs/look.md](../docs/look.md), its name in `NAMES` of `make_icons.py` (and in `FILLED` when its filled form
+  is used), a drawing in `own_glyphs.py` if Material Symbols has none, then run the tool and write the new SHA-256 in `Media/README.md`.
+  `Tests/test_media.py` says what was forgotten.
+- **A new radius or shape:** `make_shapes.py` and `UI/MediaData.lua`.
 
 ## kit.py, the entry point of an addon
 

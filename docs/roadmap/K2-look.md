@@ -53,9 +53,12 @@
 - Scope: fonts, icons and shapes with the tools that make them, and the fonts of other alphabets as a part that an addon may leave out.
 - Proposed: Sonnet, high effort. The tools exist in the addons.
 - Done when:
-  - [ ] Each file has source, author and licence in `Media/README.md`, and the tools make it again with the same bytes.
-  - [ ] A font that does not load falls back to one of the game, with a line in the report and no error.
-  - [ ] An icon has one name, the same in every addon.
+  - [x] Each file has source, author and licence in `Media/README.md`, and the tools make it again with the same bytes.
+    [The media](../../Media/README.md); `Tests/test_media.py` and `test_media_alphabets.py` make them again from the pinned sources.
+  - [x] A font that does not load falls back to one of the game, with a line in the report and no error.
+    `ns.Kit.Media`, tried with stand-ins for the frames. Not seen in the game: it is, with the gallery (K2.7).
+  - [x] An icon has one name, the same in every addon.
+    The names are those of [the rules](../look.md#icons), and a test compares the page, the tool and `UI/IconData.lua`.
 
 ### K2.5 — Motion
 - Depends on: K2.3

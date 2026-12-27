@@ -36,3 +36,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   [moves behind a window](docs/look.md#what-moves-behind-a-window) (`ambient`; the three themes of the family set none). From what the drawn page showed: the line under the chosen tab is a measured
   pair, a scroll bar is 6 wide, and the rules say what lies on `raised`, on a bar, on a toast and on a disabled button. The colours of a player's bars are
   [proposed](docs/adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars-proposed) and shown on the page, not accepted yet. Nothing was seen in the game.
+- The [media](Media/README.md): Outfit, JetBrains Mono and Orbitron, Noto Sans for the other alphabets (left out of an addon's zip unless it
+  asks), the 210 icons with their filled forms and the twelve call signs in two sheets, and the shapes for every radius, with the tools that
+  make them again byte for byte. `UI/Media.lua` gives their paths, and puts the font of the game in the place of one that does not load.
+  About 6 MB in each addon, 15 MB with the other alphabets. Tried with stand-ins only: nothing of it was seen in the game.

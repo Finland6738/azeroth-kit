@@ -9,3 +9,6 @@ ignore:
   - Tests
   - tools
   - "*.md"
+  # The other alphabets, 9 MB: an addon that wants them names this folder as one more external, with `path:` (Media/README.md).
+  # No slash at the end: with one, the packager would leave the folder out of that external too.
+  - Media/Alphabets

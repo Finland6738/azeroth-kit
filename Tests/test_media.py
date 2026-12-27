@@ -1,0 +1,248 @@
+"""Tests of the media: the files of Media/, the tables that name them, and the tools that make them.
+
+  python -X utf8 Tests/test_media.py
+
+The names of the icons are those of docs/look.md; the places of the atlas are inside it and do not overlap; every font of the look has its
+file and its licence; Media/README.md lists every file with its SHA-256; the tools make the same bytes again.
+
+It needs the Python package lupa. The tools need Pillow (icons and shapes) and fontTools (fonts), and the sources in tools/.cache/, which
+they download when run without --offline: where one of these is missing the rebuild is skipped, and the line says why.
+The rebuild of the other alphabets, which takes minutes, is in test_media_alphabets.py.
+"""
+import hashlib
+import importlib.util
+import os
+import re
+import struct
+import sys
+import unittest
+
+from lupa import lua51
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MEDIA = os.path.join(ROOT, "Media")
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+
+import make_fonts
+import make_icons
+import make_shapes
+import media_sources
+import own_glyphs
+
+
+def read(*path):
+    with open(os.path.join(ROOT, *path), "rb") as f:
+        return f.read()
+
+
+def kit_table(name):
+    """The table ns.Kit.<name> of UI/<name>.lua, as Python values."""
+    lua = lua51.LuaRuntime()
+    ns = lua.table()
+    source = read("UI", name + ".lua").decode("utf-8")
+    lua.eval("function(s, ns, chunk) assert(loadstring(s, chunk))('AnyAddon', ns) end")(source, ns, "@" + name)
+
+    def plain(value):
+        if lua51.lua_type(value) != "table":
+            return value
+        out = {k: plain(v) for k, v in value.items()}
+        if out and list(out) and all(isinstance(k, int) for k in out) and sorted(out) == list(range(1, len(out) + 1)):
+            return [out[i] for i in range(1, len(out) + 1)]
+        return out
+
+    return plain(ns["Kit"][name])
+
+
+ICON_DATA, MEDIA_DATA, THEME_DATA = kit_table("IconData"), kit_table("MediaData"), kit_table("ThemeData")
+
+
+def icons_of_the_page():
+    """[(name, meaning)] of the section Icons of docs/look.md."""
+    text = read("docs", "look.md").decode("utf-8")
+    section = text.split("\n## Icons\n", 1)[1].split("\n## ", 1)[0]
+    return re.findall(r"^\| `([a-z0-9_]+)` \| (.*) \|$", section, re.M)
+
+
+def alpha(*path):
+    """The sides of a TGA and its alpha, a bytes for each row from the top. It has to be 32-bit and uncompressed."""
+    data = read(*path)
+    if (data[0], data[1], data[2], data[16]) != (0, 0, 2, 32):
+        raise AssertionError(f"{path[-1]}: not a 32-bit uncompressed TGA")
+    width, height = struct.unpack_from("<HH", data, 12)
+    rows = [data[18 + y * width * 4 + 3:18 + (y + 1) * width * 4:4] for y in range(height)]
+    if not data[17] & 0x20:   # the first row of the file is the bottom one
+        rows.reverse()
+    return width, height, rows
+
+
+def files_of_media():
+    """The files of Media/ but its README, as paths from Media/ with forward slashes."""
+    return sorted(os.path.relpath(os.path.join(folder, name), MEDIA).replace(os.sep, "/")
+                  for folder, _, names in os.walk(MEDIA) for name in names if name != "README.md")
+
+
+class Names(unittest.TestCase):
+    def test_the_page_the_tool_and_the_table_have_the_same_icons(self):
+        page = [name for name, _ in icons_of_the_page()]
+        self.assertEqual(len(page), len(set(page)), "a name twice in docs/look.md")
+        self.assertEqual(sorted(page), sorted(make_icons.NAMES))
+        self.assertEqual(len(make_icons.NAMES), len(set(make_icons.NAMES)))
+        self.assertEqual(sorted(ICON_DATA["places"]), sorted(page + list(make_icons.CALLS)))
+
+    def test_the_call_signs_are_those_of_the_look(self):
+        group = next(g for g in THEME_DATA["groups"] if g["id"] == "call")
+        self.assertEqual(list(make_icons.CALLS), group["tokens"])
+
+    def test_what_the_page_calls_an_own_drawing_is_one(self):
+        marked = {name for name, meaning in icons_of_the_page() if "own drawing" in meaning.lower()}
+        self.assertEqual(marked | set(make_icons.CALLS), set(own_glyphs.NAMES))
+
+    def test_the_filled_ones_are_icons(self):
+        self.assertEqual(sorted(ICON_DATA["filled"]), sorted(make_icons.FILLED))
+        self.assertEqual(len(make_icons.FILLED), len(set(make_icons.FILLED)))
+        self.assertEqual(set(make_icons.FILLED) - set(make_icons.NAMES), set())
+        self.assertEqual(set(make_icons.FILLED) & set(make_icons.SOLID), set(), "a solid icon has one form")
+
+    def test_the_table_is_what_the_tool_writes(self):
+        self.assertEqual(read("UI", "IconData.lua"), make_icons.table_text().encode("utf-8"))
+
+
+class Atlas(unittest.TestCase):
+    def cells(self):
+        return list(ICON_DATA["places"].values()) + list(ICON_DATA["filled"].values())
+
+    def test_each_place_is_used_once(self):
+        cells = self.cells()
+        self.assertEqual(sorted(cells), list(range(len(cells))))
+
+    def test_each_place_is_inside_each_sheet(self):
+        for sheet in ICON_DATA["sheets"]:
+            last = max(self.cells())
+            row = last // ICON_DATA["columns"]
+            self.assertGreater(sheet["pitch"], sheet["cell"], "an empty line is between two cells")
+            self.assertLessEqual(ICON_DATA["columns"] * sheet["pitch"], sheet["width"], sheet["file"])
+            self.assertLessEqual((row + 1) * sheet["pitch"], sheet["height"], sheet["file"])
+
+    def test_each_place_has_a_drawing_and_everything_outside_the_cells_is_empty(self):
+        columns, cells = ICON_DATA["columns"], len(self.cells())
+        for sheet in ICON_DATA["sheets"]:
+            width, height, rows = alpha("Media", "Icons", sheet["file"] + ".tga")
+            self.assertEqual((width, height), (sheet["width"], sheet["height"]))
+            self.assertEqual((width & (width - 1), height & (height - 1)), (0, 0), "sides are powers of two")
+            cell, pitch = sheet["cell"], sheet["pitch"]
+            left = [bytearray(row) for row in rows]
+            for i in range(cells):
+                x, y = (i % columns) * pitch, (i // columns) * pitch
+                ink = max(max(row[x:x + cell]) for row in rows[y:y + cell])
+                self.assertGreater(ink, 128, f"{sheet['file']}: nothing at place {i}")
+                for row in left[y:y + cell]:
+                    row[x:x + cell] = bytes(cell)
+            self.assertEqual(max(max(row) for row in left), 0, f"{sheet['file']}: ink outside the cells of the icons")
+
+    def test_the_sheets_are_from_the_smallest(self):
+        sheets = ICON_DATA["sheets"]
+        self.assertEqual([s["cell"] for s in sheets], sorted(s["cell"] for s in sheets))
+        self.assertEqual([s["file"] for s in sheets if "upTo" not in s], [sheets[-1]["file"]])
+
+
+class Shapes(unittest.TestCase):
+    def test_the_table_names_the_files_there_are(self):
+        self.assertEqual(MEDIA_DATA["radii"], list(make_shapes.RADII))
+        self.assertEqual(MEDIA_DATA["pieces"], {"circle": 0, **{n: v[4] for n, v in make_shapes.BLURRED.items()}})
+        wanted = [f"Shapes/{kind}_{radius}.tga" for kind in MEDIA_DATA["nine"] for radius in MEDIA_DATA["radii"]]
+        wanted += [f"Shapes/{name}.tga" for name in MEDIA_DATA["pieces"]]
+        self.assertEqual(sorted(wanted), [f for f in files_of_media() if f.startswith("Shapes/")])
+
+    def test_each_is_a_white_picture_with_sides_that_are_powers_of_two(self):
+        for file in (f for f in files_of_media() if f.startswith("Shapes/")):
+            width, height, rows = alpha("Media", file)
+            self.assertEqual((width, width & (width - 1)), (height, 0), file)
+            self.assertEqual(set(read("Media", file)[18:18 + width * height * 4:4]), {255}, file)
+
+    def test_a_piece_is_round_and_its_margin_leaves_a_middle(self):
+        for radius in MEDIA_DATA["radii"]:
+            side, _, rows = alpha("Media", "Shapes", f"fill_{radius}.tga")
+            self.assertLess(2 * radius, side)
+            self.assertEqual((rows[0][0], rows[side // 2][side // 2], rows[0][side // 2]), (0, 255, 255), radius)
+            for kind, width in (("ring", 1), ("ring2", 2)):
+                _, _, ring = alpha("Media", "Shapes", f"{kind}_{radius}.tga")
+                line = [ring[y][side // 2] for y in range(side // 2)]
+                self.assertEqual((sum(line) + 127) // 255, width, f"{kind}_{radius}: the width of its edge")
+
+
+class Fonts(unittest.TestCase):
+    def test_every_font_of_the_look_and_of_the_alphabets_has_its_file_and_no_other_is_there(self):
+        wanted = {f"Fonts/{spec['file']}.ttf" for spec in THEME_DATA["fonts"].values()}
+        wanted |= {f"Alphabets/{name}.ttf" for name in MEDIA_DATA["alphabets"].values()}
+        self.assertEqual(sorted(wanted), [f for f in files_of_media() if f.endswith(".ttf")])
+        for file in wanted:
+            self.assertEqual(read("Media", file)[:4], b"\x00\x01\x00\x00", f"{file}: not a TrueType font")
+
+    def test_each_family_has_its_licence_beside_it(self):
+        for file in (f for f in files_of_media() if f.endswith(".ttf")):
+            licence = read("Media", file.rsplit("-", 1)[0] + "-OFL.txt")
+            self.assertRegex(licence, rb"(?i)SIL Open Font License,? Version 1\.1", file)
+
+    def test_the_icons_have_their_licence(self):
+        licence = read("Media", "Icons", make_icons.LICENCE)
+        self.assertIn(b"Apache License", licence)
+        self.assertIn(b"Version 2.0", licence)
+
+    def test_orbitron_is_the_file_of_its_author(self):
+        # Its licence reserves the name: a cut or changed file could not keep it.
+        self.assertEqual(hashlib.sha256(read("Media", "Fonts", "Orbitron-Bold.ttf")).hexdigest(),
+                         media_sources.SOURCES["Orbitron"][3])
+
+
+class Package(unittest.TestCase):
+    def test_the_other_alphabets_are_left_out_of_the_zip_and_nothing_else_of_the_media(self):
+        ignored = re.findall(r'^  - "?([^"\n]+?)"?$', read(".pkgmeta").decode("utf-8"), re.M)
+        # A slash at the end would leave the folder out of an external with `path: Media/Alphabets` too (Media/README.md).
+        self.assertEqual([i for i in ignored if i.startswith("Media") or i == "UI"], ["Media/Alphabets"])
+
+
+class Readme(unittest.TestCase):
+    def test_every_file_is_listed_with_its_hash(self):
+        listed = {}
+        for line in read("Media", "README.md").decode("utf-8").splitlines():
+            found = re.match(r"\| `([^`]+)` \|.*\| `([0-9a-f]{64})` \|$", line)
+            if found:
+                self.assertNotIn(found[1], listed)
+                listed[found[1]] = found[2]
+        there = {f: hashlib.sha256(read("Media", f)).hexdigest() for f in files_of_media()}
+        self.assertEqual(listed, there)
+
+
+class Rebuild(unittest.TestCase):
+    def rebuild(self, package, made):
+        """Runs `made`, a function that gives (path from the root, bytes), and compares with what is committed."""
+        if not importlib.util.find_spec(package):
+            self.skip(f"the Python package {package} is not installed")
+        count = 0
+        try:
+            for path, data in made():
+                with self.subTest(path.replace(os.sep, "/")):
+                    self.assertTrue(data == read(path), "not the same bytes (the files were written with "
+                                    "Pillow 12.3.0 and fontTools 4.68.0)")
+                count += 1
+        except media_sources.Missing as missing:
+            self.skip(f"{missing}: run the tool once without --offline")
+        self.assertGreater(count, 0)
+
+    def skip(self, why):
+        print(f"SKIPPED, the media were not made again: {why}", file=sys.stderr)
+        self.skipTest(why)
+
+    def test_the_shapes(self):
+        self.rebuild("PIL", make_shapes.files)
+
+    def test_the_icons(self):
+        self.rebuild("PIL", lambda: make_icons.files(media_sources.CACHE, False))
+
+    def test_the_latin_fonts(self):
+        families = list(make_fonts.LATIN_FAMILIES) + [make_fonts.ORBITRON]
+        self.rebuild("fontTools", lambda: make_fonts.files(families, media_sources.CACHE, False))
+
+
+if __name__ == "__main__":
+    unittest.main()
