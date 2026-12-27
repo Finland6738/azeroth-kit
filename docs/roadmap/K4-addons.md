@@ -16,7 +16,7 @@ First the addons that are released and in use, then the others (the owner's deci
 | 1 | **Threatwarden** | tools, look, widgets | compact style |
 | 1 | **Unspoken** | tools, look, widgets | first a list of externals and a packager that reads it; its widgets have other names |
 | 2 | **Finland Dragon Credit Points** | tools, look, widgets | the oldest copy |
-| 2 | **Prestige** | tools, look, widgets | its own theme stays its own |
+| 2 | **Prestige** | tools, look, widgets | its own theme gives way to the common one; it opened with that, now with Nebula |
 | 2 | **Chronicle** | tools | no interface of the kit is planned |
 
 Which of the first three opens is decided at the gate. The first addon is the pilot: the next one starts when its release has been in the players' hands without a
@@ -28,7 +28,8 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 
 1. One session for each pull request, in the addon's repository and with its rules. The owner says yes before the first one of each addon.
 2. One pull request replaces one thing: tools, then look, then widgets in groups. The old code goes away in the same pull request.
-3. The addon's tests pass before and after. Its previews do not change, or the owner wants the change and it is in its changelog.
+3. The addon's tests pass before and after. The look does change, for the one of the family: the owner sees the new previews first, and the
+   change is in the addon's changelog. The theme and the palette the player had chosen become the nearest ones of the kit, and no other setting is lost.
 4. Something missing in the kit is added to the kit, with a new tag. It is not written in the addon as a copy.
 
 ### K4.1 — The gate

@@ -1,6 +1,7 @@
 # 0001. How the kit reaches an addon
 
 - Status: Accepted (the mechanism is not built yet: milestone K1 builds and proves it)
+- Amended by [ADR 0002](0002-one-look-for-the-whole-family.md): an addon no longer brings a theme or colours of its own
 - Date: 2026-12-27
 
 ## Context
@@ -49,7 +50,7 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
    | folder of the kit | path of fonts, icons and shapes |
    | how to read, write and follow a setting | theme, colours for colour blindness, effects, animations, font, size, places of the windows |
    | how to get a text | the kit has a list of keys with their English text; the addon translates them in its own language tables, and a missing one is shown in English |
-   | its own theme and colours | an addon can add a theme or a group of colours with every token; it cannot change a common theme |
+   | ~~its own theme and colours~~ | replaced by ADR 0002: themes and colours are the same in every addon |
    | style | compact for a window over the game, full for the others |
 
    Something required and missing stops the loading with a clear message. The exact names are decided with the rules of the look (K2.1).

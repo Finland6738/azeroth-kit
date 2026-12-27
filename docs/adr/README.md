@@ -5,6 +5,8 @@ replaces it, and the old one says so.
 
 | No. | Decision | Status |
 |---|---|---|
-| [0001](0001-how-the-kit-reaches-an-addon.md) | How the kit reaches an addon | accepted; its mechanism is not built yet |
+| [0001](0001-how-the-kit-reaches-an-addon.md) | How the kit reaches an addon | accepted (point 6 amended by 0002); its mechanism is not built yet |
+| [0002](0002-one-look-for-the-whole-family.md) | One look for the whole family | accepted; the third theme is still to be chosen |
+| [0003](0003-how-a-component-is-described.md) | How a component is described | accepted; the list of the first version waits for the owner's yes |
 
 Why the kit exists, apart from the library: [ADR 0003 of azeroth-lib](https://github.com/Finland6738/azeroth-lib/blob/main/docs/adr/0003-one-library-for-everybody-one-kit-for-the-owners-addons.md).

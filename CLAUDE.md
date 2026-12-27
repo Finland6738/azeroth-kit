@@ -32,6 +32,11 @@ short and plain.
 11. `azeroth-lib` is another project with its own coordinating session: read it, never change it from here. The addons too are read only, with
     `git show origin/main:<file>` after a fetch: other sessions work in those folders, so never change their branch or their files.
 
+12. **One look for the whole family** ([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md)): the same themes, palettes, fonts, icons and components in every addon. A new theme is
+    data in the kit, never code in an addon.
+13. **A component is described by six things kept apart** ([ADR 0003](docs/adr/0003-how-a-component-is-described.md)): component, variant, state, size, behaviour, composition. What enters is in
+    [the catalogue](docs/catalogue.md).
+
 ## Git
 
 - One branch and one pull request for each step: `step/k<N>-<k>-<name>`, or `fix/…`, `docs/…`.

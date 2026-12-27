@@ -8,6 +8,8 @@ each milestone.
 - **Built:** the foundations (K1.1): rules, folders, documentation check, and
   [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
+- **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
+  Of the owner's 955 names, [46 components](docs/catalogue.md) are proposed for the first version.
 - **Next:** K2.1, the rules of the look, and K1.2, the entry point of the tools. They write in different files and can go on together.
 - **Everything else is proposed.** Order and content may change until a step starts. Nothing was checked in the game yet.
 
@@ -17,7 +19,7 @@ each milestone.
 |---|---|---|---|
 | **[K1 – Tools](docs/roadmap/K1-tools.md)** | entry point, mock client, checks, package, workflows | the gallery addon is tested, checked and packaged by the kit at a tag, as an addon would do it | `v0.1.0` |
 | **[K2 – Look](docs/roadmap/K2-look.md)** | rules of the look, **a page the owner approves**, themes, media, motion, Escape and keyboard | the gallery shows every theme and palette in the game, and every text can be read on every surface | `v0.2.0` |
-| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the common widgets, window, table | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
+| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 46 components of the first version | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
 | **[K4 – The addons](docs/roadmap/K4-addons.md)** | the gate, then one addon after the other | no copy of the kit's files is left in the addons | `v1.0.0` |
 
 ## Rules for every step
@@ -33,4 +35,5 @@ each milestone.
 7. A check in the game needs one client and one character, and a few minutes. What was not checked is written in the pull request, in the changelog
    and in the step.
 8. A version or a tag is published only when the owner says yes.
-9. Each step names the model and the effort proposed for it, with the reason.
+9. After the gate, a component of the *later* list enters with a step of its own, when an addon asks for it.
+10. Each step names the model and the effort proposed for it, with the reason.

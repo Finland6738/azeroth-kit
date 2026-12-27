@@ -8,3 +8,5 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   addon ([ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md)). Nothing an addon can use yet.
 - Roadmap in four milestones, K1 to K4: the kit is completed and proved with its own gallery addon before any addon changes.
 - Comparison of the five copies of the interface the addons have today: where each piece starts from, what to correct, what stays different.
+- One look for the whole family ([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md)) and how a component is described ([ADR 0003](docs/adr/0003-how-a-component-is-described.md)).
+- The owner's catalogue of 955 names, each with what it became: 46 components in the first version, 26 later ([catalogue](docs/catalogue.md)).

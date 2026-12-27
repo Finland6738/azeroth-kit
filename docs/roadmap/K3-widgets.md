@@ -6,67 +6,87 @@
 
 *State (2026-12-27): proposed. Nothing starts before the owner approved the page of [K2.2](K2-look.md).*
 
-**Every widget, in every step below, has tests for:** the mouse, the keyboard where it applies, the disabled state (nothing happens on a click), a long text, a
+The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
+
+**Every component, in every step below, has tests for:** the mouse, the keyboard where it applies, the disabled state (nothing happens on a click), a long text, a
 change of theme while it is visible, a secret value where a text can come from the client, use again in a list, and no error when a fight starts.
 
 ### K3.1 — The common ground
 - Depends on: K2.R
-- Scope: one name for each option in all the widgets, from the tables of the [comparison](../comparison.md); the layer that draws the states; text, a text that
-  was cut and its tooltip, divider, row under the pointer, chosen row.
+- Scope: the table that describes a component ([ADR 0003](../adr/0003-how-a-component-is-described.md)) and what draws its states from it; one name for each option, from the tables of the
+  [comparison](../comparison.md). Then Text, Icon, Divider, Layout, Skeleton, Spinner.
 - Proposed: Opus, high effort. The names stay for years.
 - Done when:
-  - [ ] A page lists every widget with its options, and says how each option of today is called.
-  - [ ] An unknown option is an error in the tests and nothing in the game.
+  - [ ] A page lists every component with its options, and says how each option of today is called.
+  - [ ] An unknown variant, state or size is an error in the tests and nothing in the game.
+  - [ ] Tests and gallery take their cases from the table: a variant added there appears in both.
 
 ### K3.2 — Buttons, badges, cards
 - Depends on: K3.1
-- Scope: button, button with an icon, button to press twice, badge, card, thin bar.
+- Scope: Button, IconButton, Badge, Chip, Card, Disclosure, ProgressBar.
 - Proposed: Sonnet, high effort. The look is approved and the names are fixed.
 - Done when:
   - [ ] The common tests pass, and the gallery shows them.
+  - [ ] A double click does not pass a confirmation that asks for two clicks.
 
 ### K3.3 — Choices
 - Depends on: K3.1, K2.6
-- Scope: switch, slider, segmented buttons, tabs, menu, select.
+- Scope: Checkbox, RadioGroup, Switch, SegmentedButtons, Slider.
 - Proposed: Sonnet, high effort.
 - Done when:
   - [ ] The common tests pass, and the gallery shows them.
-  - [ ] A menu stays inside the screen, scrolls when it is long, and closes alone when its window closes.
+  - [ ] A value set by the addon does not come back as a choice of the player.
 
-### K3.4 — Texts and lists
+### K3.4 — Menus
 - Depends on: K3.1, K2.6
-- Scope: text box, text area, scroll bar, choice list.
+- Scope: Tabs, Menu, Select.
+- Proposed: Opus, high effort. Mouse, keyboard, screen edges and combat meet here, and today no copy has all of it right.
+- Done when:
+  - [ ] The common tests pass, and the gallery shows them.
+  - [ ] A menu stays inside the screen, scrolls when it is long, and closes alone when its window closes or a fight starts.
+
+### K3.5 — Texts and lists
+- Depends on: K3.1, K2.6
+- Scope: TextBox, TextArea, ScrollArea, List.
 - Proposed: Sonnet, high effort.
 - Done when:
   - [ ] The common tests pass, and the gallery shows them.
   - [ ] A list stays still under a dialog.
 
-### K3.5 — Dialog, title bar, tooltip
-- Depends on: K3.2 to K3.4
-- Scope: dialog, title bar, tooltip.
+### K3.6 — What appears over the page
+- Depends on: K3.2 to K3.5
+- Scope: Tooltip, Dialog, SidePanel, Message, Toast, Notice, EmptyState.
 - Proposed: Sonnet, high effort.
 - Done when:
   - [ ] The common tests pass, and the gallery shows them.
   - [ ] What is under a dialog does not answer to the mouse or the keyboard.
 
-### K3.6 — The window
-- Depends on: K3.5
-- Scope: compact and full. Fits the screen, is moved and resized, remembers its place, follows a change of scale or resolution.
+### K3.7 — The window
+- Depends on: K3.6
+- Scope: TitleBar, Window, Navigation. Compact and full: fits the screen, is moved and resized, remembers its place, follows a change of scale or resolution.
 - Proposed: Opus, high effort. Five different ways today, and much that only the game shows.
 - Done when:
   - [ ] A saved place from a larger screen brings the window back inside the screen.
   - [ ] Tests cover scale, resolution, resizing to the limits, and a fight.
 
-### K3.7 — Tables and the rest
-- Depends on: K3.6
-- Scope: data table, sheet, chips, short message at the bottom, box to copy from.
+### K3.8 — Data
+- Depends on: K3.7
+- Scope: Table, Sheet, CopyBox, LineChart.
 - Proposed: Sonnet, high effort.
 - Done when:
   - [ ] A table of 1,000 rows makes only the rows it shows, and sorting it is measured.
 
-### K3.8 — The complete gallery
-- Depends on: K3.2 to K3.7
-- Scope: every widget, theme, palette and state, with a list of checks for the game. It takes the place of the adoption, which comes after the gate
+### K3.9 — Compositions and pieces of the game
+- Depends on: K3.8
+- Scope: FormField, Form, Toolbar, and **AppearanceForm**, the page of settings of the look that is the same in every addon. StatusBar and IconSlot.
+- Proposed: Sonnet, high effort.
+- Done when:
+  - [ ] AppearanceForm changes theme, palette, contrast, size of the text, animations and font with the window open.
+  - [ ] StatusBar shows a value the game keeps secret without reading it.
+
+### K3.10 — The complete gallery
+- Depends on: K3.2 to K3.9
+- Scope: every component, variant, state, size, theme and palette, with a list of checks for the game. It takes the place of the adoption, which comes after the gate
   ([K4](K4-addons.md)).
 - Proposed: Sonnet, high effort.
 - Done when:
@@ -74,7 +94,7 @@ change of theme while it is visible, a secret value where a text can come from t
   - [ ] What was not checked is written.
 
 ### K3.R — Release
-- Depends on: K3.8
+- Depends on: K3.10
 - Scope: `v0.3.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.

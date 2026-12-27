@@ -6,7 +6,7 @@ One file for each milestone. A step is one session, one branch and one pull requ
 |---|---|---|---|---|
 | **K1** | [K1-tools.md](K1-tools.md) | tools and mock client | 9 + R | K1.1 done |
 | **K2** | [K2-look.md](K2-look.md) | rules of the look, page to approve, themes, media, motion, keys | 7 + R | K2.1 next |
-| **K3** | [K3-widgets.md](K3-widgets.md) | widgets, window, table | 8 + R | proposed |
+| **K3** | [K3-widgets.md](K3-widgets.md) | the 46 components of the first version | 10 + R | proposed |
 | **K4** | [K4-addons.md](K4-addons.md) | the gate, then the addons | 7 + R | after K3 |
 
 ```mermaid
@@ -35,7 +35,7 @@ milestone, comes after all of them.
 | K2.2 Theme, media and motion | K2.3, K2.4 and K2.5 |
 | K2.3 Escape and the keyboard | K2.6 |
 | K2.4 The pilot: Prestige | the proof is K2.7, the addons are K4 |
-| K3.1 The common widgets | K3.1 to K3.5 |
-| K3.2 The window | K3.6 |
-| K3.3 Tables and the rest | K3.7 |
-| K3.4 Adoption | the proof is K3.8, the addons are K4 |
+| K3.1 The common widgets | K3.1 to K3.6 |
+| K3.2 The window | K3.7 |
+| K3.3 Tables and the rest | K3.8 and K3.9 |
+| K3.4 Adoption | the proof is K3.10, the addons are K4 |

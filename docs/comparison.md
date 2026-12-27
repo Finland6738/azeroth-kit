@@ -95,16 +95,24 @@ Smaller ones are in the three pages. The mock clients hide 1 and 7: they answer 
 - **To redo:** the three textures of the gloss button have no tool that draws them in these repositories. The Latin fonts were downloaded without fixing the version: the kit fixes version
   and checksum.
 
-## What the owner has to settle before K2.1 is closed
+## What the owner decided, and what is still open
 
-| | Question | Today | Proposal |
+**Decided on 2026-12-27** ([ADR 0002](adr/0002-one-look-for-the-whole-family.md)): the same three themes, palettes, fonts, icons and components in every addon. So "wanted differences" above
+means a **size** (compact windows) or a **group of colours** kept in the kit, and never another look.
+
+| | Still open | Today | Proposal |
 |---|---|---|---|
-| 1 | Is the new look on which the mockups of Accord are working decided? | open | wait for it before fixing the design |
-| 2 | Shape of text boxes, selects, choice chips and menus (buttons are rounded everywhere) | square: Accord, Unspoken. Rounded: Threatwarden, Prestige, FDCP | square for all: it is what the owner chose for Accord, for every menu too on 2026-12-27. The page of K2.2 draws both |
-| 3 | Colour of "on" | teal: Accord, Unspoken. Colour of the theme: Prestige, FDCP. The player chooses: Threatwarden | teal for all, with the value of Threatwarden, which is farther from the green of `ok` |
-| 4 | Smallest text, and how pale is what is disabled | 10 points and 38 %: Accord. 12 points and 55 %: Unspoken | 12 and 55 % in the full style; 10 in the compact one |
-| 5 | Colours for colour blindness in every addon | none in Prestige and FDCP | yes, with one list of names; the high contrast of Prestige as one more choice |
+| 1 | Which is the third theme | *Accord* in Accord and Unspoken; *Warden*; *Prestige*; *Drago*: four dark greens with gold | the values of *Accord*, already the same in two released addons, with a name for the whole family |
+| 2 | Is the new look on which the mockups of Accord are working decided? | open | if it is, K2.1 starts from it |
+
+These are proposals that the page of K2.2 will show, and the owner says yes or no there:
+
+| | Point | Today | Proposal |
+|---|---|---|---|
+| 3 | Shape of text boxes, selects, choice chips and menus (buttons are rounded everywhere) | square: Accord, Unspoken. Rounded: Threatwarden, Prestige, FDCP | square: it is what the owner chose for Accord, for every menu too on 2026-12-27 |
+| 4 | Colour of "on" | teal: Accord, Unspoken. Colour of the theme: Prestige, FDCP. The player chooses: Threatwarden | teal, with the value of Threatwarden, which is farther from the green of `ok` |
+| 5 | Smallest text, and how pale is what is disabled | 10 points and 38 %: Accord. 12 points and 55 %: Unspoken | 12 and 55 %; 10 only in the size `sm` |
 | 6 | A window made smaller by a small screen | Accord keeps the smaller size; Threatwarden and Unspoken go back to the player's | go back to the player's |
 
 Settled without asking, because one answer costs nothing or is a correction: muted text at 4.5:1 (both themes already reach it ✔), one Escape for one layer, the keyboard released when a fight
-starts, a table keeps its place when its data change, one set of icons.
+starts, a table keeps its place when its data change.

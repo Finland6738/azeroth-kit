@@ -8,20 +8,21 @@
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md), and the owner's answers to its questions
-- Scope: one page with the tokens and what each is for; the common themes; the palettes for colour blindness; the states (rest, pointer over, pressed, focus,
-  chosen, disabled, error); sizes, spaces and shapes; the contrast to reach; the compact and the full style; what an addon may change and what it may not. The
+- Scope: one page with the tokens and what each is for; the three themes of the family ([ADR 0002](../adr/0002-one-look-for-the-whole-family.md)); the palettes *standard*, *red-green* and
+  *blue-yellow*, and high contrast; every group of colours the addons use today; the states and the three sizes ([ADR 0003](../adr/0003-how-a-component-is-described.md)); spaces and shapes; the
+  fonts and their scale; the list of the icons, one meaning each; the contrast to reach. The
   values in one Lua data file, which the page of K2.2 and the theme engine both read. The exact names of `ns.KitSettings`.
 - Proposed: Opus, high effort. This is the design everything else follows.
 - Done when:
   - [ ] An ADR and the page of the rules are written, and each contradiction between the five specifications of today has one answer.
-  - [ ] The data file has every token in every theme, checked by a test.
+  - [ ] The data file has every token in every theme and palette, checked by a test. A fourth theme, made up for the test, is added with a table and nothing else.
   - [ ] A test computes the contrast of every permitted pair of text and surface, in every theme and palette, and the distance of the colours for colour
     blindness with the published matrices.
 
 ### K2.2 — The page the owner approves
 - Depends on: K2.1
-- Scope: a page to open in the browser, **drawn from the data file** and not by hand: every theme, every palette, every widget in every state, compact
-  and full, with short and long texts, in the fonts of the kit. The players of three addons have probably never seen those fonts
+- Scope: a page to open in the browser, **drawn from the data file** and not by hand: every theme, every palette, every component of the [first version](../catalogue.md) in
+  every variant, state and size, with short and long texts, in the fonts of the kit. The players of three addons have probably never seen those fonts
   ([comparison](../comparison.md#defects-of-today), 1), so the page also shows the font of the game beside them.
 - Proposed: Opus, high effort. The owner decides on it, and the widgets are built to look like it.
 - Done when:
@@ -35,7 +36,7 @@
 - Proposed: Opus, high effort. It is the piece with most users, and its cost at each change is felt in the game.
 - Done when:
   - [ ] After a change of theme no object keeps an old colour, and the time for 2,000 objects is measured.
-  - [ ] An addon adds its own theme without touching the kit; one with a missing token is refused with its name.
+  - [ ] A new theme is a table of data: no line of code changes. One with a missing token is refused with the name of the token.
   - [ ] The memory of one copy is measured and written in [ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md).
 
 ### K2.4 — Media

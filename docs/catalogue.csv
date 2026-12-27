@@ -1,0 +1,956 @@
+number,name,family,result,component,as
+1,Text Input,Text input,first version,TextBox,type
+2,Text Area,Text input,first version,TextArea,type
+3,Password Input,Text input,no,,
+4,Email Input,Text input,no,,
+5,Number Input,Text input,first version,TextBox,variant
+6,Telephone Input,Text input,no,,
+7,URL Input,Text input,first version,TextBox,variant
+8,Search Input,Text input,first version,TextBox,variant
+9,Hidden Input,Text input,no,,
+10,Read-only Input,Text input,first version,TextBox,state
+11,Disabled Input,Text input,first version,TextBox,state
+12,Masked Input,Text input,later,TextBox,variant
+13,Auto-complete Input,Text input,later,TextBox,behaviour
+14,Auto-suggest Input,Text input,later,TextBox,behaviour
+15,Token Input,Text input,later,TagInput,same
+16,Tag Input,Text input,later,TagInput,type
+17,Chip Input,Text input,later,TagInput,same
+18,Multi-value Input,Text input,later,TagInput,same
+19,Rich Text Editor,Text input,in an addon,,
+20,Markdown Editor,Text input,in an addon,,
+21,Code Editor,Text input,no,,
+22,Inline Text Editor,Text input,later,TextBox,variant
+23,Expandable Text Area,Text input,later,TextArea,behaviour
+24,Auto-resizing Text Area,Text input,later,TextArea,behaviour
+25,OTP Input,Text input,no,,
+26,PIN Input,Text input,no,,
+27,Verification Code Input,Text input,no,,
+28,Credit Card Input,Text input,no,,
+29,Currency Input,Text input,later,TextBox,variant
+30,Percentage Input,Text input,first version,TextBox,variant
+31,Unit Input,Text input,first version,TextBox,variant
+32,Color Input,Text input,the game has it,,
+33,Date Input,Text input,later,DatePicker,same
+34,Time Input,Text input,later,DatePicker,variant
+35,DateTime Input,Text input,later,DatePicker,variant
+36,Month Input,Text input,later,DatePicker,variant
+37,Week Input,Text input,later,DatePicker,variant
+38,File Path Input,Text input,no,,
+39,Command Input,Text input,the game has it,,
+40,Formula Input,Text input,no,,
+41,Button,Buttons,first version,Button,type
+42,Primary Button,Buttons,first version,Button,variant
+43,Secondary Button,Buttons,first version,Button,variant
+44,Tertiary Button,Buttons,first version,Button,variant
+45,Ghost Button,Buttons,first version,Button,variant
+46,Outline Button,Buttons,first version,Button,variant
+47,Text Button,Buttons,first version,Button,variant
+48,Icon Button,Buttons,first version,IconButton,type
+49,Floating Action Button (FAB),Buttons,later,IconButton,variant
+50,Extended FAB,Buttons,later,IconButton,variant
+51,Split Button,Buttons,later,Button,variant
+52,Dropdown Button,Buttons,first version,Button,behaviour
+53,Toggle Button,Buttons,first version,Button,variant
+54,Toggle Button Group,Buttons,first version,SegmentedButtons,same
+55,Segmented Button,Buttons,first version,SegmentedButtons,type
+56,Segmented Control,Buttons,first version,SegmentedButtons,same
+57,Loading Button,Buttons,first version,Button,state
+58,Progress Button,Buttons,later,Button,state
+59,Submit Button,Buttons,first version,Button,use
+60,Reset Button,Buttons,first version,Button,use
+61,Destructive Button,Buttons,first version,Button,variant
+62,Confirm Button,Buttons,first version,Button,behaviour
+63,Cancel Button,Buttons,first version,Button,use
+64,Close Button,Buttons,first version,IconButton,variant
+65,Back Button,Buttons,first version,Button,use
+66,Next Button,Buttons,first version,Button,use
+67,Expand Button,Buttons,first version,Button,use
+68,Collapse Button,Buttons,first version,Button,use
+69,Copy Button,Buttons,first version,CopyBox,type
+70,Share Button,Buttons,first version,Button,use
+71,Download Button,Buttons,no,,
+72,Upload Button,Buttons,no,,
+73,Refresh Button,Buttons,first version,Button,use
+74,Retry Button,Buttons,first version,Button,use
+75,Undo Button,Buttons,first version,Button,use
+76,Redo Button,Buttons,first version,Button,use
+77,Play Button,Buttons,first version,Button,use
+78,Pause Button,Buttons,first version,Button,use
+79,Stop Button,Buttons,first version,Button,use
+80,Record Button,Buttons,first version,Button,use
+81,Checkbox,Selection,first version,Checkbox,type
+82,Checkbox Group,Selection,first version,Checkbox,composition
+83,Indeterminate Checkbox,Selection,first version,Checkbox,state
+84,Radio Button,Selection,first version,RadioGroup,part
+85,Radio Group,Selection,first version,RadioGroup,type
+86,Switch,Selection,first version,Switch,type
+87,Toggle Switch,Selection,first version,Switch,same
+88,Tri-state Switch,Selection,later,Switch,state
+89,Select,Selection,first version,Select,type
+90,Native Select,Selection,no,,
+91,Custom Select,Selection,first version,Select,same
+92,Multi-select,Selection,first version,Select,variant
+93,Searchable Select,Selection,first version,Select,variant
+94,Combobox,Selection,first version,Select,variant
+95,Listbox,Selection,first version,List,same
+96,Dual Listbox,Selection,later,TransferList,same
+97,Transfer List,Selection,later,TransferList,type
+98,Option Picker,Selection,first version,Select,same
+99,Button Picker,Selection,first version,SegmentedButtons,same
+100,Icon Picker,Selection,later,IconGrid,type
+101,Color Picker,Selection,the game has it,,
+102,Emoji Picker,Selection,no,,
+103,Avatar Picker,Selection,no,,
+104,Font Picker,Selection,first version,Select,use
+105,Language Picker,Selection,first version,Select,use
+106,Country Picker,Selection,no,,
+107,Timezone Picker,Selection,no,,
+108,Theme Picker,Selection,first version,SegmentedButtons,use
+109,Rating Selector,Selection,later,Rating,type
+110,Star Rating,Selection,later,Rating,same
+111,Reaction Selector,Selection,no,,
+112,Tree Selector,Selection,later,Tree,same
+113,Cascading Select,Selection,later,Select,variant
+114,Hierarchical Selector,Selection,later,Select,variant
+115,Range Selector,Selection,later,RangeSlider,same
+116,Multi-range Selector,Selection,later,RangeSlider,variant
+117,Slider,Sliders,first version,Slider,type
+118,Range Slider,Sliders,later,RangeSlider,type
+119,Dual-handle Slider,Sliders,later,RangeSlider,same
+120,Multi-handle Slider,Sliders,later,RangeSlider,variant
+121,Vertical Slider,Sliders,later,Slider,variant
+122,Discrete Slider,Sliders,first version,Slider,variant
+123,Continuous Slider,Sliders,first version,Slider,variant
+124,Step Slider,Sliders,first version,Slider,variant
+125,Number Stepper,Sliders,later,NumberStepper,type
+126,Spin Button,Sliders,later,NumberStepper,same
+127,Numeric Spinner,Sliders,later,NumberStepper,same
+128,Knob,Sliders,no,,
+129,Rotary Dial,Sliders,no,,
+130,Circular Slider,Sliders,no,,
+131,Volume Control,Sliders,first version,Slider,use
+132,Brightness Control,Sliders,no,,
+133,Opacity Control,Sliders,first version,Slider,use
+134,Zoom Control,Sliders,first version,Slider,use
+135,Scrubber,Sliders,later,Slider,variant
+136,Timeline Scrubber,Sliders,later,Slider,variant
+137,Speed Control,Sliders,first version,SegmentedButtons,use
+138,Angle Selector,Sliders,no,,
+139,Joystick Control,Sliders,no,,
+140,XY Pad,Sliders,no,,
+141,Navigation Bar,Navigation,first version,Navigation,same
+142,Top Navigation,Navigation,first version,Navigation,same
+143,Bottom Navigation,Navigation,no,,
+144,Side Navigation,Navigation,first version,Navigation,type
+145,Sidebar,Navigation,first version,Navigation,same
+146,Navigation Drawer,Navigation,first version,SidePanel,same
+147,Hamburger Menu,Navigation,first version,Menu,use
+148,Mega Menu,Navigation,no,,
+149,Dropdown Menu,Navigation,first version,Menu,type
+150,Context Menu,Navigation,first version,Menu,variant
+151,Flyout Menu,Navigation,later,Menu,variant
+152,Popover Menu,Navigation,first version,Menu,same
+153,Command Menu,Navigation,first version,Menu,same
+154,Command Palette,Navigation,later,CommandPalette,type
+155,Application Menu,Navigation,no,,
+156,Menu Bar,Navigation,no,,
+157,Menu Item,Navigation,first version,Menu,part
+158,Menu Group,Navigation,first version,Menu,part
+159,Submenu,Navigation,later,Menu,variant
+160,Breadcrumb,Navigation,later,Breadcrumb,type
+161,Tabs,Navigation,first version,Tabs,type
+162,Vertical Tabs,Navigation,later,Tabs,variant
+163,Scrollable Tabs,Navigation,first version,Tabs,behaviour
+164,Icon Tabs,Navigation,first version,Tabs,variant
+165,Tab Bar,Navigation,first version,Tabs,same
+166,Tab Panel,Navigation,first version,Tabs,part
+167,Step Navigation,Navigation,later,Stepper,same
+168,Stepper,Navigation,later,Stepper,type
+169,Wizard,Navigation,later,Wizard,composition
+170,Pagination,Navigation,later,Pagination,type
+171,Infinite Scroll,Navigation,first version,List,behaviour
+172,Load More Control,Navigation,first version,Button,use
+173,Anchor Navigation,Navigation,in an addon,,
+174,Table of Contents,Navigation,in an addon,,
+175,Tree Navigation,Navigation,later,Tree,type
+176,Folder Navigation,Navigation,no,,
+177,Dock,Navigation,no,,
+178,Toolbar,Navigation,first version,Toolbar,composition
+179,Ribbon,Navigation,no,,
+180,Quick Access Toolbar,Navigation,first version,Toolbar,same
+181,Jump List,Navigation,no,,
+182,Navigation Rail,Navigation,first version,Navigation,variant
+183,Page Indicator,Navigation,later,Stepper,variant
+184,Carousel Navigation,Navigation,no,,
+185,Previous/Next Navigation,Navigation,first version,Button,use
+186,Toast,Feedback,first version,Toast,type
+187,Snackbar,Feedback,first version,Message,type
+188,Tooltip,Feedback,first version,Tooltip,type
+189,Popover,Feedback,later,Popover,type
+190,Notification,Feedback,first version,Toast,same
+191,Notification Center,Feedback,in an addon,,
+192,Notification Badge,Feedback,first version,Badge,variant
+193,Alert,Feedback,first version,Notice,same
+194,Inline Alert,Feedback,first version,Notice,type
+195,Banner,Feedback,first version,Notice,variant
+196,Status Banner,Feedback,first version,Notice,variant
+197,Warning Message,Feedback,first version,Notice,variant
+198,Error Message,Feedback,first version,Notice,variant
+199,Success Message,Feedback,first version,Notice,variant
+200,Information Message,Feedback,first version,Notice,variant
+201,Confirmation Message,Feedback,first version,Message,use
+202,Validation Message,Feedback,first version,FormField,part
+203,Helper Text,Feedback,first version,FormField,part
+204,Hint Text,Feedback,first version,FormField,part
+205,Status Indicator,Feedback,first version,Badge,variant
+206,Online Indicator,Feedback,first version,Badge,use
+207,Offline Indicator,Feedback,first version,Badge,use
+208,Connection Indicator,Feedback,first version,Badge,use
+209,Sync Indicator,Feedback,first version,Badge,use
+210,Loading Indicator,Feedback,first version,Spinner,same
+211,Spinner,Feedback,first version,Spinner,type
+212,Progress Bar,Feedback,first version,ProgressBar,type
+213,Circular Progress,Feedback,later,ProgressRing,type
+214,Indeterminate Progress,Feedback,later,ProgressBar,state
+215,Determinate Progress,Feedback,first version,ProgressBar,state
+216,Skeleton Loader,Feedback,first version,Skeleton,type
+217,Shimmer Loader,Feedback,first version,Skeleton,same
+218,Placeholder Loader,Feedback,first version,Skeleton,same
+219,Empty State,Feedback,first version,EmptyState,type
+220,Error State,Feedback,first version,EmptyState,variant
+221,Success State,Feedback,first version,EmptyState,variant
+222,Offline State,Feedback,first version,EmptyState,variant
+223,Retry State,Feedback,first version,EmptyState,variant
+224,Maintenance State,Feedback,no,,
+225,Countdown,Feedback,first version,Text,use
+226,Timer,Feedback,first version,Text,use
+227,Activity Indicator,Feedback,first version,Spinner,same
+228,Upload Progress,Feedback,no,,
+229,Download Progress,Feedback,no,,
+230,Task Progress,Feedback,first version,ProgressBar,use
+231,Step Progress,Feedback,later,Stepper,use
+232,Completion Indicator,Feedback,first version,ProgressBar,use
+233,Modal,Dialogs,first version,Dialog,variant
+234,Dialog,Dialogs,first version,Dialog,type
+235,Alert Dialog,Dialogs,first version,Dialog,variant
+236,Confirmation Dialog,Dialogs,first version,Dialog,variant
+237,Prompt Dialog,Dialogs,first version,Dialog,variant
+238,Form Dialog,Dialogs,first version,Dialog,composition
+239,Fullscreen Dialog,Dialogs,no,,
+240,Non-modal Dialog,Dialogs,first version,Dialog,variant
+241,Popover Dialog,Dialogs,later,Popover,same
+242,Lightbox,Dialogs,no,,
+243,Drawer,Dialogs,first version,SidePanel,same
+244,Side Panel,Dialogs,first version,SidePanel,type
+245,Bottom Sheet,Dialogs,no,,
+246,Action Sheet,Dialogs,first version,Menu,same
+247,Floating Panel,Dialogs,first version,Window,variant
+248,Inspector Panel,Dialogs,first version,SidePanel,use
+249,Property Panel,Dialogs,first version,SidePanel,use
+250,Overlay,Dialogs,first version,Dialog,part
+251,Backdrop,Dialogs,first version,Dialog,part
+252,Scrim,Dialogs,first version,Dialog,part
+253,Contextual Overlay,Dialogs,later,Popover,same
+254,Hover Card,Dialogs,later,Popover,variant
+255,Preview Panel,Dialogs,first version,SidePanel,use
+256,Quick View,Dialogs,first version,SidePanel,use
+257,Image Preview,Dialogs,no,,
+258,File Preview,Dialogs,no,,
+259,Media Preview,Dialogs,no,,
+260,Command Overlay,Dialogs,later,CommandPalette,same
+261,Search Overlay,Dialogs,later,CommandPalette,same
+262,Authentication Dialog,Dialogs,no,,
+263,Permission Dialog,Dialogs,no,,
+264,Onboarding Dialog,Dialogs,later,Guide,same
+265,Tutorial Overlay,Dialogs,later,CoachMark,same
+266,Label,Data display,first version,Text,variant
+267,Text,Data display,first version,Text,type
+268,Heading,Data display,first version,Text,variant
+269,Paragraph,Data display,first version,Text,variant
+270,Caption,Data display,first version,Text,variant
+271,Subtitle,Data display,first version,Text,variant
+272,Description,Data display,first version,Text,variant
+273,Link,Data display,later,Text,variant
+274,External Link,Data display,first version,CopyBox,use
+275,Badge,Data display,first version,Badge,type
+276,Chip,Data display,first version,Chip,type
+277,Tag,Data display,first version,Badge,same
+278,Pill,Data display,first version,Badge,same
+279,Avatar,Data display,later,Avatar,type
+280,Avatar Group,Data display,no,,
+281,Icon,Data display,first version,Icon,type
+282,Icon Label,Data display,first version,Icon,composition
+283,Image,Data display,in an addon,,
+284,Thumbnail,Data display,in an addon,,
+285,Figure,Data display,in an addon,,
+286,Illustration,Data display,in an addon,,
+287,Video,Data display,no,,
+288,Audio Player,Data display,no,,
+289,Video Player,Data display,no,,
+290,Media Card,Data display,no,,
+291,Card,Data display,first version,Card,type
+292,Interactive Card,Data display,first version,Card,behaviour
+293,Expandable Card,Data display,first version,Disclosure,same
+294,Collapsible Card,Data display,first version,Disclosure,same
+295,Profile Card,Data display,in an addon,,
+296,Product Card,Data display,no,,
+297,Statistic Card,Data display,first version,Card,variant
+298,Metric Card,Data display,first version,Card,variant
+299,KPI Card,Data display,first version,Card,variant
+300,Summary Card,Data display,first version,Card,composition
+301,List,Data display,first version,List,type
+302,Ordered List,Data display,first version,Sheet,variant
+303,Unordered List,Data display,first version,Sheet,variant
+304,Description List,Data display,first version,Sheet,variant
+305,Interactive List,Data display,first version,List,behaviour
+306,List Item,Data display,first version,List,part
+307,List Group,Data display,first version,List,part
+308,Virtualized List,Data display,first version,List,behaviour
+309,Timeline,Data display,later,Timeline,type
+310,Activity Feed,Data display,in an addon,,
+311,Event Feed,Data display,in an addon,,
+312,Comment Thread,Data display,no,,
+313,Chat Message,Data display,the game has it,,
+314,Message Bubble,Data display,the game has it,,
+315,Conversation List,Data display,the game has it,,
+316,Quote Block,Data display,first version,Sheet,variant
+317,Code Block,Data display,no,,
+318,Syntax Highlighted Code,Data display,no,,
+319,JSON Viewer,Data display,no,,
+320,XML Viewer,Data display,no,,
+321,Markdown Viewer,Data display,first version,Sheet,type
+322,Diff Viewer,Data display,no,,
+323,Log Viewer,Data display,first version,CopyBox,use
+324,Key-value Display,Data display,first version,Sheet,use
+325,Metadata Panel,Data display,first version,Sheet,use
+326,Detail View,Data display,first version,SidePanel,composition
+327,Master-detail View,Data display,later,SplitView,same
+328,Table,Tables,first version,Table,same
+329,Data Table,Tables,first version,Table,type
+330,Data Grid,Tables,first version,Table,same
+331,Spreadsheet Grid,Tables,no,,
+332,Editable Table,Tables,later,Table,behaviour
+333,Sortable Table,Tables,first version,Table,behaviour
+334,Filterable Table,Tables,first version,Table,behaviour
+335,Paginated Table,Tables,no,,
+336,Virtualized Table,Tables,first version,Table,behaviour
+337,Responsive Table,Tables,first version,Table,behaviour
+338,Expandable Table,Tables,later,Table,behaviour
+339,Tree Table,Tables,first version,Table,behaviour
+340,Pivot Table,Tables,no,,
+341,Comparison Table,Tables,first version,Table,use
+342,Matrix Table,Tables,first version,Table,use
+343,Heatmap Table,Tables,later,Heatmap,same
+344,Property Grid,Tables,first version,Sheet,use
+345,Key-value Table,Tables,first version,Sheet,use
+346,Table Header,Tables,first version,Table,part
+347,Table Footer,Tables,later,Table,variant
+348,Table Row,Tables,first version,Table,part
+349,Table Cell,Tables,first version,Table,part
+350,Row Selector,Tables,later,Table,behaviour
+351,Column Selector,Tables,first version,Table,same
+352,Column Resizer,Tables,later,Table,behaviour
+353,Column Reorder Control,Tables,later,Table,behaviour
+354,Row Reorder Control,Tables,later,List,behaviour
+355,Table Toolbar,Tables,first version,Toolbar,same
+356,Table Filter,Tables,first version,Toolbar,use
+357,Column Visibility Selector,Tables,first version,Table,behaviour
+358,Bulk Action Bar,Tables,later,Toolbar,use
+359,Cell Editor,Tables,later,Table,behaviour
+360,Row Editor,Tables,later,Table,behaviour
+361,Table Pagination,Tables,no,,
+362,Frozen Column,Tables,later,Table,behaviour
+363,Sticky Header,Tables,first version,Table,behaviour
+364,Line Chart,Charts,first version,LineChart,type
+365,Area Chart,Charts,later,LineChart,variant
+366,Bar Chart,Charts,later,BarChart,type
+367,Column Chart,Charts,later,BarChart,variant
+368,Stacked Bar Chart,Charts,later,BarChart,variant
+369,Grouped Bar Chart,Charts,later,BarChart,variant
+370,Pie Chart,Charts,later,DonutChart,same
+371,Donut Chart,Charts,later,DonutChart,type
+372,Scatter Plot,Charts,no,,
+373,Bubble Chart,Charts,no,,
+374,Histogram,Charts,later,BarChart,variant
+375,Box Plot,Charts,no,,
+376,Violin Plot,Charts,no,,
+377,Heatmap,Charts,later,Heatmap,type
+378,Treemap,Charts,no,,
+379,Sunburst Chart,Charts,no,,
+380,Radar Chart,Charts,no,,
+381,Polar Chart,Charts,no,,
+382,Gauge,Charts,later,ProgressRing,same
+383,Radial Gauge,Charts,later,ProgressRing,same
+384,Linear Gauge,Charts,later,ProgressBar,variant
+385,Speedometer,Charts,no,,
+386,Sparkline,Charts,later,LineChart,variant
+387,Waterfall Chart,Charts,no,,
+388,Funnel Chart,Charts,no,,
+389,Sankey Diagram,Charts,no,,
+390,Chord Diagram,Charts,no,,
+391,Network Graph,Charts,no,,
+392,Force-directed Graph,Charts,no,,
+393,Dependency Graph,Charts,no,,
+394,Tree Diagram,Charts,in an addon,,
+395,Organization Chart,Charts,no,,
+396,Flowchart,Charts,no,,
+397,Gantt Chart,Charts,no,,
+398,Timeline Chart,Charts,later,Timeline,same
+399,Candlestick Chart,Charts,no,,
+400,OHLC Chart,Charts,no,,
+401,Financial Chart,Charts,no,,
+402,Geographic Map,Charts,the game has it,,
+403,Choropleth Map,Charts,no,,
+404,Bubble Map,Charts,no,,
+405,Density Map,Charts,no,,
+406,Calendar Heatmap,Charts,later,Heatmap,variant
+407,Word Cloud,Charts,no,,
+408,Parallel Coordinates,Charts,no,,
+409,Streamgraph,Charts,no,,
+410,Ridgeline Plot,Charts,no,,
+411,Bullet Chart,Charts,later,ProgressBar,variant
+412,Progress Ring,Charts,later,ProgressRing,same
+413,Waffle Chart,Charts,no,,
+414,Marimekko Chart,Charts,no,,
+415,Ternary Plot,Charts,no,,
+416,Contour Plot,Charts,no,,
+417,3D Surface Plot,Charts,no,,
+418,3D Scatter Plot,Charts,no,,
+419,Graph Legend,Charts,first version,LineChart,part
+420,Chart Tooltip,Charts,first version,LineChart,part
+421,Chart Crosshair,Charts,later,LineChart,behaviour
+422,Chart Brush Selector,Charts,no,,
+423,Chart Zoom Controller,Charts,no,,
+424,Container,Layout,first version,Layout,same
+425,Wrapper,Layout,first version,Layout,same
+426,Panel,Layout,first version,Card,same
+427,Section,Layout,first version,Layout,composition
+428,Region,Layout,first version,Layout,same
+429,Grid,Layout,first version,Layout,variant
+430,Flex Container,Layout,first version,Layout,same
+431,Stack,Layout,first version,Layout,type
+432,Horizontal Stack,Layout,first version,Layout,variant
+433,Vertical Stack,Layout,first version,Layout,variant
+434,Inline Stack,Layout,first version,Layout,variant
+435,Split View,Layout,later,SplitView,same
+436,Split Pane,Layout,later,SplitView,type
+437,Resizable Panel,Layout,later,SplitView,behaviour
+438,Collapsible Panel,Layout,first version,Disclosure,same
+439,Accordion,Layout,first version,Disclosure,variant
+440,Accordion Item,Layout,first version,Disclosure,part
+441,Disclosure,Layout,first version,Disclosure,type
+442,Disclosure Panel,Layout,first version,Disclosure,part
+443,Expander,Layout,first version,Disclosure,same
+444,Group Box,Layout,first version,Card,variant
+445,Fieldset,Layout,first version,Card,variant
+446,Divider,Layout,first version,Divider,type
+447,Separator,Layout,first version,Divider,same
+448,Spacer,Layout,first version,Layout,part
+449,Scroll Container,Layout,first version,ScrollArea,same
+450,Scroll Area,Layout,first version,ScrollArea,type
+451,Scrollbar,Layout,first version,ScrollArea,part
+452,Horizontal Scrollbar,Layout,later,ScrollArea,variant
+453,Vertical Scrollbar,Layout,first version,ScrollArea,part
+454,Sticky Container,Layout,later,ScrollArea,behaviour
+455,Sticky Header,Layout,later,ScrollArea,behaviour
+456,Sticky Footer,Layout,later,ScrollArea,behaviour
+457,Floating Container,Layout,first version,Window,same
+458,Portal,Layout,no,,
+459,Slot,Layout,no,,
+460,Aspect Ratio Container,Layout,no,,
+461,Masonry Layout,Layout,no,,
+462,Responsive Grid,Layout,first version,Layout,variant
+463,Dashboard Layout,Layout,in an addon,,
+464,Widget Container,Layout,no,,
+465,Draggable Panel,Layout,first version,Window,behaviour
+466,Dockable Panel,Layout,no,,
+467,Resizable Window,Layout,first version,Window,behaviour
+468,Floating Window,Layout,first version,Window,type
+469,Workspace,Layout,no,,
+470,Canvas,Layout,no,,
+471,Viewport,Layout,first version,ScrollArea,part
+472,Safe Area,Layout,first version,Window,behaviour
+473,Collapsible Sidebar,Layout,later,Navigation,variant
+474,Two-column Layout,Layout,first version,Layout,use
+475,Three-column Layout,Layout,first version,Layout,use
+476,Master-detail Layout,Layout,later,SplitView,same
+477,Form,Forms,first version,Form,composition
+478,Form Field,Forms,first version,FormField,type
+479,Form Group,Forms,first version,Form,part
+480,Form Section,Forms,first version,Form,part
+481,Form Row,Forms,first version,Form,part
+482,Form Label,Forms,first version,FormField,part
+483,Floating Label,Forms,no,,
+484,Required Indicator,Forms,first version,FormField,part
+485,Optional Indicator,Forms,first version,FormField,part
+486,Field Description,Forms,first version,FormField,part
+487,Field Hint,Forms,first version,FormField,part
+488,Validation Indicator,Forms,first version,FormField,state
+489,Validation Summary,Forms,later,Form,part
+490,Error Summary,Forms,later,Form,part
+491,Character Counter,Forms,first version,TextBox,variant
+492,Word Counter,Forms,no,,
+493,Input Counter,Forms,first version,TextBox,same
+494,Password Strength Meter,Forms,no,,
+495,Password Visibility Toggle,Forms,no,,
+496,Input Clear Button,Forms,first version,TextBox,part
+497,Input Prefix,Forms,first version,TextBox,part
+498,Input Suffix,Forms,first version,TextBox,part
+499,Input Adornment,Forms,first version,TextBox,part
+500,Conditional Field,Forms,first version,Form,behaviour
+501,Dynamic Field,Forms,first version,Form,behaviour
+502,Repeatable Field,Forms,later,Form,behaviour
+503,Field Array,Forms,later,Form,behaviour
+504,Multi-step Form,Forms,later,Wizard,same
+505,Form Wizard,Forms,later,Wizard,same
+506,Form Progress,Forms,later,Stepper,use
+507,Form Autosave Indicator,Forms,first version,Message,use
+508,Unsaved Changes Warning,Forms,first version,Dialog,use
+509,Form Reset Control,Forms,first version,Button,use
+510,Form Submission Status,Forms,first version,Message,use
+511,Calendar,Dates,later,Calendar,type
+512,Date Picker,Dates,later,DatePicker,type
+513,Date Range Picker,Dates,later,DatePicker,variant
+514,Time Picker,Dates,later,DatePicker,variant
+515,Time Range Picker,Dates,later,DatePicker,variant
+516,DateTime Picker,Dates,later,DatePicker,variant
+517,Month Picker,Dates,later,DatePicker,variant
+518,Year Picker,Dates,no,,
+519,Week Picker,Dates,no,,
+520,Quarter Picker,Dates,no,,
+521,Calendar Grid,Dates,later,Calendar,part
+522,Calendar Event,Dates,later,Calendar,part
+523,Event Card,Dates,later,Calendar,part
+524,Event Scheduler,Dates,in an addon,,
+525,Appointment Picker,Dates,no,,
+526,Availability Picker,Dates,in an addon,,
+527,Time Slot Picker,Dates,in an addon,,
+528,Recurrence Picker,Dates,in an addon,,
+529,Recurrence Rule Editor,Dates,in an addon,,
+530,Duration Picker,Dates,first version,Select,use
+531,Timezone Selector,Dates,no,,
+532,Countdown Timer,Dates,first version,Text,use
+533,Stopwatch,Dates,first version,Text,use
+534,Clock,Dates,no,,
+535,Analog Clock,Dates,no,,
+536,Digital Clock,Dates,first version,Text,use
+537,Timeline Scheduler,Dates,no,,
+538,Resource Scheduler,Dates,no,,
+539,Booking Calendar,Dates,no,,
+540,Agenda View,Dates,in an addon,,
+541,Day View,Dates,no,,
+542,Week View,Dates,no,,
+543,Month View,Dates,later,Calendar,same
+544,Year View,Dates,no,,
+545,File Upload,Files and media,no,,
+546,Drag-and-drop Upload,Files and media,no,,
+547,Multi-file Upload,Files and media,no,,
+548,File Picker,Files and media,no,,
+549,File Browser,Files and media,no,,
+550,File Explorer,Files and media,no,,
+551,Folder Picker,Files and media,no,,
+552,Directory Tree,Files and media,no,,
+553,File Tree,Files and media,no,,
+554,File List,Files and media,no,,
+555,File Grid,Files and media,no,,
+556,File Card,Files and media,no,,
+557,File Thumbnail,Files and media,no,,
+558,File Preview,Files and media,no,,
+559,File Viewer,Files and media,no,,
+560,Image Viewer,Files and media,no,,
+561,PDF Viewer,Files and media,no,,
+562,Document Viewer,Files and media,no,,
+563,Audio Player,Files and media,no,,
+564,Video Player,Files and media,no,,
+565,Media Gallery,Files and media,no,,
+566,Image Gallery,Files and media,no,,
+567,Carousel,Files and media,no,,
+568,Image Carousel,Files and media,no,,
+569,Thumbnail Carousel,Files and media,no,,
+570,Lightbox Gallery,Files and media,no,,
+571,Image Cropper,Files and media,no,,
+572,Image Editor,Files and media,no,,
+573,Image Annotation Tool,Files and media,no,,
+574,File Rename Control,Files and media,no,,
+575,File Move Dialog,Files and media,no,,
+576,File Copy Dialog,Files and media,no,,
+577,File Delete Dialog,Files and media,no,,
+578,File Version History,Files and media,no,,
+579,Upload Queue,Files and media,no,,
+580,Download Manager,Files and media,no,,
+581,Attachment List,Files and media,no,,
+582,Attachment Preview,Files and media,no,,
+583,Media Timeline,Files and media,no,,
+584,Audio Waveform,Files and media,no,,
+585,Video Timeline,Files and media,no,,
+586,Playback Controls,Files and media,later,Toolbar,use
+587,Media Scrubber,Files and media,later,Slider,same
+588,Subtitle Selector,Files and media,no,,
+589,Playback Speed Selector,Files and media,first version,SegmentedButtons,use
+590,Search Bar,Search,first version,TextBox,same
+591,Search Box,Search,first version,TextBox,same
+592,Global Search,Search,later,CommandPalette,same
+593,Inline Search,Search,first version,TextBox,same
+594,Search Overlay,Search,later,CommandPalette,same
+595,Search Suggestions,Search,later,TextBox,behaviour
+596,Search Autocomplete,Search,later,TextBox,behaviour
+597,Search Results,Search,first version,List,use
+598,Search Result Item,Search,first version,List,part
+599,Search Highlight,Search,later,Text,behaviour
+600,Search History,Search,no,,
+601,Recent Searches,Search,no,,
+602,Saved Searches,Search,no,,
+603,Filter Bar,Search,first version,Toolbar,use
+604,Filter Panel,Search,first version,SidePanel,use
+605,Filter Drawer,Search,first version,SidePanel,same
+606,Filter Chip,Search,first version,Chip,variant
+607,Filter Dropdown,Search,first version,Select,use
+608,Advanced Filter Builder,Search,no,,
+609,Query Builder,Search,no,,
+610,Rule Builder,Search,no,,
+611,Condition Builder,Search,no,,
+612,Sort Selector,Search,first version,Menu,variant
+613,Sort Direction Control,Search,first version,Menu,part
+614,Group By Selector,Search,first version,Select,use
+615,Faceted Search,Search,no,,
+616,Category Filter,Search,first version,Chip,use
+617,Range Filter,Search,later,RangeSlider,use
+618,Date Filter,Search,later,DatePicker,use
+619,Tag Filter,Search,first version,Chip,use
+620,Active Filters List,Search,first version,Chip,composition
+621,Clear Filters Control,Search,first version,Button,use
+622,Search Scope Selector,Search,first version,SegmentedButtons,use
+623,Search Result Preview,Search,no,,
+624,Drag Handle,Advanced,later,List,behaviour
+625,Drag-and-drop Zone,Advanced,later,List,behaviour
+626,Drop Target,Advanced,later,List,behaviour
+627,Sortable List,Advanced,later,List,behaviour
+628,Reorderable Grid,Advanced,in an addon,,
+629,Resizable Handle,Advanced,first version,Window,part
+630,Resize Grip,Advanced,first version,Window,part
+631,Selection Rectangle,Advanced,no,,
+632,Multi-selection Control,Advanced,later,Table,behaviour
+633,Contextual Toolbar,Advanced,first version,Toolbar,same
+634,Floating Toolbar,Advanced,first version,Toolbar,same
+635,Inline Toolbar,Advanced,first version,Toolbar,same
+636,Rich Text Toolbar,Advanced,no,,
+637,Property Inspector,Advanced,no,,
+638,Node Editor,Advanced,no,,
+639,Graph Editor,Advanced,no,,
+640,Visual Scripting Editor,Advanced,no,,
+641,Workflow Builder,Advanced,no,,
+642,Flow Builder,Advanced,no,,
+643,Diagram Editor,Advanced,no,,
+644,Mind Map,Advanced,no,,
+645,Whiteboard,Advanced,no,,
+646,Drawing Canvas,Advanced,no,,
+647,Signature Pad,Advanced,no,,
+648,Color Gradient Editor,Advanced,no,,
+649,Curve Editor,Advanced,no,,
+650,Keyframe Editor,Advanced,no,,
+651,Animation Timeline,Advanced,no,,
+652,Layer Panel,Advanced,no,,
+653,Layer Tree,Advanced,no,,
+654,Object Hierarchy,Advanced,no,,
+655,Scene Outliner,Advanced,no,,
+656,Asset Browser,Advanced,no,,
+657,Asset Inspector,Advanced,no,,
+658,Property Editor,Advanced,no,,
+659,Transform Gizmo,Advanced,no,,
+660,Rotation Gizmo,Advanced,no,,
+661,Scale Gizmo,Advanced,no,,
+662,Translation Gizmo,Advanced,no,,
+663,3D Viewport,Advanced,no,,
+664,Camera Controller,Advanced,no,,
+665,Mini-map,Advanced,the game has it,,
+666,Overview Map,Advanced,the game has it,,
+667,Navigator Panel,Advanced,no,,
+668,Zoom Navigator,Advanced,no,,
+669,Selection Inspector,Advanced,no,,
+670,Login Form,Security,no,,
+671,Registration Form,Security,no,,
+672,Password Reset Form,Security,no,,
+673,Password Change Form,Security,no,,
+674,Two-factor Authentication Input,Security,no,,
+675,OTP Verification,Security,no,,
+676,Passkey Prompt,Security,no,,
+677,Biometric Authentication Prompt,Security,no,,
+678,CAPTCHA,Security,no,,
+679,Security Question Form,Security,no,,
+680,Session Timeout Dialog,Security,no,,
+681,Permission Request,Security,no,,
+682,Access Denied State,Security,first version,EmptyState,use
+683,Account Switcher,Security,no,,
+684,User Menu,Security,no,,
+685,Profile Menu,Security,no,,
+686,Role Selector,Security,first version,Select,use
+687,Permission Matrix,Security,first version,Table,use
+688,Privacy Settings Panel,Security,in an addon,,
+689,Consent Checkbox,Security,first version,Checkbox,use
+690,Cookie Consent Banner,Security,no,,
+691,Security Status Indicator,Security,first version,Badge,use
+692,Device Verification Dialog,Security,no,,
+693,Chat Window,Social,the game has it,,
+694,Chat Input,Social,the game has it,,
+695,Chat Message,Social,the game has it,,
+696,Message Bubble,Social,the game has it,,
+697,Conversation Thread,Social,the game has it,,
+698,Conversation List,Social,the game has it,,
+699,Direct Message Panel,Social,the game has it,,
+700,Group Chat Panel,Social,the game has it,,
+701,User Presence Indicator,Social,first version,Badge,use
+702,Typing Indicator,Social,no,,
+703,Read Receipt,Social,no,,
+704,Delivery Status,Social,no,,
+705,Message Reaction,Social,no,,
+706,Emoji Reaction Picker,Social,no,,
+707,Mention Picker,Social,no,,
+708,User Mention,Social,no,,
+709,Reply Preview,Social,no,,
+710,Quote Reply,Social,no,,
+711,Thread Reply,Social,no,,
+712,Message Attachment,Social,no,,
+713,Voice Message Recorder,Social,no,,
+714,Voice Message Player,Social,no,,
+715,Video Call Controls,Social,no,,
+716,Audio Call Controls,Social,no,,
+717,Participant List,Social,no,,
+718,Screen Sharing Controls,Social,no,,
+719,Raise Hand Control,Social,no,,
+720,Poll,Social,in an addon,,
+721,Voting Control,Social,in an addon,,
+722,Survey Form,Social,in an addon,,
+723,Comment Box,Social,in an addon,,
+724,Comment Thread,Social,no,,
+725,Activity Feed,Social,in an addon,,
+726,Social Feed,Social,no,,
+727,Follow Button,Social,no,,
+728,Subscribe Button,Social,no,,
+729,Share Dialog,Social,in an addon,,
+730,Invite Dialog,Social,the game has it,,
+731,User Profile Card,Social,in an addon,,
+732,Contact Card,Social,in an addon,,
+733,Member List,Social,in an addon,,
+734,Friend List,Social,the game has it,,
+735,Group Member Selector,Social,in an addon,,
+736,Welcome Screen,Help,later,Guide,same
+737,Onboarding Flow,Help,later,Guide,composition
+738,Onboarding Carousel,Help,no,,
+739,Feature Tour,Help,later,CoachMark,same
+740,Product Tour,Help,later,CoachMark,same
+741,Guided Tour,Help,later,CoachMark,same
+742,Coach Mark,Help,later,CoachMark,type
+743,Spotlight Overlay,Help,later,CoachMark,variant
+744,Tutorial Tooltip,Help,later,CoachMark,same
+745,Walkthrough,Help,later,CoachMark,same
+746,Interactive Tutorial,Help,no,,
+747,Help Panel,Help,in an addon,,
+748,Help Tooltip,Help,first version,Tooltip,use
+749,Help Icon,Help,first version,Icon,use
+750,Documentation Viewer,Help,in an addon,,
+751,FAQ Accordion,Help,first version,Disclosure,use
+752,Knowledge Base Search,Help,no,,
+753,Support Widget,Help,no,,
+754,Feedback Widget,Help,in an addon,,
+755,Bug Report Form,Help,in an addon,,
+756,Feature Request Form,Help,in an addon,,
+757,What's New Dialog,Help,later,News,composition
+758,Changelog Viewer,Help,later,News,same
+759,Release Notes Panel,Help,later,News,same
+760,Keyboard Shortcut Help,Help,no,,
+761,Shortcut Cheat Sheet,Help,no,,
+762,Contextual Help,Help,first version,Tooltip,use
+763,Empty State Guidance,Help,first version,EmptyState,use
+764,HUD,Game,in an addon,,
+765,Health Bar,Game,first version,StatusBar,variant
+766,Mana Bar,Game,first version,StatusBar,variant
+767,Energy Bar,Game,first version,StatusBar,variant
+768,Stamina Bar,Game,first version,StatusBar,variant
+769,Experience Bar,Game,first version,StatusBar,type
+770,Shield Bar,Game,first version,StatusBar,variant
+771,Cast Bar,Game,later,StatusBar,variant
+772,Cooldown Indicator,Game,later,Cooldown,type
+773,Cooldown Timer,Game,later,Cooldown,same
+774,Ability Icon,Game,first version,IconSlot,type
+775,Action Bar,Game,the game has it,,
+776,Hotbar,Game,the game has it,,
+777,Skill Bar,Game,the game has it,,
+778,Buff Icon,Game,first version,IconSlot,variant
+779,Debuff Icon,Game,first version,IconSlot,variant
+780,Status Effect Indicator,Game,first version,IconSlot,variant
+781,Target Frame,Game,the game has it,,
+782,Focus Frame,Game,the game has it,,
+783,Party Frame,Game,the game has it,,
+784,Raid Frame,Game,the game has it,,
+785,Unit Frame,Game,the game has it,,
+786,Nameplate,Game,in an addon,,
+787,Threat Meter,Game,in an addon,,
+788,Damage Meter,Game,no,,
+789,Healing Meter,Game,no,,
+790,Combat Log,Game,the game has it,,
+791,Floating Combat Text,Game,the game has it,,
+792,Quest Tracker,Game,the game has it,,
+793,Objective Tracker,Game,the game has it,,
+794,Quest Log,Game,the game has it,,
+795,Inventory Grid,Game,the game has it,,
+796,Equipment Panel,Game,in an addon,,
+797,Character Sheet,Game,the game has it,,
+798,Talent Tree,Game,in an addon,,
+799,Skill Tree,Game,no,,
+800,Crafting Panel,Game,the game has it,,
+801,Recipe List,Game,in an addon,,
+802,Loot Window,Game,the game has it,,
+803,Loot Roll Dialog,Game,in an addon,,
+804,Trade Window,Game,the game has it,,
+805,Auction Interface,Game,in an addon,,
+806,Vendor Window,Game,the game has it,,
+807,Minimap,Game,the game has it,,
+808,World Map,Game,the game has it,,
+809,Map Marker,Game,no,,
+810,Waypoint Indicator,Game,no,,
+811,Compass,Game,no,,
+812,Direction Indicator,Game,in an addon,,
+813,Target Reticle,Game,no,,
+814,Crosshair,Game,no,,
+815,Interaction Prompt,Game,no,,
+816,Dialogue Box,Game,in an addon,,
+817,Dialogue Choice,Game,in an addon,,
+818,Subtitle Box,Game,in an addon,,
+819,Cinematic Overlay,Game,in an addon,,
+820,Achievement Notification,Game,in an addon,,
+821,Achievement Tracker,Game,in an addon,,
+822,Leaderboard,Game,in an addon,,
+823,Scoreboard,Game,no,,
+824,Matchmaking Panel,Game,the game has it,,
+825,Lobby Interface,Game,the game has it,,
+826,Player Status Panel,Game,no,,
+827,Ping Indicator,Game,no,,
+828,Latency Indicator,Game,the game has it,,
+829,FPS Counter,Game,the game has it,,
+830,Performance Overlay,Game,in an addon,,
+831,Accessibility Toolbar,Accessibility,no,,
+832,Screen Reader Announcement,Accessibility,no,,
+833,Live Region,Accessibility,no,,
+834,Skip Navigation Link,Accessibility,no,,
+835,Focus Indicator,Accessibility,first version,Keyboard,behaviour
+836,Focus Trap,Accessibility,first version,Keyboard,behaviour
+837,Focus Manager,Accessibility,first version,Keyboard,behaviour
+838,Keyboard Navigation Helper,Accessibility,no,,
+839,Keyboard Shortcut Indicator,Accessibility,later,Badge,variant
+840,Accessible Label,Accessibility,no,,
+841,Accessible Description,Accessibility,no,,
+842,Error Announcement,Accessibility,no,,
+843,High Contrast Toggle,Accessibility,first version,AppearanceForm,part
+844,Text Size Control,Accessibility,first version,AppearanceForm,part
+845,Font Scaling Control,Accessibility,first version,AppearanceForm,part
+846,Reduced Motion Toggle,Accessibility,first version,AppearanceForm,part
+847,Color Blindness Filter,Accessibility,first version,AppearanceForm,part
+848,Captions Toggle,Accessibility,no,,
+849,Subtitle Controls,Accessibility,no,,
+850,Audio Description Toggle,Accessibility,no,,
+851,Voice Control Indicator,Accessibility,no,,
+852,Speech Input Control,Accessibility,no,,
+853,Text-to-speech Control,Accessibility,no,,
+854,Magnification Control,Accessibility,no,,
+855,Accessibility Settings Panel,Accessibility,first version,AppearanceForm,composition
+856,Terminal,System,no,,
+857,Console,System,no,,
+858,Command Line Input,System,no,,
+859,Command History,System,no,,
+860,Log Console,System,first version,CopyBox,use
+861,Debug Console,System,first version,CopyBox,use
+862,Debug Inspector,System,no,,
+863,Network Inspector,System,no,,
+864,Performance Monitor,System,no,,
+865,Resource Monitor,System,no,,
+866,Memory Usage Indicator,System,no,,
+867,CPU Usage Indicator,System,no,,
+868,Network Usage Indicator,System,no,,
+869,System Tray Icon,System,no,,
+870,Tray Menu,System,no,,
+871,Desktop Notification,System,no,,
+872,Window Title Bar,System,first version,TitleBar,type
+873,Window Controls,System,first version,TitleBar,part
+874,Minimize Button,System,later,TitleBar,variant
+875,Maximize Button,System,no,,
+876,Restore Button,System,no,,
+877,Window Close Button,System,first version,IconButton,same
+878,Window Resize Handle,System,first version,Window,part
+879,Docking Manager,System,no,,
+880,Workspace Switcher,System,no,,
+881,Virtual Desktop Switcher,System,no,,
+882,Task Switcher,System,no,,
+883,Application Launcher,System,no,,
+884,Command Launcher,System,no,,
+885,Quick Settings Panel,System,no,,
+886,Settings Panel,System,first version,Form,same
+887,Preferences Dialog,System,first version,Form,same
+888,Theme Switcher,System,first version,AppearanceForm,part
+889,Language Switcher,System,first version,Select,use
+890,Localization Selector,System,first version,Select,use
+891,Feature Flag Toggle,System,first version,Switch,use
+892,Experimental Feature Panel,System,no,,
+893,Developer Tools Panel,System,no,,
+894,Plugin Manager,System,the game has it,,
+895,Extension Manager,System,the game has it,,
+896,Update Notification,System,first version,Toast,use
+897,Update Progress,System,no,,
+898,Installation Wizard,System,no,,
+899,Uninstallation Wizard,System,no,,
+900,System Status Dashboard,System,no,,
+901,Logo,Branding,first version,TitleBar,part
+902,Brand Mark,Branding,in an addon,,
+903,App Icon,Branding,in an addon,,
+904,Favicon,Branding,no,,
+905,Monogram,Branding,no,,
+906,Brand Header,Branding,first version,TitleBar,part
+907,Brand Footer,Branding,in an addon,,
+908,Watermark,Branding,no,,
+909,Brand Avatar,Branding,no,,
+910,Splash Screen,Branding,no,,
+911,Pricing Card,Commerce,no,,
+912,Pricing Table,Commerce,no,,
+913,Shopping Cart,Commerce,no,,
+914,Cart Item,Commerce,no,,
+915,Checkout Form,Commerce,no,,
+916,Payment Method Selector,Commerce,no,,
+917,Coupon Input,Commerce,no,,
+918,Discount Badge,Commerce,no,,
+919,Product Variant Selector,Commerce,no,,
+920,Quantity Selector,Commerce,later,NumberStepper,use
+921,Wishlist Button,Commerce,no,,
+922,Stock Indicator,Commerce,no,,
+923,Order Summary,Commerce,no,,
+924,Order Tracker,Commerce,no,,
+925,Shipping Method Selector,Commerce,no,,
+926,Address Autocomplete,Commerce,no,,
+927,Subscription Selector,Commerce,no,,
+928,Plan Comparison,Commerce,no,,
+929,Invoice Viewer,Commerce,no,,
+930,Receipt Viewer,Commerce,no,,
+931,AI Chat Interface,AI,no,,
+932,Prompt Input,AI,no,,
+933,Prompt Template Selector,AI,no,,
+934,Model Selector,AI,no,,
+935,AI Response Card,AI,no,,
+936,Streaming Text Output,AI,no,,
+937,Generation Progress Indicator,AI,no,,
+938,Regenerate Button,AI,no,,
+939,Stop Generation Button,AI,no,,
+940,AI Suggestion Chip,AI,no,,
+941,AI Autocomplete,AI,no,,
+942,AI Inline Completion,AI,no,,
+943,AI Citation Card,AI,no,,
+944,Source Reference Panel,AI,no,,
+945,Tool Execution Status,AI,no,,
+946,Agent Activity Timeline,AI,no,,
+947,Agent Step Viewer,AI,no,,
+948,Reasoning Summary Panel,AI,no,,
+949,Token Usage Indicator,AI,no,,
+950,Context Usage Indicator,AI,no,,
+951,Conversation Branch Selector,AI,no,,
+952,Prompt History,AI,no,,
+953,AI Feedback Control,AI,no,,
+954,AI Diff Preview,AI,no,,
+955,AI Approval Dialog,AI,no,,

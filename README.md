@@ -17,8 +17,8 @@ Forever.
 
 | Part | Content |
 |---|---|
-| **Look** | theme engine, the common themes and palettes (Nebula and Aurora), colours for colour blindness, shapes, fonts, icons, motion, the Escape key and the keyboard |
-| **Widgets** | badge, button, card, choice list, dialog, text box, segmented buttons, select, slider, switch, tabs, thin bar, title bar, menu, tooltip, scroll bar, window, table |
+| **Look** | theme engine, the three themes of the whole family, colours for colour blindness, shapes, fonts, icons, motion, the Escape key and the keyboard |
+| **Widgets** | 46 components in the first version, from the button to the window and the table ([catalogue](docs/catalogue.md)) |
 | **Tools** | mock client for the tests, checks, package, release, reusable workflows |
 
 ## What it is not
@@ -27,6 +27,9 @@ It is not a library for other developers: those are in [azeroth-lib](https://git
 modules shared through LibStub. The kit is not shared in the game. Each addon carries **its own copy, taken at a tag, in its own
 namespace**, so that an update of one addon never changes the look of another
 ([ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md)). Players install nothing more.
+
+The addons are one ecosystem: the same themes, palettes, fonts, icons and components in all of them
+([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md)).
 
 ## Folders
 
@@ -47,6 +50,7 @@ The rules are in [CLAUDE.md](CLAUDE.md), the plan in the [roadmap](ROADMAP.md), 
 ```
 python -I -X utf8 tools/check_docs.py
 python -X utf8 Tests/test_check_docs.py
+python -X utf8 Tests/test_catalogue.py
 ```
 
 ## Licence
