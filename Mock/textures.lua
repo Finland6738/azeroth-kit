@@ -36,7 +36,10 @@ local t = base.methods
 
 function t.SetTexture(self, asset, wrapH, wrapV, filter)
 	local record = ui.rec(self, "SetTexture")
-	local kind = G.type(asset)   -- a secret path is taken too (V1): the type of what it hides
+	local kind = G.type(asset)   -- the type of what a secret hides
+	if kind == "string" and G.issecretvalue(asset) then   -- V1
+		error("Texture:SetTexture(): Cannot set texture to a secret string value.", 2)
+	end
 	if asset ~= nil and kind ~= "string" and kind ~= "number" then error("SetTexture: a file expected", 2) end
 	if asset ~= nil and missing[asset] then return false end
 	local look = record.look

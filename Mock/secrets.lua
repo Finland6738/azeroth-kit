@@ -108,15 +108,21 @@ G.string.format = takesSecrets(G.string.format, "format")
 G.string.join = takesSecrets(G.string.join, "strjoin")
 G.format, G.strjoin = G.string.format, G.string.join
 
--- Plain Lua would answer here as if nothing were wrong, and nobody knows what the client does: refused (S9).
+-- S9: the number of a secret is secret too; two secrets cannot be compared, not even by rawequal. What a secret text that is no
+-- number gives was not asked.
 function G.tonumber(...)
-	if anySecret(...) then error("tonumber: nobody knows what the client does with a secret (docs/client-facts.md, S9)", 2) end
+	if anySecret(...) then
+		local value = ...
+		local out = isSecret(value) and tonumber(hidden[value][1]) or nil
+		if out == nil then error("tonumber: nobody knows what the client does with this secret (docs/client-facts.md, S9)", 2) end
+		return (Mock.Secret(out))
+	end
 	local ok, out = lua.pcall(tonumber, ...)
 	if not ok then error((lua.string.gsub(out, "'%?'", "'tonumber'")), 2) end
 	return out
 end
 function G.rawequal(a, b)
-	if anySecret(a, b) then error("rawequal: nobody knows what the client does with a secret (docs/client-facts.md, S9)", 2) end
+	if anySecret(a, b) then error("attempt to compare a secret " .. kind(isSecret(a) and a or b) .. " value", 2) end
 	return rawequal(a, b)
 end
 
@@ -145,7 +151,11 @@ G.scrub = without(function(value) return not PLAIN[type(value)] end)
 function G.secretwrap(...)
 	local n, values = select("#", ...), { ... }
 	for i = 1, n do
-		if not isSecret(values[i]) then
+		if values[i] == nil then   -- S9: nothing made secret is a secret all the same
+			local secret = lua.newproxy(prototype)
+			hidden[secret] = {}
+			values[i] = secret
+		elseif not isSecret(values[i]) then
 			if not HIDES[type(values[i])] then
 				error("secretwrap: nobody knows what the client does with a " .. type(values[i]) .. " (docs/client-facts.md, S9)", 2)
 			end

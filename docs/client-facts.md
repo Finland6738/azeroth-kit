@@ -40,6 +40,8 @@ For the widgets, from [Widgets](#widgets) on, the same day: A at `8100e0e3`, the
 - **list**: the functions and the `C_` tables an addon found in the running client, 1.60.1 build 70170, 2026-10-01. It holds no other table, so it says nothing on `os` or `debug`.
 - **Blizzard code**: the interface of the game, 1.60.1 build 71619, in the public copy [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source/tree/forever), branch `forever`.
 - **wowlua 262**: [a recording of one fight](https://github.com/DomenikIrrgang/wowlua/issues/262) by somebody else, WoW Forever 1.60.1 build 70888, 2026-11-15.
+- **gallery**: the [checks for the game](#checks-for-the-game), run by [the gallery](../Gallery/README.md#in-the-game) on 2026-12-27, WoW Forever 1.60.1 build 71619, one client, one character.
+  Its lines ran as the code of an addon. `UTUU`, `T9 321` and the like are what it printed.
 - **wiki**: [warcraft.wiki.gg](https://warcraft.wiki.gg/wiki/Lua_functions), which is mostly about retail: true there, likely here.
 
 ## The Lua of the client
@@ -50,26 +52,27 @@ For the widgets, from [Widgets](#widgets) on, the same day: A at `8100e0e3`, the
 | E2 | `tCount` is not there | A P F have it | absent | list | read |
 | E3 | `math.randomseed` is not there | T U F L have it | absent | Accord v0.11.0 did not start because of it (its changelog) | seen |
 | E4 | `xpcall` gives its other arguments to the function | U: no; the others: yes | yes | lib M1, 3 of 3 | seen |
-| E5 | `%d` with a number over 32 bits raises | P raises; the others write `-2147483648` | raises | Prestige's changelog, 2026-11-29. That `%i` does the same is our guess | seen |
-| E6 | the short names `sin`, `cos`, `atan2`… are in degrees; those of `math` in radians | no copy has them | degrees | Blizzard code, `Compat.lua`; wiki | read |
-| E7 | `CopyTable` gives a table without the metatable; a second argument keeps the inner tables; a table that holds itself never ends | A T P F keep the metatable and follow cycles | as the fact | Blizzard code, `TableUtil.lua` | read |
+| E5 | `%d` or `%i` with a number over 32 bits raises | P raises; the others write `-2147483648` | raises | Prestige's changelog, 2026-11-29, for `%d`; gallery for `%i` | seen |
+| E6 | the short names `sin`, `cos`, `atan2`… are in degrees; those of `math` in radians | no copy has them | degrees | Blizzard code, `Compat.lua`; wiki; gallery, for `sin` | seen |
+| E7 | `CopyTable` gives a table without the metatable; a second argument keeps the inner tables; a table that holds itself never ends | A T P F keep the metatable and follow cycles | as the fact | Blizzard code, `TableUtil.lua`; gallery, for the metatable | seen |
 | E8 | an error names the file from the folder of the game, `Interface/AddOns/Addon/File.lua:12:`, and a long name is cut at its beginning | each copy has a name of its own, without that folder | as the fact | lib ADR 0008; Accord's issues 552, 571 and 799 | seen |
-| E9 | `string.gfind` and `table.setn` raise and call themselves obsolete | `gfind` works in all six | raise | wiki | read |
+| E9 | `string.gfind` and `table.setn` raise and call themselves obsolete | `gfind` works in all six | raise; `gfind` in the client's words | wiki; gallery, for `gfind` | seen |
 | E10 | `debug`, `package`, `string.dump` and `math.mod` are not there | U L have the first two; all six the others | absent | none: the wiki's list does not name them | guessed |
 | E11 | `strsplit` divides at each byte of its first argument, with a limit; `strtrim` takes the bytes to remove | U L have none | as the fact | wiki, its examples | read |
-| E12 | `strjoin` with `nil`, a boolean or a table | A T P F write it as a text | refused | none | unknown |
+| E12 | `strjoin` with `nil`, a boolean or a table | A T P F write it as a text | refused; the client raises for a boolean | gallery, for a boolean: "attempt to concatenate a boolean value". `nil` and a table were not asked alone | seen |
+| E13 | `string.format` takes the place of a value in the text, as in `%2$s %1$s` | not measured | as the fact; a text that mixes places and none is left to Lua | gallery | seen |
 | B1 | `bit` is the old BitLib: `band bor bxor bnot lshift rshift arshift mod`, and no `ror`, `rol`, `tobit`, `tohex`, `bswap` | A has the eight; P seven, without `mod`; F has LuaBitOp; T U L none | the eight | Prestige's changelog and Accord's SPEC-07, 2026-11-29 and 30; `mod` from Accord and the wiki | seen |
 | B2 | its results go from 0 to 2^32 - 1 | F: signed, -2 for `bnot(1)` | unsigned | Prestige, 2026-11-29: `bxor(4294967295, 1)` is 4294967294 | seen |
-| B3 | a number out of 32 bits, a fraction, a shift over 31, `mod` with a negative number | they wrap or cut, each in its way | refused | none | unknown |
+| B3 | a positive number over 32 bits wraps, a positive fraction is cut, a shift of 32 is one of 0, and `mod` of a negative number keeps its sign | they wrap or cut, each in its way | as the fact; a negative number out of 32 bits or with a fraction, a shift over 32 and `mod` by a negative number are refused | gallery | seen |
 
 ## Errors
 
 | Id | Fact | What the copies say | Here | Source | How sure |
 |---|---|---|---|---|---|
-| R1 | an error in what the client calls goes to the error handler, and the rest of the frame goes on | U L raise it in the test | as the fact | Blizzard code: its handler is set with `seterrorhandler`. That the other timers of the frame go on is our guess | read |
-| R2 | `securecall` and `securecallfunction` give the error to the handler, and nothing to who called | A T P F let the error through; L gives back the handler's answer; U has none | as the fact | wiki | read |
-| R3 | a function with a hook still gives every result, also a last `nil` | all lose the last `nil` (1 result of 3) | all the results | none: a lost `nil` would break the game's own code | guessed |
-| R4 | an error in a hook goes to the handler, and who called does not see it | all raise it in who called | to the handler | none: the same rule as R2 | guessed |
+| R1 | an error in what the client calls goes to the error handler, and the rest of the frame goes on | U L raise it in the test | as the fact | Blizzard code: its handler is set with `seterrorhandler`; gallery: a ticker whose callback raised went on. That the other timers of the frame go on is our guess | seen |
+| R2 | `securecall` and `securecallfunction` give the error to the handler, and nothing to who called | A T P F let the error through; L gives back the handler's answer; U has none | as the fact | wiki; gallery | seen |
+| R3 | a function with a hook still gives every result, also a last `nil` | all lose the last `nil` (1 result of 3) | all the results | gallery | seen |
+| R4 | an error in a hook goes to the handler, and who called does not see it | all raise it in who called | to the handler | gallery | seen |
 | R5 | a line of `debugstack` is `[Interface/AddOns/Addon/File.lua]:12: in function <…:10>` | A T P F give the plain text of Lua; U L none | as the fact | lib ADR 0008. An older form, from the folder of the addon, is in Accord's issues | seen |
 | R6 | `CallErrorHandler` gives the handler every argument, and gives back its answer | A T P F give the first only | as the fact | Blizzard code, `ErrorUtil.lua` | read |
 
@@ -83,13 +86,13 @@ A secret is a value the client lets an addon keep and show, but not read. The fo
 | S2 | it can be kept, given to `pcall` and `select`, and be the text of an error | the same | the same | lib M2 | seen |
 | S3 | a secret number or text can be joined and formatted, and the result is secret; a boolean and a table raise | all raise for each | as the fact | lib M2 | seen |
 | S4 | arithmetic, `#`, a field and a call raise | A F U answer 0 to `#`; A F `nil` to a field | raise | lib M2 | seen |
-| S5 | `== nil` works. Compared with a text, a secret text raises and the other three answer false | all: false | **false: the mock cannot raise**. Two secrets do raise | lib M2. That two secrets raise is from the wiki | seen |
+| S5 | `== nil` works. Compared with a text or a number, a secret raises; the copies answer false | all: false | **false: the mock cannot raise**. Two secrets do raise | lib M2 for a text; gallery for a number and for two secrets | seen |
 | S6 | a secret boolean in a condition raises; the other types count as true | all: true | **true: the mock cannot raise** | lib M2 | seen |
 | S7 | a secret as the key of a table raises | all keep it | **kept: the mock cannot raise** | lib M2 | seen |
-| S8 | `issecrettable` and `canaccesstable` speak of the table itself, not of the secrets it holds | P: `issecrettable({ secret })` is true; T U: false; A F none | of the table | Blizzard's documentation in its code; seen only for a secret table | read |
-| S9 | `tonumber` and `rawequal` of a secret, `secretwrap` of `nil` or of a function | plain Lua answers, as if nothing were wrong | refused | none | unknown |
-| S10 | `tostring` of a secret works, and its answer is secret too | T raises | as the fact | lib M2 for the first half; that the answer is secret is our guess | guessed |
-| S11 | `hasanysecretvalues`, `canaccessallvalues`, `canaccesssecrets`, `scrubsecretvalues`, `scrub` and `secretwrap` are there | only P has most of them | there | list; Blizzard's documentation in its code. `secretwrap` was seen | read |
+| S8 | `issecrettable` and `canaccesstable` speak of the table itself, not of the secrets it holds | P: `issecrettable({ secret })` is true; T U: false; A F none | of the table | Blizzard's documentation in its code; gallery, for a table that holds a secret | seen |
+| S9 | `tonumber` of a secret number is a secret, `rawequal` of two secrets raises, and `secretwrap(nil)` is a secret | plain Lua answers, as if nothing were wrong | as the fact; `secretwrap` of a function and `tonumber` of a text that is no number are refused | gallery | seen |
+| S10 | `tostring` of a secret works, and its answer is secret too | T raises | as the fact | lib M2; gallery | seen |
+| S11 | `hasanysecretvalues`, `canaccessallvalues`, `canaccesssecrets`, `scrubsecretvalues`, `scrub` and `secretwrap` are there | only P has most of them | there | list; Blizzard's documentation in its code. `secretwrap` and the three functions of line 12 were seen | read |
 
 **S5, S6 and S7 are holes of the mock client**, not only differences: plain Lua asks nobody in these cases. The first was a defect in a released addon. The rule for the code is
 one: `issecretvalue` comes before a comparison, a condition and a key.
@@ -100,20 +103,20 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 |---|---|---|---|---|---|
 | C1 | `GetTime` does not change inside a frame | U moves it to the moment of each timer | as the fact | lib M1 | seen |
 | C2 | `debugprofilestop` moves inside a frame, in milliseconds since `debugprofilestart` | A T P F: still; U: the real clock; L none | moves with `Mock.Work` | lib M1; "since the start" is from the wiki | seen |
-| C3 | `GetTimePreciseSec` moves inside a frame | A T P F: like `GetTime`; U L none | moves | none: its name | guessed |
+| C3 | `GetTimePreciseSec` moves inside a frame | A T P F: like `GetTime`; U L none | moves | gallery: 0.016 seconds inside a frame | seen |
 | C4 | `time`, `date` and `GetServerTime` | U: a fixed moment, in the zone of the computer | one clock, and dates in UTC | in the client they are the computer's clock and the realm's | chosen |
 | T1 | the handle of a timer is a userdata | A U: a table | userdata | lib M1; Prestige's changelog, 2026-11-29 | seen |
-| T2 | the callback of `NewTimer` and `NewTicker` receives a handle of the same timer, which is not the same value; the one of `After` receives nothing | A T: a table; P F: the same value; U L: nothing | as the fact | wiki | read |
-| T3 | a handle has `Cancel`, `IsCancelled` and `Invoke` | U L: `Cancel` only; the others: the first two | `Invoke` says that it is missing | wiki; `Cancel` seen | read |
-| T4 | a negative delay raises | only L raises | raises, in the client's words | lib M1, for `After` and `NewTimer`. That `NewTicker` does the same is our guess: the message of `NewTimer` names it | seen |
+| T2 | the callback of `NewTimer` and `NewTicker` receives the handle the constructor gave; the one of `After` receives nothing | A T: a table; P F: the same value; U L: nothing | as the fact | gallery, with `NewTimer`; that `NewTicker` does the same is our guess | seen |
+| T3 | a handle has `Cancel`, `IsCancelled` and `Invoke` | U L: `Cancel` only; the others: the first two | `Invoke` says that it is missing | wiki; gallery, for `Invoke` and `IsCancelled`; `Cancel` seen | seen |
+| T4 | a negative delay raises | only L raises | raises, in the client's words | lib M1, for `After` and `NewTimer`; gallery for `NewTicker` | seen |
 | T5 | a delay of 0 runs at the next frame, never inside the call; so does one asked by a callback | U runs them all in one step | as the fact | lib M1 | seen |
 | T6 | a ticker that fell behind runs at most once in a frame, and the lost passes do not come back | A T P F: 5 times in one frame; U 4 | once | lib M1: after 500 ms, one pass in the first two frames. "Lost" is what its count of 5 says | seen |
-| T7 | the third argument of `NewTicker` is the number of passes | U ignores it; L has no `NewTicker` | as the fact; 0, a negative and a fraction are refused | Blizzard's documentation in its code | read |
-| T8 | the callback must be a function | U L take `nil` | raises | wiki; Blizzard's documentation in its code | read |
-| T9 | in one frame the earliest runs first, and for the same moment the one made first | L: the last made first | as the fact | none: what the most copies do | guessed |
-| T10 | a ticker whose callback raises goes on | U L: the error leaves the loop | goes on | none: as R1 | guessed |
-| T11 | after its last pass a timer says that it is cancelled | A T P F: yes; U L have no `IsCancelled` | yes | none | guessed |
-| T12 | a ticker keeps its beat: the next pass is counted from when this one was due, not from when it ran | the same in those that have it | as the fact | none | guessed |
+| T7 | the third argument of `NewTicker` is the number of passes, and 0 is no limit | U ignores it; L has no `NewTicker` | as the fact; a negative and a fraction are refused | Blizzard's documentation in its code; gallery for 0 | seen |
+| T8 | the callback must be a function | U L take `nil` | raises | wiki; Blizzard's documentation in its code; gallery | seen |
+| T9 | in one frame the earliest runs first, and for the same moment the one made last | L: the last made first | as the fact | gallery | seen |
+| T10 | a ticker whose callback raises goes on | U L: the error leaves the loop | goes on | gallery | seen |
+| T11 | after its last pass a timer does not say that it is cancelled | A T P F: yes; U L have no `IsCancelled` | as the fact | gallery | seen |
+| T12 | a ticker keeps its beat: the next pass is counted from when this one was due, not from when it ran | the same in those that have it | as the fact | none. Line 3 counted 97 passes of 100 in 10 seconds; a lost beat would give the same above 100 frames a second, and the rate was not written | guessed |
 
 ## Widgets
 
@@ -121,37 +124,37 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 |---|---|---|---|---|---|
 | W1 | `SetScript` removes the hooks set before it | A T P F keep them; U removes them | removed | wiki, `SetScript` | read |
 | W2 | `HookScript` on a script that is not set sets it | all run it | as the fact | wiki, `HookScript` | read |
-| W3 | `GetScript` after `HookScript` gives the script without its hooks | A T P F: yes; U: another function | as the fact | none | guessed |
+| W3 | `GetScript` after `HookScript` gives another function, not the script | A T P F: yes; U: another function | as the fact | gallery | seen |
 | W4 | `OnShow` and `OnHide` follow what is seen: they run for a child when its parent is shown or hidden, and not for a change under a hidden parent | A P F U run `OnShow` under a hidden parent; T does not | as the fact | wiki, `OnShow` and `OnHide` | read |
 | W5 | `Show` of a shown frame and `Hide` of a hidden one run nothing | U runs `OnShow` again | nothing | wiki, `OnShow`: "when a hidden frame is about to become visible" | read |
-| W6 | a parent runs its script before its children | A T P F: yes; U runs the parent's only | as the fact | none | guessed |
+| W6 | a child runs its script before its parent | A T P F: yes; U runs the parent's only | as the fact | gallery, for `OnShow`; for `OnHide` our guess | seen |
 | W7 | a script that the type does not have raises, and `HasScript` answers false | all take any script; A T P F answer true to `HasScript`, U a table | as the fact | Blizzard's documentation in its code: `SetScript` takes only a script the object can have | read |
 | W8 | `RegisterEvent` answers true, and raises for an event that does not exist | U raises; the others take any name | as the fact, for the events the interfaces register; `Mock.KnowEvent` adds one | lib M1. The names are in Blizzard's documentation in its code | seen |
-| W9 | an event goes to the frames in the order they were made, not the order they registered | A T P F: as the fact; U has no way to send one | as the fact | none | guessed |
-| W10 | `CreateFrame` with a name that is a global already | A T P F raise; U replaces the global | refused | none | unknown |
-| W11 | an unknown type of frame raises, and so does an unknown template | U takes any type; all take any template | as the fact | none | guessed |
-| W12 | a child is one level above its parent and has its strata | a child of a parent of level 5: A P F 1, T U 6. All give the strata `MEDIUM` | as the fact | none: what a player of the game expects | guessed |
-| W13 | `OnUpdate` runs after the timers of the frame, and not on a hidden frame | A T P F: as the fact; U runs no `OnUpdate` | as the fact | none | guessed |
-| W14 | `OnSizeChanged` runs at the next frame, also when only the anchors changed the size | no copy runs it | as the fact | none | guessed |
+| W9 | an event goes to the frames in the order they registered it, not the order they were made | A T P F: as the fact; U has no way to send one | as the fact | gallery. That a frame which registers it again keeps its turn is our guess | seen |
+| W10 | `CreateFrame` with a name that is a global already makes the frame | A T P F raise; U replaces the global | refused: which frame the name gives afterwards was not asked | gallery: the frame is made | seen |
+| W11 | an unknown type of frame raises, and so does an unknown template | U takes any type; all take any template | as the fact | gallery | seen |
+| W12 | a child is one level above its parent and has its strata | a child of a parent of level 5: A P F 1, T U 6. All give the strata `MEDIUM` | as the fact | gallery | seen |
+| W13 | `OnUpdate` runs after the timers of the frame, and not on a hidden frame | A T P F: as the fact; U runs no `OnUpdate` | as the fact | gallery: in a frame the timers ran before `OnUpdate`; a frame made by a command also had an `OnUpdate` in the frame of the command | seen |
+| W14 | `OnSizeChanged` runs at the next frame, also when only the anchors changed the size | no copy runs it | as the fact | gallery | seen |
 | W15 | a widget that was given a secret gives back a secret, also in the measures of a text | not measured | as the fact | Blizzard's documentation in its code: the secret aspects of the methods | read |
-| W16 | a frame made without a parent has none | A T P F put it in `UIParent`; U: none | none | none | guessed |
-| W17 | an empty text as the template is no template | all take it | as the fact | none: Accord passes it as its fallback | guessed |
+| W16 | a frame made without a parent has none | A T P F put it in `UIParent`; U: none | none | gallery | seen |
+| W17 | an empty text as the template is no template | all take it | as the fact | gallery | seen |
 | W18 | `CooldownFrameTemplate` covers its parent and starts hidden | A T P F: shown, with no anchor | as the fact | Blizzard code, `Cooldown.xml` | read |
-| W19 | the tooltip has no `OnTooltipSetItem` and no `OnTooltipSetUnit`: `HasScript` answers false | not measured | as the fact | none: the game's own code gives the data of a tooltip another way | guessed |
+| W19 | the tooltip has no `OnTooltipSetItem` and no `OnTooltipSetUnit`: `HasScript` answers false | not measured | as the fact | gallery | seen |
 
 ## Positions and textures
 
 | Id | Fact | What the copies say | Here | Source | How sure |
 |---|---|---|---|---|---|
-| G1 | a point name the client does not have raises | all take it | raises | none | guessed |
-| G2 | an anchor to itself, or one that makes a loop, raises | all take it | raises | none | guessed |
-| G3 | two opposite anchors give the width, whatever `SetWidth` said | A T P: what `SetWidth` said; F U: the anchors | the anchors | none | guessed |
+| G1 | a point name the client does not have raises | all take it | raises | gallery | seen |
+| G2 | an anchor to itself, or one that makes a loop, raises | all take it | raises | gallery | seen |
+| G3 | two opposite anchors give the width, whatever `SetWidth` said | A T P: what `SetWidth` said; F U: the anchors | the anchors | gallery | seen |
 | G4 | two anchors give a region its size | A T P: 0; F U: as the fact | as the fact | Blizzard code stretches frames by two anchors and gives them no size | read |
 | G5 | a region with no point has no sides: `GetLeft` and `GetRect` give nothing | all give nothing | nothing | wiki, `GetLeft`; Blizzard's documentation in its code | read |
-| G6 | a point without a region is one on the parent, and `GetPoint` gives the parent | all: as the fact | as the fact | none | guessed |
+| G6 | a point without a region is one on the parent, and `GetPoint` gives the parent | all: as the fact | as the fact | gallery | seen |
 | G7 | the size of the screen, in the units of the interface | A T P F: 1920 by 1080; U: 1024 by 768 | 1366 by 768, scale 1; `Mock.SetScreen` changes it | in the client it is the player's screen; the height of 768 is what the game counts at scale 1 | chosen |
-| G8 | a frame that was moved is left with one anchor, `TOPLEFT` on the screen's `BOTTOMLEFT` | A T P F keep the anchor it had | as the fact | none | guessed |
-| G9 | the alpha of a texture and the alpha of its vertex colour are one value | A P: one; T F U: two | one | none: a comment in Accord's mock client says that the game does so | guessed |
+| G8 | a frame that was moved is left with one anchor, `TOPLEFT` on the screen's `BOTTOMLEFT` | A T P F keep the anchor it had | as the fact | none. Line 20: a frame that was told to move and did not move keeps its anchor. What one that was dragged is left with was not asked | guessed |
+| G9 | the alpha of a texture and the alpha of its vertex colour are one value, kept in 8 bits | A P: one; T F U: two | one, not rounded | gallery | seen |
 | G10 | when `UI_SCALE_CHANGED` comes, `GetEffectiveScale` and `GetPhysicalScreenSize` already say the new measures | not measured | as the fact | none: a line of one real pixel is measured again there | guessed |
 
 ## Texts and fonts
@@ -160,44 +163,44 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 |---|---|---|---|---|---|
 | X1 | `SetFont` of a font object answers nothing | A P F: true; T: nothing; U: `nil` | nothing | Threatwarden in the game, 2026-12-20 ([comparison](comparison.md#defects-of-today), 1); Blizzard's documentation in its code | seen |
 | X2 | `SetFont` of a font string answers whether the file was loaded | all: true | true, or false after `Mock.MissingFile` | Blizzard's documentation in its code | read |
-| X3 | `SetText` on a font string with no font raises `Font not set` | all take it | raises | none | guessed |
-| X4 | with nothing set, `GetText` of a font string and of a button is `nil`, of an edit box an empty text | A T P F: an empty text for a font string | as the fact | none | guessed |
+| X3 | `SetText` on a font string with no font raises `Font not set` | all take it | raises | gallery | seen |
+| X4 | with nothing set, `GetText` of a font string and of a button is `nil`, of an edit box an empty text | A T P F: an empty text for a font string | as the fact | gallery | seen |
 | X5 | the measure of a text | A: 6 a character at height 12; U: 6, and a line of 14 | a character is half the height, an East Asian one the whole height, a line is the height | the mock client has no font files, so the numbers are the same everywhere | chosen |
-| X6 | colour codes and the codes of a link have no width | all count them | no width | none: the wiki's page lists the codes and does not say it | guessed |
+| X6 | colour codes and the codes of a link have no width | all count them | no width | gallery | seen |
 | X7 | the game's font objects: `FRIZQT__.TTF`, 10, 12 and 16, gold or white, with a shadow | not measured | the six the interfaces use | Blizzard code, `FontStyles.xml` and `Fonts.xml` | read |
 | X8 | `SetFont` of a font object needs the flags | not measured | raises without them | Blizzard's documentation in its code: the argument cannot be `nil` | read |
-| X9 | `SetFontObject` gives a text also the colour and the shadow of that font: what `SetTextColor` said before is lost | not measured | as the fact | none: the wiki says that a text inherits every attribute of the font, not what becomes of its own colour. The kit gives the colour again after it, so both answers are right for it | guessed |
+| X9 | `SetFontObject` keeps the colour that `SetTextColor` gave to a text | not measured | as the fact; the shadow is that of the font again | gallery for the colour; for the shadow our guess | seen |
 
 ## Mouse and keyboard
 
 | Id | Fact | What the copies say | Here | Source | How sure |
 |---|---|---|---|---|---|
 | I1 | `Click` on a disabled button does nothing | U runs `OnClick` | nothing | wiki, `Button:Click` | read |
-| I2 | a check button changes before its scripts see the click | no copy changes it | as the fact | none | guessed |
+| I2 | a check button changes before its scripts see the click | no copy changes it | as the fact | gallery | seen |
 | I3 | `SetText` of an edit box runs `OnTextChanged` with `userInput` false | all: false | false | wiki, `OnTextChanged` | read |
-| I4 | `OnTextChanged` runs only when the text changed | U runs it each time | only then | none | guessed |
-| I5 | `Slider:SetValue` clamps, runs `OnValueChanged` with `userInput` false, and does nothing for the same value | T runs it with the value out of the limits; the others do not run it | as the fact | none; the wiki says what `userInput` means | guessed |
-| I6 | a frame gets the mouse only after `EnableMouse`: setting `OnEnter` does not do it | not measured | as the fact | none | guessed |
+| I4 | `OnTextChanged` runs only when the text changed | U runs it each time | only then | gallery | seen |
+| I5 | `Slider:SetValue` clamps, runs `OnValueChanged` with `userInput` false, and does nothing for the same value | T runs it with the value out of the limits; the others do not run it | as the fact | gallery | seen |
+| I6 | a frame with a script `OnEnter` hears the mouse come over it, also without `EnableMouse` | not measured | as the fact; a click still asks `EnableMouse` | gallery. That a click still asks it is our guess | seen |
 | I7 | a frame that hears the keyboard keeps a key, unless `SetPropagateKeyboardInput(true)`; the client asks at the end of `OnKeyDown` | not measured | as the fact | wiki, `EnableKeyboard`. That a new frame keeps every key is our guess, and line 28 asks it | read |
-| I8 | Escape hides every shown frame of `UISpecialFrames` at once | no copy has `CloseSpecialWindows` | as the fact | Blizzard code, `CloseSpecialWindows` | read |
+| I8 | Escape hides every shown frame of `UISpecialFrames` at once | no copy has `CloseSpecialWindows` | as the fact | Blizzard code, `CloseSpecialWindows`; gallery: in a fight, with a frame of an addon | seen |
 | I9 | an edit box with the focus takes the keys and Escape first | not measured | as the fact | wiki, `EnableKeyboard`: the order is the focus of an edit box, then strata, then level | read |
-| I10 | an edit box that is hidden loses the focus | all keep it | loses it | none | guessed |
-| I11 | `GameTooltip:SetOwner` hides the tooltip and empties it | A T P F leave it shown | as the fact | none: the wiki's page does not say it | guessed |
-| I12 | a disabled button gets `OnEnter` only after `SetMotionScriptsWhileDisabled` | not measured | as the fact | none: the name of the method; the wiki's page does not say it | guessed |
+| I10 | an edit box that is hidden loses the focus | all keep it | loses it | gallery | seen |
+| I11 | `GameTooltip:SetOwner` does not hide a tooltip that is shown, and empties it | A T P F leave it shown | as the fact | gallery. That it empties it is our guess | seen |
+| I12 | a disabled button gets `OnEnter` only after `SetMotionScriptsWhileDisabled` | not measured | as the fact | gallery | seen |
 | I13 | the tooltip of an item, a spell or a link | not measured | what was asked is kept and no line is made; `GetUnit` gives nothing | the mock client has no data of the game; the domains are step K1.9 | chosen |
 | I14 | of the frames that hear the keyboard, the one above hears a key first: strata, then level | not measured | as the fact | wiki, `EnableKeyboard` and `SetPropagateKeyboardInput` | read |
 | I15 | `GLOBAL_MOUSE_DOWN` comes at every press of the mouse, with the button | not measured | before the `OnMouseDown` of the widget: that order is our guess, and nothing of the kit needs it | Blizzard's documentation in its code; wiki | read |
-| I16 | a key that is held down runs `OnKeyDown` once | not measured | `Mock.Key` is one press | none: more than once, and Escape held down would close everything | guessed |
+| I16 | a key that is held down runs `OnKeyDown` once | not measured | `Mock.Key` is one press | gallery | seen |
 
 ## Animations
 
 | Id | Fact | What the copies say | Here | Source | How sure |
 |---|---|---|---|---|---|
-| N1 | animations of one order play together, the next order after them; then `OnFinished` of the group | no copy finishes one by time | as the fact | none | guessed |
-| N2 | `Finish` runs `OnFinished` with `requested` true; `Stop` runs none | `Finish`: A T P F run it, U does not | as the fact | wiki, `OnFinished`, for `requested`; that `Stop` runs none is our guess | guessed |
-| N3 | the animations of a region that is not seen wait | no copy moves them | they wait | none | guessed |
+| N1 | animations of one order play together, the next order after them; then `OnFinished` of the group | no copy finishes one by time | as the fact | gallery | seen |
+| N2 | `Finish` lets the pass that plays get to its end, then runs `OnFinished` with `requested` true; `Stop` runs none | `Finish`: A T P F run it, U does not | as the fact; a group that is paused goes on | wiki, `OnFinished`; gallery. What it does to a paused group is our guess | seen |
+| N3 | the animations of a region that is not seen go on | no copy moves them | as the fact | gallery | seen |
 | N4 | what a script reads while an animation plays | all: the value set by a script | the same: an animation changes only its time | in the client some values move; no interface of ours should read them then | chosen |
-| N5 | `GetSmoothProgress` of an animation that plays says how far it has got, from 0 to 1, after the curve of its smoothing | no copy asks it | the share of its time that has passed: the curve is not imitated | none: the name of the method | guessed |
+| N5 | `GetSmoothProgress` of an animation that plays says how far it has got, from 0 to 1, after the curve of its smoothing | no copy asks it | as the fact for `OUT`, a quarter of a sine; the other curves are not imitated | gallery, for `OUT` | seen |
 
 ## Combat and protected calls
 
@@ -218,10 +221,10 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 
 | Id | Fact | What the copies say | Here | Source | How sure |
 |---|---|---|---|---|---|
-| V1 | a texture takes a path made with a secret text, and draws that file | not measured | taken and kept, nothing is drawn | none: its documentation says that `SetTexture` takes a secret from an addon, not what is seen | guessed |
-| V2 | a texture anchored to the end of the fill of a `StatusBar` with a secret greatest value stands where the fill ends | not measured | the mock client does not say how long the fill is | none: its documentation says that `SetMinMaxValues` takes a secret from an addon | unknown |
-| V3 | `UnitHealth` is always secret. `UnitHealthMax` is secret for who is not controlled by a player: **every creature**, in a fight or not | not measured | absent | its documentation, `UnitDocumentation.lua` and `SecretPredicatesDocumentation.lua` | read |
-| V4 | level, classification, reaction, "in a fight", "already of others" and the colour of the name (`UnitLevel`, `UnitClassification`, `UnitReaction`, `UnitAffectingCombat`, `UnitIsTapDenied`, `UnitSelectionColor`) are never secret | not measured | absent | its documentation | read |
+| V1 | `SetTexture` refuses a path made with a secret text | not measured | raises, in the client's words. A secret number is taken: nobody asked | gallery | seen |
+| V2 | a texture anchored to the end of the fill of a `StatusBar` with a secret greatest value stands where the fill ends | not measured | the mock client does not say how long the fill is | gallery: a texture anchored to the end of the fill stood there | seen |
+| V3 | `UnitHealth` is always secret. `UnitHealthMax` is secret for who is not controlled by a player: **every creature**, in a fight or not | not measured | absent | its documentation, `UnitDocumentation.lua` and `SecretPredicatesDocumentation.lua`; gallery, out of a fight | seen |
+| V4 | level, classification, reaction, "in a fight", "already of others" and the colour of the name (`UnitLevel`, `UnitClassification`, `UnitReaction`, `UnitAffectingCombat`, `UnitIsTapDenied`, `UnitSelectionColor`) are never secret | not measured | absent | its documentation; gallery, out of a fight | seen |
 | V5 | `UnitThreatSituation("player", unit)` is generally not secret for a target, an enemy with a bar and a boss; it gives nothing when you are not on its list | not measured | absent | its documentation; that it gives nothing is from `CompactUnitFrame.lua` | read |
 | V6 | the armour of others is secret when the statistics are; their resistances when they are not of a player or of the group; the auras of anybody are secret in a fight, but for some spells | not measured | absent | its documentation | read |
 | V7 | the kind, the spell and the time of a control are always secret. How many there are, the `priority` of each and its `displayType` are not. The filter `CROWD_CONTROL` says which auras are controls | not measured | absent | its documentation, `LossOfControlDocumentation.lua`; `AuraUtil.lua` for the filter | read |
@@ -229,33 +232,34 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 24 minutes.** Lines 15 to 44 are for the widgets and for motion, 45 to 52 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
-anyway; nothing in K1 stops for them. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 24 minutes.** Lines 15 to 44 are for the widgets and for motion, 45 to 52 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
+which the game is open anyway. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. Or let [the gallery](../Gallery/README.md#in-the-game) run them, with `/kitg auto`, `/kitg bars` and `/kitg eye`: it
 writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
 
-The third column is what the mock client answers today. A different answer is not a fault: it corrects the table, the mock client and the test, together.
+The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; the lines still to ask are 7, 28, 29, 30, 50, 51 and 52,
+and a `/reload` or a scale of the interface for 38. A different answer is not a fault: it corrects the table, the mock client and the test, together.
 
 | No. | Line | Expected |
 |---|---|---|
-| 1 | `/run local s="";for i=1,3 do C_Timer.After(.5,function()s=s..i end)end;C_Timer.After(1,function()print("T9",s)end)` | `T9 123` |
-| 2 | `/run local n=0;local t=C_Timer.NewTicker(.2,function()n=n+1;if n==1 then error("wanted")end end,3);C_Timer.After(2,function()print("T10",n,"T11",t:IsCancelled())end)` | one error, `wanted` (R1); then `T10 3 T11 true` |
-| 3 | `/run local n=0;local t=C_Timer.NewTicker(.1,function()n=n+1 end);C_Timer.After(10,function()t:Cancel()print("T12",n)end)` | `T12`, and 99 or 100. About 85 at 60 frames a second would mean that the beat is lost |
-| 4 | `/run local n=0;local function f()n=n+1 end;print("T4",pcall(C_Timer.NewTicker,-1,f,1));print("T7",pcall(C_Timer.NewTicker,.2,f,0));C_Timer.After(2,function()print("T7",n)end)` | `T4 false` and a message. T7 is unknown: raises, 0 passes, or many |
-| 5 | `/run local t;t=C_Timer.NewTimer(0,function(h)h.x=1;print("T2",type(h),h==t,t.x,"T3",type(t.Invoke))end);C_Timer.After(0,function(...)print("T2",select("#",...))end);print("T8",pcall(C_Timer.After,0))` | `T8 false` and a message; `T2 userdata false 1 T3 function`; `T2 0` |
+| 1 | `/run local s="";for i=1,3 do C_Timer.After(.5,function()s=s..i end)end;C_Timer.After(1,function()print("T9",s)end)` | `T9 321`: of the same moment, the last made first |
+| 2 | `/run local n=0;local t=C_Timer.NewTicker(.2,function()n=n+1;if n==1 then error("wanted")end end,3);C_Timer.After(2,function()print("T10",n,"T11",t:IsCancelled())end)` | one error, `wanted` (R1); then `T10 3 T11 false` |
+| 3 | `/run local n=0;local t=C_Timer.NewTicker(.1,function()n=n+1 end);C_Timer.After(10,function()t:Cancel()print("T12",n)end)` | `T12`, and 97 to 100: the game answered 97. About 85 at 60 frames a second would mean that the beat is lost |
+| 4 | `/run local n=0;local function f()n=n+1 end;print("T4",pcall(C_Timer.NewTicker,-1,f,1));print("T7",pcall(C_Timer.NewTicker,.2,f,0));C_Timer.After(2,function()print("T7",n)end)` | `T4 false` and a message; `T7 true` and a ticker; then `T7` and 9 or 10: 0 passes is no limit |
+| 5 | `/run local t;t=C_Timer.NewTimer(0,function(h)h.x=1;print("T2",type(h),h==t,t.x,"T3",type(t.Invoke))end);C_Timer.After(0,function(...)print("T2",select("#",...))end);print("T8",pcall(C_Timer.After,0))` | `T8 false` and a message; `T2 userdata true 1 T3 function`; `T2 0` |
 | 6 | `/run KitT=function()return 1,nil,nil end;hooksecurefunc("KitT",function()error("wanted")end);print("R3",select("#",KitT()));print("R4",pcall(KitT));print("R2",select("#",securecallfunction(error,"wanted")))` | errors `wanted`; `R3 3`; `R4 true 1 nil nil`; `R2 0` |
 | 7 | `/run print("E1",type(os),type(io),"E10",type(debug),type(package),type(string.dump),type(math.mod),"secure",issecure())` | `nil` six times. Then `secure false`: every copy answers true. No interface calls `issecure`, so the mock client does not have it |
-| 8 | `/run print("E6",sin(90),"E7",getmetatable(CopyTable(setmetatable({},{}))),"E9",pcall(string.gfind,"a","a"));print("E12",pcall(strjoin,",",1,nil,true))` | `E6 1 E7 nil E9 false` and a message. E12 is unknown |
-| 9 | `/run for _,c in ipairs{"band(2^32+5,255)","band(-1,255)","band(1.5,3)","lshift(1,32)","mod(-3,2)"}do print("B3",c,pcall(loadstring("return bit."..c)))end;print("E5",pcall(format,"%i",2^31))` | `band(-1,255)` is 255; the others are unknown. `E5 false` and a message |
+| 8 | `/run print("E6",sin(90),"E7",getmetatable(CopyTable(setmetatable({},{}))),"E9",pcall(string.gfind,"a","a"));print("E12",pcall(strjoin,",",1,nil,true))` | `E6 1 E7 nil E9 false` and a message; `E12 false` and a message: a boolean is not joined |
+| 9 | `/run for _,c in ipairs{"band(2^32+5,255)","band(-1,255)","band(1.5,3)","lshift(1,32)","mod(-3,2)"}do print("B3",c,pcall(loadstring("return bit."..c)))end;print("E5",pcall(format,"%i",2^31))` | a line for each, `true` with 5, 255, 1, 1 and -1: a number over 32 bits wraps, a fraction is cut. `E5 false` and a message |
 | 10 | `/run debugprofilestart()local a,b=GetTime(),GetTimePreciseSec();for i=1,3e6 do end;print("C1",GetTime()-a,"C3",GetTimePreciseSec()-b,"C2",debugprofilestop())` | `C1 0`; C3 more than 0; C2 the same time in milliseconds |
-| 11 | `/run local s=secretwrap(7);print("S10",issecretvalue(tostring(s)));print("S9",pcall(tonumber,s));print("S9",pcall(rawequal,s,s));print("S9",pcall(secretwrap,nil))` | `S10 true`. S9 is unknown |
-| 12 | `/run local s,t=secretwrap(7),{secretwrap(1)};print("S5",pcall(function()return s==t[1]end),pcall(function()return s==7 end));print("S8",issecrettable(t),canaccesstable(t),"S11",hasanysecretvalues(1,s),canaccessallvalues(s),canaccesssecrets())` | `S5 false`, for two secrets; then what a secret number against a number does, which nobody saw: the mock client answers `true false`. `S8 false true S11 true false false` |
-| 13 | `/run print("order",pcall(format,"%2$s %1$s","a","b"))` | not in the table: plain Lua raises. `b a` would let a translation change the order of its words |
-| 14 | `/run local f,s=CreateFrame("Frame"),"";C_Timer.After(0,function()s=s.."T"end);f:SetScript("OnUpdate",function()s=s.."U";if #s>3 then f:Hide()print("W13",s)end end)` | `W13` and a `T` before the first `U`: the timers run before `OnUpdate` |
-| 15 | `/run local f=CreateFrame("Frame")local a=function()end f:SetScript("OnShow",a)f:HookScript("OnShow",a)print("W3",f:GetScript("OnShow")==a,"W16",f:GetParent())` | `W3 true W16 nil` |
-| 16 | `/run local s,f,e="",{},"MODIFIER_STATE_CHANGED" for i=1,2 do f[i]=CreateFrame("Frame")f[i]:SetScript("OnEvent",function(x)s=s..i x:UnregisterAllEvents()end)end f[2]:RegisterEvent(e)f[1]:RegisterEvent(e)C_Timer.After(5,function()print("W9",s)end)` | press Shift once within 5 seconds: `W9 12` |
-| 17 | `/run CreateFrame("Frame","KitW")local C,p=CreateFrame,pcall print("W10",p(C,"Frame","KitW"))print("W11",p(C,"Frme"))print("W11",p(C,"Frame",nil,nil,"KitNo"))print("W17",p(C,"Frame",nil,nil,""))` | `W10` is unknown: the mock client refuses it. `W11 false` twice; `W17 true` |
+| 11 | `/run local s=secretwrap(7);print("S10",issecretvalue(tostring(s)));print("S9",pcall(tonumber,s));print("S9",pcall(rawequal,s,s));print("S9",pcall(secretwrap,nil))` | `S10 true`; `S9 true <secret>`, the number of a secret; `S9 false` and a message; `S9 true <secret>` |
+| 12 | `/run local s,t=secretwrap(7),{secretwrap(1)};print("S5",pcall(function()return s==t[1]end),pcall(function()return s==7 end));print("S8",issecrettable(t),canaccesstable(t),"S11",hasanysecretvalues(1,s),canaccessallvalues(s),canaccesssecrets())` | `S5 false` twice: a secret is compared neither with a secret nor with a number. The mock client cannot raise for the second and answers `true false`. `S8 false true S11 true false false` |
+| 13 | `/run print("order",pcall(format,"%2$s %1$s","a","b"))` | `order true b a`: the client takes the place of a value in the text (E13) |
+| 14 | `/run local f,s=CreateFrame("Frame"),"";C_Timer.After(0,function()s=s.."T"end);f:SetScript("OnUpdate",function()s=s.."U";if #s>3 then f:Hide()print("W13",s)end end)` | `W13` and `TUUU`, or `UTUU` when the line runs before the `OnUpdate` of its frame, as in the game: in a frame the timers run before `OnUpdate` |
+| 15 | `/run local f=CreateFrame("Frame")local a=function()end f:SetScript("OnShow",a)f:HookScript("OnShow",a)print("W3",f:GetScript("OnShow")==a,"W16",f:GetParent())` | `W3 false W16 nil` |
+| 16 | `/run local s,f,e="",{},"MODIFIER_STATE_CHANGED" for i=1,2 do f[i]=CreateFrame("Frame")f[i]:SetScript("OnEvent",function(x)s=s..i x:UnregisterAllEvents()end)end f[2]:RegisterEvent(e)f[1]:RegisterEvent(e)C_Timer.After(5,function()print("W9",s)end)` | press Shift once within 5 seconds: `W9 21`, the order they registered |
+| 17 | `/run local C,p,n=CreateFrame,pcall,"KitW"..GetTime()local a=C("Frame",n)local _,b=p(C,"Frame",n)print("W10",_G[n]==a,_G[n]==b)print("W11",p(C,"Frme"))print("W11",p(C,"Frame",nil,nil,"KitNo"))print("W17",p(C,"Frame",nil,nil,""))` | `W10`, and whether the name gives the first frame, and whether it gives the second: the game makes a second frame under a taken name, and the mock client refuses it (`W10 true false`). `W11 false` twice; `W17 true` |
 | 18 | `/run local p=CreateFrame("Frame")p:SetFrameStrata("HIGH")p:SetFrameLevel(5)local c=CreateFrame("Frame",nil,p)print("W12",c:GetFrameLevel(),c:GetFrameStrata())print("G1",pcall(c.SetPoint,c,"MIDDLE"))print("G2",pcall(c.SetPoint,c,"TOP",c))` | `W12 6 HIGH`; `G1 false` and `G2 false`, each with a message |
 | 19 | `/run local f=CreateFrame("Frame",nil,UIParent)f:SetSize(50,10)f:SetPoint("LEFT",10,0)f:SetPoint("RIGHT",UIParent,"LEFT",210,0)print("G3",f:GetWidth(),"G6",select(2,f:GetPoint(1))==UIParent)` | `G3 200 G6 true` |
 | 20 | `/run local f=CreateFrame("Frame",nil,UIParent)f:SetSize(50,50)f:SetPoint("CENTER")f:SetMovable(true)f:StartMoving()f:StopMovingOrSizing()print("G8",f:GetNumPoints(),f:GetPoint(1))local t=f:CreateTexture()t:SetVertexColor(1,0,0,.25)print("G9",t:GetAlpha())` | `G8 1 TOPLEFT nil BOTTOMLEFT` and two numbers; `G9 0.25` |
@@ -263,27 +267,27 @@ The third column is what the mock client answers today. A different answer is no
 | 22 | `/run local s=CreateFrame("Frame"):CreateFontString()print("X3",pcall(s.SetText,s,"a"))s:SetFontObject(GameFontNormal)print("X4",s:GetText())s:SetText("ab")local w=s:GetStringWidth()s:SetText("\124cffff0000ab\124r")print("X6",s:GetStringWidth()==w)` | `X3 false` and a message; `X4 nil`, or `X4` and nothing; `X6 true` |
 | 23 | `/run local b=CreateFrame("CheckButton")b:SetScript("OnClick",function(x)print("I2",x:GetChecked())end)b:Click()` | `I2 true` |
 | 24 | `/run local s,g=CreateFrame("Slider"),""s:SetMinMaxValues(0,10)s:SetScript("OnValueChanged",function(_,v)g=g..v.." "end)s:SetValue(20)s:SetValue(20)print("I5",g,s:GetValue())` | `I5 10 10` |
-| 25 | `/run local e,T,U=CreateFrame("EditBox",nil,UIParent),GameTooltip,UIParent e:SetAutoFocus(false)e:SetFocus()e:Hide()print("I10",e:HasFocus())T:SetOwner(U,"ANCHOR_CURSOR")T:SetText("a")T:Show()T:SetOwner(U,"ANCHOR_CURSOR")print("I11",T:IsShown())` | `I10 false`; `I11 false` |
+| 25 | `/run local e,T,U=CreateFrame("EditBox",nil,UIParent),GameTooltip,UIParent e:SetAutoFocus(false)e:SetFocus()e:Hide()print("I10",e:HasFocus())T:SetOwner(U,"ANCHOR_CURSOR")T:SetText("a")T:Show()T:SetOwner(U,"ANCHOR_CURSOR")print("I11",T:IsShown())` | `I10 false`; `I11 true`: `SetOwner` does not hide the tooltip |
 | 26 | `/run local b=CreateFrame("Button",nil,UIParent)b:SetSize(200,200)b:SetPoint("CENTER")b:Disable()b:SetScript("OnEnter",function()print("I12")end)local t=b:CreateTexture()t:SetAllPoints()t:SetColorTexture(1,0,0)C_Timer.After(10,function()b:Hide()end)` | move the mouse over the red square: nothing is printed |
-| 27 | `/run local f=CreateFrame("Frame",nil,UIParent)f:SetSize(200,200)f:SetPoint("CENTER")f:SetScript("OnEnter",function()print("I6")end)local t=f:CreateTexture()t:SetAllPoints()t:SetColorTexture(0,1,0)C_Timer.After(10,function()f:Hide()end)` | move the mouse over the green square: nothing is printed |
+| 27 | `/run local f=CreateFrame("Frame",nil,UIParent)f:SetSize(200,200)f:SetPoint("CENTER")f:SetScript("OnEnter",function()print("I6")end)local t=f:CreateTexture()t:SetAllPoints()t:SetColorTexture(0,1,0)C_Timer.After(10,function()f:Hide()end)` | move the mouse over the green square: `I6` each time it comes over it |
 | 28 | `/run local f=CreateFrame("Frame",nil,UIParent)f:EnableKeyboard(true)f:SetScript("OnKeyDown",function(_,k)print("I7",k)end)C_Timer.After(8,function()f:Hide()print("I7","end")end)` | press B within 8 seconds: `I7 B`, and the bags do not open |
 | 29 | `/run local e=CreateFrame("EditBox",nil,UIParent,"InputBoxTemplate")e:SetSize(99,20)e:SetPoint("CENTER")e:SetScript("OnEscapePressed",function(x)print("I9","box")x:Hide()end)C_Timer.After(5,function()e:SetFocus()end)` | open the character window, and after 5 seconds press Escape: `I9 box`, and the window stays open |
 | 30 | `/run C_Timer.After(10,function()print("K6",InCombatLockdown(),pcall(CreateFrame,"Button",nil,UIParent,"SecureActionButtonTemplate"))end)` | start a fight within 10 seconds: `K6 true`, then what the client does; the mock client refuses |
-| 31 | `/run local g=CreateFrame("Frame"):CreateAnimationGroup()g:CreateAnimation("Alpha"):SetDuration(5)g:SetScript("OnFinished",function(_,r)print("N2","finished",r)end)g:Play()g:Stop()print("N2","stopped")g:Play()g:Finish()` | `N2 stopped`, then `N2 finished true` and nothing more |
+| 31 | `/run local g=CreateFrame("Frame"):CreateAnimationGroup()g:CreateAnimation("Alpha"):SetDuration(5)g:SetScript("OnFinished",function(_,r)print("N2","finished",r)end)g:Play()g:Stop()print("N2","stopped")g:Play()g:Finish()` | `N2 stopped`, and 5 seconds later `N2 finished true` and nothing more: `Finish` lets the play get to its end |
 | 32 | `/run local g=CreateFrame("Frame",nil,UIParent):CreateAnimationGroup()for i=1,2 do local a=g:CreateAnimation("Alpha")a:SetDuration(1)a:SetOrder(i)end local t=GetTime()g:SetScript("OnFinished",function()print("N1",GetTime()-t)end)g:Play()` | `N1` and about 2 |
-| 33 | `/run local f=CreateFrame("Frame",nil,UIParent)local g=f:CreateAnimationGroup()g:CreateAnimation("Alpha"):SetDuration(1)g:SetScript("OnFinished",function()print("N3","finished")end)g:Play()f:Hide()C_Timer.After(3,function()print("N3","shown")f:Show()end)` | `N3 shown`, then `N3 finished` |
-| 34 | `/run local s,C="",CreateFrame local p=C("Frame")local c=C("Frame",nil,p)p:SetScript("OnShow",function()s=s.."p"end)c:SetScript("OnShow",function()s=s.."c"end)p:Hide()p:Show()print("W6",s)` | `W6 pc` |
+| 33 | `/run local f=CreateFrame("Frame",nil,UIParent)local g=f:CreateAnimationGroup()g:CreateAnimation("Alpha"):SetDuration(1)g:SetScript("OnFinished",function()print("N3","finished")end)g:Play()f:Hide()C_Timer.After(3,function()print("N3","shown")f:Show()end)` | `N3 finished`, then `N3 shown`: the animations of a hidden frame go on |
+| 34 | `/run local s,C="",CreateFrame local p=C("Frame")local c=C("Frame",nil,p)p:SetScript("OnShow",function()s=s.."p"end)c:SetScript("OnShow",function()s=s.."c"end)p:Hide()p:Show()print("W6",s)` | `W6 cp`: a child runs its script before its parent |
 | 35 | `/run local e,n=CreateFrame("EditBox"),0 e:SetAutoFocus(false)e:SetScript("OnTextChanged",function()n=n+1 end)e:SetText("a")e:SetText("a")C_Timer.After(1,function()print("I4",n)end)` | `I4 1` |
 | 36 | `/run local T=GameTooltip print("W19",T:HasScript("OnTooltipSetItem"),T:HasScript("OnTooltipSetUnit"))` | `W19 false false` |
-| 37 | `/run local s=CreateFrame("Frame"):CreateFontString()s:SetFontObject(GameFontNormal)s:SetTextColor(0,0,1)s:SetFontObject(GameFontHighlight)print("X9",s:GetTextColor())` | `X9 1 1 1 1`. `X9 0 0 1 1` would mean that the text keeps its colour |
+| 37 | `/run local s=CreateFrame("Frame"):CreateFontString()s:SetFontObject(GameFontNormal)s:SetTextColor(0,0,1)s:SetFontObject(GameFontHighlight)print("X9",s:GetTextColor())` | `X9 0 0 1 1`: the text keeps the colour that was given to it |
 | 38 | `/run local U,f=UIParent,CreateFrame("Frame")f:RegisterEvent("UI_SCALE_CHANGED")f:SetScript("OnEvent",function()local a=U:GetEffectiveScale()C_Timer.After(1,function()print("G10",a==U:GetEffectiveScale(),a)end)end)` | change the scale of the interface in the options of the game: `G10 true` and the new scale |
 | 39 | `/run local n,f=0,CreateFrame("Frame",nil,UIParent)f:SetPropagateKeyboardInput(true)f:EnableKeyboard(true)f:SetScript("OnKeyDown",function(_,k)if k=="B"then n=n+1 end end)C_Timer.After(6,function()f:Hide()print("I16",n)end)` | hold B down for three seconds, once: `I16 1`, and the bags open, although the frame heard the key |
 | 40 | `/run local f=CreateFrame("Frame","KitZ")tinsert(UISpecialFrames,"KitZ")f:SetScript("OnHide",function()print("I8",InCombatLockdown())C_Timer.After(0,function()f:Show()end)end)` | in a fight with a weak creature press Escape twice, a second apart: `I8 true` twice, no message of a blocked action, and the menu of the game does not open. Then `/reload` |
 | 41 | `/run local f=CreateFrame("Frame",nil,UIParent)f:SetSize(50,50)f:SetPoint("CENTER")local t=f:CreateTexture()t:SetAllPoints()t:SetColorTexture(1,0,0)KitA=f:CreateAnimationGroup()` | nothing yet but a red square at the centre: line 42 moves it |
 | 42 | `/run for i=1,2 do local a=KitA:CreateAnimation("Translation")a:SetOrder(i)a:SetDuration((i-1)*2)a:SetOffset(0,(i*2-3)*99)end KitA:Play()` | it jumps 99 points down, comes up in 2 seconds and stops where it was: a panel rises this way (`UI/Motion.lua`) |
 | 43 | `/run local t=UIParent:CreateTexture()t:SetSize(50,50)t:SetPoint("LEFT")t:SetColorTexture(0,1,0)t:SetAlpha(.5)local g=t:CreateAnimationGroup()local a=g:CreateAnimation("Alpha")a:SetFromAlpha(.5)a:SetToAlpha(.5)a:SetDuration(5)g:Play()` | a green square that looks the same during the 5 seconds and after them: the animation takes the place of the opacity, it does not multiply it |
-| 44 | `/run local g=CreateFrame("Frame",nil,UIParent):CreateAnimationGroup()local a=g:CreateAnimation("Alpha")a:SetDuration(4)a:SetSmoothing("OUT")g:Play()C_Timer.After(2,function()print("N5",a:GetSmoothProgress(),a:GetProgress())end)` | `N5`, a number over 0.5, then 0.5: the first is after the curve. The mock client answers 0.5 for the first |
-| 45 | `/run local t=UIParent:CreateTexture()t:SetSize(64,64)t:SetPoint("CENTER")print("V1",pcall(t.SetTexture,t,"Interface\\Icons\\"..secretwrap("Spell_Frost_Stun")))C_Timer.After(8,function()t:Hide()end)` | `V1 true`, and an icon at the centre of the screen for 8 seconds. A green square or nothing would mean that the path is taken and not used |
+| 44 | `/run local g=CreateFrame("Frame",nil,UIParent):CreateAnimationGroup()local a=g:CreateAnimation("Alpha")a:SetDuration(4)a:SetSmoothing("OUT")g:Play()C_Timer.After(2,function()print("N5",a:GetSmoothProgress(),a:GetProgress())end)` | `N5`, about 0.71, then about 0.5: the first is after the curve of `OUT`, a quarter of a sine |
+| 45 | `/run local t=UIParent:CreateTexture()t:SetSize(64,64)t:SetPoint("CENTER")print("V1",pcall(t.SetTexture,t,"Interface\\Icons\\"..secretwrap("Spell_Frost_Stun")))C_Timer.After(8,function()t:Hide()end)` | `V1 false` and a message: `SetTexture` refuses a path made with a secret text, and nothing is drawn |
 | 46 | `/run local U=UIParent local b=CreateFrame("StatusBar",nil,U)b:SetSize(200,20)b:SetPoint("CENTER")b:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")b:SetMinMaxValues(0,secretwrap(4000))b:SetValue(1000)KitB=b` | nothing printed: a white bar at the centre, full for a quarter. Line 47 goes on with it |
 | 47 | `/run local b=KitB local t=UIParent:CreateTexture()t:SetColorTexture(1,0,0)t:SetSize(4,60)print("V2",pcall(t.SetPoint,t,"CENTER",b:GetStatusBarTexture(),"RIGHT"))C_Timer.After(8,function()b:Hide()t:Hide()end)` | `V2 true`, and for 8 seconds a red line where the white ends |
 | 48 | `/run local f,b,s={},CreateFrame,secretwrap(4000)debugprofilestart()for i=1,400 do f[i]=b("StatusBar")f[i]:SetStatusBarTexture("a")end print("V2 made",debugprofilestop())for i=1,400 do f[i]:SetMinMaxValues(0,s)end print("V2 set",debugprofilestop())` | two times in milliseconds, to make 400 bars and to give a secret to each. For the marks of 40 enemies |
@@ -307,6 +311,9 @@ Lines 45 to 52 can be pasted alone, in less than five minutes, with one characte
 | Of V6 | the marks of armour and resistances are drawn on you and on your group out of a fight, and on nobody else | they are on everybody whose numbers can be read |
 | Of V7 | the time is a ring the game empties; `priority` may tell the groups apart, and is looked at then | nothing changes: the sign needs V1 |
 | Of V8 | the kit has nothing to do but follow the reaction | the kit turns it red from V5, and orange when the list is empty |
+
+**Answered on 2026-12-27**, on the right of the table for V1: every control has one sign, the chain, with the icon of the spell. Whether `SetTexture` takes a secret number, as that icon may be, was not asked.
+V2 is as expected, but its times are over the limit (2.4 ms to make 400 bars and 2.6 to give each a secret): only long marks on creatures. V3 and V4 are as expected. V5 to V8 wait for a fight.
 
 ## Seen already, for the next steps
 

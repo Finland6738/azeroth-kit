@@ -111,6 +111,26 @@ describe("Escape", function()
 		eq(shown(window, dialog), "10")
 	end)
 
+	-- W6: the client shows what a window holds before the window itself.
+	it("keeps what a window holds over it, in the order it was opened, when the window comes back", function()
+		local Keys = load()
+		local holder = CreateFrame("Frame", nil, UIParent)   -- what is closed by itself leaves the list
+		local window = thing(Keys, holder)
+		local dialog = thing(Keys, window)
+		local inner = CreateFrame("Frame", nil, window)
+		local menu = thing(Keys, inner)
+		for _ = 1, 2 do
+			holder:Hide()
+			holder:Show()
+		end
+		press()
+		eq(shown(window, dialog, menu), "110")
+		press()
+		eq(shown(window, dialog, menu), "100")
+		press()
+		eq(shown(window, dialog, menu), "000")
+	end)
+
 	it("finds everything in its order after the player hid the interface and called it back", function()
 		local Keys = load()
 		local menu, dialog, window = thing(Keys), thing(Keys), thing(Keys)

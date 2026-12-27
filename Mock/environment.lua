@@ -1,7 +1,7 @@
 -- Part 1: the Lua of the client. Adapted from Azeroth Accord and Azeroth Prestige (Tests/mock/00_core.lua), same owner, GPL-3.0.
 --
 -- Imitates: the globals and the tables string, table, math and coroutine as WoW Forever has them; the helpers strsplit, strjoin,
--- strtrim, strlenutf8, wipe, tContains, CopyTable, Mixin, CreateFromMixins; print. Facts E1 to E12 of docs/client-facts.md.
+-- strtrim, strlenutf8, wipe, tContains, CopyTable, Mixin, CreateFromMixins; print. Facts E1 to E13 of docs/client-facts.md.
 --
 -- Gives the tests:
 --   Mock.Load(path, ...)     runs a file of the repository as the client does; `...` is what the file receives (name, namespace)
@@ -186,9 +186,24 @@ local function strjoin(between, ...)
 	return concat(parts, between)
 end
 
+-- E13: the client takes the place of a value in the text, `%2$s`, so that a translation may change the order of its words. Gives
+-- the text without the places and the values in that order; nil when no place is written. A text that mixes the two is left to Lua.
+local function placed(text, ...)
+	if type(text) ~= "string" or not find(text, "%%%d+%$") then return end
+	local values, order, n = { ... }, {}, 0
+	local plain = gsub(text, "%%(%d+)%$", function(place)
+		n = n + 1
+		order[n] = values[lua.tonumber(place)]
+		return "%"
+	end)
+	return plain, order, n
+end
+
 -- E5: %d holds 32 bits. A larger number raises in the client; plain Lua writes a wrong one.
 local INT_MIN, INT_MAX = -2147483648, 2147483647
 local function format(text, ...)
+	local plain, order, n = placed(text, ...)
+	if plain then return format(plain, unpack(order, 1, n)) end
 	local arg, from = 0, 1
 	while type(text) == "string" do
 		local _, last, kind = find(text, "%%[-+ #0]*%d*%.?%d*(.)", from)
@@ -212,7 +227,7 @@ local function wipe(t)
 	return t
 end
 
-local function gfind() error("'gfind' is obsolete: string.gmatch", 2) end   -- E9; plain Lua already does so for table.setn
+local function gfind() error("'string.gfind' was renamed to 'string.gmatch'", 2) end   -- E9; plain Lua already raises for table.setn
 
 local str = library("string", "dump", { format = format, trim = strtrim, split = strsplit, join = strjoin, gfind = gfind })
 local tab = library("table", "", { wipe = wipe })

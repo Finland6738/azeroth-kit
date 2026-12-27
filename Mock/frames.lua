@@ -7,7 +7,7 @@
 -- settings of a window. Facts W4 to W6, W8 to W11, W13, W15 and G8 of docs/client-facts.md.
 --
 -- Gives the tests:
---   Mock.Fire(event, ...)          a game event, to the frames that registered it, in the order they were made (W9)
+--   Mock.Fire(event, ...)          a game event, to the frames that registered it, in the order they registered (W9)
 --   Mock.KnowEvent(name, ...)      the event exists; for an event nobody needed here yet
 local Mock, G, H = ...
 local lua = H.lua
@@ -32,10 +32,11 @@ ui.visible = visible
 
 ui.hidden = {}   -- who wants to know that a widget left the screen (the keyboard)
 
--- OnShow and OnHide go with what is seen, not with what was asked (W4): the widget first, then its children (W6).
+-- OnShow and OnHide go with what is seen, not with what was asked (W4): the children first, then the widget (W6).
 local function sync(widget)
 	local record = records[widget]
 	local now = visible(widget)
+	for _, child in ipairs({ lua.unpack(record.children) }) do sync(child) end
 	if now ~= record.reported then
 		record.reported = now
 		if not now then
@@ -43,7 +44,6 @@ local function sync(widget)
 		end
 		ui.run(widget, now and "OnShow" or "OnHide")
 	end
-	for _, child in ipairs({ lua.unpack(record.children) }) do sync(child) end
 end
 
 local function setShown(widget, shown)
@@ -382,9 +382,21 @@ local function checkEvent(event, method)
 			'" (the mock client knows those of the interfaces: Mock.KnowEvent adds one)', 3)
 	end
 end
+local registrations = 0
+
+-- W9: a frame keeps its turn for an event it registers again without having let go of it.
+local function turn(record, event)
+	record.turns = record.turns or {}
+	if not record.events[event] then
+		registrations = registrations + 1
+		record.turns[event] = registrations
+	end
+end
+
 function f.RegisterEvent(self, event)
 	local record = ui.rec(self, "RegisterEvent")
 	checkEvent(event, "RegisterEvent")
+	turn(record, event)
 	record.events[event] = true
 	return true
 end
@@ -393,6 +405,7 @@ function f.RegisterUnitEvent(self, event, ...)
 	checkEvent(event, "RegisterUnitEvent")
 	local units = {}
 	for _, unit in ipairs({ ... }) do units[ui.text(unit, "RegisterUnitEvent")] = true end
+	turn(record, event)
 	record.events[event] = units
 	return true
 end
@@ -407,6 +420,7 @@ function Mock.Fire(event, ...)
 	for _, widget in ipairs(frames) do
 		if records[widget].events[event] then heard[#heard + 1] = widget end
 	end
+	lua.table.sort(heard, function(a, b) return records[a].turns[event] < records[b].turns[event] end)
 	for _, widget in ipairs(heard) do
 		local registered = records[widget].events[event]   -- a handler before this one may have taken it away
 		if registered == true or (registered and registered[unit]) then ui.run(widget, "OnEvent", event, ...) end

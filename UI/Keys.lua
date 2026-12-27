@@ -23,7 +23,7 @@ Kit.Keys = Keys
 
 local function weak(mode, from) return setmetatable(from or {}, { __mode = mode }) end
 
-local pile = weak("k")      -- what is open -> { n, close, keys, away, back }. The highest n is over the others
+local pile = weak("k")      -- what is open -> { n, close, keys, away, was, back }. The highest n is over the others
 local formOf = weak("k")    -- widget -> its form
 local fields = weak("k")    -- the edit boxes of the forms, which have the three scripts below
 local watched = weak("k")   -- the frames whose OnShow and OnHide are followed
@@ -116,16 +116,35 @@ local function onHide(frame)
 		if not frame:IsShown() then
 			leave(frame)
 		elseif Client.ScreenShown() then
-			entry.away = true   -- hidden with what holds it. When the player hides the whole interface, nothing was closed
+			-- hidden with what holds it. When the player hides the whole interface, nothing was closed
+			entry.away, entry.was = true, entry.n
 		end
 	end
 	refresh()
 end
 
--- What comes back with its window is over it again: the client shows the parent first.
+-- Whether `frame` is held by `holder`.
+local function heldBy(frame, holder)
+	local up = frame:GetParent()
+	while up and up ~= holder do up = up:GetParent() end
+	return up == holder
+end
+
+-- What comes back with its window is over it again. The client shows what a window holds before the window itself, so what came
+-- back first and was opened after the window is numbered again, over it, in the order it had.
 local function onShow(frame)
 	local entry = pile[frame]
-	if entry and entry.away then entry.away, entry.n = nil, nextNumber() end
+	if entry and entry.away then
+		entry.away, entry.n = nil, nextNumber()
+		local over = {}
+		for other, one in pairs(pile) do
+			if not one.away and one.was and one.was > entry.was and other:IsVisible() and heldBy(other, frame) then
+				over[#over + 1] = one
+			end
+		end
+		table.sort(over, function(a, b) return a.was < b.was end)
+		for _, one in ipairs(over) do one.n = nextNumber() end
+	end
 	refresh()
 end
 

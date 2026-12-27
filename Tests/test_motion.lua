@@ -231,6 +231,8 @@ describe("a fade that takes the place of one still running", function()
 		return made
 	end
 	local function from(animation) return Mock.Look(animation).fromAlpha end
+	-- The way the client has made after this share of the time, with the smoothing OUT (N5).
+	local function eased(share) return math.sin(share * math.pi / 2) end
 
 	it("closes a panel that is opening from what is seen of it", function()
 		local Motion = load().Motion
@@ -239,7 +241,7 @@ describe("a fade that takes the place of one still running", function()
 		Motion.Rise(frame)   -- made[1] while it is put lower, made[2] the way up
 		Mock.Advance(0.16)   -- half of "slow"
 		Motion.FadeOut(frame)
-		near(from(made[3]), 0.5, 1e-6)
+		near(from(made[3]), eased(0.5), 1e-6)
 		inPlace(frame)
 
 		local other = panel()
@@ -247,7 +249,7 @@ describe("a fade that takes the place of one still running", function()
 		Motion.FadeIn(other, "slow")
 		Mock.Advance(0.08)
 		Motion.FadeOut(other)   -- the same animation, with another way to go
-		near(from(others[1]), 0.25, 1e-6)
+		near(from(others[1]), eased(0.25), 1e-6)
 		eq(#others, 1)
 	end)
 
@@ -258,11 +260,12 @@ describe("a fade that takes the place of one still running", function()
 		Motion.Fade(frame, 0, "slow")
 		Mock.Advance(0.08)
 		Motion.Fade(frame, 0.5, "slow")
-		near(from(made[1]), 0.75, 1e-6)
+		local seen = 1 - eased(0.25)
+		near(from(made[1]), seen, 1e-6)
 		near(frame:GetAlpha(), 0.5, 1e-6)
 		Mock.Advance(0.16)
 		Motion.Fade(frame, 1)
-		near(from(made[1]), 0.625, 1e-6)
+		near(from(made[1]), seen + (0.5 - seen) * eased(0.5), 1e-6)
 		Mock.Advance(1)
 		Motion.Fade(frame, 0.2)
 		near(from(made[1]), 1, 1e-6, "nothing was running")
@@ -275,14 +278,14 @@ describe("a fade that takes the place of one still running", function()
 		Motion.FadeOut(frame, "slow")
 		Mock.Advance(0.08)
 		Motion.FadeIn(frame)
-		near(from(made[1]), 0.75, 1e-6)
+		near(from(made[1]), 1 - eased(0.25), 1e-6)
 		Mock.Advance(1)
 
 		Motion.FadeOut(frame, "slow")
 		Mock.Advance(0.24)
 		Motion.Rise(frame)   -- made[2] and made[3] are its own
-		near(from(made[2]), 0.25, 1e-6)
-		near(from(made[3]), 0.25, 1e-6)
+		near(from(made[2]), 1 - eased(0.75), 1e-6)
+		near(from(made[3]), 1 - eased(0.75), 1e-6)
 		inPlace(frame)
 	end)
 

@@ -40,11 +40,9 @@ local function command(text) SlashCmdList.AZEROTHKITGALLERY(text) end
 -- The lines the mock client cannot answer, why, and what is seen instead: they are asked to the game.
 local CANNOT = {
 	[10] = { "DIFFERENT", "time does not pass inside a frame of the mock client: C3 and C2 stay 0" },
-	[37] = { "FAILED", "the mock client has no GetTextColor on a text (X9)" },
-	[44] = { "DIFFERENT", "the mock client has no GetProgress of an animation, nor the curve of a smoothing (N5)" },
 }
 -- The facts nobody knows: what the mock client does with them is to refuse.
-local REFUSED = { [4] = "T7", [8] = "E12", [9] = "B3", [11] = "S9", [17] = "W10" }
+local REFUSED = { [8] = "E12", [17] = "W10" }
 
 local function result(n) return ns.Runner.results[n] end
 local function mark(n) return ns.Runner.Mark(result(n)) end
@@ -106,9 +104,6 @@ describe("the gallery", function()
 			end
 			truthy(found, "line " .. n .. ": the mock client refuses " .. id)
 		end
-		local order = result(13).lines[1]
-		matches(order, "^order false ", "line 13: not in the facts, plain Lua refuses")
-		eq(mark(13), "to read")
 	end)
 
 	it("leaves nothing shown, waiting or ticking", function()
@@ -151,8 +146,8 @@ describe("the gallery", function()
 		contains(text, "what the kit wrote in its report: none")
 		contains(text, "fonts of the kit: all 6 load")
 		contains(text, "1. T9 -- ok")
-		contains(text, "expected: `T9 123`")
-		contains(text, "got: T9 123")
+		contains(text, "expected: `T9 321`")
+		contains(text, "got: T9 321")
 		contains(text, "7. E1 E10 -- paste this line in the chat: /run print")
 		for _, name in ipairs({ "Zzzname", "Qqqsurname", "Wwwrealm", "Vvv", "Uuuguild" }) do
 			falsy(text:find(name, 1, true), name .. " is in the report")
@@ -232,7 +227,7 @@ describe("the checks that need the owner", function()
 		press("go")
 		Mock.Fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
 		Mock.Advance(6)
-		eq(guide().heard:GetText(), "The line printed:\nW9 12")
+		eq(guide().heard:GetText(), "The line printed:\nW9 21")
 		press("yes")
 		eq(mark(16), "ok")
 		command("line 41")
@@ -293,5 +288,24 @@ describe("what goes wrong", function()
 		eq(result(30).lines[1], "error: AzerothKitGallery: blocked CreateFrame() (ADDON_ACTION_BLOCKED)")
 		eq(#result(30).lines, 1)
 		eq(mark(30), "DIFFERENT")
+	end)
+end)
+
+describe("what a line says late", function()
+	it("goes to its own line, not to the one that runs", function()
+		load()
+		-- the frame of line 1 is made past the gallery, so that nothing stops its animation when the line is over
+		ns.Checks = {
+			{ n = 1, mode = "auto", ids = {}, wait = 0.1, expected = "",
+				code = [[/run local g=_G.CreateFrame("Frame"):CreateAnimationGroup()g:CreateAnimation("Alpha"):SetDuration(1)g:SetScript("OnFinished",function()print("late")end)g:Play()]] },
+			{ n = 2, mode = "auto", ids = {}, wait = 3, expected = "", code = [[/run KitShared=1 print("second",KitShared)]] },
+		}
+		command("auto")
+		Mock.Advance(5)
+		Mock.ClearErrors()
+		eq(result(1).lines[1], "late")
+		eq(#result(2).lines, 1)
+		eq(result(2).lines[1], "second 1")
+		eq(rawget(_G, "KitShared"), nil)
 	end)
 end)

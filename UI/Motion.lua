@@ -170,7 +170,7 @@ function setPulse(region)
 		region:SetAlpha(own)
 		play.fade:SetFromAlpha(own)
 		play.fade:SetToAlpha(own * data.pulse.low)
-		play.group:Play()   -- a region that is not seen waits
+		play.group:Play()   -- on a region that is not seen it goes on unseen
 	else
 		play.group:Stop()
 		region:SetAlpha(own * (1 + data.pulse.low) / 2)

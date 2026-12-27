@@ -75,7 +75,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The [gallery](Gallery/README.md) is an addon that takes the kit as an addon does, and asks the game the
   [checks of the mock client](docs/client-facts.md#checks-for-the-game): `/kitg auto` runs those that need nobody, `/kitg eye` the others one after
   the other, and one report is copied from a box. It is never published. `tools/gallery_addon.py` makes it an addon of its own folder, with the local
-  kit. Nothing of it was loaded in the game yet.
+  kit.
+- The first [answers of the game](docs/client-facts.md) (2026-12-27, one client): the mock client follows them, for timers, `bit`, strings, secrets,
+  events, `HookScript`, showing, the mouse, the tooltip, animations and the colour of a text. A child is shown before its parent, so what a window
+  holds could be closed after the window by Escape: `ns.Kit.Keys` now keeps it over it. A faded panel goes on from the opacity of the curve the game uses.
+  Still to ask: eight lines, and why the fonts of the kit do not load in the game.
+  What an addon must do: in its tests, expect what the game does (a timer's callback gets the same handle; a secret text is not a path of a texture).
 - `kit.py build-package` makes the zip of an addon from what `check-package` works out, without the packager ([how](tools/README.md#build_packagepy-a-package-without-the-packager)).
   `Mock.Read(path)` gives a test the text of a file, to load what a `.toc` names.
 

@@ -6,7 +6,7 @@
 No addon is touched.
 
 *State (2026-12-27): K1.1 to K1.7 done (nothing of K1.3 and K1.4 was tried in the game; the tools of K1.5 were tried only on temporary folders; the package of K1.6 was made with local copies in place of GitHub and not loaded in the game; the workflows of K1.7 published nothing). K1.8 is
-built and tried on the mock client; its check in the game waits for the owner. The rest is proposed.*
+built and was run once in the game: most answers are in, some lines are still to ask and the fonts of the kit did not load. The rest is proposed.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -86,8 +86,10 @@ built and tried on the mock client; its check in the game waits for the owner. T
   - [x] From an empty folder, three commands fetch the kit, run the tests and build the package. With the local kit, because no tag exists
     ([how](../../Gallery/README.md#from-an-empty-folder-three-commands)); `tools/build_package.py` makes the package, not the packager.
     `Tests/test_gallery.py`.
-  - [ ] The package loads in the game without an error. Not tried.
-  - [ ] The answers of the game are in [client-facts.md](../client-facts.md), and what differs from the mock client is corrected or listed.
+  - [x] The package loads in the game without an error. The gallery, installed with `--install`, 2026-12-27: no error while loading. The fonts of the
+    kit answered that they do not load: the cause is not known yet.
+  - [ ] The answers of the game are in [client-facts.md](../client-facts.md), and what differs from the mock client is corrected or listed. Most are;
+    lines 7, 28, 29, 30, 38, 50, 51 and 52 are still to ask.
 
 ### K1.9 — The mock client: the domains
 - Depends on: K1.3. Not needed by K2 and K3; it is finished before the gate.

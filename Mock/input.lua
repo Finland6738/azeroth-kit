@@ -75,8 +75,15 @@ local function moves(record)
 	return ui.enabled(record) or record.look.motionWhileDisabled
 end
 
+-- I6: a script for the mouse coming or going is enough to be told of its movements; a click still asks EnableMouse.
+local function hoverable(widget, helper)
+	local record = records[widget]
+	if record and (ui.has(widget, "OnEnter") or ui.has(widget, "OnLeave")) then return seen(widget, helper) end
+	return clickable(widget, helper)
+end
+
 function Mock.Hover(widget)
-	local record = clickable(widget, "Mock.Hover")
+	local record = hoverable(widget, "Mock.Hover")
 	local left, bottom, width, height = ui.rect(widget)
 	if left then
 		local scale = ui.effectiveScale(widget)

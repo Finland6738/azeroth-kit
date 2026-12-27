@@ -4,7 +4,7 @@
 -- SetLooping and the settings of an animation, GetSmoothProgress, OnPlay, OnStop, OnFinished. Facts N1 to N5 of docs/client-facts.md.
 --
 -- An animation changes no value a script can read (N4): only its time and its scripts are here. A group runs its animations
--- order by order; the group of a region that is not seen waits (N3).
+-- order by order, also when its region is not seen (N3). Finish lets the pass that runs get to its end (N2).
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, ipairs, pairs, tostring, floor, max = lua.type, lua.error, lua.ipairs, lua.pairs, lua.tostring,
@@ -85,7 +85,7 @@ local function finishEach(record, upTo)
 end
 
 local function rewind(record)
-	record.time = 0
+	record.time, record.finishing = 0, false
 	for _, one in ipairs(record.animations) do one.done = false end
 end
 
@@ -111,12 +111,12 @@ function m.Stop(self)
 	rewind(record)
 	ui.run(self, "OnStop", true)
 end
+-- N2: not at once: the pass that runs gets to its end, and that is the last. What it does to a group that is paused was not asked:
+-- it goes on.
 function m.Finish(self)
 	local record = ui.rec(self, "Finish")
 	if not record.playing then return end
-	record.playing, record.paused = false, false
-	finishEach(record, lua.math.huge)
-	ui.run(self, "OnFinished", true)   -- N2
+	record.finishing, record.paused = true, false
 end
 function m.IsPlaying(self)
 	local record = ui.rec(self, "IsPlaying")
@@ -126,32 +126,39 @@ ui.keep(group, "SetLooping", "looping", ui.check.one("NONE REPEAT BOUNCE"))
 
 function ui.animate(elapsed)
 	for _, record in ipairs({ lua.unpack(made) }) do
-		if record.playing and not record.paused and ui.visible(record.target) then
+		if record.playing and not record.paused then   -- N3: seen or not
 			record.time = record.time + elapsed
 			local _, length = plan(record)
 			finishEach(record, record.time)
 			if record.playing and record.time + TIGHT >= length then
-				if record.look.looping and record.look.looping ~= "NONE" and length > 0 then
+				if record.look.looping and record.look.looping ~= "NONE" and length > 0 and not record.finishing then
 					local over = max(0, record.time - length) % length
 					rewind(record)
 					record.time = over
 				else
 					record.playing = false
-					ui.run(record.object, "OnFinished", false)
+					ui.run(record.object, "OnFinished", record.finishing or false)
 				end
 			end
 		end
 	end
 end
 
--- N5: how far an animation of a group that plays has got. The curve of the smoothing is not imitated.
-function a.GetSmoothProgress(self)
-	local record = ui.rec(self, "GetSmoothProgress")
-	local whole = ui.rec(record.parent, "GetSmoothProgress")
+-- N5: how far an animation of a group that plays has got: the share of its time, and after the curve of its smoothing. Only the
+-- curve OUT was measured, a quarter of a sine; the others are not imitated.
+local function progress(self, method)
+	local record = ui.rec(self, method)
+	local whole = ui.rec(record.parent, method)
 	if not whole.playing then return 0 end
 	local passed = whole.time - plan(whole)[record.order] - record.delay
 	if record.duration <= 0 then return passed >= 0 and 1 or 0 end
 	return max(0, lua.math.min(1, passed / record.duration))
+end
+function a.GetProgress(self) return progress(self, "GetProgress") end
+function a.GetSmoothProgress(self)
+	local share = progress(self, "GetSmoothProgress")
+	if ui.rec(self, "GetSmoothProgress").look.smoothing == "OUT" then return lua.math.sin(share * lua.math.pi / 2) end
+	return share
 end
 
 -- The settings of one animation -----------------------------------------------------------------------------------------

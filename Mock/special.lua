@@ -139,8 +139,7 @@ end
 function t.SetOwner(self, owner, anchor, x, y)
 	local record = ui.rec(self, "SetOwner")
 	ui.widget(owner, "ScriptRegion", "SetOwner")
-	self:Hide()
-	clear(record)
+	clear(record)   -- I11: a tooltip that was shown stays shown
 	record.look.owner, record.look.anchor = owner, anchor or "ANCHOR_LEFT"
 end
 local function line(record, left, right)

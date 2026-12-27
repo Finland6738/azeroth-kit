@@ -61,8 +61,9 @@ python -X utf8 tools\gallery_addon.py <empty folder> --install
 Each line shown says what to do and what to look at; you answer **yes**, **no** or **skip**. The answers stay until `/reload` or the end of the session:
 copy the report before. It is also saved with the variables of the addon (`AzerothKitGalleryDB.report`), written by the game at `/reload`.
 
-The report holds the client, what went wrong while loading, what the kit wrote in its own report, and for each line what was expected and what the game
-said. The name of the character, the realm, the guild and the account are taken out.
+The report holds the client, what went wrong while loading, what the kit wrote in its own report, what the client answers when a font is set, and for
+each line what was expected and what the game said. What a line prints later, from a timer or a script it left, stays with that line. The name of the
+character, the realm, the guild and the account are taken out.
 
 ## The checks
 
@@ -81,6 +82,6 @@ same; lines 30 and 40, on fights and blocked actions, are the very case of the k
 
 A call the game blocks while a line runs is written in that line, and the game may offer to disable the gallery.
 
-**What the mock client cannot answer:** line 10 (no time passes inside one frame), line 37 (no `FontString:GetTextColor`), line 44 (no
-`Animation:GetProgress`), and the facts nobody knows (T7, E12, B3, S9, W10), where it raises an error on purpose. Line 13 is in no table, and line 48
-takes no time on the mock. The times and the secret values of lines 45 to 52 are the mock's guesses: only the game says.
+**What the mock client cannot answer:** line 10 (no time passes inside one frame), and in lines 8 and 17 what was not asked to the game (E12 with `nil`
+or a table, W10 which frame a name gives), where it raises an error on purpose. In line 12 it cannot raise when a secret is compared with a number.
+Line 48 takes no time on it, and it has none of the functions of lines 49 to 52: only the game says.

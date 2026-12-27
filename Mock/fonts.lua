@@ -159,11 +159,17 @@ function ui.fontMethods(kind, isObject)
 			up, guard = records[up].fontObject, guard + 1
 		end
 		record.fontObject, record.look.font = font, nil
-		record.look.textColor, record.look.shadowColor, record.look.shadowOffset = nil, nil, nil   -- X9
+		record.look.shadowColor, record.look.shadowOffset = nil, nil   -- X9: a colour given to the text stays
 	end
 	function m.GetFontObject(self) return ui.rec(self, "GetFontObject").fontObject end
 	function m.SetTextColor(self, red, green, blue, alpha)
 		ui.rec(self, "SetTextColor").look.textColor = ui.colour("SetTextColor", red, green, blue, alpha)
+	end
+	-- The colour of its own, else that of its font, else white.
+	function m.GetTextColor(self)
+		local c = get(ui.rec(self, "GetTextColor"), "textColor")
+		if c then return c[1], c[2], c[3], c[4] or 1 end
+		return 1, 1, 1, 1
 	end
 	ui.keep(kind, "SetJustifyH", "justifyH", ui.check.one("LEFT CENTER RIGHT"))
 	ui.keep(kind, "SetJustifyV", "justifyV", ui.check.one("TOP MIDDLE BOTTOM"))

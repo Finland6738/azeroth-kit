@@ -226,6 +226,7 @@ function ui.scriptable(kind)
 		checkScript(record, name, "SetScript")
 		if fn ~= nil and type(fn) ~= "function" then error("SetScript(): a function or nil expected", 2) end
 		record.scripts[name], record.hooks[name] = fn, nil   -- W1: what was hooked is gone
+		if record.hooked then record.hooked[name] = nil end
 		for _, watch in ipairs(ui.watchers) do watch(record, name) end
 	end
 	function kind.methods.HookScript(self, name, fn)
@@ -237,6 +238,7 @@ function ui.scriptable(kind)
 		else
 			record.hooks[name] = record.hooks[name] or {}
 			record.hooks[name][#record.hooks[name] + 1] = fn
+			if record.hooked then record.hooked[name] = nil end
 		end
 		for _, watch in ipairs(ui.watchers) do watch(record, name) end
 		return true
@@ -244,7 +246,17 @@ function ui.scriptable(kind)
 	function kind.methods.GetScript(self, name)
 		local record = ui.rec(self, "GetScript")
 		checkScript(record, name, "GetScript")
-		return record.scripts[name]   -- W3: without the hooks
+		local script, hooks = record.scripts[name], record.hooks[name]
+		if not hooks then return script end
+		-- W3: with hooks it is another function, which runs the script and then them
+		record.hooked = record.hooked or {}
+		if not record.hooked[name] then
+			local all = { script, lua.unpack(hooks) }
+			record.hooked[name] = function(...)
+				for i = 1, #all do all[i](...) end
+			end
+		end
+		return record.hooked[name]
 	end
 	function kind.methods.HasScript(self, name)
 		local record = ui.rec(self, "HasScript")

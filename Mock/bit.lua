@@ -2,8 +2,9 @@
 -- GPL-3.0; the arithmetic is new.
 --
 -- Imitates the old BitLib of WoW Forever: band, bor, bxor, bnot, lshift, rshift, arshift, mod. Results from 0 to 2^32 - 1.
--- Facts B1 to B3 of docs/client-facts.md. What nobody tried is refused: a number out of 32 bits, a shift out of 0 to 31, `mod`
--- with a negative number.
+-- Facts B1 to B3 of docs/client-facts.md. What the game did with them: a number over 32 bits wraps, a fraction is cut, a shift of
+-- 32 is one of 0, and `mod` of a negative number keeps its sign. What nobody tried is refused: a negative number out of 32 bits or
+-- with a fraction, another shift out of 0 to 31, `mod` by a negative number.
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, select, tostring, floor = lua.type, lua.error, lua.select, lua.tostring, lua.math.floor
@@ -12,10 +13,11 @@ local TOP, SIGN = 4294967296, 2147483648
 
 local function word(value, name)
 	if type(value) ~= "number" then error("bad argument to 'bit." .. name .. "' (number expected, got " .. type(value) .. ")", 3) end
-	if not (value >= -SIGN and value < TOP) or value ~= floor(value) then
+	local tried = value >= 0 and value <= 2 ^ 52   -- as the game was asked: a positive number wraps, its fraction is cut
+	if not tried and (not (value >= -SIGN and value < TOP) or value ~= floor(value)) then
 		error("bit." .. name .. ": nobody knows what the client does with " .. tostring(value) .. " (docs/client-facts.md, B3)", 3)
 	end
-	return value % TOP
+	return floor(value) % TOP
 end
 
 -- The two operands go four bits at a time through a table of 256 answers.
@@ -49,6 +51,7 @@ end
 local function shift(name, move)
 	return function(value, n)
 		value = word(value, name)
+		if n == 32 then n = 0 end
 		if type(n) ~= "number" or n < 0 or n > 31 or n ~= floor(n) then
 			error("bit." .. name .. ": a shift of 0 to 31 (docs/client-facts.md, B3)", 2)
 		end
@@ -67,10 +70,13 @@ G.bit = Mock.Namespace("bit", {
 		return floor((value >= SIGN and value - TOP or value) / 2 ^ n)
 	end),
 	mod = function(a, b)
+		-- a negative number divided keeps its sign: the one result that is under 0
+		local sign = 1
+		if type(a) == "number" and a < 0 and a >= -SIGN and a == floor(a) then a, sign = -a, -1 end
 		a, b = word(a, "mod"), word(b, "mod")
 		if a >= SIGN or b >= SIGN or b == 0 then
 			error("bit.mod: nobody knows what the client does with these numbers (docs/client-facts.md, B3)", 2)
 		end
-		return a % b
+		return sign * (a % b)
 	end,
 })

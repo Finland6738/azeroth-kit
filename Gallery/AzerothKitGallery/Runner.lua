@@ -23,18 +23,20 @@ local function words(value)
 	return tostring(value)
 end
 
-local function keep(line)
-	if not session or #session.lines >= 40 then return end
+-- `into`: the line that printed, which may be over: what a callback says late still belongs to it.
+local function keep(line, into)
+	into = into or session
+	if not into or #into.lines >= 40 then return end
 	line = line:gsub("%s+", " ")
 	line = line:gsub("^ ", ""):gsub(" $", "")
-	session.lines[#session.lines + 1] = line
+	into.lines[#into.lines + 1] = line
 	changed()
 end
 
-local function say(...)
+local function say(into, ...)
 	local parts = {}
 	for i = 1, select("#", ...) do parts[i] = words((select(i, ...))) end
-	keep(table.concat(parts, " "))
+	keep(table.concat(parts, " "), into)
 end
 
 -- The errors of the line that runs (Errors.lua): those raised by its own chunk, the ones it raises on purpose, and blocked calls.
@@ -49,7 +51,6 @@ end
 
 local function environment()
 	local env = setmetatable({}, { __index = _G })
-	env.print = say
 	env.CreateFrame = function(kind, name, ...)
 		if name and session then
 			-- a name made by an earlier run is still a global: a new one, the same for each call of this line
@@ -151,7 +152,9 @@ function Runner.Start(check)
 	local chunk, wrong = loadstring(code, "=check" .. check.n)
 	local ok = chunk ~= nil
 	if chunk then
-		setfenv(chunk, env)
+		-- each line has its own print, over the environment they share
+		local own, mine = env, session
+		setfenv(chunk, setmetatable({ print = function(...) say(mine, ...) end }, { __index = own, __newindex = own }))
 		ok, wrong = pcall(chunk)
 	end
 	if not ok then

@@ -82,6 +82,74 @@ local function fonts()
 	return bad == 0 and ("all " .. all .. " load") or (bad .. " of " .. all .. " do not load")
 end
 
+-- What the client answers when a font is set, as it says it: in the first run in the game the check of the kit
+-- (Client.FontLoads) said that no font of the kit loads, also one an addon of the owner draws with. A font that did load gives
+-- the sample another width than the game's.
+local SAMPLE = "Azeroth Kit 0123456789 WMli"
+local probeObject
+
+local function asked(object, known, file)
+	pcall(object.SetFont, object, known, 12, "")
+	local done, answer = pcall(object.SetFont, object, file, 12, "")
+	local said = done and (type(answer) .. " " .. words(answer)) or ("raised " .. words(answer))
+	local ok, got = pcall(object.GetFont, object)
+	local out = ("SetFont %s, GetFont %s"):format(said, ok and words(got) or "raised")
+	if object.GetStringWidth then
+		pcall(object.SetText, object, SAMPLE)
+		local measured, width = pcall(object.GetStringWidth, object)
+		out = out .. (", width %s"):format(measured and type(width) == "number" and ("%.2f"):format(width) or words(width))
+	end
+	return out
+end
+
+local function probe()
+	local known = ns.Kit.Client.GameFont("GameFontNormal", ns.Kit.MediaData.lastFont)
+	local files = { { "the game's", known }, { "not there", ns.Kit.Media.Path("fonts", "NoSuchFont.ttf") } }
+	local ids = {}
+	for id in pairs(ns.Kit.ThemeData.fonts) do ids[#ids + 1] = id end
+	table.sort(ids)
+	local seen = {}
+	for _, id in ipairs(ids) do
+		local name = ns.Kit.ThemeData.fonts[id].file
+		if not seen[name] then
+			seen[name] = true
+			files[#files + 1] = { name, ns.Kit.Media.Path("fonts", name .. ".ttf") }
+		end
+	end
+	local text = UIParent:CreateFontString(nil, "OVERLAY")
+	text:Hide()
+	probeObject = probeObject or (_G.CreateFont and _G.CreateFont("AzerothKitGalleryProbeFont"))
+	local folder = ns.Kit.Media.Path("fonts", "")
+	local out = {}
+	for _, one in ipairs(files) do
+		out[#out + 1] = one[1] .. ", a text: " .. asked(text, known, one[2])
+		if probeObject then out[#out + 1] = one[1] .. ", a font object: " .. asked(probeObject, known, one[2]) end
+	end
+	for i, line in ipairs(out) do
+		local a, b = line:find(folder, 1, true)
+		while a do
+			line = line:sub(1, a - 1) .. "<kit>\\" .. line:sub(b + 1)
+			a, b = line:find(folder, 1, true)
+		end
+		out[i] = line
+	end
+	return out
+end
+
+local firstProbe   -- what the first report of the session heard: a file may answer otherwise the first time it is asked
+
+local function answers(out)
+	local done, now = pcall(probe)
+	if not done then
+		out[#out + 1] = "the fonts could not be asked: " .. words(now)
+		return
+	end
+	local changedSince = firstProbe and table.concat(firstProbe, "\n") ~= table.concat(now, "\n")
+	listed(out, "what the client answers for a font", now)
+	if changedSince then listed(out, "what it answered at the first report", firstProbe) end
+	firstProbe = firstProbe or now
+end
+
 local function client()
 	local version, build, _, interface = call("GetBuildInfo")
 	return ("WoW %s, build %s, interface %s, %s"):format(words(version), words(build), words(interface), words((call("GetLocale"))))
@@ -146,6 +214,7 @@ function Report.Text()
 		out[#out + 1] = "errors of other addons: " .. ns.Errors.others
 		out[#out + 1] = "fonts of the kit: " .. fonts()
 		listed(out, "what the kit wrote in its report", ns.Kit.Report)
+		answers(out)
 		lines(out)
 		out[#out + 1] = ""
 		paste(out)
