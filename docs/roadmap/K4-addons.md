@@ -44,6 +44,7 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 
 ### K4.2 — Accord
 - Depends on: K4.1
+- To correct on the way: in its `.pkgmeta` the entry `assets` has a comment at the end of the line, so the packager does not leave that folder out (4 files, about 0.7 MB). Its published package was not opened to see it.
 - Done when:
   - [ ] No copy is left, and a release with the kit is out.
 

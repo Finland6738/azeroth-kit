@@ -4,8 +4,8 @@ One file for each milestone. A step is one session, one branch and one pull requ
 
 | Milestone | File | Goal | Steps | State |
 |---|---|---|---|---|
-| **K1** | [K1-tools.md](K1-tools.md) | tools and mock client | 9 + R | K1.1 to K1.5 done |
-| **K2** | [K2-look.md](K2-look.md) | rules of the look, page to approve, themes, media, motion, keys, bars | 8 + R | K2.1 to K2.6 done |
+| **K1** | [K1-tools.md](K1-tools.md) | tools and mock client | 9 + R | K1.1 to K1.6 done |
+| **K2** | [K2-look.md](K2-look.md) | rules of the look, page to approve, themes, media, motion, keys, bars | 8 + R | K2.1 to K2.6 and K2.8 done |
 | **K3** | [K3-widgets.md](K3-widgets.md) | the 46 components of the first version | 10 + R | proposed |
 | **K4** | [K4-addons.md](K4-addons.md) | the gate, then the addons | 7 + R | after K3 |
 | **K5** | [K5-more.md](K5-more.md) | three extra themes and the next components | 3 + R | for the future |

@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
 
-*State (2026-12-27): K2.1 and K2.3 to K2.6 done; nothing of them was seen in the game. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. The colours of a player's bars are decided too: those known from the game, the same in every theme; the one of health changes with K2.8 ([decision](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars)).*
+*State (2026-12-27): K2.1, K2.3 to K2.6 and K2.8 done; nothing of them was seen in the game. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. The colours of a player's bars are decided too: those known from the game, the same in every theme; the one of health says whose it is, on a page the owner approved with K2.8 ([decision](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars)).*
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md). It starts from the interface Accord has today; the new mockups of Accord stay out (the owner, 2026-12-27)
