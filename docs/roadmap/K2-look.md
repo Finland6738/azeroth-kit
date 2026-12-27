@@ -116,7 +116,7 @@
   - A neutral enemy that is attacked, and in a fight with you, becomes red as an enemy: fill, number and inside of the square together.
   - The scales of the marks: 200 and 1,000 up to 10,000 of health, then ten times as much at each ten times: 2,000 and 10,000 up to 100,000, and so on. A long one is always five short ones, and there are never more than 9 long and 40 short.
     The owner had this table before them when they chose the text of the next line; they were not asked about it apart.
-  - Beside a bar over 10,000 of health there is what a long mark is worth: "10k", "100k", "1M". Up to 10,000 there is no text.
+  - Over 10,000 of health there is what a long mark is worth, "10k", "100k", "1M", **under the square of the level**, with a ruler before it, heavier than the one of the icon font. Up to 10,000 there is nothing.
   - The square keeps the proportions of the drawing approved above: about 1.2 times the height of the two bars together, with the number **in its middle**. A sign can lie on its top edge (cannot die, can come back to life) and one on its bottom edge (who it is).
   - The signs of more and less armour and magic resistance are **above the square, with no ground and no border**. This takes the place of an earlier choice, the top edge of the bar.
   - Shield for armour, disc for magic resistance, shield with a disc for both. The full shape is more, always at the right; the shape with a cut across it is less, always at the left: a sign on the top edge has its place between them.
@@ -170,8 +170,10 @@
   - The greatest health can be secret. When it can be read, a mark is at its part of the width. When not, a way read in the documentation: for each mark a bar that is not seen, with the secret as its greatest value (`SetMinMaxValues`), and the
     mark anchored to the end of its fill. To try in the game: whether it works, and what so many bars cost. The scale cannot be chosen by reading it either: from the level and the
     class of the unit, which is a guess, or with a hidden bar that is full only over the limit.
-  - The worth of a long mark is a text the player reads: it comes from the translations, not from the bar. Drawn so far: 6 points at the right of the bar, `#B4C3C9`, 12 points, 11 in the small size. Where it goes in a raid frame, which may
-    have no room there, was not asked.
+  - The worth of a long mark is a text the player reads: it comes from the translations, not from the bar. Drawn so far: centred on the square, under the sign of who it is; symbol 12 and text 11, in the small size 10.5 and 9.5, which is under
+    the smallest text of the rules (10); `#C6D2DC` with a dark line around, as the marks above. It takes about 15 points more below the bar.
+  - The ruler is a new drawing of `tools/own_glyphs.py` with its own name (`ruler`, for example) and meaning, what a long mark of a bar is worth. Drawn so far, not approved as a shape: on the grid of 24 a full rectangle (1, 5.5) to (23, 18.5) with
+    corners of 2, and three cuts 2.2 wide from its top, at x 6.5, 12 and 17.5, that go down 5.5, 8 and 5.5; a dark line of 1 point around it.
 - **What the game allows is not known.** Read in its documentation, not tried: the kind of a control is always secret, and the auras, the armour and the resistances of others can be secret. First of all, a short check in the game,
   with one character: what can be read, whether a neutral animal turns red when attacked and orange again after, and whether a texture takes a path made with a secret value, which would show the right sign without anybody reading it. If it does, the colour is in the file, one file for each sign and palette, because it cannot depend
   on a secret value. What cannot be told gets one sign, the chain, with the icon of the spell and the time if the game draws them. The game may also give one kind for changed, asleep and disoriented.
