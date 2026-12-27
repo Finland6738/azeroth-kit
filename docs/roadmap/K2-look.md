@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
 
-*State (2026-12-27): K2.1 and K2.4 done. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. The colours of a player's bars are decided too: those known from the game, the same in every theme ([decision](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars)).*
+*State (2026-12-27): K2.1, K2.3 and K2.4 done; nothing of them was seen in the game. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. The colours of a player's bars are decided too: those known from the game, the same in every theme; the one of health changes with K2.8 ([decision](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars)).*
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md). It starts from the interface Accord has today; the new mockups of Accord stay out (the owner, 2026-12-27)
@@ -90,8 +90,78 @@
     window open.
   - [ ] What differs from the approved page is corrected or accepted.
 
+### K2.8 — The bars of who is on the screen, and their signs
+- Depends on: K2.3. It comes before StatusBar (K3.9); where it stands among the other steps of K2 is free
+- Scope: the look of a health bar for yourself, a friend and an enemy, and the signs of what is happening to them, the same in every addon: bars, monitors, raid frames. Data, icons and **a page the owner approves**, as in K2.2.
+  No component: they are StatusBar (K3.9) and, later, UnitFrame.
+- The idea comes from the conventions of another game (League of Legends). Its drawings are not ours: every sign is drawn again by the tools of the kit, or is an icon it has.
+- **Chosen by the owner on 2026-12-27:**
+  - Yourself yellow, **in every palette**, friends blue, enemies red. This takes the place of the green of choice A for the health; rage, mana, energy, experience and shield stay. What says a special state is the border and the sign, not the colour of the bar.
+  - Everybody has a square with the level, not a circle, that touches the bars at their left, with a thin edge of a neutral grey, the same for all three. There are marks along the health, and the bar of the resource touches it from
+    below. An enemy of the game keeps the pill of the threat, left of the square.
+  - On the bottom edge of the square there is a sign that says who it is: `person` for a player (not the controller, which stays "plays with a controller"), and for the others the signs Threatwarden uses today, but for the rare: rare a full diamond of our own (no more the eye), elite `star`, rare elite `crown`, boss `skull`,
+    boss in a raid `dragon`, nothing for a normal or an unknown one. The disc at the left of the bar goes away, and the level leaves the line of the name.
+  - The drawing of the bars, approved as it is, large and small, with these values:
+
+    | | Yourself | A friend | An enemy |
+    |---|---|---|---|
+    | Health, and the number of the level | `#F5D13B` | `#3C86F6` | `#E8483C` |
+    | Inside of the square | `#1F1D06` | `#06182C` | `#2C0A06` |
+
+    Edge `#7F7F7E`, 1 point, around square and bars. Large: health 16, resource 5; small: 10 and 3. A dark line of 1 point (`vital-back`) between health and resource, because the two can have the same colour. A long mark at each quarter
+    and a short one at each twentieth, only the long ones in the small size: parts of the whole and not amounts of health, because the game may hide the greatest health.
+  - Neutral enemies, `plate-neutral`, are orange and no more yellow, because that yellow is too near yours: `#FF9A3C` in *standard* and *blue-yellow*, and ivory `#E6E2D0` in *red-green*, where the orange too is near the yellow.
+  - A neutral enemy that is attacked, and in a fight with you, becomes red as an enemy: fill, number and inside of the square together.
+  - The square is only a little larger than the first one drawn (20 points for a bar of 10; 32 was too large), as much as it takes to have the number **in its middle**. A sign can lie on its top edge (cannot die, can come back to life) and one on its bottom edge (who it is).
+  - The signs of more and less armour and magic resistance are **above the square, with no ground and no border**. This takes the place of an earlier choice, the top edge of the bar.
+  - Shield for armour, disc for magic resistance, shield with a disc for both. The full shape is more, always at the right; the shape with a cut across it is less, always at the left: a sign on the top edge has its place between them.
+    A dark line of about 1 point around the marks, or they are lost on a light ground.
+  - Magic shield: the square loses its corners and has lilac lines at them. Invulnerable: the square becomes a shield, with a gold edge. The edge of the bar takes the same colour. Cannot die: a gold shield with a heart. Can come back to life:
+    two wings.
+  - A sign of control lies across the **right end of the bar**, half inside and half outside, centred on its height and as large as the square of the level; the same size where there is no square.
+  - The 15 signs, new drawings made for the kit: stunned (spiral), afraid (ghost), charmed (heart), asleep (two Z), changed into something (sheep), disoriented (looping arrow), under control of an unknown kind (chain); silenced (bubble with
+    a slash), a school of magic locked (padlock), disarmed (broken sword), taunted (angry eyes); rooted (anchor), slowed (snail); immune to control (broken chain), coming back to life (person rising).
+- **Proposed, to see on the page:**
+  - The red of a neutral enemy goes back to orange when the fight with it ends, and the grey of an enemy taken by others wins over the red.
+  - The square is 24 points for a bar of 10, the number 9.5; the sign on the bottom edge 12, on the top edge 12.5, in the colour of the bar, with the edge open around them; the marks above it 12.
+  - On the page of the signs the owner approved, but not asked about one by one:
+    - The colour of a sign says its group, on a dark disc `#0F1520`; the shape says which sign.
+
+      | Group | Standard | Red-green | Blue-yellow |
+      |---|---|---|---|
+      | The character is not controlled | `#F06BFF` | `#D8B8EA` | `#C566FF` |
+      | Something cannot be used | `#FFA98A` | `#D89579` | `#E08F7E` |
+      | It cannot move well | `#3FE8A0` | `#A3FFC2` | `#2BF070` |
+      | Good for it | `#F2F6FA` | `#F2F6FA` | `#F2F6FA` |
+
+    - A ring around the sign empties with the time left. The percentage beside an enemy starts 18 points after the bar, also with no sign, so that it does not jump.
+    - In a monitor the sign has its own column, left of the name. In a raid frame it is inside, at the right: half outside it would cover the next one.
+  - A sign is told by its shape, never by its colour alone.
+- **To solve in the step:**
+  - One icon has one meaning ([icons](../look.md#icons)). `star` is a favourite and `crown` a record: the rule names what they
+    mean on a bar, and `visibility` loses "a rare one was seen". `person`, `skull` and `dragon` already mean what they say there.
+  - The diamond of the rare enemy is a new drawing of `tools/own_glyphs.py` with its own name (`rare`, for example) and meaning, so `diamond` stays as it is: a polygon on the grid of 24, (6.4, 3.2) (17.6, 3.2) (22, 9.6) (12, 21.6) (2, 9.6).
+  - One red for enemies. On its dark ground the number of the level has a contrast of 4.7 with `#E8483C`, and 4.1 with today's `plate-hostile`, under the 4.5 of a text.
+  - The new `plate-neutral` is measured by a test, in the three palettes, from yourself, friends, enemies, the other bars over the enemies, the colours of a cast and the pill of the threat beside it. Its inside of the square is still to be
+    approved: `#2A1706` with the orange, `#22211B` with the ivory.
+  - The colours of health are a group of their own, with a rule of their own: the resource under them can be the same. What becomes of `vital-health` is decided here, with [ADR 0004](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars).
+  - Who works out the relation: the kit, or the addon that gives it to the bar. The bars of the game (`CompactUnitFrame.lua`) say red when you are on the threat list of the unit (`UnitDetailedThreatSituation`), an answer that can be secret. Then
+    `UnitAffectingCombat` of both is left, less exact: an enemy that fights somebody else while you are in another fight is red too.
+  - All of it is about 45 points high, where a bar with its name takes about 25 today: enemies near each other can cover each other. Say what goes away first.
+  - The lilac proposed for the edge of a magic shield (`#CDB8FF`) is too near the first group in *red-green* (4.4): another one.
+  - "Coming back to life" and "can come back to life" must not look alike: both have something that goes up.
+  - A sign of control covers the last 12 points of the bar, 6 to 8 % of it. Say how a bar almost full is still read.
+- **What the game allows is not known.** Read in its documentation, not tried: the kind of a control is always secret, and the auras, the armour and the resistances of others can be secret. First of all, a short check in the game,
+  with one character: what can be read, whether a neutral animal turns red when attacked and orange again after, and whether a texture takes a path made with a secret value, which would show the right sign without anybody reading it. If it does, the colour is in the file, one file for each sign and palette, because it cannot depend
+  on a secret value. What cannot be told gets one sign, the chain, with the icon of the spell and the time if the game draws them. The game may also give one kind for changed, asleep and disoriented.
+- Proposed: Opus, high effort. It is design, and many colours are near each other.
+- Done when:
+  - [ ] The check in the game is done and its answers are in [the facts of the client](../client-facts.md).
+  - [ ] Every colour keeps the rules of [ADR 0004](../adr/0004-the-rules-of-the-look.md) in each palette, beside the threat, the bars over the enemies and the resources.
+  - [ ] The owner approved the page, also at the real size.
+
 ### K2.R — Release
-- Depends on: K2.7
+- Depends on: K2.7, K2.8
 - Scope: `v0.2.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.

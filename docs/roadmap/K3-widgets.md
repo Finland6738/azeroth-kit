@@ -81,12 +81,13 @@ change of theme while it is visible, a secret value where a text can come from t
   - [ ] A table of 1,000 rows makes only the rows it shows, and sorting it is measured.
 
 ### K3.9 — Compositions and pieces of the game
-- Depends on: K3.8
+- Depends on: K3.8, and [K2.8](K2-look.md) for the colours and the signs of a bar
 - Scope: FormField, Form, Toolbar, and **AppearanceForm**, the page of settings of the look that is the same in every addon. StatusBar and IconSlot.
 - Proposed: Sonnet, high effort.
 - Done when:
   - [ ] AppearanceForm changes theme, palette, contrast, size of the text, animations and font with the window open.
   - [ ] StatusBar shows a value the game keeps secret without reading it.
+  - [ ] The relation of a bar (yourself, friend, neutral, enemy) can change while it is shown, and all its colours change together.
 
 ### K3.10 — The complete gallery
 - Depends on: K3.2 to K3.9
