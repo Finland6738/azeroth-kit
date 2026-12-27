@@ -11,6 +11,8 @@
 --   contains(whole, part)     a piece of a text, or an element of a list
 --   matches(text, pattern)    raises(fn, pattern): fn must raise; gives the message
 --   fail(message)
+--   skip(reason)              stops the test at once: it is counted as skipped, not as passed, and the reason is printed. Only inside
+--                             a test or before_boot; the reason is required. An error that reached the game is still a failure
 -- A name that is neither one of these nor in the client is an error, as in the code under test. The file itself runs on a client of
 -- its own: keep nothing of it in a local at the top, `Mock` and `_G` apart.
 local H = ...
@@ -93,6 +95,18 @@ function T.raises(fn, pattern, note)
 	return err
 end
 
+-- A skip is raised as this value, known by identity: no error with words can pass for one. `reason` is also kept apart, so a
+-- pcall that catches the value does not turn the test into a passed one.
+local SKIP = {}
+local running, reason = false, nil
+
+function T.skip(why)
+	if not running then error("skip: only inside a test or before_boot", 2) end
+	if type(why) ~= "string" or not find(why, "%S") then error("skip: a reason is required", 2) end
+	reason = why
+	error(SKIP)
+end
+
 -- Registration ------------------------------------------------------------------------------------------------------------
 
 local tests, setups, path = {}, {}, {}   -- `setups` and `path` are those of the group that is being read
@@ -162,8 +176,8 @@ local function attempt(fn)
 	return failure[1], failure[2]
 end
 
--- report(name, ok, file, line, words, stack)
-return function(report)
+-- report(name, ok, file, line, words, stack); skipped(name, reason)
+return function(report, skipped)
 	build(Mock, G)
 	local err, stack = attempt(function()
 		local chunk, wrong = lua.loadstring(H.read(H.testFile), "@" .. H.testFile)
@@ -177,11 +191,13 @@ return function(report)
 	for _, test in ipairs(tests) do
 		if H.wanted(test.name) then
 			build(Mock, G)
+			running, reason = true, nil
 			err, stack = attempt(function()
 				for _, setup in ipairs(test.setups) do setup(Mock) end
 				test.fn()
 			end)
-			if stack then
+			running = false
+			if stack and err ~= SKIP then
 				local file, line, words = describe(err, stack)
 				report(test.name, false, file, line, words, stack)
 			elseif Mock.errors[1] then
@@ -189,6 +205,8 @@ return function(report)
 				local file, line, words = describe(first.message, first.stack)
 				local more = #Mock.errors > 1 and " (and " .. #Mock.errors - 1 .. " more)" or ""
 				report(test.name, false, file, line, "an error reached the game" .. more .. ": " .. words, first.stack)
+			elseif reason then
+				skipped(test.name, reason)
 			else
 				report(test.name, true)
 			end

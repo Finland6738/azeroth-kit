@@ -135,6 +135,67 @@ class Runner(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("no test matches 'no such test'", said)
 
+    def test_a_skipped_test_is_not_a_passed_one(self):
+        text = (GOOD_PY + "\n    def test_left(self):\n        self.skipTest('no Pillow here')\n"
+                + "\n    @unittest.skip('not on this computer')\n    def test_never(self):\n        pass\n"
+                + "\n    def test_parts(self):\n        for i in (1, 2):\n            with self.subTest(i=i):\n"
+                + "                self.skipTest('a part')\n" + END_PY)
+        for arguments in ((), ("-v",)):
+            code, said = self.run_in({"Tests/test_skips.py": text}, *arguments)
+            self.assertEqual(code, 0, said)
+            self.assertIn("1 passed, 0 failed, 3 skipped, in 1 files", said)
+            self.assertRegex(said, r"(?m)^Tests/test_skips\.py: __main__\.A\.test_left\n    no Pillow here$")
+            self.assertRegex(said, r"(?m)^Tests/test_skips\.py: __main__\.A\.test_never\n    not on this computer$")
+            self.assertNotRegex(said, r"(?m)^        test_(left|never)")
+
+    def test_what_is_all_skipped_is_shown_and_is_not_a_pass(self):
+        text = ("import unittest\n\n\nclass A(unittest.TestCase):\n    @classmethod\n    def setUpClass(cls):\n"
+                "        raise unittest.SkipTest('no game')\n\n    def test_one(self):\n        pass\n" + END_PY)
+        code, said = self.run_in({"Tests/test_class.py": text})
+        self.assertEqual(code, 1, said)
+        self.assertRegex(said, r"(?m)^skip  Tests/test_class\.py  0 passed, 1 skipped")
+        self.assertIn("    no game", said)
+        self.assertNotIn("it holds no test", said)
+        self.assertEqual(self.run_in({"Tests/test_class.py": text, "Tests/test_good.py": GOOD_PY + END_PY})[0], 0)
+
+    def test_a_skip_in_lua(self):
+        code, said = self.run_in({"Tests/test_skip.lua": (
+            'it("passes", function() end)\n'
+            'it("is left", function()\n\tskip("no game here")\n\tfail("it went on")\nend)\n'
+            'describe("Group", function()\n\tbefore_boot(function() skip("no client") end)\n'
+            '\tit("never starts", function() fail("it went on") end)\nend)\n'
+            'it("catches its skip", function() pcall(skip, "caught") end)\n')}, "-v")
+        self.assertEqual(code, 0, said)
+        self.assertIn("1 passed, 0 failed, 3 skipped, in 1 files", said)
+        for name, reason in (("is left", "no game here"), ("Group > never starts", "no client"), ("catches its skip", "caught")):
+            self.assertIn(f"Tests/test_skip.lua: {name}\n    {reason}\n", said)
+            self.assertNotIn(f"        {name}\n", said)
+
+    def test_a_skip_never_turns_a_failure_green(self):
+        code, said = self.run_in({"Tests/test_skip.lua": (
+            'it("no reason", function() skip() end)\n'
+            'it("an empty reason", function() skip("  ") end)\n'
+            'it("after an error", function()\n\tC_Timer.After(0, function() error("lost") end)\n\tMock.NextFrame()\n'
+            '\tskip("too late")\nend)\n'
+            'it("fails after a caught skip", function() pcall(skip, "x"); eq(1, 2) end)\n'
+            'it("an error with the words of a skip", function() error("skip: later") end)\n')})
+        self.assertEqual(code, 1, said)
+        self.assertIn("0 passed, 5 failed, in 1 files", said)
+        self.assertEqual(said.count("skip: a reason is required"), 2)
+        self.assertRegex(said, r"after an error\n    an error reached the game: lost")
+        code, said = self.run_in({"Tests/test_top.lua": 'skip("all of it")\n'})
+        self.assertEqual(code, 1, said)
+        self.assertIn("skip: only inside a test or before_boot", said)
+
+    def test_skips_of_a_divided_file_are_counted(self):
+        skip = "    def test_{}(self):\n        self.skipTest('later')\n\n"
+        text = ("import unittest\n\n\nclass A(unittest.TestCase):\n" + "".join(skip.format(i) for i in range(10))
+                + "\nclass B(unittest.TestCase):\n" + "".join(f"    def test_{i}(self):\n        pass\n\n" for i in range(12))
+                + "\n" + "@unittest.skip('all of C')\nclass C(unittest.TestCase):\n    def test_c(self):\n        pass\n" + END_PY)
+        code, said = self.run_in({"Tests/test_long.py": text}, "--jobs", "2")
+        self.assertEqual(code, 0, said)
+        self.assertIn("12 passed, 0 failed, 11 skipped, in 1 files", said)
+
     def test_the_repository_is_found_from_the_folder(self):
         self.assertIn("1 passed", self.run_in({"Tests/test_one.lua": GOOD}, root_by="cwd")[1])
 

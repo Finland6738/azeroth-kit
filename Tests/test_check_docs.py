@@ -1,10 +1,11 @@
 """Tests of tools/check_docs.py. Usage: python -X utf8 Tests/test_check_docs.py"""
 import os
+import subprocess
 import sys
 import unittest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
-import check_docs as docs  # noqa: E402
+import repos
+import check_docs as docs
 
 
 class Links(unittest.TestCase):
@@ -68,6 +69,31 @@ class Privacy(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertNotIn("mario", found[0].lower())
         self.assertEqual(docs.privacy_problems("a.md", "Marioland", ["mario"]), [])
+
+
+class Repository(repos.Case):
+    """The script on a repository that is not the kit."""
+
+    def check(self, root, cwd, **variables):
+        done = subprocess.run([sys.executable, "-I", "-X", "utf8", "-B", os.path.join(repos.TOOLS, "check_docs.py")], cwd=cwd,
+                              capture_output=True, encoding="utf-8", env=dict(os.environ, **variables), timeout=60)
+        return done.returncode, done.stdout + done.stderr
+
+    def test_it_checks_the_addon_not_the_folder_of_the_kit(self):
+        addon = self.repository("addon", {"BROKEN.md": "[x](missing.md)\n"})
+        for cwd, variables in ((repos.KIT, {"KIT_ADDON_ROOT": addon}), (addon, {})):
+            code, said = self.check(addon, cwd, **variables)
+            self.assertEqual(code, 1, said)
+            self.assertIn("BROKEN.md:1: broken link", said)
+
+    def test_names_of_the_main_copy_in_a_second_working_copy_with_a_bom_and_a_percent(self):
+        main = self.repository("addon", {"a.md": "Hello Zorbo\n", ".gitignore": "tools/local.ini\n"})
+        self.write(main, {"tools/local.ini": "\ufeff[paths]\naddons = 100%\n[privacy]\nnames = zorbo\n"})
+        second = self.path("second")
+        self.git(main, "worktree", "add", "--detach", second)
+        code, said = self.check(second, second)
+        self.assertEqual(code, 1, said)
+        self.assertIn("a.md: a name listed in tools/local.ini", said)
 
 
 if __name__ == "__main__":

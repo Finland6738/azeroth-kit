@@ -46,3 +46,8 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   palette, contrast, effects, font, size of the text or scale, open windows too. A theme is only a table, also when it changes shapes, window, title font and what moves behind; one that is not whole stops the loading and
   names theme, palette and token. A title with a letter Orbitron lacks is written in Outfit. An addon includes one file, `Kit.xml`. About 225 KB for the first copy and 1.5 to 3 ms for 2,000 objects, measured with Lua 5.1 on
   the computer. Nothing was seen in the game: two more checks are [there](docs/client-facts.md#checks-for-the-game).
+- The simple tools ([how they work](tools/README.md)), for the kit and for an addon through `tools/kit.py`: `ship-step` (the pull request, then
+  `main` moved by a push to the reviewed commit; a commit without the noreply identity is refused), `check-pr-docs`, `release-notes` (cut at what
+  GitHub accepts, links that work outside the repository), `sync-wiki` and `install-addon`. Each works from a second working copy. The runner no longer
+  counts a skipped test as passed (a test in Lua can now `skip("reason")`), and `check_docs.py` run from an addon checks the addon. Tried with temporary repositories only: no real
+  push, pull request, wiki, release or game folder.

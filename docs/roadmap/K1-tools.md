@@ -5,7 +5,8 @@
 **Exit criterion:** the gallery addon is tested, checked and packaged with the tools of the kit taken at a tag, exactly as an addon would do it.
 No addon is touched.
 
-*State (2026-12-27): K1.1 to K1.4 done (nothing of K1.3 and K1.4 was tried in the game), the rest proposed.*
+*State (2026-12-27): K1.1 to K1.5 done (nothing of K1.3 and K1.4 was tried in the game; the tools of K1.5 were tried only on temporary folders), the rest
+proposed.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -50,8 +51,8 @@ No addon is touched.
   skipped test as passed, and `check_docs.py` run from an addon checks the folder of the kit.
 - Proposed: Sonnet, medium effort. Small files, each with several copies to compare.
 - Done when:
-  - [ ] Each tool has a test of its own and no name of an addon in its code.
-  - [ ] Shipping a step stops on a commit that is not made with the noreply identity.
+  - [x] Each tool has a test of its own and no name of an addon in its code.
+  - [x] Shipping a step stops on a commit that is not made with the noreply identity.
 
 ### K1.6 — The larger checks
 - Depends on: K1.2

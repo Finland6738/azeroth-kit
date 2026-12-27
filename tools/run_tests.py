@@ -7,7 +7,9 @@ Usage: python tools/run_tests.py [filter] [--jobs N] [-v]          in the kit
   -v         every test by name, and the whole stack under a failure
   --stall S  a file that says nothing for S seconds is stopped and fails: 600 when it is not said
   --root D   the repository; otherwise KIT_ADDON_ROOT, which tools/kit.py sets, or the current folder if it has Tests/, or the kit
-Exit code: 0 all passed, 1 a test failed or none ran, 2 the tests could not start.
+Exit code: 0 all passed, 1 a test failed or none passed, 2 the tests could not start.
+
+A skipped test is not a passed one: it is counted apart, and each is listed at the end with its reason.
 
 The tests are the files test_*.lua and test_*.py of Tests/. A Lua file runs in Lua 5.1 (lupa) on the mock client of Mock/, a new
 client for each test; what it sees is at the top of Mock/tests.lua. A Python file runs as a script, and has to end with unittest.main().
@@ -32,6 +34,7 @@ import time
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARK = b"\0result "   # starts the line on which a worker gives its result: no test writes a NUL there
+SKIP = b"\0skip "     # starts the line on which a file in Python says that a test was skipped
 JOBS, STALL = 4, 600
 LONG = 20   # tests in a file in Python, from which it is divided by class
 
@@ -68,7 +71,7 @@ def watch_parent():
 
 
 def lua_tests(root, file, wanted):
-    """Runs one test file in a new Lua state. Gives {"passed": [names], "failed": [failures], "found": number}."""
+    """Runs one test file in a new Lua state. Gives {"passed": [names], "failed": [failures], "skipped": [...], "found": number}."""
     from lupa import lua51
     # encoding=None: a text of Lua is bytes, as in the game
     lua = lua51.LuaRuntime(encoding=None, unpack_returned_tuples=True, register_eval=False, register_builtins=False)
@@ -82,13 +85,16 @@ def lua_tests(root, file, wanted):
                 return f.read().removeprefix(b"\xef\xbb\xbf")
         return read
 
-    result = {"passed": [], "failed": [], "found": 0}
+    result = {"passed": [], "failed": [], "skipped": [], "found": 0}
 
     def report(name, ok, where=None, line=None, message=b"", stack=b""):
         if ok:
             result["passed"].append(text(name))
         else:
             result["failed"].append(failure(text(name), text(message), text(where), line, text(stack)))
+
+    def skipped(name, reason):
+        result["skipped"].append({"name": text(name), "reason": text(reason), "ran": True})
 
     plain = lua.table_from({name: lua.globals()[name] for name in lua.globals() if name != b"python"})
     given = lua.table_from({
@@ -98,7 +104,7 @@ def lua_tests(root, file, wanted):
         b"wanted": lambda name: wanted.lower() in f"{file} > {text(name)}".lower()})
     load = lua.eval(b"function(source, name) return assert(loadstring(source, name)) end")
     run = load(reader(os.path.join(KIT, "Mock"))("tests.lua"), b"@Mock/tests.lua")(given)
-    result["found"] = run(report) or 0
+    result["found"] = run(report, skipped) or 0
     return result
 
 
@@ -128,7 +134,16 @@ def where_in(text, root, file):
     return file, None
 
 
-def python_result(output, code, root, file):
+def python_skips(marks):
+    """[{"name", "reason", "ran"}] from the lines RUN writes. A test with more than one skipped subTest is there once."""
+    found = {}
+    for mark in marks:
+        name, reason, ran = json.loads(mark)
+        found.setdefault(name, {"name": name, "reason": reason, "ran": ran})
+    return list(found.values())
+
+
+def python_result(output, code, root, file, marks=()):
     """What a script with unittest.main() said, as lua_tests gives it, or None when it did not say how many tests ran."""
     ran = re.search(r"^Ran (\d+) tests? in ", output, re.M)
     failed = []
@@ -145,11 +160,33 @@ def python_result(output, code, root, file):
     if not ran or (code not in (0, 5) and not failed):
         return None
     count = int(ran.group(1))
+    skipped = python_skips(marks)
     wrong = {f["name"].split(") ")[0].rstrip(")") for f in failed}   # without the values of a subTest
-    good = max(0, count - len(wrong))
+    # A skipped class or module is named but did not run: only what ran is taken from the passed ones.
+    good = max(0, count - len(wrong) - sum(1 for one in skipped if one["ran"]))
     # With -v each test has a line with its name. What the test itself writes may hide the "ok", so the count is the one of unittest.
-    names = [n for n in re.findall(r"^(\w+ \([\w.]+\))", output, re.M) if n.rstrip(")") not in wrong]
-    return {"passed": (list(dict.fromkeys(names)) + [""] * good)[:good], "failed": failed, "found": count or None}
+    left = wrong | {f"{n.rsplit('.', 1)[-1]} ({n}" for n in (one["name"] for one in skipped)}
+    names = [n for n in re.findall(r"^(\w+ \([\w.]+\))", output, re.M) if n.rstrip(")") not in left]
+    return {"passed": (list(dict.fromkeys(names)) + [""] * good)[:good], "failed": failed, "skipped": skipped,
+            "found": count or len(skipped) or None}
+
+
+# Runs a file as `python file` would, and writes a line for each skipped test with its reason: unittest says the reason only with -v,
+# where what a test prints can hide it. A skip of a class or a module comes with a stand-in that is no TestCase.
+RUN = """
+import json, os, runpy, sys, unittest
+original = unittest.TestResult.addSkip
+def addSkip(self, test, reason):
+    one = getattr(test, "test_case", test)   # a subTest is its test
+    ran = isinstance(one, unittest.TestCase)
+    os.write(1, ("\\n\\0skip " + json.dumps([one.id(), str(reason), ran]) + "\\n").encode())
+    original(self, test, reason)
+unittest.TestResult.addSkip = addSkip
+path = sys.argv[1]
+sys.argv = sys.argv[1:]
+sys.path[0] = os.path.dirname(path)
+runpy.run_path(path, run_name="__main__")
+"""
 
 
 # Loads a file as unittest.main() would, and says how many tests each class has; null when a class cannot be called by its name.
@@ -187,7 +224,7 @@ class Part:
 
     def __init__(self, root, file, only, wanted, verbose, ended):
         self.root, self.file, self.only, self.wanted, self.stalled = root, file, only, wanted, None
-        self.lines, self.data = [], None
+        self.lines, self.data, self.marks = [], None, []
         self.started = self.heard = time.monotonic()
         order = None
         if file.endswith(".lua"):
@@ -196,7 +233,7 @@ class Part:
         elif only is LIST:
             command = [sys.executable, "-X", "utf8", "-B", "-c", LIST, os.path.join(root, *file.split("/"))]
         else:
-            command = [sys.executable, "-X", "utf8", "-B", os.path.join(root, *file.split("/"))]
+            command = [sys.executable, "-X", "utf8", "-B", "-c", RUN, os.path.join(root, *file.split("/"))]
             command += ["-v"] if verbose else []
             command += [only] if only else []
             if wanted.lower() not in file.lower():
@@ -220,6 +257,8 @@ class Part:
                 self.heard = time.monotonic()
                 if line.startswith(MARK):
                     self.data = line[len(MARK):]
+                elif line.startswith(SKIP):
+                    self.marks.append(line[len(SKIP):])
                 else:
                     self.lines.append(line)
             self.process.wait()
@@ -248,7 +287,7 @@ class Part:
         result = None
         if not self.stalled:
             if self.file.endswith(".py"):
-                result = python_result(output, code, self.root, self.file)
+                result = python_result(output, code, self.root, self.file, self.marks)
             elif self.data and code == 0:
                 result = json.loads(self.data)
         if result is None:
@@ -256,9 +295,11 @@ class Part:
                 f"the process ended with code {code} and no result"
             tail = "\n".join(output.splitlines()[-15:])
             name = f"(the class {self.only})" if self.only else "(the whole file)"
-            result = {"passed": [], "failed": [failure(name, f"{reason}\n{tail}", *where_in(output, self.root, self.file))]}
+            result = {"passed": [], "failed": [failure(name, f"{reason}\n{tail}", *where_in(output, self.root, self.file))],
+                      "skipped": []}
         elif not result["found"] and not result["failed"] and self.wanted.lower() in self.file.lower():
             result["failed"].append(failure("(the whole file)", "it holds no test", self.file))
+        result.setdefault("skipped", [])
         result["seconds"] = time.monotonic() - self.started
         return result
 
@@ -285,17 +326,21 @@ def run(root, files, wanted, verbose, jobs, stall, deliver):
                 classes = part.classes()
                 waiting[:0] = [(part.file, name) for name in classes or [None]]
                 if classes:
-                    divided[part.file] = {"tests": classes, "left": len(classes), "passed": [], "failed": [], "started": part.started}
+                    divided[part.file] = {"tests": classes, "left": len(classes), "passed": [], "failed": [], "skipped": [],
+                                          "started": part.started}
                 continue
             result = part.result()
             if part.only:
                 whole = divided[part.file]
                 promised = whole["tests"][part.only]
-                if not result["failed"] and len(result["passed"]) != promised:
-                    result["failed"].append(failure(f"(the class {part.only})",
-                                                    f"{promised} tests in the file, {len(result['passed'])} ran", part.file))
+                done = len(result["passed"]) + sum(1 for one in result["skipped"] if one["ran"])
+                # A class skipped as a whole runs none of them, and says so.
+                if not result["failed"] and done != promised and all(one["ran"] for one in result["skipped"]):
+                    result["failed"].append(failure(f"(the class {part.only})", f"{promised} tests in the file, {done} ran",
+                                                    part.file))
                 whole["passed"] += result["passed"]
                 whole["failed"] += result["failed"]
+                whole["skipped"] += result["skipped"]
                 whole["left"] -= 1
                 if whole["left"]:
                     continue
@@ -336,17 +381,19 @@ def main(argv):
             print("the tests in Lua need lupa: python -m pip install --user lupa==2.8")
             return 2
 
-    passed, failed, ran = 0, [], 0
+    passed, failed, skipped, ran = 0, [], [], 0
     started = time.monotonic()
 
     def deliver(file, result):
         nonlocal passed, ran
-        good, bad = len(result["passed"]), len(result["failed"])
-        if not good and not bad:
+        good, bad, left = len(result["passed"]), len(result["failed"]), len(result["skipped"])
+        if not good and not bad and not left:
             return   # the filter left nothing of it
         passed, ran = passed + good, ran + 1
         failed.extend(result["failed"])
-        print(f"{'FAIL' if bad else 'ok  '}  {file}  {good} passed" + (f", {bad} failed" if bad else "") + f"  ({result['seconds']:.1f} s)")
+        skipped.extend((file, one["name"], one["reason"]) for one in result["skipped"])
+        print(f"{'FAIL' if bad else 'ok  ' if good else 'skip'}  {file}  {good} passed" + (f", {bad} failed" if bad else "")
+              + (f", {left} skipped" if left else "") + f"  ({result['seconds']:.1f} s)")
         if options.verbose:
             for name in filter(None, result["passed"]):
                 print(f"        {name}")
@@ -358,6 +405,10 @@ def main(argv):
         print("\ninterrupted: the test processes were stopped")
         return 130
 
+    if skipped:
+        print("\nSkipped:")
+    for file, name, reason in sorted(skipped):
+        print(f"{file}: {name}\n    " + (reason or "no reason given").replace("\n", "\n    "))
     if failed:
         print("\nFailures:")
     for f in sorted(failed, key=lambda f: (f["file"], f["line"] or 0)):
@@ -367,7 +418,8 @@ def main(argv):
             print("    " + f["stack"].strip().replace("\n", "\n    "))
     if not ran:
         print(f"no test matches '{options.filter}'")
-    print(f"\n{passed} passed, {len(failed)} failed, in {ran} files ({time.monotonic() - started:.1f} s)")
+    print(f"\n{passed} passed, {len(failed)} failed" + (f", {len(skipped)} skipped" if skipped else "")
+          + f", in {ran} files ({time.monotonic() - started:.1f} s)")
     return 1 if failed or not passed else 0   # running nothing is not a pass
 
 

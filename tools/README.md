@@ -3,6 +3,12 @@
 | File | What it does |
 |---|---|
 | `check_docs.py` | links, indexes, privacy, line endings, identity of the commits: `python -I -X utf8 tools/check_docs.py` |
+| `ship_step.py` | ships a step: the pull request, then `main` moved to the reviewed commit: [below](#ship_steppy-shipping-a-step) |
+| `check_pr_docs.py` | the rule on documents for a pull request of an addon: [below](#check_pr_docspy-the-rule-on-documents) |
+| `release_notes.py` | the notes of a release, from the changelog: [below](#release_notespy-the-notes-of-a-release) |
+| `sync_wiki.py` | publishes `docs/wiki` to the wiki of the repository: [below](#sync_wikipy-the-wiki) |
+| `install_addon.py` | installs the addon in the folder of the game: [below](#install_addonpy-in-the-folder-of-the-game) |
+| `repo.py` | what the tools share: the repository, git and `local.ini`. Not a command |
 | `kit.py` | the entry point an addon keeps: fetches the kit and the libraries, raises the tag, checks, passes the other commands: [below](#kitpy-the-entry-point-of-an-addon) |
 | `run_tests.py` | runs the tests of the kit or of an addon, divided among the cores: [below](#run_testspy-the-tests) |
 | `look_page.py` | the page on which the owner approves the look, made from `UI/ThemeData.lua`: [below](#look_pagepy-the-page-of-the-look) |
@@ -10,8 +16,50 @@
 | `media_sources.py`, `own_glyphs.py` | used by the makers: the pinned sources with their SHA-256, and the owner's drawings |
 | `local.example.ini` | copy it to `local.ini` (never committed) for the folder of the game, the names to look for, and where the fonts of the page are |
 
-Every other tool comes with milestone K1. A tool has a test of its own and no name of an addon in its code: what differs is read from the `kit.toml` of
+The other tools come with milestone K1. A tool has a test of its own and no name of an addon in its code: what differs is read from the `kit.toml` of
 the addon ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)).
+
+In an addon a tool is a command of `kit.py`, with `-` in place of `_`: `python tools/kit.py ship-step …`. It works on the addon (`KIT_ADDON_ROOT`, else the
+repository of the current folder). Each works from a second working copy (`git worktree`): one without a `tools/local.ini` reads the one of the main copy.
+
+## ship_step.py, shipping a step
+
+Two calls, with the review between them. `gh pr merge` and the merge buttons are never used: GitHub would write the commit with the personal address
+of the account.
+
+| Call | What it does |
+|---|---|
+| `ship-step --title "…" --body-file pr.md [--commit "…"]` | refuses `main`, and a commit of the branch whose author or committer is not the noreply identity; merges `origin/main` when it moved; runs `check_docs`, the tests and, in an addon, the rule on documents; makes one commit on `origin/main`; pushes; opens the pull request; waits for its checks. `main` does not move |
+| `ship-step --merge <sha>` | only the head of an open pull request, one commit on `origin/main`, of the identity, with green checks: `git push origin <sha>:refs/heads/main` |
+
+`--co-author "Name <email>"` adds the trailer when no commit has one (none is invented). `--no-docs-needed` skips the rule on documents, `--no-checks`
+is for a repository without checks on GitHub, `--dry-run` changes nothing. In the kit: `python -X utf8 tools/ship_step.py …`.
+
+## check_pr_docs.py, the rule on documents
+
+A change in a shipped folder (`folders` of `kit.toml`) needs `CHANGELOG.md` and a document: `docs/`, `README.md`, `README.<language>.md`, `ROADMAP.md`, or
+a Markdown file of a shipped folder (which alone asks nothing). `check-pr-docs [--base <ref>]` looks at what differs from the ref (`origin/main`);
+`--files` and `--labels` take lists, one per line. The label `no-docs-needed` skips it.
+
+## release_notes.py, the notes of a release
+
+`release-notes v1.0.0 [--out notes.md]` takes the section of the version (a pre-release also that of its base, else `Unreleased`), with every link into the
+repository made absolute at the tag, and cut at the 125000 characters GitHub accepts, with a link to the whole list. `release-notes --promote 1.0.0` renames
+`Unreleased` in `CHANGELOG.md`. The repository is the one of `origin`, or `GITHUB_REPOSITORY`.
+
+## sync_wiki.py, the wiki
+
+`sync-wiki [--dry-run] [--no-push] [--wiki-dir <clone>]` copies `docs/wiki/*.md` and the images they show to the wiki, removes what is gone and pushes, with
+the noreply identity (`github-actions[bot]` in a workflow). A link to another file of the repository becomes a full address. GitHub makes the wiki only
+after its first page is saved in the browser: until then the exit code is 2, or 0 with `--warn-if-missing`. The token of a workflow (`GITHUB_TOKEN`,
+`WIKI_TOKEN`) goes in a header and is never printed.
+
+## install_addon.py, in the folder of the game
+
+`install-addon [--addons <folder>]` copies each shipped folder to the AddOns folder (`addons` of `[paths]` in `local.ini`), with what was fetched in it, as
+the package would hold it: without files that begin with a dot, Markdown files, and what the `ignore:` lists of `.pkgmeta` name (of the addon and of each
+external). `@project-version@` becomes the last tag and `+dev`. The folders are replaced once every new one is whole, all or none: when one cannot be replaced the old ones are put back, and if that fails too
+they are kept and named. A link is not touched.
 
 ## look_page.py, the page of the look
 
@@ -22,8 +70,8 @@ the addon ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)).
   which one. After a change in `UI/ThemeData.lua`, run it again.
 - **The pieces** are in `look/draw.py`, one function for each component with its cases: variant, state, long text. A component that enters the first
   version of the [catalogue](../docs/catalogue.md) is added there, and the test says when one is missing.
-- **What is only proposed** is not in the data file: its values are read from ADR 0004, and the page draws them as if they were, so the owner can choose before
-  anything is accepted.
+- **What is only compared** is not in the data file: `docs/look.md` gives the values Comet starts from and those Aurora had before its corrections,
+  ADR 0004 the values the addons have today.
 - **Fonts and icons** are not in the kit before K2.4. They are read, never written, from a git repository that has them: `--media <folder>`, or `media`
   in `local.ini`. Without them the page works and says what is missing.
 - **The font of the game** is Blizzard's: it is not in the page, and it is seen in the gallery (K2.7).
@@ -107,6 +155,8 @@ The names of the checks that can be skipped come with the checks (K1.6). A whole
 - **One process for each file**, `Tests/test_*.lua` and `Tests/test_*.py`. A file that fails, does not load, crashes or never ends stops none of the others.
 - **Each failure is at the end, with its file and line**, as `Tests/test_x.lua:12: name of the test`. When the error is in a file of the addon, that place comes first and the line of the test after it.
 - **Silence is not a pass:** a file without tests, or that ends without a result, is a failure.
+- **A skipped test is not a passed one:** in Python and in Lua it is counted apart, and listed at the end with its reason. In Lua it is `skip("reason")`, in a test or in `before_boot`: the reason is required, and an
+  error that already reached the game is still a failure. A run where nothing passed ends with 1.
 - It ends with 0 when everything passed, 1 when something failed, 2 when it was called in a wrong way.
 - **A long file in Python is divided by class:** 20 tests or more, and each class has a process of its own. The classes are those `unittest` finds, and one that runs fewer tests than it has is
   a failure. The file stays whole with `--jobs 1`, with a filter that is not the name of the file, when it has `setUpModule` or `load_tests`, and when a comment in it says `run_tests: whole`: write that

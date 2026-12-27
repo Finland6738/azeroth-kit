@@ -7,16 +7,21 @@
      tools/local.ini. Every commit and tag of the history was made with a GitHub noreply address.
   5. Text files use LF line endings and are UTF-8.
 
+It checks the addon when tools/kit.py runs it, else the repository of the current folder (tools/repo.py). From a second working
+copy, the names are those of tools/local.ini of the main one, when it has none of its own.
+
 Adapted from tools/check_docs.py of azeroth-lib and Azeroth Prestige, same author.
-Usage: python -I -X utf8 tools/check_docs.py      (exit code 0 = all good, 1 = problems, one per line)
+Usage: python -I -X utf8 tools/check_docs.py             in the kit (exit code 0 = all good, 1 = problems, one per line)
+       python -I -X utf8 tools/kit.py check-docs         in an addon
 """
-import configparser
 import os
 import re
-import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))   # -I hides the folder of the script
+import repo  # noqa: E402
+
+ROOT = repo.root()
 TEXT_EXT = (".md", ".py", ".yml", ".yaml", ".lua", ".toc", ".xml", ".html", ".css", ".js", ".sh", ".json", ".toml",
             ".ini", ".txt", ".gitignore", ".gitattributes", ".pkgmeta")
 LINK = re.compile(r"!?\[[^\]]*\]\(([^)\s]+)\)")
@@ -32,11 +37,11 @@ OWN_PATTERNS = ("tools/check_docs.py", "Tests/test_check_docs.py")
 
 
 def git(*args):
-    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, encoding="utf-8", check=True).stdout
+    return repo.git(ROOT, *args).stdout
 
 
 def tracked_files():
-    listed = git("-c", "core.quotepath=off", "ls-files", "--cached", "--others", "--exclude-standard").splitlines()
+    listed = git("ls-files", "--cached", "--others", "--exclude-standard").splitlines()
     return sorted({f for f in listed if f and os.path.isfile(os.path.join(ROOT, f))})
 
 
@@ -101,9 +106,7 @@ def step_problems(path, text):
 
 def private_names():
     """The names of tools/local.ini, [privacy] names: lower case, three letters or more. Empty without the file."""
-    config = configparser.ConfigParser(interpolation=None)
-    config.read(os.path.join(ROOT, "tools", "local.ini"), encoding="utf-8-sig")
-    raw = config.get("privacy", "names", fallback="")
+    raw = repo.local_value(ROOT, "privacy", "names")
     return [n.strip().lower() for n in re.split(r"[,\n]", raw) if len(n.strip()) >= 3]
 
 
@@ -136,6 +139,7 @@ def identity_problems():
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     files = tracked_files()
     pages = {f: read(f) for f in files if f.endswith(".md")}
     problems = link_problems(pages, lambda p: os.path.exists(os.path.join(ROOT, p)))
@@ -174,4 +178,7 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except repo.ToolError as e:
+        sys.exit(f"check_docs: {e}")

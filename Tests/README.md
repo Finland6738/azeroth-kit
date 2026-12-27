@@ -7,7 +7,9 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 
 | File | What it tests | Command |
 |---|---|---|
-| `test_check_docs.py` | the documentation check | `python -X utf8 Tests/test_check_docs.py` |
+| `test_check_docs.py` | the documentation check, also on a repository that is not the kit | `python -X utf8 Tests/test_check_docs.py` |
+| `test_ship_step.py`, `test_check_pr_docs.py`, `test_release_notes.py`, `test_sync_wiki.py`, `test_install_addon.py` | one for each tool, on repositories made in temporary folders (`repos.py`): a bare repository in place of GitHub and of the wiki, a function in place of `gh`, a folder in place of the game | `python -X utf8 tools/run_tests.py test_ship_step` |
+| `test_tools_in_addon.py` | the tools run by `tools/kit.py` of an addon, from the fetched copy | `python -X utf8 Tests/test_tools_in_addon.py` |
 | `test_catalogue.py` | each of the 955 names of the catalogue has one place in one family, and the page says the same | `python -X utf8 Tests/test_catalogue.py` |
 | `test_mock_*.lua` | the mock client: one test for each fact of [docs/client-facts.md](../docs/client-facts.md), each method of the widgets, and what the tests use to move it | `python -X utf8 tools/run_tests.py mock_` |
 | `test_client_facts.py` | each fact has a source, a test and a word on how sure it is; the lines for the game fit in the chat | `python -X utf8 Tests/test_client_facts.py` |
@@ -18,7 +20,7 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 | `test_theme.lua` | the theme engine: nothing keeps an old look after a change, a new theme is only a table, titles, glow, lines of one real pixel, what is let go | `python -X utf8 tools/run_tests.py test_theme.lua` |
 | `test_ui_files.py` | `Kit.xml` names every file of `UI/`, and loading them makes nothing in the game and writes only in `ns.Kit`. It needs `lupa` | `python -X utf8 Tests/test_ui_files.py` |
 | `test_media.lua` | `UI/Media.lua`: the paths, and the font of the game in place of one that does not load, with stand-ins for the frames | `python -X utf8 tools/run_tests.py test_media.lua` |
-| `test_media.py` | the files of `Media/`: names, places of the atlas, shapes, fonts, licences, the hashes of `Media/README.md`, and the tools making the same bytes. It needs `lupa`; the rebuild needs Pillow, fontTools and `tools/.cache/`, and is skipped without them (the runner counts a skipped test as passed) | `python -X utf8 Tests/test_media.py` |
+| `test_media.py` | the files of `Media/`: names, places of the atlas, shapes, fonts, licences, the hashes of `Media/README.md`, and the tools making the same bytes. It needs `lupa`; the rebuild needs Pillow, fontTools and `tools/.cache/`, and is skipped without them, and the runner says why | `python -X utf8 Tests/test_media.py` |
 | `test_media_alphabets.py` | the fonts of the other alphabets are made again with the same bytes; some minutes | `python -X utf8 Tests/test_media_alphabets.py` |
 | `test_look_page.py` | the page of the look: the 46 components with the variants, states and sizes of the catalogue, every value from the data file, nothing loaded from outside. It needs the package `lupa` | `python -X utf8 Tests/test_look_page.py` |
 
