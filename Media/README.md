@@ -8,7 +8,7 @@ An addon asks for them through [UI/Media.lua](../UI/Media.lua), by name, never b
 | Folder | What | On disk | Compressed |
 |---|---|---|---|
 | `Fonts/` | Outfit (Regular, Medium, SemiBold), JetBrains Mono (Regular, Medium), Orbitron Bold | 0.3 MB | 0.16 MB |
-| `Icons/` | the 237 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 5.3 MB | 0.34 MB |
+| `Icons/` | the 238 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 5.3 MB | 0.34 MB |
 | `Shapes/` | the pieces cut in nine for each radius, the circle, the shadow and two glows | 0.4 MB | 0.03 MB |
 | `Alphabets/` | Noto Sans for Latin, Greek and Cyrillic, Korean, two Chinese and Japanese. **An addon may leave it out** | 9.1 MB | 5.0 MB |
 
@@ -64,7 +64,7 @@ each file is the owner (Finland6738), with Claude models as co-authors.
 
 Logos, badges, emblems and effects of the addons stay out, and so does anything of Blizzard's.
 
-**The signs of the bars** (`rare`, `ruler`, and all that begins with `loss_`, `guard_` and `mark_`) are drawn for the kit, by its owner with a Claude model, from shapes written as numbers in `tools/own_glyphs.py`. The idea of saying these things with a
+**The signs of the bars** (`rare`, `pvp`, `ruler`, and all that begins with `loss_`, `guard_` and `mark_`) are drawn for the kit, by its owner with a Claude model, from shapes written as numbers in `tools/own_glyphs.py`. The idea of saying these things with a
 sign comes from other games, League of Legends first; no drawing of theirs was copied, traced or used as a source.
 
 ## To know before using them
@@ -112,8 +112,8 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 
 | File | Source | Author | Licence | SHA-256 |
 |---|---|---|---|---|
-| `Icons/icons_24.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `47c58a5c17a90a66d1ec6d4fe54ebf6d18637e0d959f236a1f1ff5f04348261d` |
-| `Icons/icons_48.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `c8e6c3be3060a3e0bdf07d7c6dd1486f114b110b3e24768cc33b425ec5d3c334` |
+| `Icons/icons_24.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `7307102cc0ebc5f0ed538176ba394f65608cc4fcfb145d91239726e2ca5d6ac6` |
+| `Icons/icons_48.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `cabd00d703f899535d0971a4479f9c7d605896e96c10d374019a355d8c3d5e51` |
 | `Icons/MaterialSymbols-LICENSE.txt` | `LICENSE` of google/material-design-icons | Google | the licence | `58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd` |
 
 ## Shapes

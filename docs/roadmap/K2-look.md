@@ -86,11 +86,15 @@
 - Depends on: K2.3 to K2.6, K1.8
 - Scope: the gallery shows themes, palettes, texts, icons, shapes and motion, with a command that walks through them and a report that can be copied. It takes the place of
   the pilot in Prestige, which comes after the gate ([K4](K4-addons.md)).
+  Added by the owner on 2026-12-27, who wants to see the new bars in the game first: the page of the bars has a command of its own (`/kitg plates`),
+  and the gallery draws the same bars over the real units (`/kitg plates on` and `off`, off at every start), hung on the nameplates, with the game's own
+  bar made transparent only while they are on. It is a trial of the look: nothing enters `UI/`.
 - Proposed: Sonnet, high effort.
 - Done when:
   - [ ] The owner ran it in the game, in less than ten minutes, with one character: every theme and palette, a change of scale, Escape, and a fight with a
     window open.
   - [ ] What differs from the approved page is corrected or accepted.
+- Written, not seen in the game: [the pages and the walk](../../Gallery/README.md#the-look) are in the gallery, tried on the mock client.
 
 ### K2.8 — The bars of who is on the screen, and their signs
 - Depends on: K2.3. It comes before StatusBar (K3.9); where it stands among the other steps of K2 is free
@@ -102,7 +106,7 @@
   - Everybody has a square with the level, not a circle, that touches the bars at their left, with a thin edge of a neutral grey, the same for all three. There are marks along the health, and the bar of the resource touches it from
     below. An enemy of the game keeps the pill of the threat, left of the square.
   - On the bottom edge of the square there is a sign that says who it is: `person` for a player (not the controller, which stays "plays with a controller"), a full diamond of our own for every rare, elite or not (no more the eye), `star` for an elite, `skull` for every boss, also in a raid,
-    nothing for a normal or an unknown one. That a rare elite and the boss of a raid have no sign of their own was chosen after the first drawing, and confirmed on the page, which said what is lost: a rare elite is harder than a plain rare. The disc at the left of the bar goes away, and the level leaves the line of the name.
+    nothing for a normal or an unknown one. Added later on 2026-12-27: a player flagged for PvP has `pvp`, a flag with a cut end, in place of `person` ([ADR 0004](../adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen), point 19). That a rare elite and the boss of a raid have no sign of their own was chosen after the first drawing, and confirmed on the page, which said what is lost: a rare elite is harder than a plain rare. The disc at the left of the bar goes away, and the level leaves the line of the name.
   - The drawing of the bars, approved as it is, large and small, with these values:
 
     | | Yourself | A friend | An enemy |

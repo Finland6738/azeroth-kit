@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Azeroth Kit Gallery
-## Notes: Checks of the Azeroth Kit in the game, with /kitg. For its development, never published.
+## Notes: The look of the Azeroth Kit and its checks in the game, with /kitg. For its development, never published.
 ## Author: Finland6738
 ## Version: @project-version@
 ## SavedVariables: AzerothKitGalleryDB
@@ -9,9 +9,25 @@ Errors.lua
 Locales\enUS.lua
 Locales\itIT.lua
 KitSettings.lua
+# The data of the kit, read before it: the engine forgets the rules of what lies on what, which the page of the colours shows
+Libs\AzerothKit\UI\ThemeData.lua
+Contrast.lua
 Libs\AzerothKit\Kit.xml
 Checks.lua
 Runner.lua
 Report.lua
 Panel.lua
+Parts.lua
+Look.lua
+Bar.lua
+Live.lua
+Nameplates.lua
+PageColours.lua
+PageText.lua
+PageIcons.lua
+PageShapes.lua
+PageBars.lua
+PageMotion.lua
+PageKeys.lua
+Walk.lua
 Commands.lua

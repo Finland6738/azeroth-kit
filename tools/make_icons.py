@@ -77,7 +77,7 @@ NAMES = (
     "near_ghost", "near_unknown", "predict", "stale", "pull", "coach", "school_holy", "school_fire", "school_nature",
     "school_frost", "school_shadow", "school_arcane", "school_mixed",
     # who is on the screen, and what happens to them
-    "rare", "ruler", "mark_armour_more", "mark_armour_less", "mark_magic_more", "mark_magic_less", "mark_both_more", "mark_both_less",
+    "rare", "pvp", "ruler", "mark_armour_more", "mark_armour_less", "mark_magic_more", "mark_magic_less", "mark_both_more", "mark_both_less",
     "guard_magic", "guard_full", "guard_undying", "guard_return",
     "loss_stunned", "loss_afraid", "loss_charmed", "loss_asleep", "loss_changed", "loss_disoriented", "loss_unknown",
     "loss_silenced", "loss_locked", "loss_disarmed", "loss_taunted", "loss_rooted", "loss_slowed", "loss_immune", "loss_rising",

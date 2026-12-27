@@ -84,5 +84,15 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - `kit.py build-package` makes the zip of an addon from what `check-package` works out, without the packager ([how](tools/README.md#build_packagepy-a-package-without-the-packager)).
   `Mock.Read(path)` gives a test the text of a file, to load what a `.toc` names.
 
+- The gallery shows the look in the game (K2.7, [how](Gallery/README.md#the-look)): `/kitg look` opens seven pages (colours, texts, icons, shapes,
+  the bars of who is on the screen, motion, Escape and the keyboard), with theme, palette, high contrast, text size and animations changed from the
+  window; `/kitg walk` goes through them in 19 stops and puts the answers in the report. `/kitg plates on` draws the new bars over the real units, and
+  `off` gives the game's bars back. Tried on the mock client only: nothing of it was seen in the game yet.
+- The bars of who is on the screen: a player flagged for PvP has a flag with a cut end in place of the figure, on the bottom edge of the square
+  (the new icon `pvp`, [ADR 0004](docs/adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen), point 19), with line 53 of the
+  [checks for the game](docs/client-facts.md#checks-for-the-game).
+- The steps to install the gallery say to close the game and start it again, never only `/reload`: new fonts and pictures are likely not
+  found by a `/reload` ([why](Gallery/README.md#in-the-game)).
+
 **What an addon must do** (when it adopts the workflows): call them as in [the tools' page](tools/README.md#the-workflows), rename its required
 checks, and give each comment of a `tag:` line of `.pkgmeta` a line of its own.

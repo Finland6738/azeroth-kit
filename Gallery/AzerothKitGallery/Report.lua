@@ -192,6 +192,26 @@ local function lines(out)
 	for _, one in ipairs(rest) do out[#out + 1] = one end
 end
 
+local WALKED = { yes = "as on the page", no = "not as on the page", skip = "skipped", none = "not seen" }
+
+-- What the owner said at each stop of the walk through the look (/kitg walk), and what the game said meanwhile.
+local function walked(out)
+	local Walk = ns.Walk
+	if not (Walk and Walk.started) then
+		out[#out + 1] = "the look: not walked (/kitg walk)"
+		return
+	end
+	out[#out + 1] = "the look, walked with /kitg walk:"
+	for i, stop in ipairs(Walk.Stops) do
+		local result = Walk.results[i]
+		local more = (stop.contrast and ", high contrast" or "") .. (stop.text and ", text " .. stop.text or "")
+		out[#out + 1] = ("  %d. %s, %s, %s%s: %s"):format(i, stop[1], stop[2], stop[3], more, WALKED[result and result.mark or "none"])
+		if result and result.note ~= "" then out[#out + 1] = "     note: " .. result.note end
+	end
+	out[#out + 1] = "  a change of the scale of the interface: " .. (Walk.scale and "heard, now " .. Walk.scale or "not heard")
+	out[#out + 1] = "  a fight during the walk: " .. (Walk.fight and "yes" or "no")
+end
+
 local function paste(out)
 	for _, check in ipairs(ns.Checks) do
 		if check.mode == "paste" then
@@ -214,6 +234,7 @@ function Report.Text()
 		out[#out + 1] = "errors of other addons: " .. ns.Errors.others
 		out[#out + 1] = "fonts of the kit: " .. fonts()
 		listed(out, "what the kit wrote in its report", ns.Kit.Report)
+		walked(out)
 		answers(out)
 		lines(out)
 		out[#out + 1] = ""

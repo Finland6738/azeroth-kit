@@ -137,7 +137,10 @@ Decided by the owner on 2026-12-27 with [K2.8](../roadmap/K2-look.md), and appro
     [the facts of the client](../client-facts.md#what-the-answers-on-the-bars-change).
 17. **When there is no room**, what goes away first is what helps least in a fight: the worth of a mark, the short marks, more and less armour, the resource. The bar, the level, who it is, a control and a protection always stay.
 18. **A bar almost full under the sign of a control** is read from the percentage beside it, which is always there on an enemy, and from the edge of the bar. The sign does not move with the health: the health is always secret, so nothing can depend on it.
-19. **Four signs say who it is**: a player, a rare, an elite, a boss. A rare elite is a rare, and the boss of a raid is a boss. What is lost: a rare elite is harder than a plain rare, and the sign does not say it.
+19. **Five signs say who it is**: a player, a player flagged for PvP, a rare, an elite, a boss. A rare elite is a rare, and the boss of a raid is a boss. What is lost: a rare elite is harder than a plain rare, and the sign does not say it.
+    The sign of a flagged player was added by the owner on 2026-12-27, after the page: `pvp`, a flag with a cut end, in the colour of the bar and as large as the others, in place of `person`, for yourself, friends and enemies. It was chosen from
+    three drawings (crossed swords, the flag, the figure on a full disc) as the clearest. Known and accepted: in a battleground it can look like who carries the flag. So a sign for that, if a bar ever shows it, must not look like this one.
+    The icons `flag` (a goal) and `swords` (damage, a fight) keep their meaning. **Proposed, not decided:** free-for-all PvP has the same flag.
 
 Corrected with the measures, on the page beside what was there:
 

@@ -7,7 +7,7 @@
 -- want    the lines it must print ("…" stands for any words; a table: any one of them). judge: the same as a function of the
 --         lines printed. unknown: facts nobody knows, whose answer is new. Without want and judge the lines are only read
 -- wait    seconds after which the line is over (auto)
--- group   "bars": lines 45 to 52, first of /kitgallery eye, and alone with /kitgallery bars
+-- group   "bars": lines 45 to 53, first of /kitgallery eye, and alone with /kitgallery bars
 -- keeps   what the line makes stays for the next one
 -- first   it asks the order inside a frame: /kitgallery auto starts it from the command itself, as /run would, not from a timer
 -- after   what to put away when it is over
@@ -224,4 +224,7 @@ ns.Checks = {
 	{ n = 52, mode = "eye", ids = { "V7" }, group = "bars",
 		code = [[/run local t,C=UIParent:CreateTexture(),C_LossOfControl t:SetSize(64,64)t:SetPoint("CENTER")C_Timer.After(9,function()local d=C.GetActiveLossOfControlDataByUnit("target",1)print("V7",d.priority,issecretvalue(d.locType))t:SetTexture(d.iconTexture)end)]],
 		expected = [[only a character with a spell that stops a creature (sheep, stun, root, fear, slow): paste it and use the spell within 9 seconds. `V7`, a number, `true`; then the icon of the spell at the centre. An error means that there was no control]] },
+	{ n = 53, mode = "eye", ids = { "V9" }, group = "bars",
+		code = [[/run local f=CreateFrame("Frame")for _,e in ipairs({"UNIT_FACTION","PLAYER_FLAGS_CHANGED"})do f:RegisterUnitEvent(e,"player")end f:SetScript("OnEvent",function(_,e)print("V9",e)end)print("V9",issecretvalue(UnitIsPVP("target")))]],
+		expected = [[in a town of yours, where no enemy can reach you, with another player as the target: `V9 false`. Then type `/pvp`: a line `V9` with the event, or two. Type `/pvp` again after: the flag goes away some minutes later]] },
 }

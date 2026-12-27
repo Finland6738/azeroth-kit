@@ -1,6 +1,6 @@
 -- The two plain windows of the checks, painted with the theme of the kit: the box with a text to copy, and the panel of the line that
--- needs the owner. They are not components of the kit: those come with K3, and the windows of the gallery with K2.7. Neither hears the
--- keyboard nor is closed by the kit: a check of the keys would be disturbed.
+-- needs the owner. They are not components of the kit: those come with K3. Neither hears the keyboard nor is closed by the kit: a
+-- check of the keys would be disturbed. The window of the look and its pages are in Look.lua.
 local _, ns = ...
 local Theme = ns.Kit.Theme
 
@@ -73,7 +73,7 @@ local function buildBox()
 	edit:SetAutoFocus(false)
 	edit:SetMaxLetters(0)
 	Theme.Font(edit, "body-small")
-	edit:SetTextColor(Theme.Colour("text-1"))
+	Theme.Text(edit, "text-1")
 	edit:SetWidth(590)
 	edit:SetScript("OnEscapePressed", function() frame:Hide() end)
 	scroll:SetScrollChild(edit)

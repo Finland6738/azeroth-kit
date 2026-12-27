@@ -246,7 +246,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 One name, one icon, one meaning, in every addon. The drawings are [Material Symbols Rounded](https://fonts.google.com/icons) (Apache 2.0) at weight 400, in one atlas; what Material does not have is drawn in the same style and enters the same
 atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without a word always has a tooltip.
 
-237 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
+238 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
 
 ### Doing something
 
@@ -523,6 +523,7 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | Icon | Meaning |
 |---|---|
 | `rare` | A rare enemy: a full diamond (own drawing) |
+| `pvp` | A player flagged for PvP: a flag with a cut end (own drawing) |
 | `ruler` | What a long mark of a bar is worth (own drawing) |
 | `mark_armour_more` | More armour: a shield (own drawing) |
 | `mark_armour_less` | Less armour: a shield with a cut (own drawing) |
@@ -570,7 +571,7 @@ every case in `build/bars.html`. The component comes with StatusBar and UnitFram
 
 - **The square** with the level touches the bars at their left and is centred on their height; an edge of 1 point in `health-edge` is around both. An unknown level, or a boss, is "??". The bar of the resource touches the health from below, with
   a line of 1 point in `vital-back` between them. Without a resource the square is centred on the health.
-- **On the bottom edge** of the square, who it is: a player `person`, every rare `rare`, also an elite one, an elite `star`, every boss `skull`, also in a raid; a normal or an unknown one nothing. The filled form, with the edge open around it.
+- **On the bottom edge** of the square, who it is: a player `person`, a player flagged for PvP `pvp` in its place, every rare `rare`, also an elite one, an elite `star`, every boss `skull`, also in a raid; a normal or an unknown one nothing. The filled form, with the edge open around it. A sign for who carries the flag of a battleground, if a bar ever shows it, must not look like `pvp`.
 - **On the top edge**: it cannot die (`guard_undying`), it can come back to life (`guard_return`). If both are true, the first.
 - **The square changes its shape** when magic does not hurt (`guard_magic`) or nothing does (`guard_full`), and the edge of the bar takes the same colour, 2 points wide. If both are true, the second.
 - **Above the square**, more and less armour and magic resistance, with a dark line around them and no ground: less at the left, more at the right.

@@ -12,6 +12,8 @@ ns.KitSettings = {
 	name = "Azeroth Kit Gallery",
 	prefix = "AzerothKitGallery",
 	path = "Interface\\AddOns\\" .. addonName .. "\\Libs\\AzerothKit\\",
+	-- every other alphabet, for the page of the texts (Media/README.md, "The other alphabets in an addon")
+	alphabets = "Interface\\AddOns\\" .. addonName .. "\\Libs\\AzerothKitAlphabets\\",
 	get = function(key) return saved().look and saved().look[key] end,
 	set = function(key, value)
 		local data = saved()

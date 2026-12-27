@@ -629,12 +629,12 @@ D.signs = {
 D.healthMarks = { short = 200, longEvery = 5, upTo = 10000, times = 10, nearest = 4, sizes = { sm = false, md = true },
 	width = { short = 1, long = 2 }, shortHeight = .5, colour = "vital-back" }
 
--- What each sign is. `who`: on the bottom edge of the square, in the colour of the bar; `rare` also for a rare elite, `boss` also in a raid;
--- a normal enemy and one not known have none. `above`: on
+-- What each sign is. `who`: on the bottom edge of the square, in the colour of the bar; `pvp`, a player flagged for PvP, in place of
+-- `player`; `rare` also for a rare elite, `boss` also in a raid; a normal enemy and one not known have none. `above`: on
 -- its top edge. `shape`: instead of the square. `mark`: over it, `less` at the left and `more` at the right. `loss`: at the right end of
 -- the bar, on `loss-disc`.
 D.healthSigns = {
-	who = { player = "person", rare = "rare", elite = "star", boss = "skull" },
+	who = { player = "person", pvp = "pvp", rare = "rare", elite = "star", boss = "skull" },
 	above = { undying = { "guard_undying", "guard-full" }, returns = { "guard_return", "guard-return" } },
 	shape = { magic = { "guard_magic", "guard-magic" }, full = { "guard_full", "guard-full" } },
 	mark = {

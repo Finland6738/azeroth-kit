@@ -6,6 +6,11 @@ externals:
   AzerothKitGallery/Libs/AzerothKit:
     url: https://github.com/Finland6738/azeroth-kit
     tag: v0.1.0
+  # The other alphabets, which the zip of the kit leaves out: the gallery shows a line in each.
+  AzerothKitGallery/Libs/AzerothKitAlphabets:
+    url: https://github.com/Finland6738/azeroth-kit
+    tag: v0.1.0
+    path: Media/Alphabets
 
 move-folders:
   AzerothKitGallery/AzerothKitGallery: AzerothKitGallery

@@ -76,7 +76,9 @@ def main(argv):
             installed, _ = install_addon.install(out, os.path.abspath(addons))
             for target in installed:
                 print(f"installed {target}")
-            print("In the game: /reload, then /kitg help.")
+            # likely, not proved: the client lists the files of the addons when it starts (Gallery/README.md, "In the game")
+            print("Close the game if it is open and start it again, never only /reload: new fonts and pictures are likely not\n"
+                  "found after a /reload. Then /kitg help.")
     except (repo.ToolError, kit.KitError, OSError, shutil.Error) as e:
         print(f"gallery_addon: {e}", file=sys.stderr)
         return 1

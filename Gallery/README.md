@@ -1,7 +1,7 @@
 # Gallery
 
-A small addon that loads the kit like an addon does. Today it asks the game the [checks of the mock client](../docs/client-facts.md#checks-for-the-game);
-from [K2.7](../docs/roadmap/K2-look.md) it also shows the themes, and from K3 every widget in every state.
+A small addon that loads the kit like an addon does. It asks the game the [checks of the mock client](../docs/client-facts.md#checks-for-the-game),
+and it shows [the look](#the-look) (K2.7); from K3 it shows every widget in every state.
 
 It is built and installed on the owner's computer only, **never published**. One client and one character are enough for all of it.
 
@@ -10,8 +10,10 @@ It is built and installed on the owner's computer only, **never published**. One
 | File | What it is |
 |---|---|
 | `.pkgmeta`, `kit.toml`, `tools/kit.py` | what every addon has ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)). `tools/kit.py` is a copy of the one of the kit |
-| `AzerothKitGallery/` | the addon: its `.toc`, the languages (enUS, itIT), `KitSettings.lua`, and the checks |
-| `Tests/test_checks.lua` | its test, on the mock client of the kit it fetched |
+| `AzerothKitGallery/` | the addon: its `.toc`, the languages (enUS, itIT), `KitSettings.lua`, the checks, and the pages of the look |
+| `Tests/test_checks.lua`, `Tests/test_look.lua` | its tests, on the mock client of the kit it fetched |
+
+`.pkgmeta` takes the kit and, as a second library, the fonts of the other alphabets (`Media/Alphabets`): the gallery shows a line in each.
 
 The tools want the root of a repository, and the gallery is a folder of the kit's. So the kit makes it a repository of its own, in an empty folder:
 `tools/gallery_addon.py` copies it there with the licence, makes one commit and puts the local kit in place of the tag (`kit.py use`), because no tag
@@ -41,29 +43,81 @@ a copy of this folder.
 
 ## In the game
 
-Put the AddOns folder of the game in `tools/local.ini` of the kit ([example](../tools/local.example.ini)), then:
+Put the AddOns folder of the game in `tools/local.ini` of the kit ([example](../tools/local.example.ini)). Then **close the game**, install, and start it
+again:
 
 ```powershell
 python -X utf8 tools\gallery_addon.py <empty folder> --install
 ```
 
+**Never only `/reload` after an install.** The client is known among addon authors to list the files of the addons when it starts, so a `/reload` does not
+find new fonts and pictures: the fonts, the sheets of the icons, the shapes. This is likely why the fonts of the kit did not load at the first install;
+the next report says whether it is.
+
 | Command (`/kitg` is `/kitgallery`) | What it does |
 |---|---|
 | `/kitg auto` | the lines that need no eye, mouse, key or fight, by themselves, about 30 seconds; then the report |
-| `/kitg bars` | lines 45 to 52, for the bars of who is on the screen, one after the other, under 5 minutes, near a neutral animal |
+| `/kitg bars` | lines 45 to 53, for the bars of who is on the screen, one after the other, under 5 minutes, near a neutral animal (line 53 in a town) |
 | `/kitg eye` | every line that needs you, the bars first, the one that asks a `/reload` last |
 | `/kitg line 29` | one line alone, again |
 | `/kitg report` | the report, in a box: Ctrl+C copies it |
 | `/kitg paste` | the lines to paste in the chat |
+| `/kitg look` | the window of [the look](#the-look) |
+| `/kitg walk` | the walk through it, stop by stop; `/kitg walk 7` begins at the seventh |
+| `/kitg plates` | the page of [the bars](#the-bars-over-the-real-units) |
+| `/kitg plates on`, `on small`, `off` | the new bars over the real units, large or small; off at every start |
 | `/kitg stop` | stops what is running |
 | `/kitg help` | this list |
 
 Each line shown says what to do and what to look at; you answer **yes**, **no** or **skip**. The answers stay until `/reload` or the end of the session:
 copy the report before. It is also saved with the variables of the addon (`AzerothKitGalleryDB.report`), written by the game at `/reload`.
 
-The report holds the client, what went wrong while loading, what the kit wrote in its own report, what the client answers when a font is set, and for
-each line what was expected and what the game said. What a line prints later, from a timer or a script it left, stays with that line. The name of the
+The report holds the client, what went wrong while loading, what the kit wrote in its own report, what the client answers when a font is set, the answers of
+the walk, and for each line what was expected and what the game said. What a line prints later, from a timer or a script it left, stays with that line. The name of the
 character, the realm, the guild and the account are taken out.
+
+## The look
+
+`/kitg look` opens one window with seven pages. From it the theme, the palette, high contrast, the size of the text and the animations change, and
+everything is painted again at once.
+
+| Page | What it shows |
+|---|---|
+| Colours | each token of each group, on the surfaces where it may lie, with its name; the pointer on a square says the pair |
+| Texts | every style in the fonts of the kit, with the font of the game beside it, a title whose font lacks a letter, and a line in each other alphabet |
+| Icons | every icon at its two sizes and in its forms, on `surface-1` |
+| Shapes | radii with what has them, edges of one and two pixels, lines, the shadow, the glows, the gradients |
+| Bars | the bars of who is on the screen, large and small, with every relation, sign and control, on a dark, a light and a snowy ground |
+| Motion | fade, rise, slide, press, pulse, rotate, each with a button that starts it again |
+| Keys | a window, a menu above it and a dialog with two edit boxes above that, for Escape, Tab and Enter |
+
+These are plain frames of the gallery painted with the theme, not components of the kit. The bars are drawn here from the data of the kit (sizes,
+marks, signs): the component comes in K3. One thing is not as the page: the ring of a control is whole and does not empty.
+
+`/kitg walk` is the check of K2.7, under ten minutes with one character. A panel at the right goes through 19 stops: every theme with every palette,
+high contrast and large text, a change of the scale of the interface, Escape and Tab and Enter, and a fight with a window open. Each stop says what to
+look at, and takes "as on the page", "not as on the page" or "skip", with a note. The answers go in the report, which opens at the end; the look set
+before the walk comes back.
+
+Compare with the two approved pages, made in the folder of the kit: `python -X utf8 tools/look_page.py` (`build/look.html`) and
+`python -X utf8 tools/bars_page.py` (`build/bars.html`).
+
+## The bars over the real units
+
+`/kitg plates on` hangs a bar of the gallery on each nameplate of the game and makes the game's own bar there transparent: only its alpha is written,
+and two hooks keep it so, as the nameplate addons do on this client. `/kitg plates off` (and `/kitg stop`) gives it back as the game wanted it. If the
+game blocks something, its bars stay in sight and the gallery says it. Turn off other nameplate addons first, or two bars lie on each other.
+
+The page of the bars has, on top, the same bar for yourself and for your target, for who has no enemy near.
+
+What the game says without hiding it gives the colour, the square, the sign of who it is and the pill of the threat. Health and resource go to a
+`StatusBar` as they are. **Missing over creatures**, and why:
+
+- the marks along the health and their worth: the greatest health of a creature is hidden. The check of line 47 found that a mark can be placed by the
+  game itself, but the scale of a creature cannot be chosen that way yet;
+- the signs of control, armour, resistance and protections: hidden, or waiting for lines 51 and 52 of the checks;
+- the percentage, when the client does not hand it over (`UnitHealthPercent`, not checked in the game);
+- a raid icon or anything else the game draws inside its own bar is made transparent with it.
 
 ## The checks
 
@@ -84,4 +138,4 @@ A call the game blocks while a line runs is written in that line, and the game m
 
 **What the mock client cannot answer:** line 10 (no time passes inside one frame), and in lines 8 and 17 what was not asked to the game (E12 with `nil`
 or a table, W10 which frame a name gives), where it raises an error on purpose. In line 12 it cannot raise when a secret is compared with a number.
-Line 48 takes no time on it, and it has none of the functions of lines 49 to 52: only the game says.
+Line 48 takes no time on it, and it has none of the functions of lines 49 to 53: only the game says.

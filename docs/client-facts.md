@@ -229,10 +229,11 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 | V6 | the armour of others is secret when the statistics are; their resistances when they are not of a player or of the group; the auras of anybody are secret in a fight, but for some spells | not measured | absent | its documentation | read |
 | V7 | the kind, the spell and the time of a control are always secret. How many there are, the `priority` of each and its `displayType` are not. The filter `CROWD_CONTROL` says which auras are controls | not measured | absent | its documentation, `LossOfControlDocumentation.lua`; `AuraUtil.lua` for the filter | read |
 | V8 | a neutral animal that is attacked becomes an enemy (`UnitReaction` under 4), and is neutral again after the fight | not measured | absent | none | unknown |
+| V9 | `UnitIsPVP` is secret when the identity of a unit is restricted (who is not controlled by a player and not in the party or raid); `UnitIsPVPFreeForAll` and `UnitIsPlayer` are not marked so. A region takes a secret boolean in `SetAlphaFromBoolean`. A change of the flag is told by `UNIT_FACTION` or `PLAYER_FLAGS_CHANGED`: which one is not written | not measured | `SetAlphaFromBoolean` as here; the two functions absent | its documentation, `UnitDocumentation.lua`, `SecretPredicatesDocumentation.lua`, `SimpleRegionAPIDocumentation.lua`; the event: none | read |
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 24 minutes.** Lines 15 to 44 are for the widgets and for motion, 45 to 52 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 are for the widgets and for motion, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
 which the game is open anyway. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. Or let [the gallery](../Gallery/README.md#in-the-game) run them, with `/kitg auto`, `/kitg bars` and `/kitg eye`: it
 writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
@@ -295,10 +296,11 @@ and a `/reload` or a scale of the interface for 38. A different answer is not a 
 | 50 | `/run local n="player"C_Timer.NewTicker(4,function()local u="target"local t=UnitThreatSituation(n,u)print("V5",issecretvalue(t)and"secret"or t,"V8",UnitReaction(u,n),UnitAffectingCombat(u),UnitSelectionColor(u))end,12)` | hit the animal within 4 seconds and, after about 20, run away until it goes back. A line every 4 seconds: `V5` with `nil`, then a number (`secret` would be news); `V8` with 4, then the reaction in the fight, `true` or `false`, and the colour of its name. **Look at its bar too**: does it turn red, and then yellow again? |
 | 51 | `/run C_Timer.After(9,function()local u,s="target",issecretvalue local a=C_UnitAuras.GetAuraDataByIndex(u,1,"HARMFUL")print("V6",s(UnitArmor(u)),s(UnitResistance(u,2)),s(UnitArmor("player")),a and s(a.spellId))end)` | paste it, then hit the creature with something that leaves an effect on it, within 9 seconds: `V6 true true false true` |
 | 52 | `/run local t,C=UIParent:CreateTexture(),C_LossOfControl t:SetSize(64,64)t:SetPoint("CENTER")C_Timer.After(9,function()local d=C.GetActiveLossOfControlDataByUnit("target",1)print("V7",d.priority,issecretvalue(d.locType))t:SetTexture(d.iconTexture)end)` | only a character with a spell that stops a creature (sheep, stun, root, fear, slow): paste it and use the spell within 9 seconds. `V7`, a number, `true`; then the icon of the spell at the centre. An error means that there was no control |
+| 53 | `/run local f=CreateFrame("Frame")for _,e in ipairs({"UNIT_FACTION","PLAYER_FLAGS_CHANGED"})do f:RegisterUnitEvent(e,"player")end f:SetScript("OnEvent",function(_,e)print("V9",e)end)print("V9",issecretvalue(UnitIsPVP("target")))` | in a town of yours, where no enemy can reach you, with another player as the target: `V9 false`. Then type `/pvp`: a line `V9` with the event, or two. Type `/pvp` again after: the flag goes away some minutes later |
 
 ### What the answers on the bars change
 
-Lines 45 to 52 can be pasted alone, in less than five minutes, with one character near a neutral animal; then `/reload`. Until they are answered nothing of [K2.8](roadmap/K2-look.md) depends on them: the page shows both cases.
+Lines 45 to 52 can be pasted alone, in less than five minutes, with one character near a neutral animal, and line 53 in a town; then `/reload`. Until they are answered nothing of [K2.8](roadmap/K2-look.md) depends on them: the page shows both cases.
 
 | Answer | If it is as expected | If it is not |
 |---|---|---|
@@ -311,6 +313,7 @@ Lines 45 to 52 can be pasted alone, in less than five minutes, with one characte
 | Of V6 | the marks of armour and resistances are drawn on you and on your group out of a fight, and on nobody else | they are on everybody whose numbers can be read |
 | Of V7 | the time is a ring the game empties; `priority` may tell the groups apart, and is looked at then | nothing changes: the sign needs V1 |
 | Of V8 | the kit has nothing to do but follow the reaction | the kit turns it red from V5, and orange when the list is empty |
+| Of V9 | the sign of a flagged player is drawn at once, and changes at the event seen | when the flag of a player is hidden, both signs lie one over the other and the game shows one (`SetAlphaFromBoolean`); with no event, the sign changes at the next redraw |
 
 **Answered on 2026-12-27**, on the right of the table for V1: every control has one sign, the chain, with the icon of the spell. Whether `SetTexture` takes a secret number, as that icon may be, was not asked.
 V2 is as expected, but its times are over the limit (2.4 ms to make 400 bars and 2.6 to give each a secret): only long marks on creatures. V3 and V4 are as expected. V5 to V8 wait for a fight.

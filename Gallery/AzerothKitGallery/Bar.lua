@@ -1,0 +1,250 @@
+-- One bar of somebody who is on the screen (docs/look.md, "The bars of who is on the screen"), drawn from ThemeData.healthBar,
+-- healthMarks and healthSigns. tools/look/bars.py draws the same for the page the owner approved, and is the model of the places. It is
+-- a drawing of the gallery: the component is StatusBar (K3.9). The ring of a control is whole: the one that empties comes with it.
+--
+-- What there is to say of somebody:
+--   tone "self", "ally", "hostile", "neutral", "tapped" or "unknown"; level (a text); who, above, shape: a key of healthSigns;
+--   health (a part); greatest (0: the game does not say it); resource { token, part }; marks { { kind, "more" or "less" } };
+--   loss (a key); name, threat ("safe", "warning" or "danger") and percent: as beside a bar of an enemy.
+--   who "pvp" is a player flagged for PvP. When the game hides whether they are, `flagHidden` is true and `flag` holds what it says.
+--
+-- A bar of a unit of the game is `live` (Live.lua): its health and resource are not parts but StatusBars laid over the troughs, so
+-- nothing is filled here, and the marks go above them. `frame.box` says where they are.
+local _, ns = ...
+local Theme, Kit = ns.Kit.Theme, ns.Kit
+local Parts, L = ns.Parts, ns.L
+
+local Bar = {}
+ns.Bar = Bar
+
+local TONES = { self = { "health-self", "health-self-back" }, ally = { "health-ally", "health-ally-back" },
+	hostile = { "plate-hostile", "plate-hostile-back" }, neutral = { "plate-neutral", "plate-neutral-back" },
+	tapped = { "plate-tapped", "plate-other-back" }, unknown = { "plate-unknown", "plate-other-back" } }
+local EDGE, STRONG = 1, 2
+
+-- (a short mark, a long one) in health, and what a long one is worth as a text.
+function Bar.Scale(greatest)
+	local rule = Kit.ThemeData.healthMarks
+	local short, limit = rule.short, rule.upTo
+	while greatest > limit do short, limit = short * rule.times, limit * rule.times end
+	return short, short * rule.longEvery
+end
+
+function Bar.Worth(number)
+	if number >= 1000000 then return L["WORTH_MILLIONS"]:format(number / 1000000) end
+	return L["WORTH_THOUSANDS"]:format(number / 1000)
+end
+
+-- --- the pools --------------------------------------------------------------------------------------------------------------------
+-- A redraw takes the textures and texts of the last one again.
+
+local function take(frame, kind, parent)
+	local pool = frame.pools[kind]
+	pool.used = pool.used + 1
+	local one = pool[pool.used]
+	if not one then
+		if kind == "text" then
+			one = parent:CreateFontString(nil, "OVERLAY")
+		else
+			one = parent:CreateTexture(nil, "ARTWORK")
+		end
+		pool[pool.used] = one
+	end
+	one:ClearAllPoints()
+	one:SetAlpha(1)
+	one:Show()
+	return one
+end
+
+-- `kind` "mark": in the layer of the signs, over what lies on the bar.
+local function rect(frame, x, y, width, height, token, sublevel, kind)
+	if width <= 0 or height <= 0 then return end
+	local one = take(frame, kind or "rect", kind and frame.over or frame)
+	one:SetDrawLayer("ARTWORK", sublevel)
+	one:SetPoint("TOPLEFT", x, -y)
+	one:SetSize(width, height)
+	Theme.Fill(one, token)
+	return one
+end
+
+-- A disc `side` wide with its middle at x, y.
+local function disc(frame, x, y, side, token, sublevel)
+	local one = take(frame, "disc", frame.over)
+	one:SetDrawLayer("ARTWORK", sublevel)
+	one:SetPoint("CENTER", frame.over, "TOPLEFT", x, -y)
+	one:SetSize(side, side)
+	Theme.Shape(one, "circle")
+	Theme.Tint(one, token)
+end
+
+local function sign(frame, name, token, size, x, y, form, sublevel)
+	local one = take(frame, "sign", frame.over)
+	one:SetDrawLayer("ARTWORK", sublevel)
+	one:SetPoint("CENTER", frame.over, "TOPLEFT", x, -y)
+	Parts.dress(one, name, size, form)
+	Theme.Tint(one, token)
+	return one
+end
+
+local function text(frame, kind, size, token, words, point, x, y)
+	local one = take(frame, "text", frame.over)
+	Theme.Font(one, kind, size)
+	Theme.Text(one, token)
+	one:SetShadowColor(Theme.Colour("vital-back"))
+	one:SetShadowOffset(1, -1)
+	one:SetText(words)
+	one:SetPoint(point, frame.over, "TOPLEFT", x, -y)
+	return one
+end
+
+function Bar.New(parent)
+	local frame = CreateFrame("Frame", nil, parent)
+	frame.over = CreateFrame("Frame", nil, frame)
+	frame.over:SetAllPoints()
+	frame.over:SetFrameLevel(frame:GetFrameLevel() + 3)
+	frame.pools = { rect = {}, mark = {}, disc = {}, sign = {}, text = {} }
+	return frame
+end
+
+-- --- the drawing --------------------------------------------------------------------------------------------------------------------
+
+local function marks(frame, case, m, size, x, y, length, height)
+	local rule = Kit.ThemeData.healthMarks
+	if not case.greatest or case.greatest == 0 then return end
+	local short, long = Bar.Scale(case.greatest)
+	local fine = rule.sizes[size] and length * short / case.greatest >= rule.nearest
+	for amount = short, case.greatest - 1, short do
+		local isLong = amount % long == 0
+		if isLong or fine then
+			local width = rule.width[isLong and size ~= "sm" and "long" or "short"]
+			rect(frame, x + length * amount / case.greatest - width / 2, y, width, height * (isLong and 1 or rule.shortHeight), rule.colour,
+				case.live and -1 or 3, case.live and "mark" or nil)
+		end
+	end
+end
+
+-- Who it is, on the bottom edge. Whether a player is flagged for PvP can be hidden and is then not read: both signs lie there, and the
+-- game shows one. Gives where the sign ends.
+local function whoSign(frame, case, m, signs, cx, low, tone, inside)
+	disc(frame, cx, low, m.who * 1.14, inside, 2)
+	if case.who == "player" and case.flagHidden then
+		sign(frame, signs.who.player, tone, m.who, cx, low, true, 3):SetAlphaFromBoolean(case.flag, 0, 1)
+		sign(frame, signs.who.pvp, tone, m.who, cx, low, true, 4):SetAlphaFromBoolean(case.flag, 1, 0)
+	else
+		sign(frame, signs.who[case.who], tone, m.who, cx, low, true, 3)
+	end
+	return low + m.who / 2
+end
+
+local function square(frame, case, m, signs, cx, middle, top, tone, inside, edge)
+	local side = m.square
+	if case.shape then
+		local name = signs.shape[case.shape][1]
+		sign(frame, name, inside, m.guard, cx, middle, true, 0)
+		sign(frame, name, edge, m.guard, cx, middle, false, 1)
+	else
+		rect(frame, 0, top, side, side, "health-edge", 4)
+		rect(frame, EDGE, top + EDGE, side - 2 * EDGE, side - 2 * EDGE, inside, 5)
+	end
+	local level = text(frame, "level-number", frame.size, tone, case.level, "CENTER", cx, middle)
+	level:SetShadowOffset(0, 0)
+
+	local low = top + side
+	if case.who then low = whoSign(frame, case, m, signs, cx, low, tone, inside) end
+	if case.above then
+		local name, token = unpack(signs.above[case.above])
+		disc(frame, cx, top, m.above * 1.06, inside, 2)
+		sign(frame, name, token, m.above, cx, top, false, 3)
+	end
+	for _, mark in ipairs(case.marks or {}) do
+		local name, token = unpack(signs.mark[mark[1]][mark[2]])
+		local x = cx + (mark[2] == "more" and 0.76 or -0.76) * m.mark
+		sign(frame, name, "vital-back", m.mark, x, top - m.mark * 0.68, "under", 4)
+		sign(frame, name, token, m.mark, x, top - m.mark * 0.68, false, 5)
+	end
+	return low
+end
+
+local function worth(frame, case, m, signs, cx, low)
+	local _, long = Bar.Scale(case.greatest)
+	local name, token = unpack(signs.worth)
+	local number = text(frame, "worth-number", frame.size, token, Bar.Worth(long), "LEFT", 0, 0)
+	local whole = m.ruler + 1 + number:GetStringWidth()
+	local left = cx - whole / 2
+	local middle = low + 1 + m.ruler / 2
+	sign(frame, name, "vital-back", m.ruler, left + m.ruler / 2, middle, "under", 6)
+	sign(frame, name, token, m.ruler, left + m.ruler / 2, middle, false, 7)
+	number:ClearAllPoints()
+	number:SetPoint("LEFT", frame.over, "TOPLEFT", left + m.ruler + 1, -middle)
+end
+
+local function pill(frame, case, m, middle)
+	local word = text(frame, "label-small", frame.size, "on-state", L["THREAT_" .. case.threat], "RIGHT", -11, middle)
+	word:SetShadowOffset(0, 0)
+	local width = word:GetStringWidth() + 24
+	local back = take(frame, "rect", frame)
+	back:SetDrawLayer("ARTWORK", 0)
+	back:SetPoint("TOPRIGHT", frame, "TOPLEFT", -6, -middle + 9)
+	back:SetSize(width, 18)
+	Theme.Fill(back, "state-" .. case.threat)
+	sign(frame, "state_" .. case.threat, "on-state", 11, -width + 3, middle, false, 1)
+end
+
+-- Draws `case` in `frame` in the size "md" or "sm"; `over`: points kept free above the square. Gives the width and the height it takes.
+function Bar.Draw(frame, case, size, over)
+	for _, pool in pairs(frame.pools) do pool.used = 0 end
+	frame.size = size
+	local m, signs = Theme.Size("healthBar", size), Kit.ThemeData.healthSigns
+	local thick = Theme.ThickerBar()
+	local height, resource = m.height + thick, case.resource and m.resource + thick or 0
+	local tone, inside = unpack(TONES[case.tone])
+	local side, width = m.square, m.width
+	local top = over or m.mark * 1.2
+	local bars = height + (case.resource and EDGE + resource or 0)
+	local cx, middle = side / 2, top + side / 2
+	local x, y, length = side - EDGE, middle - bars / 2, width - 2 * EDGE
+	local edge, strong = "health-edge", EDGE
+	if case.shape then edge, strong = signs.shape[case.shape][2], STRONG end
+
+	rect(frame, x + EDGE - strong, y - strong, length + 2 * strong, bars + 2 * strong, edge, 0)
+	rect(frame, x + EDGE, y, length, bars, "vital-back", 1)
+	if not case.live then
+		rect(frame, x + EDGE, y, length * case.health, height, tone, 2)
+		if case.resource then
+			rect(frame, x + EDGE, y + height + EDGE, length * case.resource[2], resource, case.resource[1], 2)
+		end
+	end
+	marks(frame, case, m, size, x + EDGE, y, length, height)
+	frame.box = { x = x + EDGE, y = y, length = length, height = height, resource = resource, resourceY = y + height + EDGE,
+		tone = tone, middle = middle, right = x + width, side = side, percent = m.percent }
+
+	local low = square(frame, case, m, signs, cx, middle, top, tone, inside, edge)
+	local bottom = low + 2
+	if (case.greatest or 0) > Kit.ThemeData.healthMarks.upTo then
+		worth(frame, case, m, signs, cx, low)
+		bottom = low + m.ruler + 3
+	end
+
+	local right = x + width
+	if case.loss then
+		local name, token = unpack(signs.loss[case.loss])
+		disc(frame, right, middle, m.loss, token, 3)
+		disc(frame, right, middle, m.loss - 2 * m.ring, "loss-disc", 4)
+		sign(frame, name, token, m.lossIcon, right, middle, false, 5)
+	end
+	if case.percent then
+		text(frame, "number-small", size, "health-worth", L["PERCENT"]:format(math.floor(case.health * 100 + 0.5)), "LEFT",
+			right + m.percent, middle)
+	end
+	if case.name then
+		text(frame, "label-medium", size, "health-worth", L[case.name], "BOTTOMLEFT", side + 2, y - 2)
+	end
+	if case.threat then pill(frame, case, m, middle) end
+
+	for _, pool in pairs(frame.pools) do
+		for i = pool.used + 1, #pool do pool[i]:Hide() end
+	end
+	local wide = right + (case.percent and m.percent + 34 or case.loss and m.loss / 2 + 2 or 4)
+	frame:SetSize(wide, bottom)
+	return wide, bottom
+end

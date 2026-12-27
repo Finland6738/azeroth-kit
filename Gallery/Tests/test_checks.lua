@@ -72,7 +72,7 @@ describe("the gallery", function()
 	end)
 
 	it("has each line of the document once, with a text for who has to do something", function()
-		eq(#ns.Checks, 52)
+		eq(#ns.Checks, 53)
 		for n, check in ipairs(ns.Checks) do
 			eq(check.n, n)
 			if check.mode == "eye" then
@@ -169,7 +169,7 @@ local function press(name) Mock.Click(guide()[name]) end
 describe("the checks that need the owner", function()
 	before_boot(function() load() end)
 
-	it("start with the bars: 45 to 52, one after the other, and end with the report", function()
+	it("start with the bars: 45 to 53, one after the other, and end with the report", function()
 		command("bars")
 		truthy(guide():IsShown())
 		local seen = {}
@@ -188,7 +188,7 @@ describe("the checks that need the owner", function()
 			end
 		end
 		Mock.ClearErrors()
-		deepEq(seen, { 45, 46, 47, 48, 49, 50, 51, 52 })
+		deepEq(seen, { 45, 46, 47, 48, 49, 50, 51, 52, 53 })
 		falsy(guide():IsShown())
 		eq(mark(45), "ok")
 		eq(mark(46), "ok")
@@ -216,7 +216,7 @@ describe("the checks that need the owner", function()
 			truthy(n <= 30, "it does not end")
 		end
 		Mock.ClearErrors()
-		eq(n, 8 + 12)
+		eq(n, 9 + 12)
 		eq(latest, 40, "the line that asks a /reload is the last one")
 		falsy(guide():IsShown())
 	end)

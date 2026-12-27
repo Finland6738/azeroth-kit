@@ -1,0 +1,150 @@
+-- The bars of who is on the screen, large and small, for every relation, sign and control, with example numbers that are not secret, over
+-- a ground that imitates the game: a wood, a meadow in the sun, snow.
+local _, ns = ...
+local Kit = ns.Kit
+local Parts, Look, Bar, Live, L = ns.Parts, ns.Look, ns.Bar, ns.Live, ns.L
+
+local COLUMNS, WIDTH, HEIGHT = 3, 256, 156
+local NOW, TOP = 40, 196   -- where the bars of now begin, and the examples
+local UNITS = { "player", "target" }
+
+-- The grounds of docs/look.md as a base and a colour laid over it: the same mix as the page's.
+local SCENES = { { "dark", "vital-back", "call-leaf", 0.16 }, { "light", "on-role", "call-bolt", 0.52 },
+	{ "snow", "on-role", "call-snow", 0.14 } }
+
+local function bar(tone, level, who, health, greatest, more)
+	local case = { tone = tone, level = level, who = who, health = health, greatest = greatest }
+	for key, value in pairs(more or {}) do case[key] = value end
+	return case
+end
+
+local MANA, RAGE = { "vital-mana", 0.7 }, { "vital-rage", 0.4 }
+local function beast(more, health, greatest) return bar("hostile", "24", nil, health or 0.7, greatest or 2600, more) end
+
+local function cases()
+	local out = {
+		{ "BAR_YOU", bar("self", "60", "player", 0.9, 3400, { resource = MANA }) },
+		{ "BAR_FRIEND", bar("ally", "58", "player", 0.75, 4200, { resource = { "vital-mana", 0.6 } }) },
+		{ "BAR_ENEMY", bar("hostile", "61", "player", 0.65, 3900, { resource = RAGE }) },
+		{ "BAR_NEUTRAL", bar("neutral", "60", nil, 1, 3000) },
+		{ "BAR_TAPPED", bar("tapped", "60", nil, 0.85, 3000) },
+		{ "BAR_UNKNOWN", bar("unknown", "??", nil, 1, 0) },
+		{ "BAR_PVP_YOU", bar("self", "60", "pvp", 0.9, 3400, { resource = MANA }) },
+		{ "BAR_PVP_FRIEND", bar("ally", "58", "pvp", 0.75, 4200, { resource = { "vital-mana", 0.6 } }) },
+		{ "BAR_PVP_ENEMY", bar("hostile", "61", "pvp", 0.65, 3900, { resource = RAGE }) },
+		{ "BAR_RARE", bar("hostile", "24", "rare", 0.8, 5200) },
+		{ "BAR_ELITE", bar("hostile", "26", "elite", 0.8, 7400, { resource = RAGE }) },
+		{ "BAR_BOSS", bar("hostile", "??", "boss", 0.8, 45000, { resource = MANA }) },
+		{ "BAR_WORTH_1", bar("hostile", "24", "elite", 0.55, 30000) },
+		{ "BAR_WORTH_2", bar("hostile", "??", "boss", 0.6, 450000) },
+		{ "BAR_WORTH_3", bar("hostile", "??", "boss", 0.6, 4000000) },
+		{ "BAR_MAGIC", bar("ally", "58", "player", 0.75, 4200, { shape = "magic" }) },
+		{ "BAR_FULL", bar("self", "60", "player", 0.9, 3400, { shape = "full" }) },
+		{ "BAR_UNDYING", beast({ above = "undying", who = "elite" }) },
+		{ "BAR_RETURNS", bar("ally", "58", "player", 0.75, 4200, { above = "returns" }) },
+	}
+	for _, kind in ipairs({ "armour", "magic", "both" }) do
+		for _, way in ipairs({ "more", "less" }) do
+			out[#out + 1] = { "BAR_" .. kind .. "_" .. way, beast({ marks = { { kind, way } } }) }
+		end
+	end
+	out[#out + 1] = { "BAR_TWO_MARKS", beast({ marks = { { "armour", "less" }, { "magic", "more" } } }) }
+	for _, kind in ipairs({ "stunned", "afraid", "charmed", "asleep", "changed", "disoriented", "unknown", "silenced", "locked",
+		"disarmed", "taunted", "rooted", "slowed", "immune", "rising" }) do
+		out[#out + 1] = { "LOSS_" .. kind, beast({ loss = kind, percent = true }, 0.72) }
+	end
+	out[#out + 1] = { "BAR_LOSS_YOU", bar("self", "60", "player", 0.9, 3400, { loss = "stunned", resource = MANA }) }
+	out[#out + 1] = { "BAR_LOSS_FRIEND", bar("ally", "58", "player", 1, 4200, { loss = "rooted" }) }
+	out[#out + 1] = { "BAR_ALMOST_FULL", beast({ loss = "stunned", percent = true }, 0.92) }
+	out[#out + 1] = { "BAR_EVERYTHING", bar("hostile", "??", "boss", 0.8, 45000, { above = "returns", resource = { "vital-mana", 0.6 },
+		marks = { { "armour", "less" }, { "magic", "more" } }, loss = "slowed", percent = true }) }
+	out[#out + 1] = { "BAR_THREAT", bar("hostile", "??", "boss", 0.8, 45000, { name = "SAMPLE_BANDIT", threat = "danger",
+		percent = true, resource = { "vital-mana", 0.6 } }) }
+	return out
+end
+ns.BarCases = cases
+
+local function cell(content, key, case)
+	local frame = CreateFrame("Frame", nil, content)
+	frame:SetSize(WIDTH, HEIGHT)
+	local name = Parts.label(frame, "label-small", "health-worth", WIDTH - 8)
+	name:SetPoint("TOPLEFT", 4, -2)
+	name:SetText(L[key])
+	name:SetShadowOffset(1, -1)
+	local large, small = Bar.New(frame), Bar.New(frame)
+	return { frame = frame, name = name, case = case, large = large, small = small }
+end
+
+Look.Add("bars", function(content)
+	local base, tint = Parts.rect(content, "vital-back", "BACKGROUND", -8), Parts.rect(content, "call-leaf", "BACKGROUND", -7, 0.16)
+	base:SetAllPoints()
+	tint:SetAllPoints()
+	local scene = 1
+	local button = Parts.button(content, "", 200, 24, function()
+		scene = scene % #SCENES + 1
+		local one = SCENES[scene]
+		Kit.Theme.Fill(base, one[2])
+		Kit.Theme.Fill(tint, one[3], one[4])
+		Look.Refresh()
+	end)
+	button:SetPoint("TOPLEFT", 4, -4)
+	-- you and your target as the game says them now, for who has no enemy near
+	local head = Parts.label(content, "label-medium", "health-worth")
+	head:SetPoint("TOPLEFT", 8, -NOW)
+	head:SetText(L["NOW"])
+	local missing = Parts.label(content, "label-small", "health-worth", Look.WIDTH - 16)
+	missing:SetPoint("TOPLEFT", 8, -NOW - 96)
+	missing:SetText(L["NOW_MISSING"])
+	local now = {}
+	for i, unit in ipairs(UNITS) do
+		local name = Parts.label(content, "label-small", "health-worth", 300)
+		name:SetPoint("TOPLEFT", 8 + (i - 1) * 384, -NOW - 18)
+		now[i] = { unit = unit, name = name, widget = Live.New(content) }
+		now[i].widget:SetPoint("TOPLEFT", 76 + (i - 1) * 384, -NOW - 40)
+	end
+	local function live()
+		head:SetShadowColor(Kit.Theme.Colour("vital-back"))
+		for _, one in ipairs(now) do
+			local there = one.unit == "player" or (_G.UnitExists and UnitExists(one.unit)) or false
+			one.name:SetText(L[there and "NOW_" .. one.unit or "NOW_NO_TARGET"])
+			if there then
+				Live.Draw(one.widget, one.unit, "md")
+			else
+				one.widget:Hide()
+			end
+		end
+	end
+	Live.Listen(content, function(what, unit)
+		if not content:IsVisible() then return end
+		if what == "feed" then
+			for _, one in ipairs(now) do
+				if one.unit == unit and one.widget:IsShown() then Live.Feed(one.widget) end
+			end
+		elseif what == "all" or unit == "player" or unit == "target" then
+			live()
+		end
+	end)
+
+	local cells = {}
+	for i, one in ipairs(cases()) do
+		cells[i] = cell(content, one[1], one[2])
+		cells[i].frame:SetPoint("TOPLEFT", (i - 1) % COLUMNS * WIDTH, -TOP - math.floor((i - 1) / COLUMNS) * HEIGHT)
+	end
+
+	return function()
+		button.text:SetText(L["GROUND"]:format(L["GROUND_" .. SCENES[scene][1]]))
+		live()
+		for _, one in ipairs(cells) do
+			-- the pill of the threat lies left of the square
+			local x = one.case.threat and 76 or 8
+			one.name:SetShadowColor(Kit.Theme.Colour("vital-back"))
+			local _, height = Bar.Draw(one.large, one.case, "md")
+			one.large:ClearAllPoints()
+			one.large:SetPoint("TOPLEFT", x, -18)
+			Bar.Draw(one.small, one.case, "sm")
+			one.small:ClearAllPoints()
+			one.small:SetPoint("TOPLEFT", x, -24 - height)
+		end
+		return TOP + math.ceil(#cells / COLUMNS) * HEIGHT
+	end
+end)

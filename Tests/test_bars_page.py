@@ -57,9 +57,18 @@ class Drawn(unittest.TestCase):
         found = set(re.findall(r'data-theme="(\w+)" data-palette="([\w-]+)"', section("temi")))
         self.assertEqual(found, {(t["id"], p) for t in LOOK["themes"] for p in LOOK["palettes"]})
 
-    def test_seven_choices_with_the_first_as_the_answer(self):
-        self.assertEqual(re.findall(r'data-decision="(\d)"', PAGE), list("1234567"))
-        self.assertEqual([v[0] for _, v in re.findall(r'class="seg lay live is-on"[^>]*data-answer="(\d)" data-value="([^"]+)"', PAGE)], ["A"] * 7)
+    def test_eight_choices_with_the_first_as_the_answer(self):
+        self.assertEqual(re.findall(r'data-decision="(\d)"', PAGE), list("12345678"))
+        self.assertEqual([v[0] for _, v in re.findall(r'class="seg lay live is-on"[^>]*data-answer="(\d)" data-value="([^"]+)"', PAGE)], ["A"] * 8)
+
+    def test_a_flagged_player_has_the_flag_on_each_side(self):
+        for tone in ("self", "ally", "hostile"):
+            artist = bars.Artist(LOOK)
+            flagged = artist.bar(bars.Bar(tone, who="pvp"))
+            self.assertIn("s-pvp-filled", flagged, tone)
+            self.assertNotIn("s-person", flagged, tone)
+            self.assertIn("s-person-filled", artist.bar(bars.Bar(tone, who="player")), tone)
+        self.assertIn("s-pvp-filled", section("chi"))
 
 
 @unittest.skipUnless(PILLOW, "no Pillow: the page is not made")

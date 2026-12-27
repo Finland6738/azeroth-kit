@@ -588,6 +588,11 @@ def rare(c):             # a full diamond
     c.shape([(6.4, 3.2), (17.6, 3.2), (22, 9.6), (12, 21.6), (2, 9.6)])
 
 
+def pvp(c):              # a flag with a cut end, on its pole: a player flagged for PvP
+    c.shape([(3, 1.5), (6, 1.5), (6, 23), (3, 23)])
+    c.shape([(7.2, 2.5), (22, 2.5), (17.2, 8.8), (22, 15), (7.2, 15)])
+
+
 def ruler(c):            # a full ruler with three cuts from its top
     c.d.rounded_rectangle(c.box(1, 5.5, 23, 18.5), radius=c.size(2), fill=255)
     for x, deep in ((6.5, 5.5), (12, 8), (17.5, 5.5)):
@@ -642,7 +647,7 @@ DRAWINGS["ruler"] = (24, ruler)   # inside the margin: the dark line under it ne
 BAR_SIGNS = {f.__name__: f for f in (
     loss_stunned, loss_afraid, loss_charmed, loss_asleep, loss_changed, loss_disoriented, loss_unknown, loss_silenced, loss_locked, loss_disarmed,
     loss_taunted, loss_rooted, loss_slowed, loss_immune, loss_rising, mark_armour_more, mark_armour_less, mark_magic_more, mark_magic_less,
-    mark_both_more, mark_both_less, guard_undying, guard_return, guard_magic, guard_full, rare)}
+    mark_both_more, mark_both_less, guard_undying, guard_return, guard_magic, guard_full, rare, pvp)}
 TWO_FORMS = ("guard_magic", "guard_full")
 UNDER = 1.8   # how much larger the shape under a sign is, in units of 24: about 1 point at the size of a mark
 

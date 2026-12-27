@@ -50,10 +50,10 @@ class Data(unittest.TestCase):
                 self.assertEqual(self.checks[n]["expected"], row[2])
                 self.assertEqual(table(self.checks[n]["ids"]), list(dict.fromkeys(re.findall(r'"([A-Z]\d+)"', row[1]))))
 
-    def test_each_line_says_who_runs_it_and_the_bars_are_lines_45_to_52(self):
+    def test_each_line_says_who_runs_it_and_the_bars_are_lines_45_to_53(self):
         for n, check in self.checks.items():
             self.assertIn(check["mode"], ("auto", "eye", "paste"), n)
-            self.assertEqual(check["group"] == "bars", 45 <= n <= 52, n)
+            self.assertEqual(check["group"] == "bars", 45 <= n <= 53, n)
             if check["mode"] == "auto":
                 self.assertGreater(check["wait"], 0, n)
         self.assertEqual([n for n, c in sorted(self.checks.items()) if c["mode"] == "paste"], [7])
@@ -77,7 +77,7 @@ class ThreeCommands(repos.Case):
         said = self.run_in(folder, "-I", "-X", "utf8", os.path.join(KIT, "tools", "gallery_addon.py"), ".")
         self.assertIn("with the local kit", said)
         said = self.run_in(folder, "-I", "-X", "utf8", "tools/kit.py", "test")
-        self.assertRegex(said, r"\d+ passed, 0 failed, in 1 files")
+        self.assertRegex(said, r"\d+ passed, 0 failed, in 2 files")
         self.run_in(folder, "-I", "-X", "utf8", "tools/kit.py", "build-package")
 
         out = os.path.join(folder, "build", "AzerothKitGallery.zip")
@@ -109,6 +109,7 @@ class ThreeCommands(repos.Case):
         self.assertEqual(code, 0, said)
         for name in ("AzerothKitGallery.toc", "Checks.lua", "Libs/AzerothKit/Kit.xml", "Libs/AzerothKit/Media"):
             self.assertTrue(os.path.exists(os.path.join(addons, "AzerothKitGallery", name)), name)
+        self.assertIn("never only /reload", said)
         self.assertEqual(os.listdir(addons), ["AzerothKitGallery"])
         self.assertFalse(os.path.exists(os.path.join(addons, "AzerothKitGallery", "Libs", "AzerothKit", "Tests")))
 

@@ -115,7 +115,10 @@ def who_there_is():
             ("Neutrale", NEUTRAL, "arancione; avorio con i colori per rosso-verde"), ("Lo stesso, mentre lotta con te", replace(NEUTRAL, tone="hostile", health=.8), "diventa rosso tutto insieme"),
             ("Già di altri", Bar("tapped", "60", "", .85, 3000), "grigio, anche mentre lotta con te"), ("Non si sa chi è", Bar("unknown", "??", "", 1, 0), "senza segno"),
             ("Nemico normale", BEAST, "nessun segno"), ("Raro", replace(BEAST, who="rare"), "diamante, anche se è élite"), ("Élite", replace(BEAST, who="elite", greatest=7400), "stella"),
-            ("Boss", replace(BEAST, level="??", who="boss", greatest=45000), "teschio, anche in un raid"))
+            ("Boss", replace(BEAST, level="??", who="boss", greatest=45000), "teschio, anche in un raid"),
+            ("Tu, in PvP", replace(YOU, who="pvp"), "una bandiera al posto dell'omino"),
+            ("Un amico in PvP", replace(FRIEND, who="pvp"), "nel colore della barra"),
+            ("Un nemico in PvP", replace(ENEMY, who="pvp"), "lo stesso per tutti e tre"))
 
 
 def healths():
@@ -235,6 +238,9 @@ class Parts:
                               "Il numero del livello piccolo passa da 9,5 a 10 punti, e la misura delle tacche da 11 e 9,5 a 12 e 10: sono i testi più piccoli delle nostre regole.",
                               "La percentuale comincia 18 punti dopo la barra, 14 nella misura piccola, anche senza un segno.",
                               "Se un nemico ha più controlli insieme, si vede quello che il gioco mette per primo.")))),
+            self.choice(8, "PvP tutti contro tutti", "La bandiera al posto dell'omino l'hai scelta per chi ha il PvP attivo. In un'arena o dove tutti possono colpire tutti, il gioco lo dice a parte. Che segno?",
+                        "Vuol dire la stessa cosa per chi guarda: quel giocatore si può attaccare e può attaccare.",
+                        ("La stessa bandiera", self.scene(replace(ENEMY, who="pvp"))), ("L'omino, come senza PvP", self.scene(ENEMY))),
             el("card outlined decision", t("Le tue risposte", "title-large"), say("Scegli qui sopra, poi copia queste righe e mandamele. Se qualcosa non ti piace, scrivilo sotto."),
                el("area field is-readonly full answers", '<span class="t wraps grow" id="answers"></span>'), button("Copia le risposte", "primary", icon="content_copy", id="copy-answers"), tag="article")))
 
@@ -341,7 +347,7 @@ class Parts:
     def body(self, decision):
         limit = self.look["healthMarks"]["upTo"]
         short, long = scale(self.look["healthMarks"], 1)
-        parts = (("scelte", "Cosa decidere", "Sette scelte. La prima è sempre quella che ti consiglio, ed è già segnata.", self.choices()),
+        parts = (("scelte", "Cosa decidere", "Otto scelte. La prima è sempre quella che ti consiglio, ed è già segnata. Le prime sette le hai già approvate: l'ultima è nuova.", self.choices()),
                  ("chi", "Chi è", "Il colore della barra dice solo questo. Il segno sotto il quadrato dice che tipo di nemico è.", el("seen", self.all_named(who_there_is()))),
                  ("vita", "Le tacche della vita", f"Una corta ogni {short}, una lunga ogni {number(long)} fino a {number(limit)} di vita; poi dieci volte tanto, a ogni dieci volte. Sopra {number(limit)}, sotto il quadrato, c'è quanto vale una lunga.",
                   el("seen", self.all_named([(w, b, "") for w, b in healths()]))),
