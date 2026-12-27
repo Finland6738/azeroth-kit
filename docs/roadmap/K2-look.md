@@ -41,7 +41,7 @@
 ### K2.3 — The theme engine
 - Depends on: K2.2, K1.4
 - Scope: the ground and the services of [ADR 0006](../adr/0006-how-the-code-is-built.md) it needs: access to the client, settings, signals, classes. `ns.Kit.Theme`: reading the settings, painting, change of theme or palette while the windows are open, glow, lines of one real pixel, text sizes. Fonts
-  through K2.4.
+  through K2.4. A theme may set `shape`, `frame`, `font` and what moves behind a window ([K5.2](K5-more.md)): the engine reads them from the start, also if the three themes set none.
 - Proposed: Opus, high effort. It is the piece with most users, and its cost at each change is felt in the game.
 - Done when:
   - [ ] After a change of theme no object keeps an old colour, and the time for 2,000 objects is measured.
@@ -60,6 +60,7 @@
 ### K2.5 — Motion
 - Depends on: K2.3
 - Scope: fade, rise, slide, press, pulse, rotate. All off with the setting *animations*. A panel opened twice in a row stays in its place.
+  Room for slow movements behind a window, named by a theme as data, off in a fight and when the window is closed: none is made now ([K5.2](K5-more.md)).
 - Proposed: Sonnet, medium effort. A small file.
 - Done when:
   - [ ] Tests cover an animation stopped in the middle, begun twice, and switched off while it runs.

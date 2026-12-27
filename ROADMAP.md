@@ -7,14 +7,15 @@ each milestone.
 
 - **Built:** the foundations (K1.1): rules, folders, documentation check, and
   [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md); [the entry point of the tools](tools/README.md) (K1.2);
-  [the rules of the look](docs/look.md) and their data (K2.1), not yet seen by the owner.
+  [the rules of the look](docs/look.md) and their data (K2.1); the core of the mock client and the runner of the tests (K1.3).
+- **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
   Of the owner's 955 names, [46 components](docs/catalogue.md) make the first version, and
   the structure has a place for all of them: 136 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
-- **Going on:** K1.3, the core of the mock client. **Next:** K2.2, the page the owner approves.
+- **Going on together,** in different files: K1.4, the frames of the mock client; K2.4, fonts, icons and shapes. **Next:** the corrections of Aurora in the data, then K2.3, the theme engine.
 - **Everything else is proposed.** Order and content may change until a step starts. Nothing was checked in the game yet.
 
 ## Milestones
@@ -25,7 +26,7 @@ each milestone.
 | **[K2 – Look](docs/roadmap/K2-look.md)** | rules of the look, **a page the owner approves**, themes, media, motion, Escape and keyboard | the gallery shows every theme and palette in the game, and every text can be read on every surface | `v0.2.0` |
 | **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 46 components of the first version | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
 | **[K4 – The addons](docs/roadmap/K4-addons.md)** | the gate, then one addon after the other | no copy of the kit's files is left in the addons | `v1.0.0` |
-| **[K5 – More](docs/roadmap/K5-more.md)** | two extra themes, the next components | they enter as new files only | `v1.1.0` |
+| **[K5 – More](docs/roadmap/K5-more.md)** | three extra themes, the next components | they enter as new files only | `v1.1.0` |
 
 ## Rules for every step
 

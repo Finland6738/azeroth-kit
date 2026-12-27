@@ -105,7 +105,7 @@ and, in blue-yellow, a darker `ok` `#0C4C38`.
 
 - A new theme, or a new value, is measured before anybody looks at it. A look that measures well can still be ugly: that is what K2.2 is for.
 - A group of colours that a later component needs is added with a value in each theme and palette; the test names what is missing.
-- The two extra themes of K5 need no change to the form of the data. The engine (K2.3) and the window (K3) have to read `shape`, `frame` and `font` from the start, also if the three themes set none.
+- The extra themes *Polestar* and *OneForAll* of K5 need no change to the form of the data; *Finland*, added later, needs one more field, for what moves behind a window ([K5.2](../roadmap/K5-more.md)). The engine (K2.3) and the window (K3) have to read `shape`, `frame` and `font` from the start, also if the three themes set none.
 - Groups of all the families stay in one file, so an addon also loads colours it does not use. The whole file takes
   about 120 KB for each addon, measured with Lua 5.1 on the computer, and 97 without `contrast` and `distance`, which the engine can let go after loading. K2.3 measures it in the game.
 - Threatwarden, Prestige and FDCP change more than the others: square fields, teal for "on", other sizes. [The names of today](../look.md#the-names-of-today) help the steps of K4.
