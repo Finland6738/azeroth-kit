@@ -5,7 +5,7 @@
 **Exit criterion:** the gallery addon is tested, checked and packaged with the tools of the kit taken at a tag, exactly as an addon would do it.
 No addon is touched.
 
-*State (2026-12-27): K1.1 done, the rest proposed.*
+*State (2026-12-27): K1.1 done, K1.2 and K1.3 going on, the rest proposed.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.

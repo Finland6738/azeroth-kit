@@ -9,8 +9,10 @@ each milestone.
   [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
-  Of the owner's 955 names, [46 components](docs/catalogue.md) are proposed for the first version.
-- **Next:** K2.1, the rules of the look, and K1.2, the entry point of the tools. They write in different files and can go on together.
+  Of the owner's 955 names, [46 components](docs/catalogue.md) make the first version.
+  The owner can still change the list on the page of K2.2.
+- **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
+- **Going on together,** in different files: K2.1, the rules of the look; K1.2, the entry point of the tools; K1.3, the core of the mock client.
 - **Everything else is proposed.** Order and content may change until a step starts. Nothing was checked in the game yet.
 
 ## Milestones

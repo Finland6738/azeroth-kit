@@ -100,18 +100,16 @@ Smaller ones are in the three pages. The mock clients hide 1 and 7: they answer 
 **Decided on 2026-12-27** ([ADR 0002](adr/0002-one-look-for-the-whole-family.md)): the same three themes (Nebula, Aurora and the green Comet, [from the values of *Warden*](comparison/theme-and-media.md#the-third-theme-accord-against-warden)), palettes, fonts, icons and components in every addon. So "wanted differences" above
 means a **size** (compact windows) or a **group of colours** kept in the kit, and never another look.
 
-| | Still open | Today | Proposal |
-|---|---|---|---|
-| 1 | Is the new look on which the mockups of Accord are working decided? | open | if it is, K2.1 starts from it |
+The rules of the look start from the interface Accord has today; its new mockups stay out.
 
 These are proposals that the page of K2.2 will show, and the owner says yes or no there:
 
 | | Point | Today | Proposal |
 |---|---|---|---|
-| 2 | Shape of text boxes, selects, choice chips and menus (buttons are rounded everywhere) | square: Accord, Unspoken. Rounded: Threatwarden, Prestige, FDCP | square: it is what the owner chose for Accord, for every menu too on 2026-12-27 |
-| 3 | Colour of "on" | teal: Accord, Unspoken. Colour of the theme: Prestige, FDCP. The player chooses: Threatwarden | teal, with the value of Threatwarden, which is farther from the green of `ok` |
-| 4 | Smallest text, and how pale is what is disabled | 10 points and 38 %: Accord. 12 points and 55 %: Unspoken | 12 and 55 %; 10 only in the size `sm` |
-| 5 | A window made smaller by a small screen | Accord keeps the smaller size; Threatwarden and Unspoken go back to the player's | go back to the player's |
+| 1 | Shape of text boxes, selects, choice chips and menus (buttons are rounded everywhere) | square: Accord, Unspoken. Rounded: Threatwarden, Prestige, FDCP | square: it is what the owner chose for Accord, for every menu too on 2026-12-27 |
+| 2 | Colour of "on" | teal: Accord, Unspoken. Colour of the theme: Prestige, FDCP. The player chooses: Threatwarden | teal, with the value of Threatwarden, which is farther from the green of `ok` |
+| 3 | Smallest text, and how pale is what is disabled | 10 points and 38 %: Accord. 12 points and 55 %: Unspoken | 12 and 55 %; 10 only in the size `sm` |
+| 4 | A window made smaller by a small screen | Accord keeps the smaller size; Threatwarden and Unspoken go back to the player's | go back to the player's |
 
 Settled without asking, because one answer costs nothing or is a correction: muted text at 4.5:1 (both themes already reach it ✔), one Escape for one layer, the keyboard released when a fight
 starts, a table keeps its place when its data change.

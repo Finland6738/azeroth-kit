@@ -4,10 +4,10 @@
 
 **Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
 
-*State (2026-12-27): proposed. K2.1 needs only K1.1, so the design can start before the tools.*
+*State (2026-12-27): K2.1 going on, the rest proposed.*
 
 ### K2.1 — The rules of the look
-- Depends on: K1.1, the [comparison](../comparison.md), and the owner's answers to its questions
+- Depends on: K1.1, the [comparison](../comparison.md). It starts from the interface Accord has today; the new mockups of Accord stay out (the owner, 2026-12-27)
 - Scope: one page with the tokens and what each is for; the three themes of the family, Nebula, Aurora and Comet, which starts from the values of *Warden*
   ([ADR 0002](../adr/0002-one-look-for-the-whole-family.md)); the palettes *standard*, *red-green* and
   *blue-yellow*, and high contrast; every group of colours the addons use today; the states and the three sizes ([ADR 0003](../adr/0003-how-a-component-is-described.md)); spaces and shapes; the
