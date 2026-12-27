@@ -46,7 +46,7 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `plate` | bars over the enemies: the fill `plate-hostile`, `plate-neutral`, `plate-tapped`, `plate-unknown`, the inside of the square of the level (`-back`), and what they cast | the same in every theme: they lie over the game |
 | `call` | twelve signs for calling a target | the same in every theme; each has its own drawing |
 | `over-the-game` | `on-state` text on the threat, `plate-back` and `plate-disc` grounds over the game | |
-| `vital` | the bars under the health, and those of a player: `vital-mana`, `vital-rage`, `vital-energy`, `vital-experience`, `vital-shield`, on the trough `vital-back` | **the same in every theme**, on `vital-back` also in Aurora |
+| `vital` | the bars under the health, and those of a player: `vital-mana`, `vital-rage`, `vital-energy`, `vital-experience`, `vital-shield`, on the trough `vital-back`; and, lighter, `vital-mana-text`, `vital-rage-text`, `vital-energy-text` for a resource written as a number | **the same in every theme**, on `vital-back` also in Aurora |
 | `health` | the health bar of you, `health-self`, and of a friend, `health-ally`, with the inside of their square; `health-edge` around square and bars; `health-worth` what a long mark is worth | **the same in every theme and palette**. An enemy takes `plate` |
 | `loss` | the sign of a control: `loss-control` the character is not controlled, `loss-action` something cannot be used, `loss-move` it cannot move well, `loss-none` good for it; on `loss-disc` | the same in every theme. The shape says which one |
 | `guard` | what protects: `guard-magic` from magic, `guard-full` from all and from death, `guard-return` comes back to life | the same in every theme. An edge and a shape |
@@ -67,7 +67,7 @@ The colours of the classes and of the quality of an item are the game's: the kit
 
 ### Contrast
 
-`contrast` in the data file is the list of what may lie on what: 312 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+`contrast` in the data file is the list of what may lie on what: 315 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
 
 | | At least | With high contrast |
 |---|---|---|
@@ -237,8 +237,9 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 | `label-small` | `text-medium` | 12 | 10 |
 | `number-small` | `number` | 12 | 10 |
 | `worth-number` | `text-strong` | 12 | 10 |
+| `bar-number` | `number` | 11 | 10 |
 
-- Least size: **12**, and **10** in `sm`. After the size of the text and the scale of the interface are counted, nothing is drawn under 10: it is drawn at 10.
+- Least size: **12**, and **10** in `sm`. One exception, chosen by the owner: `bar-number`, the numbers under your bar and your target's, is 11. After the size of the text and the scale of the interface are counted, nothing is drawn under 10: it is drawn at 10.
 - A text that does not fit is cut with "…" and shows whole in a tooltip. It never shrinks.
 
 ## Icons
@@ -524,7 +525,7 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 |---|---|
 | `rare` | A rare enemy: a full diamond (own drawing) |
 | `pvp` | A player flagged for PvP: a flag with a cut end (own drawing) |
-| `ruler` | What a long mark of a bar is worth (own drawing) |
+| `ruler` | What a mark of a bar is worth (own drawing) |
 | `mark_armour_more` | More armour: a shield (own drawing) |
 | `mark_armour_less` | Less armour: a shield with a cut (own drawing) |
 | `mark_magic_more` | More magic resistance: a disc (own drawing) |
@@ -575,14 +576,14 @@ every case in `build/bars.html`. The component comes with StatusBar and UnitFram
 - **On the top edge**: it cannot die (`guard_undying`), it can come back to life (`guard_return`). If both are true, the first.
 - **The square changes its shape** when magic does not hurt (`guard_magic`) or nothing does (`guard_full`), and the edge of the bar takes the same colour, 2 points wide. If both are true, the second.
 - **Above the square**, more and less armour and magic resistance, with a dark line around them and no ground: less at the left, more at the right.
-- **Along the health**, a short mark every 200 and a long one every 1,000 up to 10,000 of greatest health; over it, ten times as much for each ten times (`healthMarks`). So never more than 9 long and 40 short. Short ones are not drawn when
-  they would be nearer than 4 points, nor in `sm`. A mark at the very end of the bar is its edge.
-- **Under the square**, over 10,000 only, what a long mark is worth: `ruler` and the number, "10k", "1M". The number is a text of the translations.
+- **Along the health**, short and long marks on everybody (`healthMarks`). Up to 100 of greatest health a short one every 20. Over it a short one every 200 and a long one every 1,000 up to 10,000; then ten times as much for each ten times. So never more than 9 long and 40 short, and from 101 to 200 there is none, by choice: no mark, no ruler and no number. In `sm` there are short ones only up to 1,000 (*proposed*). A mark at the very end of the bar is its edge. No two marks are nearer than 2.9 points.
+- **Under the square**, what the smallest mark drawn is worth: `ruler` and the number, short: "20", "200", "2k", "20k", "200k", "2m" ("1k", "10k" where only long marks are drawn). The number is a text of the translations. It goes first after the numbers when there is no room.
+- **The numbers**, only on your own bar and on your target's: one line under the bars. At the left, from the inner edge of the bar, the health now and in all, "5.9K / 9.1K"; at the right the resource now, for who has one, in its colour made lighter. `bar-number`, with a dark outline. They are written by the game from what may be hidden (`AbbreviateNumbers`); when it refuses, there is no number and nothing is guessed. When the target changes the line leaves the old bar at once. Beside the line the worth of a mark ends before the inner edge of the bar (*proposed*).
 - **A control** has one sign across the right end of the bar, half inside, on `loss-disc`, as large as the square. A ring around it empties with the time left. In a monitor it is in a column at the left of the name; in a raid frame it is inside,
   at the right. When there is more than one, the one the game puts first.
 - **The percentage** beside an enemy starts 18 points after the bar, 14 in `sm`, also with no sign, so it does not move.
-- **When two bars would cover each other** they lose, in this order, `healthCrowded`: the worth of a mark, the short marks, more and less armour, the resource.
-- **What the game hides** is not guessed: a control of an unknown kind is `loss_unknown`, a health whose greatest value is not known has no marks and no worth, an unknown level is "??".
+- **When two bars would cover each other** they lose, in this order, `healthCrowded`: the numbers (*proposed*), the worth of a mark, the short marks, more and less armour, the resource.
+- **What the game hides** is not guessed: a control of an unknown kind is `loss_unknown`, a health whose greatest value is hidden has its marks and their worth placed by the game, without anybody reading it, an unknown level is "??".
 
 ## Room for what comes later
 
@@ -823,6 +824,9 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `vital-experience` | `#B062E6` | `#A766B6` | `#B062E6` |
 | `vital-shield` | `#DDE6EE` | `#DDE6EE` | `#DDE6EE` |
 | `vital-back` | `#0A0F14` | `#0A0F14` | `#0A0F14` |
+| `vital-mana-text` | `#94BCFA` | `#94BCFA` | `#94BCFA` |
+| `vital-rage-text` | `#F29A94` | `#F29A94` | `#F29A94` |
+| `vital-energy-text` | `#FAE693` | `#FAE693` | `#FAE693` |
 | `health-self` | `#F5D13B` | same | same |
 | `health-ally` | `#3C86F6` | same | same |
 | `health-self-back` | `#1F1D06` | same | same |

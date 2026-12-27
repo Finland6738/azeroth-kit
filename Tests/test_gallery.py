@@ -109,7 +109,7 @@ class ThreeCommands(repos.Case):
         self.assertEqual(code, 0, said)
         for name in ("AzerothKitGallery.toc", "Checks.lua", "Libs/AzerothKit/Kit.xml", "Libs/AzerothKit/Media"):
             self.assertTrue(os.path.exists(os.path.join(addons, "AzerothKitGallery", name)), name)
-        self.assertIn("never only /reload", said)
+        self.assertIn("Close the game if it is open and start it again", said)
         self.assertEqual(os.listdir(addons), ["AzerothKitGallery"])
         self.assertFalse(os.path.exists(os.path.join(addons, "AzerothKitGallery", "Libs", "AzerothKit", "Tests")))
 

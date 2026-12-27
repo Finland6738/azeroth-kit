@@ -466,10 +466,12 @@ class Colours(unittest.TestCase):
         """The same in every theme, on their own dark trough, and told apart in every palette."""
         group = next(g for g in LOOK["groups"] if g["id"] == "vital")
         fills = [f"vital-{n}" for n in ("mana", "rage", "energy", "experience", "shield")]
-        self.assertEqual(group["tokens"], fills + ["vital-back"])
+        written = [f"vital-{n}-text" for n in ("mana", "rage", "energy")]   # a resource as a number, lighter
+        self.assertEqual(group["tokens"], fills + ["vital-back"] + written)
         self.assertTrue(group["shared"] and group["palette"])
         self.assertEqual([(r["on"], r["kind"], r["least"]) for r in LOOK["contrast"] if r["text"] == fills], [(["vital-back"], "sign", 3)])
         self.assertEqual([(r["least"], "normal" in r) for r in LOOK["distance"] if r["tokens"] == fills], [(10, False)])
+        self.assertEqual([(r["on"], r["least"]) for r in LOOK["contrast"] if r["text"] == written], [(["vital-back"], 4.5)])
 
     def test_the_bars_of_who_is_on_the_screen(self):
         """You yellow, friends blue, enemies red: the same colours in every theme and palette, with the number of the level on a ground of its own."""
@@ -629,7 +631,8 @@ class Shapes(unittest.TestCase):
         least = LOOK["leastText"]
         for name, t in LOOK["type"].items():
             self.assertIn(t["font"], LOOK["fonts"], name)
-            self.assertGreaterEqual(t["size"], least["md"], name)
+            # one exception, chosen by the owner: the numbers under your bar and your target's
+            self.assertGreaterEqual(t["size"], 11 if name == "bar-number" else least["md"], name)
             self.assertGreaterEqual(t.get("sm", t["size"]), least["sm"], name)
 
     def test_states_and_radii(self):
@@ -646,21 +649,34 @@ class Shapes(unittest.TestCase):
         self.assertIn(LOOK["states"]["disabled"]["textOpacity"], {r.get("opacity") for r in LOOK["contrast"]})
 
     def test_the_marks_along_the_health(self):
-        """Never more than 9 long and 40 short, whatever the greatest health is; and what the owner chose for the first two scales."""
+        """Never more than 9 long and 40 short, whatever the greatest health is; and what the owner chose for the first scales."""
         m = LOOK["healthMarks"]
 
-        def marks(health):
+        def scale(health):
+            if health <= m["little"]["upTo"]:
+                return m["little"]["short"], m["little"]["short"] * m["longEvery"]
             short, limit = m["short"], m["upTo"]
             while health > limit:
                 short, limit = short * m["times"], limit * m["times"]
-            long = short * m["longEvery"]
+            return short, short * m["longEvery"]
+
+        def marks(health):
+            short, long = scale(health)
             every = (health - 1) // short       # a mark at the very end of the bar is its edge
-            return short, long, every - (health - 1) // long, (health - 1) // long
-        self.assertEqual([marks(h)[:2] for h in (1, 10000, 10001, 100000, 100001)],
-                         [(200, 1000), (200, 1000), (2000, 10000), (2000, 10000), (20000, 100000)])
-        worst = [marks(h)[2:] for h in [*range(1, 100001, 7), *(k * 10 ** n for n in range(2, 10) for k in range(1, 11))]]
+            return every - (health - 1) // long, (health - 1) // long
+        self.assertEqual([scale(h) for h in (1, 100, 101, 10000, 10001, 100000, 100001)],
+                         [(20, 100), (20, 100), (200, 1000), (200, 1000), (2000, 10000), (2000, 10000), (20000, 100000)])
+        self.assertEqual([marks(h) for h in (61, 156, 9096, 10000)], [(3, 0), (0, 0), (36, 9), (40, 9)])
+        worst = [marks(h) for h in [*range(1, 100001, 7), *(k * 10 ** n for n in range(2, 10) for k in range(1, 11))]]
         self.assertEqual((max(s for s, _ in worst), max(g for _, g in worst)), (40, 9))
-        self.assertEqual(m["sizes"], {"sm": False, "md": True})
+        # in the small size short marks only up to a health of its own, and no two marks nearer than the rules say in either size
+        self.assertEqual(m["shortUpTo"], {"sm": 1000})
+        for size, measures_ in LOOK["sizes"]["healthBar"].items():
+            length = measures_["width"] - 2
+            for limit in (m["little"]["upTo"], m["shortUpTo"].get(size, m["upTo"]), m["upTo"]):
+                short, long = scale(limit)
+                every = long if limit > m["shortUpTo"].get(size, limit) else short
+                self.assertGreaterEqual(length * every / limit, m["nearest"], (size, limit))
 
     def test_the_signs_of_a_bar(self):
         icons = {r[0].strip("`") for r in rows(read("docs", "look.md"), "## Icons") if r[0].startswith("`")}
@@ -672,7 +688,7 @@ class Shapes(unittest.TestCase):
         self.assertEqual({c for _, c in drawn} - set(TOKENS), set())
         self.assertEqual(len(names), len(set(names)), "a sign says one thing")
         self.assertEqual(len(signs["loss"]), 15)
-        self.assertEqual(LOOK["healthCrowded"], ["worth", "shortMarks", "mark", "resource"])
+        self.assertEqual(LOOK["healthCrowded"], ["numbers", "worth", "shortMarks", "mark", "resource"])
 
     def test_the_measures_of_a_bar(self):
         """The proportions the owner approved: the square 1.2 times the two bars, the sign of a control as large as the square."""

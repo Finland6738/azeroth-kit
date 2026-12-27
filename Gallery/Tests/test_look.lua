@@ -189,16 +189,26 @@ describe("what the pages show", function()
 		end
 	end)
 
-	it("the scale of the marks and what a long one is worth, as the rules say", function()
-		for _, one in ipairs({ { 3000, 200, 1000 }, { 10000, 200, 1000 }, { 10001, 2000, 10000 }, { 100000, 2000, 10000 },
+	it("the scale of the marks and what one is worth, as the rules say", function()
+		for _, one in ipairs({ { 61, 20, 100 }, { 100, 20, 100 }, { 101, 200, 1000 }, { 10000, 200, 1000 }, { 10001, 2000, 10000 },
 			{ 450000, 20000, 100000 }, { 4000000, 200000, 1000000 } }) do
 			local short, long = ns.Bar.Scale(one[1])
 			eq(short, one[2], one[1])
 			eq(long, one[3], one[1])
 		end
-		eq(ns.Bar.Worth(10000), "10k")
-		eq(ns.Bar.Worth(100000), "100k")
-		eq(ns.Bar.Worth(1000000), "1M")
+		eq(ns.Bar.Worth(20), "20")
+		for _, one in ipairs({ { 200, "200" }, { 1000, "1k" }, { 2000, "2k" }, { 20000, "20k" }, { 200000, "200k" }, { 2000000, "2m" },
+			{ 20000000, "20m" }, { 200000000, "200m" } }) do
+			eq(ns.Bar.Worth(one[1]), one[2], one[1])
+		end
+		-- no two marks of a bar are nearer than the rules say, at the greatest health of any scale
+		local rule = Kit.ThemeData.healthMarks
+		for _, size in ipairs({ "md", "sm" }) do
+			local length = Kit.Theme.Size("healthBar", size).width - 2
+			for _, group in ipairs(ns.Marks.Groups(size, 1000000)) do
+				truthy(length * group.step / group.upTo >= rule.nearest, size .. " " .. group.upTo)
+			end
+		end
 	end)
 
 	it("a bar with two more points of thickness in high contrast", function()
@@ -343,16 +353,73 @@ describe("the walk", function()
 	end)
 end)
 
+-- --- the marks and the control of a unit of the game ----------------------------------------------------------------------------------
+
+-- The textures of the marks placed by the kit that are shown.
+local function marksOf(bar)
+	local shown = {}
+	for _, texture in ipairs(bar.pools.mark) do
+		if texture:IsShown() then shown[#shown + 1] = texture end
+	end
+	return shown
+end
+
+-- What would be seen if the client cuts as the fills say, which was not tried in the game: the mock client works out no fill and cuts
+-- nothing. The health of each mark seen, and the worth written with them.
+local function seen(bar)
+	local marks, worth, state = {}, nil, bar.secret
+	if not state then return marks end
+	local gates, rulers = {}, {}
+	for _, gate in pairs(state.gates) do gates[gate:GetStatusBarTexture()] = gate end
+	for amount, ruler in pairs(state.rulers) do rulers[ruler:GetStatusBarTexture()] = { amount = amount, bar = ruler } end
+	for _, part in ipairs(state.parts) do
+		if part.above:IsShown() then
+			-- the two bars the frames hang on: full over a limit
+			local _, from = part.above:GetPoint(1)
+			local _, to = part.below:GetPoint(1)
+			local over, upTo = gates[from], gates[to]
+			local greatest = Mock.Reveal(over:GetValue())
+			if greatest > Mock.Look(over).limits[1] and greatest <= Mock.Look(upTo).limits[1] then
+				worth = part.worth.text:GetText()
+				for _, mark in ipairs(part.marks) do
+					if mark:IsShown() then
+						local _, fill = mark:GetPoint(1)
+						local ruler = rulers[fill]
+						local at = bar.box.length * math.min(1, ruler.amount / Mock.Reveal(Mock.Look(ruler.bar).limits[2]))
+						if at - mark:GetWidth() / 2 < part.ends:GetWidth() then marks[#marks + 1] = ruler.amount end
+					end
+				end
+			end
+		end
+	end
+	return marks, worth
+end
+
+-- The marks and the bars of the game are made and filled a few at each frame.
+local function settle() Mock.Advance(1) end
+
+local function every(unit, to)
+	local out = {}
+	for i = 1, to do out[i] = unit * i end
+	return out
+end
+
+local function report()
+	command("report")
+	return AzerothKitGalleryReport.edit:GetText()
+end
+
+-- (the tables of the units are made again by before_boot of each group)
 -- --- the bars over the real units --------------------------------------------------------------------------------------------------
 
 -- The units and the nameplates of a made-up game. Health and resource are secret, as the client keeps them (V3 of client-facts.md):
--- the greatest health of a creature too, the one of a player not.
-local units, plates
+-- in the game the greatest health of every other unit too (a test gives a number where it needs one that can be read).
+local units, plates, auras
 
 local function unitsOfTheGame()
 	Mock.KnowEvent("NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE",
 		"UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_FACTION", "UNIT_FLAGS", "UNIT_CLASSIFICATION_CHANGED", "UNIT_LEVEL",
-		"UNIT_NAME_UPDATE", "PLAYER_FLAGS_CHANGED")
+		"UNIT_NAME_UPDATE", "PLAYER_FLAGS_CHANGED", "UNIT_AURA")
 	units = {
 		player = { name = "Zzzname", level = 60, class = "normal", player = true, reaction = 8, greatest = 3400, resource = "MANA" },
 		nameplate1 = { name = "Wolf", level = 12, class = "normal", reaction = 4, greatest = Mock.Secret(300) },
@@ -372,8 +439,20 @@ local function unitsOfTheGame()
 	_G.UnitThreatSituation = function(who, unit) if who == "player" and units[unit] then return units[unit].threat end end
 	_G.UnitHealthMax = of("greatest")
 	_G.UnitHealth = function() return Mock.Secret(123) end
-	_G.UnitPowerMax = function(unit) return units[unit] and (units[unit].resource and Mock.Secret(100) or 0) end
-	_G.UnitPower = function() return Mock.Secret(40) end
+	-- the greatest power of a creature is always hidden; the present one only for who has that kind of power
+	_G.UnitPowerMax = function(unit) return units[unit] and Mock.Secret(100) end
+	_G.UnitPower = function(unit) if units[unit] then return units[unit].resource and Mock.Secret(40) or 0 end end
+	_G.UnitPlayerControlled = of("controlled")
+	_G.UnitInParty, _G.UnitInRaid = of("grouped"), of("raided")
+	auras = {}
+	_G.C_UnitAuras = {
+		GetAuraDataByIndex = function(unit, i, filter)
+			if filter == "HARMFUL|CROWD_CONTROL" then return auras[unit] and auras[unit][i] end
+		end,
+		GetUnitAuras = function(unit) return auras[unit] or {} end,
+		GetAuraDuration = function() return {} end,
+	}
+	_G.C_LossOfControl = { GetActiveLossOfControlDataByUnit = function() return nil end }
 	_G.UnitPowerType = function(unit) return 0, units[unit].resource end
 	_G.UnitIsPVP, _G.UnitIsPVPFreeForAll = of("pvp"), of("ffa")
 	_G.C_NamePlate = { GetNamePlateForUnit = function(unit) return plates[unit] end }
@@ -486,7 +565,7 @@ describe("the bars over the real units", function()
 		ns.Live.Draw(bar, "player", "md")
 		truthy(marks() > 0)
 		ns.Live.Draw(bar, "nameplate2", "md")
-		eq(marks(), 0)
+		eq(marks(), 0)   -- none that the kit places: the game does
 		deepEq(Mock.errors, {})
 	end)
 
@@ -565,3 +644,330 @@ describe("the bars over the real units", function()
 		truthy(barOn(second):IsShown())
 	end)
 end)
+
+describe("the marks of a unit of the game", function()
+	before_boot(function()
+		load()
+		unitsOfTheGame()
+	end)
+
+	it("draws the marks of a greatest health of 4,000 that can be read, over the fill, wherever the game puts the levels", function()
+		units.player.greatest = 4000
+		local bar = ns.Live.New(UIParent)
+		ns.Live.Draw(bar, "player", "md")
+		local marks = marksOf(bar)
+		eq(#marks, 19)   -- every 200, and the longer ones at 1,000, 2,000 and 3,000
+		local fill = bar.health:GetStatusBarTexture()
+		local function over()
+			for _, mark in ipairs(marks) do
+				truthy(mark:IsVisible())
+				truthy(mark:GetParent():GetFrameLevel() > bar.health:GetFrameLevel(), "the level of the marks")
+				local its, under = Mock.Look(mark), Mock.Look(fill)
+				eq(its.layer, under.layer)
+				truthy(its.sublevel > under.sublevel, "the draw layer of the marks")
+			end
+			truthy(bar.over:GetFrameLevel() > bar.ticks:GetFrameLevel())
+		end
+		over()
+		-- the game changes the level of a nameplate, and could leave a bar above its marks
+		bar:SetFrameLevel(40)
+		bar.health:SetFrameLevel(90)
+		ns.Live.Draw(bar, "player", "md")
+		marks = marksOf(bar)
+		eq(bar.health:GetFrameLevel(), 41)
+		over()
+		-- the grounds are under the fill also in one layer
+		for _, ground in ipairs(bar.pools.rect) do eq(Mock.Look(ground).layer, "BORDER") end
+		deepEq(Mock.errors, {})
+	end)
+
+	-- greatest health; what lies between two marks and how many there are, large; the same, small
+	local TABLE = { { 61, 20, 3, 20, 3 }, { 99, 20, 4, 20, 4 }, { 156, nil, 0, nil, 0 }, { 200, nil, 0, nil, 0 }, { 201, 200, 1, 200, 1 },
+		{ 450, 200, 2, 200, 2 },
+		{ 999, 200, 4, 200, 4 }, { 4200, 200, 20, 1000, 4 }, { 9096, 200, 45, 1000, 9 }, { 10000, 200, 49, 1000, 9 },
+		{ 10001, 2000, 5, 10000, 1 }, { 45000, 2000, 22, 10000, 4 } }
+
+	it("has the marks and the worth of the table for a greatest health it can read", function()
+		local bar = ns.Bar.New(UIParent)
+		for _, one in ipairs(TABLE) do
+			for _, size in ipairs({ { "md", 2 }, { "sm", 4 } }) do
+				local step, count = one[size[2]], one[size[2] + 1]
+				ns.Bar.Draw(bar, { live = true, tone = "self", level = "60", greatest = one[1] }, size[1])
+				local what = one[1] .. " " .. size[1]
+				eq(#marksOf(bar), count, what)
+				if step then
+					eq(bar.worth.text:GetText(), ns.Bar.Worth(step), what)
+					truthy(bar.worth.text:IsShown(), what)
+				else
+					falsy(bar.worth.text and bar.worth.text:IsShown(), what)
+				end
+			end
+		end
+		deepEq(Mock.errors, {})
+	end)
+
+	it("has the same marks and worth, placed by the game, for a hidden one", function()
+		local bar = ns.Live.New(UIParent)
+		for _, one in ipairs(TABLE) do
+			for _, size in ipairs({ { "md", 2 }, { "sm", 4 } }) do
+				local step, count = one[size[2]], one[size[2] + 1]
+				truthy(ns.Live.Sample(bar, one[1], size[1]))
+				settle()
+				local marks, worth = seen(bar)
+				local what = one[1] .. " " .. size[1]
+				deepEq(marks, step and every(step, count) or {}, what)
+				eq(worth, step and ns.Bar.Worth(step) or nil, what)
+				eq(#marksOf(bar), 0, what)
+			end
+		end
+		deepEq(Mock.errors, {})
+	end)
+
+	it("gives another player with 9,096 of hidden health nine long marks and the short ones, placed and cut by the game", function()
+		units.nameplate3 = { name = "Friend", level = 60, class = "normal", player = true, reaction = 6, greatest = Mock.Secret(9096) }
+		local bar = ns.Live.New(UIParent)
+		ns.Live.Draw(bar, "nameplate3", "md")
+		deepEq(seen(bar), {})   -- not before the frame that makes them
+		settle()
+		local marks, worth = seen(bar)
+		deepEq(marks, every(200, 45))
+		eq(worth, "200")
+		local long = 0
+		for _, amount in ipairs(marks) do long = long + (amount % 1000 == 0 and 1 or 0) end
+		eq(long, 9)
+		for amount, ruler in pairs(bar.secret.rulers) do
+			eq(ruler:GetAlpha(), 0)
+			eq(ruler:GetValue(), amount)
+			truthy(issecretvalue(Mock.Look(ruler).limits[2]))
+		end
+		local part = bar.secret.parts[2]
+		truthy(part.hold:GetFrameLevel() > bar.health:GetFrameLevel())
+		truthy(Mock.Look(part.ends).clipsChildren)
+		near(part.ends:GetWidth(), bar.box.length - 1)
+		for _, ground in ipairs(bar.pools.rect) do eq(Mock.Look(ground).layer, "BORDER") end
+		-- a mark at the greatest health is cut whole
+		units.nameplate3.greatest = Mock.Secret(5000)
+		ns.Marks.Changed("nameplate3")
+		ns.Live.Draw(bar, "nameplate3", "md")
+		settle()
+		deepEq(seen(bar), every(200, 24))
+		-- and gone when it can be read
+		units.nameplate3.greatest = 5000
+		ns.Live.Draw(bar, "nameplate3", "md")
+		deepEq(seen(bar), {})
+		eq(#marksOf(bar), 24)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("lets the game pick the scale, because a secret cannot be compared", function()
+		local bar = ns.Live.New(UIParent)
+		ns.Live.Draw(bar, "nameplate2", "md")   -- an elite with 90,000
+		settle()
+		local marks, worth = seen(bar)
+		deepEq(marks, every(2000, 44))
+		eq(worth, "2k")
+		eq(#bar.secret.parts, 4)
+		-- a normal unit has one group less on the same bar, which is put away
+		ns.Live.Draw(bar, "nameplate1", "md")
+		settle()
+		falsy(bar.secret.parts[4].above:IsShown())
+		deepEq(seen(bar), { 200 })   -- 300 of health
+		deepEq(Mock.errors, {})
+	end)
+
+	it("shows samples with a health made here on the page of the bars", function()
+		command("plates")
+		settle()
+		truthy(texts(window())[ns.L["MADE"]])
+		deepEq(Mock.errors, {})
+	end)
+
+	it("makes the StatusBars once for each plate, a few plates at each frame, fills them when the greatest health may have changed, "
+		.. "and says the times", function()
+		units.nameplate3 = { name = "Friend", level = 60, class = "normal", player = true, reaction = 6, greatest = Mock.Secret(9096) }
+		command("plates on")
+		local plate = plateFor("nameplate3")
+		settle()
+		local bar = barOn(plate)
+		local function greatest() return Mock.Reveal(Mock.Look(bar.secret.rulers[200]).limits[2]) end
+		local function frames() return #{ bar:GetChildren() } end
+		local made = frames()
+		eq(greatest(), 9096)
+		units.nameplate3.greatest = Mock.Secret(5000)
+		Mock.Fire("UNIT_THREAT_LIST_UPDATE", "target")
+		settle()
+		eq(greatest(), 9096)   -- a redraw of everything fills nothing
+		Mock.Fire("UNIT_MAXHEALTH", "nameplate3")
+		settle()
+		eq(greatest(), 5000)
+		units.nameplate3.greatest = Mock.Secret(4000)
+		Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate3")
+		Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate3")
+		settle()
+		eq(greatest(), 4000)
+		eq(frames(), made)
+		for i = 1, 5 do ns.Live.Sample(ns.Live.New(UIParent), 9096, "md") end
+		settle()
+		local said = report()
+		contains(said, "marks of the game: ")
+		contains(said, "StatusBars made on ")
+		contains(said, "; filled ")
+		contains(said, "taken; the width of one: ")
+		contains(said, "up to 5 bars waited")
+		command("plates off")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("draws no empty strip under who has no resource", function()
+		local bar = ns.Live.New(UIParent)
+		ns.Live.Draw(bar, "nameplate1", "md")
+		falsy(bar.power:IsShown())
+		eq(bar.box.resource, 0)
+		ns.Live.Draw(bar, "nameplate2", "md")
+		truthy(bar.power:IsShown())
+	end)
+end)
+
+describe("the line of numbers", function()
+	local refuse
+
+	before_boot(function()
+		load()
+		unitsOfTheGame()
+		local function short(value) return ("%.1fK"):format(value / 1000) end
+		_G.AbbreviateNumbers = function(value)
+			if refuse then error("not for a secret", 2) end
+			if issecretvalue(value) then return Mock.Secret(short(Mock.Reveal(value))) end
+			return short(value)
+		end
+		_G.UnitHealth = function() return Mock.Secret(5912) end
+	end)
+
+	local function target(unit)
+		plates.target = plates[unit]
+		Mock.Fire("PLAYER_TARGET_CHANGED")
+	end
+
+	it("is under your bar and your target's alone, taken by the game from what is hidden, and leaves the old target at once", function()
+		units.nameplate2.greatest = Mock.Secret(9100)
+		command("plates on")
+		local first, second = plateFor("nameplate1"), plateFor("nameplate2")
+		falsy(barOn(first).now:IsShown())
+		target("nameplate2")
+		local bar = barOn(second)
+		truthy(bar.now:IsShown())
+		eq(Mock.Reveal(bar.now:GetText()), "5.9K / 9.1K")
+		truthy(bar.left:IsShown())
+		local r, g, b = Kit.Theme.Colour("vital-rage-text")
+		local have = { bar.left:GetTextColor() }
+		near(have[1], r, 0.01)
+		near(have[2], g, 0.01)
+		near(have[3], b, 0.01)
+		falsy(barOn(first).now:IsShown())
+		truthy(bar:GetHeight() >= bar.box.line + 11)
+		target("nameplate1")
+		falsy(bar.now:IsShown())
+		falsy(bar.left:IsShown())
+		truthy(barOn(first).now:IsShown())
+		falsy(barOn(first).left:IsShown())   -- it has no resource
+		local own = ns.Live.New(UIParent)
+		ns.Live.Draw(own, "player", "sm")
+		truthy(own.now:IsShown())
+		contains(report(), "the health as a text: taken ")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("has no number when the game refuses, and says why", function()
+		refuse = true
+		local bar = ns.Live.New(UIParent)
+		ns.Live.Draw(bar, "player", "md")
+		falsy(bar.now:IsShown())
+		falsy(bar.left:IsShown())
+		contains(report(), "refused ")
+		refuse = false
+		deepEq(Mock.errors, {})
+	end)
+
+	it("keeps the worth of a mark off the line, on a boss that is your target, large and small, with long numbers", function()
+		units.nameplate2.class = "worldboss"
+		units.nameplate2.greatest = 4000000
+		plates.target = nil
+		local plate = plateFor("nameplate2")
+		plates.target = plate
+		local bar = ns.Live.New(plate)
+		for _, size in ipairs({ "md", "sm" }) do
+			ns.Live.Draw(bar, "nameplate2", size)
+			truthy(bar.now:IsShown())
+			local number = bar.worth.text
+			eq(number:GetText(), size == "md" and "200k" or "1m")
+			local _, _, _, x = number:GetPoint(1)
+			truthy(x + number:GetStringWidth() <= bar.box.x, size .. ": the worth ends before the line begins")
+		end
+		deepEq(Mock.errors, {})
+	end)
+end)
+
+describe("the control of a unit of the game", function()
+	before_boot(function()
+		load()
+		unitsOfTheGame()
+	end)
+
+	local function chain(bar)
+		for _, texture in ipairs(bar.pools.sign) do
+			local _, _, _, x = texture:GetPoint(1)
+			if texture:IsShown() and x and x >= bar.box.right - 1 then return texture end
+		end
+	end
+
+	it("draws the chain and the icon of the spell when an aura says so, takes them away, and writes what it heard", function()
+		command("plates on")
+		local plate = plateFor("nameplate1")
+		local bar = barOn(plate)
+		isNil(bar.case.loss)
+		Mock.Fire("UNIT_AURA", "nameplate1")
+		isNil(chain(bar))
+
+		auras.nameplate1 = { { icon = Mock.Secret(135834), auraInstanceID = 7 } }
+		Mock.Fire("UNIT_AURA", "nameplate1")
+		eq(bar.case.loss, "unknown")
+		eq(bar.spellTaken, true)
+		truthy(chain(bar))
+		truthy(bar.pools.spell[1]:IsShown())
+
+		auras.nameplate1 = nil
+		Mock.Fire("UNIT_AURA", "nameplate1")
+		isNil(bar.case.loss)
+		isNil(chain(bar))
+		falsy(bar.pools.spell[1]:IsShown())
+
+		local said = report()
+		contains(said, "control on another creature, not in a fight: GetActiveLossOfControlDataByUnit nothing; GetAuraDataByIndex a table: "
+			.. "icon secret number, auraInstanceID a number; GetUnitAuras a list of a number; GetAuraDuration a table; the icon was taken")
+		contains(said, "by GetAuraDataByIndex")
+		contains(said, "bars of nameplates drawn:")
+		contains(said, "levels of the last bar: plate")
+		deepEq(Mock.errors, {})
+		command("plates off")
+	end)
+
+	it("keeps the chain in the middle when the client refuses the icon", function()
+		auras.nameplate1 = { { icon = Mock.Secret("Interface\\Icons\\Spell"), auraInstanceID = 8 } }
+		local bar = ns.Live.New(UIParent)
+		ns.Live.Draw(bar, "nameplate1", "md")
+		truthy(type(bar.spellTaken) == "string")
+		truthy(chain(bar))
+		falsy(bar.pools.spell[1]:IsShown())
+		deepEq(Mock.errors, {})
+	end)
+
+	it("says in the report where one font was asked from, at the login, later and at the report", function()
+		Mock.Advance(6)
+		local said = report()
+		contains(said, "Orbitron-Bold.ttf, at the root of the gallery, at the login: hidden 12 true, shown 12 true")
+		contains(said, "Orbitron-Bold.ttf, in Libs\\AzerothKit\\Media\\Fonts, 5 seconds later:")
+		contains(said, "at this report")
+		falsy(said:find("Zzzname", 1, true))
+	end)
+end)
+

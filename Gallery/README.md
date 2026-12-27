@@ -50,9 +50,10 @@ again:
 python -X utf8 tools\gallery_addon.py <empty folder> --install
 ```
 
-**Never only `/reload` after an install.** The client is known among addon authors to list the files of the addons when it starts, so a `/reload` does not
-find new fonts and pictures: the fonts, the sheets of the icons, the shapes. This is likely why the fonts of the kit did not load at the first install;
-the next report says whether it is.
+**Close the game and start it again** after an install: it is the safe way for files the client has not seen, and a `/reload` may not be enough.
+It is **not** why the fonts of the kit did not load: they did not load after a new start of the game either (2026-12-27). The cause is not known
+yet, and the report now asks one of them in more ways ([FontTries.lua](AzerothKitGallery/FontTries.lua)): from the root of the gallery too, where
+`gallery_addon.py` puts a second copy of it, at the login, some seconds later, hidden and shown.
 
 | Command (`/kitg` is `/kitgallery`) | What it does |
 |---|---|
@@ -111,13 +112,28 @@ game blocks something, its bars stay in sight and the gallery says it. Turn off 
 The page of the bars has, on top, the same bar for yourself and for your target, for who has no enemy near.
 
 What the game says without hiding it gives the colour, the square, the sign of who it is and the pill of the threat. Health and resource go to a
-`StatusBar` as they are. **Missing over creatures**, and why:
+`StatusBar` as they are, and there is no strip of a resource under who has none. Under your bar and your target's there is a line of numbers, the
+health now and in all and the resource now, which the game writes from what may be hidden.
 
-- the marks along the health and their worth: the greatest health of a creature is hidden. The check of line 47 found that a mark can be placed by the
-  game itself, but the scale of a creature cannot be chosen that way yet;
-- the signs of control, armour, resistance and protections: hidden, or waiting for lines 51 and 52 of the checks;
-- the percentage, when the client does not hand it over (`UnitHealthPercent`, not checked in the game);
+**The greatest health of every other unit is hidden**, of players too, so the game places the marks ([Marks.lua](AzerothKitGallery/Marks.lua)),
+short and long, picks the scale up to 100,000 of health (1,000,000 for an elite, a boss or a unit of unknown level) and writes under the square what
+a mark is worth. Half a mark is cut at the end of the bar. Because the game picks, the marks of every scale are made ready on each nameplate, about
+100 StatusBars and 150 for an elite, two nameplates at each frame. The page of the bars shows four with a health made and hidden there: what each
+should show is written over them, and tells whether the cutting works.
+
+**A control** shows the chain at the right end, with the icon of its spell in the disc and the chain small beside it (proposed, not approved) when the
+client takes the icon ([Control.lua](AzerothKitGallery/Control.lua)).
+
+**Missing over creatures**, and why:
+
+- the signs of armour, resistance and protections: hidden, or waiting for line 51 of the checks;
+- the kind and the time of a control: the kind is hidden, and the ring that empties comes with the component;
+- the percentage, when the client does not hand it over (`UnitHealthPercent`);
 - a raid icon or anything else the game draws inside its own bar is made transparent with it.
+
+**The report says what the bars heard**, with no name of anybody ([Trace.lua](AzerothKitGallery/Trace.lua)): for each kind of unit whether the
+greatest health could be read and the first value, how long a bar takes to draw and its marks to make, whether the numbers were taken, the levels of
+its frames, and for the first controls what each of the two ways of asking answered and whether the icon was taken. So after some minutes with the new bars on, `/kitg report` is enough.
 
 ## The checks
 

@@ -11,6 +11,8 @@
 .sign-alone{position:relative;display:inline-block;flex:none}
 .worth{display:flex;align-items:center;gap:1px;transform:translateX(-50%);font:var(--ty-worth-number);line-height:1;color:var(--c-health-worth);text-shadow:var(--shade);white-space:nowrap}
 .ruler{position:relative;display:block;flex:none}
+.numbers{font:var(--ty-bar-number);line-height:1;color:var(--c-health-worth);text-shadow:var(--shade);white-space:nowrap}
+.numbers.at-end{transform:translateX(-100%)}
 .percent{transform:translateY(-50%);font:var(--ty-number-small);line-height:1;color:var(--c-health-worth);text-shadow:var(--shade);white-space:nowrap}
 .who-name{transform:translateY(-100%);font:var(--ty-label-medium);line-height:1.2;color:var(--c-health-worth);text-shadow:var(--shade);white-space:nowrap}
 .pill{transform:translateY(-50%);display:flex;align-items:center;gap:2px;padding:2px 5px 2px 17px;border-radius:var(--r-badge);font:var(--ty-label-small);line-height:1;color:var(--c-on-state);white-space:nowrap}
@@ -27,6 +29,7 @@
 .said{display:flex;flex-direction:column;gap:var(--s-xs);min-width:0;max-width:100%}
 .said>.t{max-width:22rem}
 .with-pill{padding-left:92px}
+.with-worth{padding-left:44px}   /* the worth of a mark stands out at the left of a bar with numbers */
 .pack{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-start}
 .pack.column{flex-direction:column;flex-wrap:nowrap}
 .crowd{position:relative}

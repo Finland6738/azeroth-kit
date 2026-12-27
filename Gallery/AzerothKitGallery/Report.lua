@@ -236,6 +236,8 @@ function Report.Text()
 		listed(out, "what the kit wrote in its report", ns.Kit.Report)
 		walked(out)
 		answers(out)
+		ns.FontTries.Lines(out)
+		ns.Trace.Lines(out)
 		lines(out)
 		out[#out + 1] = ""
 		paste(out)

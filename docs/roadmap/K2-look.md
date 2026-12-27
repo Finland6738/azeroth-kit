@@ -156,6 +156,12 @@
     - A ring around the sign empties with the time left. The percentage beside an enemy starts 18 points after the bar, also with no sign, so that it does not jump.
     - In a monitor the sign has its own column, left of the name. In a raid frame it is inside, at the right: half outside it would cover the next one.
   - A sign is told by its shape, never by its colour alone.
+- **Changed by the owner on 2026-12-27, after the first look in the game** ([ADR 0004](../adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen), points 20 and 21):
+  - Short and long marks on everybody, also where the health is hidden. Up to 100 of health a short one every 20.
+  - What the smallest mark drawn is worth is always written under the square, short: "20", "200", "2k", "20k", "200k", "2m". This takes the place of writing it over 10,000 only.
+  - A line of numbers under your bar and your target's: health now and in all, resource now in its colour made lighter.
+  - From 101 to 200 of health no mark, so no ruler and no number: chosen, not a fault.
+  - *Proposed, not approved:* in the small size short marks up to 1,000; marks 3 points apart at least; the line of numbers goes away first; the worth beside the line. The page of the bars shows them as choices 9 to 11.
 - **To solve in the step:**
   - One icon has one meaning ([icons](../look.md#icons)). `star` is a favourite: the rule names what it
     means on a bar, and `visibility` loses "a rare one was seen". `person` and `skull` already mean what they say there. `crown`, a record, and `dragon`, a raid, are not used on the bars.
@@ -170,7 +176,8 @@
   - The lilac proposed for the edge of a magic shield (`#CDB8FF`) is too near the first group in *red-green* (4.4): another one.
   - "Coming back to life" and "can come back to life" must not look alike: both have something that goes up.
   - A sign of control covers the last 12 points of the bar, 6 to 8 % of it. Say how a bar almost full is still read.
-  - The greatest health can be secret. When it can be read, a mark is at its part of the width. When not, a way read in the documentation: for each mark a bar that is not seen, with the secret as its greatest value (`SetMinMaxValues`), and the
+  - The greatest health can be secret. **In the game it is secret for every other unit, players too** (V3, 2026-12-27): only yourself, and perhaps your
+    pet and your group, keep the short marks. When it can be read, a mark is at its part of the width. When not, a way read in the documentation: for each mark a bar that is not seen, with the secret as its greatest value (`SetMinMaxValues`), and the
     mark anchored to the end of its fill. To try in the game: whether it works, and what so many bars cost. The scale cannot be chosen by reading it either: from the level and the
     class of the unit, which is a guess, or with a hidden bar that is full only over the limit.
   - The worth of a long mark is a text the player reads: it comes from the translations, not from the bar. Centred on the square, under the sign of who it is; symbol 14 and text 12, in the small size 12 and 10,

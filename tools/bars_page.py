@@ -124,8 +124,8 @@ def who_there_is():
 def healths():
     def of(words, greatest, **more):
         return words, replace(BEAST, greatest=greatest, health=.86, **more)
-    return (of("800 di vita", 800), of("3.400", 3400), of("7.000", 7000), of("10.000", 10000, who="elite"), of("30.000", 30000, who="elite"), of("100.000", 100000, level="??", who="boss"),
-            of("450.000", 450000, level="??", who="boss"), of("4 milioni", 4000000, level="??", who="boss"))
+    return (of("61 di vita", 61), of("99", 99), of("156: nessuna tacca", 156), of("200: ancora nessuna", 200), of("450", 450), of("999", 999), of("4.200", 4200), of("9.096", 9096), of("10.000", 10000, who="elite"),
+            of("10.001", 10001, who="elite"), of("45.000", 45000, level="??", who="boss"), of("450.000", 450000, level="??", who="boss"), of("4 milioni", 4000000, level="??", who="boss"))
 
 
 def specials():
@@ -205,16 +205,20 @@ class Parts:
             return el("stack start", el("inline wrap", el("scene large", loss), t("sta tornando in vita", "body-small", "text-3")),
                       el("scene", self.art.bar(on_bar).replace("s-loss_rising", "s-" + name)),
                       el("inline wrap", self.scene(replace(FRIEND, above="returns")), t("può risorgere", "body-small", "text-3")))
-        full = Bar("hostile", "??", "boss", .8, 45000, (MANA, .6), marks=(("armour", "less"),))
-        steps = {"worth": "la misura delle tacche", "shortMarks": "le tacche corte", "mark": "armatura e resistenza", "resource": "la risorsa"}
+        full = Bar("hostile", "??", "boss", .8, 45000, (MANA, .6), marks=(("armour", "less"),), numbers=("36.0K / 45.0K", "4.0K"))
+        steps = {"numbers": "la riga dei numeri", "worth": "la misura delle tacche", "shortMarks": "le tacche corte", "mark": "armatura e resistenza", "resource": "la risorsa"}
 
         def going(order):
-            out = [self.scene(full, over=16)]
+            out = [self.scene(full, cls="with-worth", over=16)]
             for i in range(len(order)):
-                out.append(el("stack gap-xs", self.scene(replace(full, without=tuple(order[:i + 1])), over=0 if "mark" in order[:i + 1] else 16), t(f"{i + 1}. va via: {steps[order[i]]}", "body-small", "text-3")))
+                out.append(el("stack gap-xs", self.scene(replace(full, without=tuple(order[:i + 1])), cls="with-worth", over=0 if "mark" in order[:i + 1] else 16), t(f"{i + 1}. va via: {steps[order[i]]}", "body-small", "text-3")))
             return el("stack start", *out)
         order = self.look["healthCrowded"]
-        other = [order[0], order[1], order[3], order[2]]
+        other = [order[0], order[1], order[2], order[4], order[3]]
+        later = [order[1], order[0], *order[2:]]
+        you = replace(YOU, numbers=("3.1K / 3.4K", "2.8K"))
+        boss = replace(BEAST, level="??", who="boss", greatest=4000000, percent=True, health=.6, resource=(MANA, .6), numbers=("2.4M / 4.0M", "88.0K"), loss=Loss("slowed", .6))
+        nine = replace(BEAST, who="elite", greatest=9096, health=.65, resource=(RAGE, .5), numbers=("5.9K / 9.1K", "50"))
         return "".join((
             self.choice(1, "L'interno del quadrato di un neutrale", "I colori di tu, amico e nemico li hai già approvati. Per il neutrale manca l'interno del quadrato.", "È fatto come gli altri tre: lo stesso colore della barra, molto scuro.",
                         ("Scuro nel suo colore", neutral("")), ("Grigio scuro, come chi è già di altri", neutral("other"))),
@@ -228,12 +232,12 @@ class Parts:
             self.choice(5, "Quando non c'è posto", "Con tutti i segni una barra è alta più del doppio di oggi. Se due nemici sono vicini, qualcosa sparisce. Che cosa per prima?",
                         "Sapere che un nemico ha meno armatura serve di rado; la risorsa dice se può ancora lanciare qualcosa. Barra, livello, chi è, controlli e protezioni restano sempre.",
                         ("Armatura e resistenza prima della risorsa", going(order)), ("La risorsa prima di armatura e resistenza", going(other))),
-            self.approval(6, "Il righello", "Oltre 10.000 di vita dice che il numero è quanto vale una tacca lunga. Dove sta e quando si vede l'hai già deciso; manca la forma. È più pieno di quello delle icone, così si legge anche piccolo.",
+            self.approval(6, "Il righello", "Dice che il numero accanto è quanto vale la tacca più piccola, scritto corto: 200, 2k, 2m. La forma è più piena di quella delle icone, così si legge anche piccolo.",
                           el("inline wrap", el("scene large", self.lone_ruler(96)), self.scene(replace(BEAST, level="??", who="boss", greatest=45000)),
                              self.both_sizes(replace(BEAST, level="??", who="boss", greatest=45000), cls="real"))),
             self.approval(7, "Le regole piccole", "Le ho scritte io, e si vedono nella pagina:",
                           el("stack gap-xs", *(t("• " + w, "body-medium", cls="wraps") for w in (
-                              "Le tacche corte più vicine di 4 punti non si disegnano. Nella misura piccola ci sono solo quelle lunghe.",
+                              "Le tacche corte ci sono fino a 10.000 di vita nella misura grande, e fino a 1.000 in quella piccola.",
                               "Un neutrale torna arancione quando la lotta con lui finisce. Il grigio di chi è già di altri vince sul rosso.",
                               "Il numero del livello piccolo passa da 9,5 a 10 punti, e la misura delle tacche da 11 e 9,5 a 12 e 10: sono i testi più piccoli delle nostre regole.",
                               "La percentuale comincia 18 punti dopo la barra, 14 nella misura piccola, anche senza un segno.",
@@ -241,6 +245,15 @@ class Parts:
             self.choice(8, "PvP tutti contro tutti", "La bandiera al posto dell'omino l'hai scelta per chi ha il PvP attivo. In un'arena o dove tutti possono colpire tutti, il gioco lo dice a parte. Che segno?",
                         "Vuol dire la stessa cosa per chi guarda: quel giocatore si può attaccare e può attaccare.",
                         ("La stessa bandiera", self.scene(replace(ENEMY, who="pvp"))), ("L'omino, come senza PvP", self.scene(ENEMY))),
+            self.approval(9, "La riga dei numeri", "Sotto la tua barra e quella del bersaglio: a sinistra la vita di ora e quella in tutto, a destra la risorsa, nel suo colore schiarito. Il righello si sposta a sinistra quanto serve per non toccarla: questo è una mia proposta. Un boss come bersaglio, con i numeri più lunghi:",
+                          el("stack start", el("inline wrap", self.scene(you, cls="with-worth"), self.scene(nine, cls="with-worth"), self.scene(boss, cls="with-worth")),
+                             el("inline wrap", t("a grandezza vera:", "body-small", "text-3"), self.both_sizes(you, nine, boss, cls="real with-worth")))),
+            self.choice(10, "Le tacche corte, fino a quale vita", "Con 9.096 di vita le corte stanno a 3 punti una dall'altra. Prima avevo messo un minimo di 4 punti, che le toglie oltre 7.400.",
+                        "Hai chiesto le tacche corte ogni 200 fino a 10.000: a 3 punti si vedono ancora separate. Se in gioco sono un pettine illeggibile, si cambia un numero solo.",
+                        ("Fino a 10.000, a 3 punti", self.both_sizes(nine, cls="with-worth")), ("Solo finché sono a 4 punti", self.both_sizes(replace(nine, nearest=4), cls="with-worth"))),
+            self.choice(11, "La riga dei numeri quando manca il posto", "Se due barre si coprono, la riga dei numeri dove si mette nella lista delle cose che vanno via?",
+                        "I numeri ripetono quello che la barra e la percentuale dicono già; la misura delle tacche serve a leggere la barra.",
+                        ("Va via per prima", going(order)), ("Va via dopo la misura delle tacche", going(later))),
             el("card outlined decision", t("Le tue risposte", "title-large"), say("Scegli qui sopra, poi copia queste righe e mandamele. Se qualcosa non ti piace, scrivilo sotto."),
                el("area field is-readonly full answers", '<span class="t wraps grow" id="answers"></span>'), button("Copia le risposte", "primary", icon="content_copy", id="copy-answers"), tag="article")))
 
@@ -311,7 +324,7 @@ class Parts:
         cases = (("Il gioco accetta il segno nascosto", replace(BEAST, loss=Loss("changed", .6), percent=True), "si vede il segno giusto, senza che nessuno lo legga: è quello che speriamo"),
                  ("Il gioco non dice quale controllo è", replace(BEAST, loss=Loss("unknown", .6), percent=True), "la catena, con il tempo che resta"),
                  ("Non dice nemmeno quanto dura", replace(BEAST, loss=Loss("unknown", 1), percent=True), "la catena con l'anello pieno"),
-                 ("Non dice quanta vita ha in tutto", replace(BEAST, who="elite", greatest=0, percent=True), "senza tacche e senza misura; la barra e la percentuale restano giuste"),
+                 ("Nasconde quanta vita ha in tutto", replace(BEAST, who="elite", greatest=9096, percent=True), "le tacche e quanto valgono le mette il gioco, senza che nessuno legga la vita: da provare"),
                  ("Non dice il livello", replace(BEAST, level="??"), "«??», come nel gioco"),
                  ("Non dice armatura e resistenza", replace(BEAST, who="elite"), "nessun segno sopra il quadrato"),
                  ("Non dice chi è", Bar("unknown", "??", "", .7, 0), "grigio-azzurro, senza segno"))
@@ -345,11 +358,11 @@ class Parts:
                   setting("Chi guarda", segments([sight[k] for k in ("none", *measures.MATRICES)], 0, name=("eyes", ("none", *measures.MATRICES)))))
 
     def body(self, decision):
-        limit = self.look["healthMarks"]["upTo"]
-        short, long = scale(self.look["healthMarks"], 1)
-        parts = (("scelte", "Cosa decidere", "Otto scelte. La prima è sempre quella che ti consiglio, ed è già segnata. Le prime sette le hai già approvate: l'ultima è nuova.", self.choices()),
+        limit, little = self.look["healthMarks"]["upTo"], self.look["healthMarks"]["little"]
+        short, long = scale(self.look["healthMarks"], limit)
+        parts = (("scelte", "Cosa decidere", "Undici scelte. La prima è sempre quella che ti consiglio, ed è già segnata. Le prime sette le hai già approvate: le altre sono nuove.", self.choices()),
                  ("chi", "Chi è", "Il colore della barra dice solo questo. Il segno sotto il quadrato dice che tipo di nemico è.", el("seen", self.all_named(who_there_is()))),
-                 ("vita", "Le tacche della vita", f"Una corta ogni {short}, una lunga ogni {number(long)} fino a {number(limit)} di vita; poi dieci volte tanto, a ogni dieci volte. Sopra {number(limit)}, sotto il quadrato, c'è quanto vale una lunga.",
+                 ("vita", "Le tacche della vita", f"Fino a {little['upTo']} di vita una tacca ogni {little['short']}. Oltre, una corta ogni {short} e una lunga ogni {number(long)} fino a {number(limit)}; poi dieci volte tanto, a ogni dieci volte. Sotto il quadrato c'è quanto vale la tacca più piccola. Fra {little['upTo'] + 1} e {short} di vita non ce n'è nessuna.",
                   el("seen", self.all_named([(w, b, "") for w, b in healths()]))),
                  ("stati", "Stati e segni", "Una protezione cambia il quadrato e il bordo. Il resto sta sopra.", el("seen", self.all_named(specials(), over=18))),
                  ("controlli", "I quindici segni di controllo", "Il colore dice il gruppo, la forma dice quale. L'anello si svuota con il tempo che resta. Grandi, e nella misura vera delle due barre.", el("seen", self.loss_table())),

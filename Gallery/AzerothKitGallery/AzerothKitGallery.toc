@@ -20,6 +20,10 @@ Panel.lua
 Parts.lua
 Look.lua
 Bar.lua
+Marks.lua
+Control.lua
+Trace.lua
+FontTries.lua
 Live.lua
 Nameplates.lua
 PageColours.lua

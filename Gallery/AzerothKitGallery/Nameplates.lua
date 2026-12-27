@@ -72,7 +72,9 @@ local function plateOf(unit)
 end
 
 local function draw(unit, one)
+	local began = ns.Trace.Clock()
 	Live.Draw(one.widget, unit, Plates.size)
+	ns.Trace.Drawn(began, one)
 	local box = one.widget.box
 	-- the middle of the health and resource is the middle of the plate
 	one.widget:ClearAllPoints()
@@ -89,6 +91,7 @@ local function add(unit)
 		widgets[plate] = widget
 	end
 	local one = { plate = plate, widget = widget }
+	ns.Marks.Changed(unit)   -- the name of a nameplate goes from one unit to another
 	bars[unit] = one
 	draw(unit, one)
 	local frame = gameFrame(plate)
@@ -113,7 +116,12 @@ local function remove(unit)
 end
 
 local function redraw()
-	for unit, one in pairs(bars) do draw(unit, one) end
+	local began, n = ns.Trace.Clock(), 0
+	for unit, one in pairs(bars) do
+		draw(unit, one)
+		n = n + 1
+	end
+	ns.Trace.Redrawn(began, n)
 end
 
 local function changed(what, unit)
@@ -121,7 +129,11 @@ local function changed(what, unit)
 	if what == "all" then return redraw() end
 	local one = unit and bars[unit]
 	if not one then return end
-	if what == "feed" then Live.Feed(one.widget) else draw(unit, one) end
+	if what == "feed" then
+		Live.Feed(one.widget)
+	elseif what ~= "aura" or one.widget.case.loss or ns.Control.Ask(unit) then
+		draw(unit, one)   -- auras change all the time: the bar is drawn again only for a control
+	end
 end
 
 local heard = false

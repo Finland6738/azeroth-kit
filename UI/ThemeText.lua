@@ -29,7 +29,7 @@ local function points(size)
 end
 
 local function setFont(one)
-	Media.SetFont(one.object, may("font", one.strong and STRONG or one.spec.font), points(one.size), "", now.font)
+	Media.SetFont(one.object, may("font", one.strong and STRONG or one.spec.font), points(one.size), one.spec.flags or "", now.font)
 end
 
 local function fontObject(kind, size, strong)

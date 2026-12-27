@@ -41,10 +41,14 @@ class Bar:
     inside: str = ""              # another colour inside the square, for a choice
     signs: tuple = ()             # ((name, name of another drawing), ...), for a choice
     guard: str = ""               # another colour for the protection, for a choice
+    numbers: tuple = ()           # (health, resource or None): the line under your bar and your target's
+    nearest: float = 0            # short marks nearer than this, in points, are not drawn, for a choice
 
 
 def scale(rule, greatest):
     """(a short mark, a long one) in health, as docs/look.md says."""
+    if greatest <= rule["little"]["upTo"]:
+        return rule["little"]["short"], rule["little"]["short"] * rule["longEvery"]
     short, limit = rule["short"], rule["upTo"]
     while greatest > limit:
         short, limit = short * rule["times"], limit * rule["times"]
@@ -52,8 +56,17 @@ def scale(rule, greatest):
 
 
 def brief(number):
-    """The worth of a long mark. In the game this is a text of the translations."""
-    return f"{number // 10 ** 6}M" if number >= 10 ** 6 else f"{number // 1000}k"
+    """What is written under the square: 20, 200, 2k, 200k, 2m. In the game these are texts of the translations."""
+    if number >= 10 ** 6:
+        return f"{number // 10 ** 6}m"
+    return f"{number // 1000}k" if number >= 1000 else str(number)
+
+
+def step(rule, greatest, size):
+    """What lies between one mark and the next in the size `size`: also what is written under the square."""
+    short, long = scale(rule, greatest)
+    limit = rule["shortUpTo"].get(size)
+    return long if limit and greatest > limit else short
 
 
 def rect(x, y, w, h, token):
@@ -87,19 +100,29 @@ class Artist:
         return el("loss", f'<svg width="{d:g}" height="{d:g}">{drawn}</svg>', sign(name, token, m["lossIcon"] * by, d / 2, d / 2), tag="span", data_loss=loss.kind,
                   style=f"left:{x - d / 2:g}px;top:{y - d / 2:g}px;width:{d:g}px;height:{d:g}px;background:var(--c-loss-disc)")
 
+    def step(self, bar, size, length):
+        """What lies between two marks of `bar`; 0 when the greatest health is not known."""
+        rule = self.rule
+        if not bar.greatest:
+            return 0
+        long = scale(rule, bar.greatest)[1]
+        found = step(rule, bar.greatest, size)
+        if "shortMarks" in bar.without or length * found / bar.greatest < bar.nearest:
+            found = long
+        return found
+
     def marks(self, bar, size, x, y, length):
         """The marks along the health, from the data. None when the greatest health is not known."""
         m, rule = self.look["sizes"]["healthBar"][size], self.rule
-        if not bar.greatest:
+        every = self.step(bar, size, length)
+        if not every:
             return ""
-        short, long = scale(rule, bar.greatest)
-        fine = rule["sizes"][size] and length * short / bar.greatest >= rule["nearest"] and "shortMarks" not in bar.without
+        long = scale(rule, bar.greatest)[1]
         out = []
-        for amount in range(short, bar.greatest, short):
+        for amount in range(every, bar.greatest, every):
             is_long = amount % long == 0
-            if is_long or fine:
-                width = rule["width"]["long" if is_long and size != "sm" else "short"]
-                out.append(rect(x + length * amount / bar.greatest - width / 2, y, width, m["height"] * (1 if is_long else rule["shortHeight"]), rule["colour"]))
+            width = rule["width"]["long" if is_long and size != "sm" else "short"]
+            out.append(rect(x + length * amount / bar.greatest - width / 2, y, width, m["height"] * (1 if is_long else rule["shortHeight"]), rule["colour"]))
         return "".join(out)
 
     def bar(self, bar, size="md", over=None):
@@ -140,12 +163,22 @@ class Artist:
                 at = (m["mark"], cx + (.76 if way == "more" else -.76) * m["mark"], top - m["mark"] * .68)
                 out += [sign(name, "vital-back", *at, "under"), sign(name, token, *at)]
         end = low + 2
-        short, long = scale(self.rule, bar.greatest or 1)
-        if bar.greatest > self.rule["upTo"] and "worth" not in bar.without:
+        numbers = bar.numbers if "numbers" not in bar.without else ()
+        line = max(y + bars + 2, middle + m["loss"] / 2)
+        every = self.step(bar, size, length)
+        if 0 < every < bar.greatest and "worth" not in bar.without:
             name, token = self.signs["worth"]
+            # with the line beside it, the worth ends before the inner edge of the bar
+            beside = f";transform:translateX(min(-50%, calc(-100% + {side / 2 - 2:g}px)))" if numbers else ""
             out.append(el("worth", el("ruler", sign(name, "vital-back", m["ruler"], m["ruler"] / 2, m["ruler"] / 2, "under"), sign(name, token, m["ruler"], m["ruler"] / 2, m["ruler"] / 2),
-                                      tag="span", style=f"width:{m['ruler']}px;height:{m['ruler']}px"), esc(brief(long)), tag="span", style=f"left:{cx}px;top:{low + 1:g}px"))
+                                      tag="span", style=f"width:{m['ruler']}px;height:{m['ruler']}px"), esc(brief(every)), tag="span", style=f"left:{cx}px;top:{low + 1:g}px{beside}"))
             end = low + m["ruler"] + 3
+        if numbers:
+            left = numbers[1] if len(numbers) > 1 else None
+            out.append(el("numbers", esc(numbers[0]), tag="span", style=f"left:{x + EDGE:g}px;top:{line:g}px"))
+            if left and bar.resource:
+                out.append(el("numbers at-end", esc(left), tag="span", style=f"left:{x + EDGE + length:g}px;top:{line:g}px;color:var(--c-{bar.resource[0]}-text)"))
+            end = max(end, line + self.look["type"]["bar-number"]["size" if size != "sm" else "sm"] + 2)
         right = x + width
         if bar.loss:
             out.append(self.loss(bar.loss, size, right, middle))

@@ -7,7 +7,7 @@ local Parts, Look, L = ns.Parts, ns.Look, ns.L
 -- In the order of the table of docs/look.md.
 ns.TextKinds = { "big-word", "display-large", "display", "display-medium", "display-small", "title-large", "title-medium",
 	"title-small", "tab", "level-number", "body-large", "body-medium", "body-small", "label-large", "label-medium", "label-small",
-	"number", "number-small", "worth-number" }
+	"number", "number-small", "worth-number", "bar-number" }
 ns.Alphabets = { "latin", "greek", "cyrillic", "hangul", "hans", "hant", "japanese" }
 
 local KIT_X, GAME_X = 150, 500

@@ -133,14 +133,24 @@ Decided by the owner on 2026-12-27 with [K2.8](../roadmap/K2-look.md), and appro
 14. The groups `health` and `mark` have one value for every palette, because they pass in each one as they are. `loss` and `guard` change.
 15. **The kit works out the relation, in one place**, and the bar is only told the answer, so every addon says the same of the same enemy. In this order: taken by others, grey; you or your pet are on its list of threat, or, when that is secret,
     it and you are both in a fight, red; else what the client says of its reaction. When the fight ends the orange comes back by itself, because nothing is remembered. The function comes with UnitFrame.
-16. **What the game hides is not guessed.** An unknown control has the chain, an unknown level "??", an unknown greatest health no marks. What each answer of the game changes is in
-    [the facts of the client](../client-facts.md#what-the-answers-on-the-bars-change).
-17. **When there is no room**, what goes away first is what helps least in a fight: the worth of a mark, the short marks, more and less armour, the resource. The bar, the level, who it is, a control and a protection always stay.
+16. **What the game hides is not guessed.** An unknown control has the chain, an unknown level "??". A hidden greatest health is the case of every unit but yourself (V3): there the game places the marks, short and long, and the worth of
+    one, as it alone can (V2), picks the scale, and cuts at the end of the bar (point 20). **Proposed, not decided:** where the game gives the icon of the spell of a control, the icon is in the disc and the chain small beside it. What each answer
+    of the game changes is in [the facts of the client](../client-facts.md#what-the-answers-on-the-bars-change).
+17. **When there is no room**, what goes away first is what helps least in a fight: the line of numbers (*proposed*), the worth of a mark, the short marks, more and less armour, the resource. The bar, the level, who it is, a control and a protection
+    always stay.
 18. **A bar almost full under the sign of a control** is read from the percentage beside it, which is always there on an enemy, and from the edge of the bar. The sign does not move with the health: the health is always secret, so nothing can depend on it.
 19. **Five signs say who it is**: a player, a player flagged for PvP, a rare, an elite, a boss. A rare elite is a rare, and the boss of a raid is a boss. What is lost: a rare elite is harder than a plain rare, and the sign does not say it.
     The sign of a flagged player was added by the owner on 2026-12-27, after the page: `pvp`, a flag with a cut end, in the colour of the bar and as large as the others, in place of `person`, for yourself, friends and enemies. It was chosen from
     three drawings (crossed swords, the flag, the figure on a full disc) as the clearest. Known and accepted: in a battleground it can look like who carries the flag. So a sign for that, if a bar ever shows it, must not look like this one.
     The icons `flag` (a goal) and `swords` (damage, a fight) keep their meaning. **Proposed, not decided:** free-for-all PvP has the same flag.
+
+20. **Short and long marks on everybody** (the owner, 2026-12-27, after the first look in the game; this takes the place of the parts of point 16 and of K2.8 that left short marks off some bars). Up to 100 of greatest health a short one every 20; over
+    it 200 and 1,000 up to 10,000, then ten times as much at each ten times. What the smallest mark drawn is worth is always written under the square, short so that it takes little room: "20", "200", "2k", "20k", "200k", "2m". From 101 to 200 of greatest health there is **no mark**, so no ruler and no number either: it is a choice of the owner and not a fault. The limit of 100 of the small scale is one number of the data. **Proposed, not
+    decided:** in the small size short marks only up to 1,000 of greatest health; marks down to 3 points apart, where K2.8 had 4. A hidden health has the marks of each scale in a group of their own, seen only
+    inside its limits: a StatusBar full over the limit holds frames that cut. The StatusBars are made and filled a few bars at each frame. That the game cuts so was not tried.
+21. **The numbers, only on your own bar and on your target's** (the owner, 2026-12-27). One line under the bars: at the left the health now and in all, "5.9K / 9.1K", at the right the resource now, for who has one, in its colour made 45 % lighter
+    (tokens `vital-mana-text`, `vital-rage-text`, `vital-energy-text`). 11 points, 10 in the small size, with a dark outline: 11 is under the least size of point 8, and is the one exception. The game writes them from what may be hidden, without the
+    kit reading it; when it refuses there is no number. **Proposed, not decided:** beside the line, the worth of a mark ends before the inner edge of the bar.
 
 Corrected with the measures, on the page beside what was there:
 

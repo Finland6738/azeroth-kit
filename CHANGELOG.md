@@ -79,7 +79,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The first [answers of the game](docs/client-facts.md) (2026-12-27, one client): the mock client follows them, for timers, `bit`, strings, secrets,
   events, `HookScript`, showing, the mouse, the tooltip, animations and the colour of a text. A child is shown before its parent, so what a window
   holds could be closed after the window by Escape: `ns.Kit.Keys` now keeps it over it. A faded panel goes on from the opacity of the curve the game uses.
-  Still to ask: eight lines, and why the fonts of the kit do not load in the game.
+  Still to ask: five lines, and why the fonts of the kit do not load in the game; a new start of the game did not make them load.
   What an addon must do: in its tests, expect what the game does (a timer's callback gets the same handle; a secret text is not a path of a texture).
 - `kit.py build-package` makes the zip of an addon from what `check-package` works out, without the packager ([how](tools/README.md#build_packagepy-a-package-without-the-packager)).
   `Mock.Read(path)` gives a test the text of a file, to load what a `.toc` names.
@@ -91,8 +91,17 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The bars of who is on the screen: a player flagged for PvP has a flag with a cut end in place of the figure, on the bottom edge of the square
   (the new icon `pvp`, [ADR 0004](docs/adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen), point 19), with line 53 of the
   [checks for the game](docs/client-facts.md#checks-for-the-game).
-- The steps to install the gallery say to close the game and start it again, never only `/reload`: new fonts and pictures are likely not
-  found by a `/reload` ([why](Gallery/README.md#in-the-game)).
+- The steps to install the gallery say to close the game and start it again: it is the safe way for new files ([why](Gallery/README.md#in-the-game)).
+  It is not why the fonts of the kit did not load.
+- The bars over the real units, after a first try in the game ([how](Gallery/README.md#the-bars-over-the-real-units)): the greatest health of another
+  unit is hidden, of players too, so the game places the marks and picks their scale; a control has the chain and, when the client takes it, the icon
+  of its spell; there is no empty strip under who has no resource. The report says what the bars heard from the game, and asks one font in more
+  ways. Tried on the mock client only.
+- The bars of who is on the screen, as the owner asked after that try ([ADR 0004](docs/adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen),
+  points 20 and 21): short and long marks on everybody, with a short one every 20 up to 100 of health; what the smallest mark is worth is always
+  written under the square ("20", "200", "2k"); a line of numbers under your bar and your target's, with three lighter colours for a resource
+  (`vital-mana-text`, `vital-rage-text`, `vital-energy-text`) and a style `bar-number` with an outline. A style of text may now have `flags`. Nothing
+  of this was seen in the game.
 
 **What an addon must do** (when it adopts the workflows): call them as in [the tools' page](tools/README.md#the-workflows), rename its required
 checks, and give each comment of a `tag:` line of `.pkgmeta` a line of its own.

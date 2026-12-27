@@ -58,7 +58,7 @@ D.groups = {
 		"call-key", "call-feather", "call-hammer", "call-tower", "call-horn", "call-rose", "call-snow" } },
 	{ id = "over-the-game", shared = true, tokens = { "on-state", "plate-back", "plate-disc" } },
 	{ id = "vital", shared = true, palette = true, tokens = { "vital-mana", "vital-rage", "vital-energy", "vital-experience",
-		"vital-shield", "vital-back" } },
+		"vital-shield", "vital-back", "vital-mana-text", "vital-rage-text", "vital-energy-text" } },
 	{ id = "health", shared = true, tokens = { "health-self", "health-ally", "health-self-back", "health-ally-back", "health-edge",
 		"health-worth" } },
 	{ id = "loss", shared = true, palette = true, tokens = { "loss-control", "loss-action", "loss-move", "loss-none", "loss-disc" } },
@@ -254,6 +254,7 @@ D.shared = {
 		["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
 		["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B", ["vital-experience"] = "#B062E6",
 		["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
+		["vital-mana-text"] = "#94BCFA", ["vital-rage-text"] = "#F29A94", ["vital-energy-text"] = "#FAE693",
 		["health-self"] = "#F5D13B", ["health-ally"] = "#3C86F6", ["health-self-back"] = "#1F1D06", ["health-ally-back"] = "#06182C",
 		["health-edge"] = "#7F7F7E", ["health-worth"] = "#C6D2DC",
 		["loss-control"] = "#F06BFF", ["loss-action"] = "#FFA98A", ["loss-move"] = "#3FE8A0", ["loss-none"] = "#F2F6FA",
@@ -282,6 +283,7 @@ D.shared = {
 			["call-tower"] = "#9B6450", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
 			["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B", ["vital-experience"] = "#A766B6",
 			["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
+			["vital-mana-text"] = "#94BCFA", ["vital-rage-text"] = "#F29A94", ["vital-energy-text"] = "#FAE693",
 			["loss-control"] = "#D8B8EA", ["loss-action"] = "#D89579", ["loss-move"] = "#93F3AB", ["loss-none"] = "#F2F6FA",
 			["loss-disc"] = "#0F1520",
 			["guard-magic"] = "#C39FF3", ["guard-full"] = "#F2C14E", ["guard-return"] = "#F2F6FA",
@@ -297,6 +299,7 @@ D.shared = {
 			["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
 			["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B", ["vital-experience"] = "#B062E6",
 			["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
+			["vital-mana-text"] = "#94BCFA", ["vital-rage-text"] = "#F29A94", ["vital-energy-text"] = "#FAE693",
 			["loss-control"] = "#C566FF", ["loss-action"] = "#E7AB9F", ["loss-move"] = "#2BF070", ["loss-none"] = "#F2F6FA",
 			["loss-disc"] = "#0F1520",
 			["guard-magic"] = "#CDB8FF", ["guard-full"] = "#F2C14E", ["guard-return"] = "#F2F6FA",
@@ -318,6 +321,7 @@ local LEVELS = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6
 local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" }
 local ROLES = { "role-tank", "role-healer", "role-damage" }
 local VITALS = { "vital-mana", "vital-rage", "vital-energy", "vital-experience", "vital-shield" }
+local VITAL_TEXTS = { "vital-mana-text", "vital-rage-text", "vital-energy-text" }   -- a resource as a number
 local RELATIONS = { "health-self", "health-ally", "plate-hostile", "plate-neutral" }   -- whose bar it is
 local BARS = { "health-self", "health-ally", "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown" }
 local LOSSES = { "loss-control", "loss-action", "loss-move", "loss-none" }
@@ -381,6 +385,7 @@ D.contrast = {
 	{ text = { "health-edge", "guard-magic", "guard-full", "guard-return", "mark-armour", "mark-magic", "mark-less" }, on = { "vital-back" },
 		kind = "sign", least = 3 },
 	{ text = { "health-worth" }, on = { "vital-back" }, least = 4.5 },
+	{ text = VITAL_TEXTS, on = { "vital-back" }, least = 4.5 },
 	{ text = { "health-self" }, on = { "health-self-back" }, least = 4.5 },
 	{ text = { "health-ally" }, on = { "health-ally-back" }, least = 4.5 },
 	{ text = { "plate-hostile" }, on = { "plate-hostile-back" }, least = 4.5 },
@@ -600,7 +605,8 @@ D.type = {
 	number = { font = "number-medium", size = 13, sm = 11 },
 	["number-small"] = { font = "number", size = 12, sm = 10 },
 	["level-number"] = { font = "text-strong", size = 14, sm = 10 },   -- in the square of the level: three digits stay inside it
-	["worth-number"] = { font = "text-strong", size = 12, sm = 10 },   -- what a long mark of a bar is worth
+	["worth-number"] = { font = "text-strong", size = 12, sm = 10 },   -- what a mark of a bar is worth
+	["bar-number"] = { font = "number", size = 11, sm = 10, flags = "OUTLINE" },   -- health and resource under your bar and your target's
 }
 
 -- What a theme may set besides its colours, and the table with the value it has when it does not. It sets only the keys that differ, and
@@ -622,12 +628,13 @@ D.signs = {
 
 -- --- the bars of who is on the screen -----------------------------------------------------------------------------------------
 
--- The marks along the health: a short one every `short`, and every `longEvery` of them a long one, up to a greatest health of `upTo`; over it,
--- both amounts and the limit are `times` as much, again and again. So there are never more than 9 long and 40 short. `nearest`: short marks
--- nearer than this, in points, are not drawn. `sizes`: where there are short ones at all. `width` and `shortHeight` are what is drawn, in
--- points and as a part of the height of the bar. Over the first scale what a long mark is worth is written under the square.
-D.healthMarks = { short = 200, longEvery = 5, upTo = 10000, times = 10, nearest = 4, sizes = { sm = false, md = true },
-	width = { short = 1, long = 2 }, shortHeight = .5, colour = "vital-back" }
+-- The marks along the health: a short one every `short`, and every `longEvery` of them a long one. The scale goes by the greatest health:
+-- up to `little.upTo` a short one every `little.short`; over it every `short`, up to `upTo`; over that, both the amount and the limit are
+-- `times` as much, again and again. So there are never more than 9 long and 40 short. `shortUpTo`: in that size short marks only up to
+-- this greatest health. `nearest`: no two marks of a bar are nearer than this, in points. `width` and `shortHeight` are what is drawn, in
+-- points and as a part of the height of the bar. What the smallest mark drawn is worth is written under the square.
+D.healthMarks = { short = 200, longEvery = 5, upTo = 10000, times = 10, little = { short = 20, upTo = 100 },
+	shortUpTo = { sm = 1000 }, nearest = 2.9, width = { short = 1, long = 2 }, shortHeight = .5, colour = "vital-back" }
 
 -- What each sign is. `who`: on the bottom edge of the square, in the colour of the bar; `pvp`, a player flagged for PvP, in place of
 -- `player`; `rare` also for a rare elite, `boss` also in a raid; a normal enemy and one not known have none. `above`: on
@@ -656,7 +663,7 @@ D.healthSigns = {
 
 -- What goes away when two bars would cover each other, the first of the list first. What is not here is always drawn: the bar, the square with
 -- the level, who it is, a control, what protects it.
-D.healthCrowded = { "worth", "shortMarks", "mark", "resource" }
+D.healthCrowded = { "numbers", "worth", "shortMarks", "mark", "resource" }
 
 -- --- what the player can choose ----------------------------------------------------------------------------------------------
 

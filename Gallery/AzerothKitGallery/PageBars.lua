@@ -5,8 +5,9 @@ local Kit = ns.Kit
 local Parts, Look, Bar, Live, L = ns.Parts, ns.Look, ns.Bar, ns.Live, ns.L
 
 local COLUMNS, WIDTH, HEIGHT = 3, 256, 156
-local NOW, TOP = 40, 196   -- where the bars of now begin, and the examples
+local NOW, SAMPLES, TOP = 40, 196, 296   -- where the bars of now begin, those of a health made here, and the examples
 local UNITS = { "player", "target" }
+local MADE = { 61, 999, 9096, 45000 }    -- healths the client hides, for the marks the game places
 
 -- The grounds of docs/look.md as a base and a colour laid over it: the same mix as the page's.
 local SCENES = { { "dark", "vital-back", "call-leaf", 0.16 }, { "light", "on-role", "call-bolt", 0.52 },
@@ -23,7 +24,7 @@ local function beast(more, health, greatest) return bar("hostile", "24", nil, he
 
 local function cases()
 	local out = {
-		{ "BAR_YOU", bar("self", "60", "player", 0.9, 3400, { resource = MANA }) },
+		{ "BAR_YOU", bar("self", "60", "player", 0.9, 3400, { resource = MANA, numbers = { "3.1K / 3.4K", "2.8K" } }) },
 		{ "BAR_FRIEND", bar("ally", "58", "player", 0.75, 4200, { resource = { "vital-mana", 0.6 } }) },
 		{ "BAR_ENEMY", bar("hostile", "61", "player", 0.65, 3900, { resource = RAGE }) },
 		{ "BAR_NEUTRAL", bar("neutral", "60", nil, 1, 3000) },
@@ -37,7 +38,7 @@ local function cases()
 		{ "BAR_BOSS", bar("hostile", "??", "boss", 0.8, 45000, { resource = MANA }) },
 		{ "BAR_WORTH_1", bar("hostile", "24", "elite", 0.55, 30000) },
 		{ "BAR_WORTH_2", bar("hostile", "??", "boss", 0.6, 450000) },
-		{ "BAR_WORTH_3", bar("hostile", "??", "boss", 0.6, 4000000) },
+		{ "BAR_WORTH_3", bar("hostile", "??", "boss", 0.6, 4000000, { percent = true, numbers = { "2.4M / 4.0M" } }) },
 		{ "BAR_MAGIC", bar("ally", "58", "player", 0.75, 4200, { shape = "magic" }) },
 		{ "BAR_FULL", bar("self", "60", "player", 0.9, 3400, { shape = "full" }) },
 		{ "BAR_UNDYING", beast({ above = "undying", who = "elite" }) },
@@ -102,6 +103,14 @@ Look.Add("bars", function(content)
 		now[i] = { unit = unit, name = name, widget = Live.New(content) }
 		now[i].widget:SetPoint("TOPLEFT", 76 + (i - 1) * 384, -NOW - 40)
 	end
+	local made = Parts.label(content, "label-small", "health-worth", Look.WIDTH - 16)
+	made:SetPoint("TOPLEFT", 8, -SAMPLES)
+	made:SetText(L["MADE"])
+	local samples = {}
+	for i, amount in ipairs(MADE) do
+		samples[i] = { amount = amount, widget = Live.New(content) }
+		samples[i].widget:SetPoint("TOPLEFT", 8 + (i - 1) * Look.WIDTH / #MADE, -SAMPLES - 30)
+	end
 	local function live()
 		head:SetShadowColor(Kit.Theme.Colour("vital-back"))
 		for _, one in ipairs(now) do
@@ -134,6 +143,10 @@ Look.Add("bars", function(content)
 	return function()
 		button.text:SetText(L["GROUND"]:format(L["GROUND_" .. SCENES[scene][1]]))
 		live()
+		made:SetShadowColor(Kit.Theme.Colour("vital-back"))
+		for _, one in ipairs(samples) do
+			if not Live.Sample(one.widget, one.amount, "md") then one.widget:Hide() end
+		end
 		for _, one in ipairs(cells) do
 			-- the pill of the threat lies left of the square
 			local x = one.case.threat and 76 or 8

@@ -155,7 +155,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | G7 | the size of the screen, in the units of the interface | A T P F: 1920 by 1080; U: 1024 by 768 | 1366 by 768, scale 1; `Mock.SetScreen` changes it | in the client it is the player's screen; the height of 768 is what the game counts at scale 1 | chosen |
 | G8 | a frame that was moved is left with one anchor, `TOPLEFT` on the screen's `BOTTOMLEFT` | A T P F keep the anchor it had | as the fact | none. Line 20: a frame that was told to move and did not move keeps its anchor. What one that was dragged is left with was not asked | guessed |
 | G9 | the alpha of a texture and the alpha of its vertex colour are one value, kept in 8 bits | A P: one; T F U: two | one, not rounded | gallery | seen |
-| G10 | when `UI_SCALE_CHANGED` comes, `GetEffectiveScale` and `GetPhysicalScreenSize` already say the new measures | not measured | as the fact | none: a line of one real pixel is measured again there | guessed |
+| G10 | when `UI_SCALE_CHANGED` comes, `GetEffectiveScale` and `GetPhysicalScreenSize` already say the new measures | not measured | as the fact | none: a line of one real pixel is measured again there. The gallery, line 38: `G10 true` three times, and once `G10 false 1`, another scale a second later: a second change of the options or a measure not new yet, not told apart | guessed |
 
 ## Texts and fonts
 
@@ -181,9 +181,9 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | I4 | `OnTextChanged` runs only when the text changed | U runs it each time | only then | gallery | seen |
 | I5 | `Slider:SetValue` clamps, runs `OnValueChanged` with `userInput` false, and does nothing for the same value | T runs it with the value out of the limits; the others do not run it | as the fact | gallery | seen |
 | I6 | a frame with a script `OnEnter` hears the mouse come over it, also without `EnableMouse` | not measured | as the fact; a click still asks `EnableMouse` | gallery. That a click still asks it is our guess | seen |
-| I7 | a frame that hears the keyboard keeps a key, unless `SetPropagateKeyboardInput(true)`; the client asks at the end of `OnKeyDown` | not measured | as the fact | wiki, `EnableKeyboard`. That a new frame keeps every key is our guess, and line 28 asks it | read |
+| I7 | a frame that hears the keyboard keeps a key, unless `SetPropagateKeyboardInput(true)`; the client asks at the end of `OnKeyDown` | not measured | as the fact | wiki, `EnableKeyboard`; the gallery, line 28: a new frame kept the key B and the bags did not open. When the client asks was not tried | seen |
 | I8 | Escape hides every shown frame of `UISpecialFrames` at once | no copy has `CloseSpecialWindows` | as the fact | Blizzard code, `CloseSpecialWindows`; gallery: in a fight, with a frame of an addon | seen |
-| I9 | an edit box with the focus takes the keys and Escape first | not measured | as the fact | wiki, `EnableKeyboard`: the order is the focus of an edit box, then strata, then level | read |
+| I9 | an edit box with the focus takes the keys and Escape first | not measured | as the fact | wiki, `EnableKeyboard`: the order is the focus of an edit box, then strata, then level; the gallery, line 29: Escape went to the box and the window stayed open | seen |
 | I10 | an edit box that is hidden loses the focus | all keep it | loses it | gallery | seen |
 | I11 | `GameTooltip:SetOwner` does not hide a tooltip that is shown, and empties it | A T P F leave it shown | as the fact | gallery. That it empties it is our guess | seen |
 | I12 | a disabled button gets `OnEnter` only after `SetMotionScriptsWhileDisabled` | not measured | as the fact | gallery | seen |
@@ -223,13 +223,15 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 |---|---|---|---|---|---|
 | V1 | `SetTexture` refuses a path made with a secret text | not measured | raises, in the client's words. A secret number is taken: nobody asked | gallery | seen |
 | V2 | a texture anchored to the end of the fill of a `StatusBar` with a secret greatest value stands where the fill ends | not measured | the mock client does not say how long the fill is | gallery: a texture anchored to the end of the fill stood there | seen |
-| V3 | `UnitHealth` is always secret. `UnitHealthMax` is secret for who is not controlled by a player: **every creature**, in a fight or not | not measured | absent | its documentation, `UnitDocumentation.lua` and `SecretPredicatesDocumentation.lua`; gallery, out of a fight | seen |
+| V3 | `UnitHealth` is always secret. `UnitHealthMax` is secret for **every other unit**, player or creature, in a fight or not, although its documentation says it only for who is not controlled by a player. It can be read for yourself; for your pet and your group nobody asked | not measured | absent | gallery, line 49, out of a fight; `print(issecretvalue(h),h)` of `UnitHealthMax("target")` on another player, typed by the owner on 2026-12-27: `true 9096`; its documentation, `UnitDocumentation.lua` and `SecretPredicatesDocumentation.lua`, says less | seen |
 | V4 | level, classification, reaction, "in a fight", "already of others" and the colour of the name (`UnitLevel`, `UnitClassification`, `UnitReaction`, `UnitAffectingCombat`, `UnitIsTapDenied`, `UnitSelectionColor`) are never secret | not measured | absent | its documentation; gallery, out of a fight | seen |
 | V5 | `UnitThreatSituation("player", unit)` is generally not secret for a target, an enemy with a bar and a boss; it gives nothing when you are not on its list | not measured | absent | its documentation; that it gives nothing is from `CompactUnitFrame.lua` | read |
-| V6 | the armour of others is secret when the statistics are; their resistances when they are not of a player or of the group; the auras of anybody are secret in a fight, but for some spells | not measured | absent | its documentation | read |
-| V7 | the kind, the spell and the time of a control are always secret. How many there are, the `priority` of each and its `displayType` are not. The filter `CROWD_CONTROL` says which auras are controls | not measured | absent | its documentation, `LossOfControlDocumentation.lua`; `AuraUtil.lua` for the filter | read |
+| V6 | the armour of others is secret when the statistics are; their resistances when they are not of a player or of the group; the auras of anybody are secret in a fight, but for some spells | not measured | absent | its documentation; the gallery, line 51: the armour and a resistance of a creature could be read, and it is not known whether in a fight | read |
+| V7 | the kind, the spell and the time of a control are always secret. How many there are, the `priority` of each and its `displayType` are not. The filter `CROWD_CONTROL` says which auras are controls | not measured | absent | its documentation, `LossOfControlDocumentation.lua`; `AuraUtil.lua` for the filter; the gallery, line 52: `GetActiveLossOfControlDataByUnit` gave nothing, and it is not known whether the creature was under a control then | read |
 | V8 | a neutral animal that is attacked becomes an enemy (`UnitReaction` under 4), and is neutral again after the fight | not measured | absent | none | unknown |
-| V9 | `UnitIsPVP` is secret when the identity of a unit is restricted (who is not controlled by a player and not in the party or raid); `UnitIsPVPFreeForAll` and `UnitIsPlayer` are not marked so. A region takes a secret boolean in `SetAlphaFromBoolean`. A change of the flag is told by `UNIT_FACTION` or `PLAYER_FLAGS_CHANGED`: which one is not written | not measured | `SetAlphaFromBoolean` as here; the two functions absent | its documentation, `UnitDocumentation.lua`, `SecretPredicatesDocumentation.lua`, `SimpleRegionAPIDocumentation.lua`; the event: none | read |
+| V9 | `UnitIsPVP` is secret when the identity of a unit is restricted (who is not controlled by a player and not in the party or raid); `UnitIsPVPFreeForAll` and `UnitIsPlayer` are not marked so. A region takes a secret boolean in `SetAlphaFromBoolean`. A change of the flag is told by `UNIT_FACTION` and by `PLAYER_FLAGS_CHANGED` | not measured | `SetAlphaFromBoolean` as here; the two functions absent | its documentation, `UnitDocumentation.lua`, `SecretPredicatesDocumentation.lua`, `SimpleRegionAPIDocumentation.lua`; the two events: the gallery, line 53. The secret flag was not met | read |
+| V10 | `UnitPower` is not secret for a unit that has no power of that type, although `UnitPowerMax` is for who is not controlled by a player: a value that can be read says there is no resource | not measured | absent | the rule on secrets of `UnitPower` in its documentation; the report of the gallery says what it heard | read |
+| V11 | `AbbreviateNumbers`, then `SetFormattedText`, take a secret number: a hidden health or resource can be written without being read | not measured | absent | their documentation (`LocalizationDocumentation.lua`, `SimpleFontStringAPIDocumentation.lua`); the report of the gallery says whether the texts were taken | read |
 
 ## Checks for the game
 
@@ -239,8 +241,7 @@ asked, with the id of the fact. Or let [the gallery](../Gallery/README.md#in-the
 writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
 
-The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; the lines still to ask are 7, 28, 29, 30, 50, 51 and 52,
-and a `/reload` or a scale of the interface for 38. A different answer is not a fault: it corrects the table, the mock client and the test, together.
+The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51 and 52. A different answer is not a fault: it corrects the table, the mock client and the test, together.
 
 | No. | Line | Expected |
 |---|---|---|
@@ -300,23 +301,35 @@ and a `/reload` or a scale of the interface for 38. A different answer is not a 
 
 ### What the answers on the bars change
 
+A second session, the same day, asked lines 50 to 52 and did not get their answers. Line 50 kept only what comes before the fight (`V5 nil`, the
+reaction 4, a yellow name). Line 51 read `false false false nil`: the armour and the resistance of the creature could be read, and it had no effect
+on it, so the auras were not asked. Line 52 raised, because there was no control. Line 30 answered `K6 false`: the fight had not begun.
+
+The first try of the new bars over the real units, the same day, showed no mark on anybody: the greatest health of another player is secret too (V3).
+So every unit but yourself takes the way of V2, for short marks and long ones (the owner asked for both, so the
+cost of line 48 is paid over several frames). What the bars hear is now in the report of the gallery, with nothing to paste: the
+greatest health by kind of unit (V3, also of your pet and your group), whether frames could be hung on a hidden fill, what the two ways of asking a
+control answer (V7) and the power of who has none (V10).
+
 Lines 45 to 52 can be pasted alone, in less than five minutes, with one character near a neutral animal, and line 53 in a town; then `/reload`. Until they are answered nothing of [K2.8](roadmap/K2-look.md) depends on them: the page shows both cases.
 
 | Answer | If it is as expected | If it is not |
 |---|---|---|
 | Of V1 | the sign of a control is the right one: a file for each kind, named with the word the game uses, and its colour is **in the file**, one for each palette, because it cannot be chosen from a secret | every control has one sign, the chain (`loss_unknown`), with the icon of the spell |
-| Of V2 | the marks of a creature are at the right place: one bar that is not seen for each mark | the marks are only on the bars of players, whose greatest health can be read; a creature has a bar without marks and without the worth of a long one |
+| Of V2 | the marks of a creature are at the right place: one bar that is not seen for each mark | the marks are only on the bar of who has a greatest health that can be read, yourself; every other has a bar without marks and without the worth of a long one |
 | Of V2, its times | up to 2 ms for 400: a bar that is not seen for each long mark and each short one | over it: only long marks on creatures |
-| Of V3 | the scale of a creature is chosen by the game too, with a bar that is full only over the limit of the scale | when it can be read, all the marks are worked out by the kit, and V2 is not needed |
+| Of V3 | the scale is chosen by the game too, with a bar that is full only over the limit of the scale, and frames that cut what is outside them hung on its fill. Whether such a frame cuts as the fill says was not tried | when it can be read, all the marks are worked out by the kit, and V2 is not needed: so only for yourself |
 | Of V4 | level, sign of who it is, relation and grey are always right | what is secret is drawn as not known: `??`, no sign, `plate-unknown` |
 | Of V5 | a neutral one that has you on its list is red ([who says the relation](adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen)) | `UnitAffectingCombat` of both, less exact |
 | Of V6 | the marks of armour and resistances are drawn on you and on your group out of a fight, and on nobody else | they are on everybody whose numbers can be read |
 | Of V7 | the time is a ring the game empties; `priority` may tell the groups apart, and is looked at then | nothing changes: the sign needs V1 |
 | Of V8 | the kit has nothing to do but follow the reaction | the kit turns it red from V5, and orange when the list is empty |
 | Of V9 | the sign of a flagged player is drawn at once, and changes at the event seen | when the flag of a player is hidden, both signs lie one over the other and the game shows one (`SetAlphaFromBoolean`); with no event, the sign changes at the next redraw |
+| Of V11 | your bar and your target's have the health and the resource as numbers ([K2.8](roadmap/K2-look.md)) | no numbers there: nothing is guessed |
 
 **Answered on 2026-12-27**, on the right of the table for V1: every control has one sign, the chain, with the icon of the spell. Whether `SetTexture` takes a secret number, as that icon may be, was not asked.
-V2 is as expected, but its times are over the limit (2.4 ms to make 400 bars and 2.6 to give each a secret): only long marks on creatures. V3 and V4 are as expected. V5 to V8 wait for a fight.
+V2 is as expected, but its times are over the limit (2.4 ms to make 400 bars and 2.6 to give each a secret): at first only long marks on creatures, then,
+after the first look in the game, short ones too, a few bars made at each frame. V3 and V4 are as expected. V5 to V8 wait for a fight.
 
 ## Seen already, for the next steps
 

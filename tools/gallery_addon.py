@@ -20,6 +20,9 @@ import trial_addon  # noqa: E402  (a repository of one commit)
 
 GALLERY = "Gallery"
 TOC = "AzerothKitGallery/AzerothKitGallery.toc"
+# One font a second time, at the root of the gallery, for the trial of where a font loads from (FontTries.lua), with its licence.
+COPIES = (("Media/Fonts/Orbitron-Bold.ttf", "AzerothKitGallery/Orbitron-Bold.ttf"),
+          ("Media/Fonts/Orbitron-OFL.txt", "AzerothKitGallery/Orbitron-OFL.txt"))
 
 
 def files():
@@ -45,6 +48,8 @@ def make(out):
         os.makedirs(os.path.dirname(target), exist_ok=True)
         shutil.copyfile(os.path.join(repo.KIT, *path.split("/")), target)
     shutil.copyfile(os.path.join(repo.KIT, "LICENSE"), os.path.join(out, "LICENSE"))
+    for source, target in COPIES:
+        shutil.copyfile(os.path.join(repo.KIT, *source.split("/")), os.path.join(out, *target.split("/")))
     toc = os.path.join(out, *TOC.split("/"))
     with open(toc, "rb") as f:
         data = f.read()
@@ -76,9 +81,8 @@ def main(argv):
             installed, _ = install_addon.install(out, os.path.abspath(addons))
             for target in installed:
                 print(f"installed {target}")
-            # likely, not proved: the client lists the files of the addons when it starts (Gallery/README.md, "In the game")
-            print("Close the game if it is open and start it again, never only /reload: new fonts and pictures are likely not\n"
-                  "found after a /reload. Then /kitg help.")
+            # the safe way for files the client has not seen (Gallery/README.md, "In the game")
+            print("Close the game if it is open and start it again: it is the safe way for new files. Then /kitg help.")
     except (repo.ToolError, kit.KitError, OSError, shutil.Error) as e:
         print(f"gallery_addon: {e}", file=sys.stderr)
         return 1

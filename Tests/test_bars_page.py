@@ -57,9 +57,19 @@ class Drawn(unittest.TestCase):
         found = set(re.findall(r'data-theme="(\w+)" data-palette="([\w-]+)"', section("temi")))
         self.assertEqual(found, {(t["id"], p) for t in LOOK["themes"] for p in LOOK["palettes"]})
 
-    def test_eight_choices_with_the_first_as_the_answer(self):
-        self.assertEqual(re.findall(r'data-decision="(\d)"', PAGE), list("12345678"))
-        self.assertEqual([v[0] for _, v in re.findall(r'class="seg lay live is-on"[^>]*data-answer="(\d)" data-value="([^"]+)"', PAGE)], ["A"] * 8)
+    def test_eleven_choices_with_the_first_as_the_answer(self):
+        all_ = [str(n) for n in range(1, 12)]
+        self.assertEqual(re.findall(r'data-decision="(\d+)"', PAGE), all_)
+        self.assertEqual([v[0] for _, v in re.findall(r'class="seg lay live is-on"[^>]*data-answer="(\d+)" data-value="([^"]+)"', PAGE)], ["A"] * 11)
+
+    def test_the_line_of_numbers(self):
+        artist = bars.Artist(LOOK)
+        mine = bars.Bar("self", greatest=9096, resource=("vital-mana", .5), numbers=("5.9K / 9.1K", "2.8K"))
+        drawn = artist.bar(mine)
+        for part in ('class="numbers"', "5.9K / 9.1K", "2.8K", "var(--c-vital-mana-text)"):
+            self.assertIn(part, drawn)
+        self.assertNotIn('class="numbers', artist.bar(bars.replace(mine, without=("numbers",))))
+        self.assertNotIn("at-end", artist.bar(bars.replace(mine, resource=())), "no resource, no number of it")
 
     def test_a_flagged_player_has_the_flag_on_each_side(self):
         for tone in ("self", "ally", "hostile"):
@@ -76,21 +86,28 @@ class FromTheData(unittest.TestCase):
     def marks(self, greatest, size="md", **more):
         drawn = bars.Artist(LOOK).marks(bars.Bar("self", greatest=greatest, **more), size, 0, 0, LOOK["sizes"]["healthBar"][size]["width"] - 2)
         heights = [float(h) for h in re.findall(r'height="([\d.]+)"', drawn)]
-        return sum(h < max(heights) for h in heights) if heights else 0, sum(h == LOOK["sizes"]["healthBar"][size]["height"] for h in heights)
+        height = LOOK["sizes"]["healthBar"][size]["height"]
+        return sum(h < height for h in heights), sum(h == height for h in heights)
 
     def test_the_marks(self):
+        self.assertEqual(self.marks(61), (3, 0))
+        self.assertEqual([self.marks(n) for n in (156, 200)], [(0, 0), (0, 0)], "from 101 to 200 there is none")
         self.assertEqual(self.marks(3400), (13, 3))
-        self.assertEqual(self.marks(10000), (0, 9), "the short ones would be nearer than 4 points")
+        self.assertEqual(self.marks(9096), (36, 9))
+        self.assertEqual(self.marks(10000), (40, 9))
         self.assertEqual(self.marks(10001), (4, 1))
         self.assertEqual(self.marks(3400, "sm"), (0, 3))
+        self.assertEqual(self.marks(999, "sm"), (4, 0))
         self.assertEqual(self.marks(3400, without=("shortMarks",)), (0, 3))
+        self.assertEqual(self.marks(9096, nearest=4), (0, 9), "a choice of the page")
         self.assertEqual(self.marks(0), (0, 0), "not known")
 
-    def test_what_a_long_mark_is_worth(self):
-        worth = lambda n: bars.brief(bars.scale(LOOK["healthMarks"], n)[1])   # noqa: E731
-        self.assertEqual([worth(n) for n in (10000, 10001, 100001, 4000000)], ["1k", "10k", "100k", "1M"])
-        self.assertNotIn("worth", bars.Artist(LOOK).bar(bars.Bar("hostile", greatest=10000)))
-        self.assertIn("10k", bars.Artist(LOOK).bar(bars.Bar("hostile", greatest=10001)))
+    def test_what_a_mark_is_worth(self):
+        for greatest, size, worth in ((61, "md", "20"), (999, "md", "200"), (9096, "md", "200"), (9096, "sm", "1k"), (45000, "md", "2k"),
+                                      (4000000, "md", "200k"), (40000000, "md", "2m")):
+            self.assertIn(f">{worth}</span>", bars.Artist(LOOK).bar(bars.Bar("hostile", greatest=greatest), size), (greatest, size))
+        for greatest in (156, 200):   # no mark, so no ruler and no number
+            self.assertNotIn("worth", bars.Artist(LOOK).bar(bars.Bar("hostile", greatest=greatest)))
 
     def test_a_value_changed_in_the_file_changes_the_page(self):
         for old, new in (('["health-self"] = "#F5D13B"', '["health-self"] = "#123456"'), ("square = 28", "square = 29")):
