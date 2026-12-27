@@ -9,7 +9,7 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 |---|---|---|
 | `test_check_docs.py` | the documentation check | `python -X utf8 Tests/test_check_docs.py` |
 | `test_catalogue.py` | each of the 955 names of the catalogue has one place in one family, and the page says the same | `python -X utf8 Tests/test_catalogue.py` |
-| `test_mock_*.lua` | the mock client: one test for each fact of [docs/client-facts.md](../docs/client-facts.md), and what the tests use to move it | `python -X utf8 tools/run_tests.py mock_` |
+| `test_mock_*.lua` | the mock client: one test for each fact of [docs/client-facts.md](../docs/client-facts.md), each method of the widgets, and what the tests use to move it | `python -X utf8 tools/run_tests.py mock_` |
 | `test_client_facts.py` | each fact has a source, a test and a word on how sure it is; the lines for the game fit in the chat | `python -X utf8 Tests/test_client_facts.py` |
 | `test_run_tests.py` | the runner, with tests that fail on purpose, break, end in silence or never end | `python -X utf8 Tests/test_run_tests.py` |
 | `test_kit.py` | the entry point, on a copy of the addon in `example_addon/`, with archives made by the test, without the network | `python -X utf8 Tests/test_kit.py` |

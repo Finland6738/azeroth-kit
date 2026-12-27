@@ -1,0 +1,181 @@
+-- Part 15: animations, moved by the clock.
+--
+-- Imitates: CreateAnimationGroup, CreateAnimation (Alpha, Translation, Rotation, Scale), Play, Stop, Pause, Finish, IsPlaying,
+-- SetLooping and the settings of an animation, OnPlay, OnStop, OnFinished. Facts N1 to N4 of docs/client-facts.md.
+--
+-- An animation changes no value a script can read (N4): only its time and its scripts are here. A group runs its animations
+-- order by order; the group of a region that is not seen waits (N3).
+local Mock, G, H = ...
+local lua = H.lua
+local type, error, ipairs, pairs, tostring, floor, max = lua.type, lua.error, lua.ipairs, lua.pairs, lua.tostring,
+	lua.math.floor, lua.math.max
+
+local ui = Mock.ui
+local records = ui.records
+
+local TIGHT = 1e-9   -- ten frames of 0.1 are one second
+
+local group = ui.kind("AnimationGroup", { ui.Object }, { "AnimationGroup" })
+local animation = ui.kind("Animation", { ui.Object }, { "Animation" })
+ui.scriptable(group)
+ui.scriptable(animation)
+ui.scripts(group, "OnPlay OnStop OnFinished", "OnLoad OnLoop OnPause OnUpdate")
+ui.scripts(animation, "OnPlay OnStop OnFinished", "OnLoad OnPause OnUpdate")
+local m, a = group.methods, animation.methods
+
+local kinds = {}
+for _, name in ipairs({ "Alpha", "Translation", "Rotation", "Scale" }) do
+	kinds[name] = ui.kind(name, { animation }, { name })
+end
+local OTHERS = { FlipBook = true, Path = true, LineScale = true, LineTranslation = true, TextureCoordTranslation = true,
+	VertexColor = true }
+
+local made = {}   -- every group, in the order they were made
+
+local function creator(kind)
+	kind.methods.CreateAnimationGroup = function(self, name)
+		local record = ui.rec(self, "CreateAnimationGroup")
+		if name ~= nil then error("CreateAnimationGroup: the mock client has no names for groups", 2) end
+		local object, own = ui.new(group, nil)
+		own.target, own.parent, own.animations, own.time = record.object, record.object, {}, 0
+		made[#made + 1] = own
+		return object
+	end
+end
+creator(ui.Region)
+creator(ui.Frame)
+
+function m.CreateAnimation(self, kind)
+	local record = ui.rec(self, "CreateAnimation")
+	if OTHERS[kind] then error("the client has the animation '" .. kind .. "', the mock client does not: add it to Mock/", 2) end
+	if not kinds[kind] then error("CreateAnimation: unknown animation type '" .. tostring(kind) .. "'", 2) end
+	local object, own = ui.new(kinds[kind], nil)
+	own.parent, own.duration, own.delay, own.order = self, 0, 0, 1
+	record.animations[#record.animations + 1] = own
+	return object
+end
+
+-- The start and the end of each animation in the group, and the length of the whole.
+local function plan(record)
+	local orders, list = {}, {}
+	for _, one in ipairs(record.animations) do
+		if not orders[one.order] then
+			orders[one.order] = 0
+			list[#list + 1] = one.order
+		end
+		orders[one.order] = max(orders[one.order], one.delay + one.duration)
+	end
+	lua.table.sort(list)
+	local start, at = {}, 0
+	for _, order in ipairs(list) do
+		start[order] = at
+		at = at + orders[order]
+	end
+	return start, at
+end
+
+local function finishEach(record, upTo)
+	local start = plan(record)
+	for _, one in ipairs(record.animations) do
+		if not one.done and start[one.order] + one.delay + one.duration <= upTo + TIGHT then
+			one.done = true
+			ui.run(one.object, "OnFinished", false)
+		end
+	end
+end
+
+local function rewind(record)
+	record.time = 0
+	for _, one in ipairs(record.animations) do one.done = false end
+end
+
+function m.Play(self)
+	local record = ui.rec(self, "Play")
+	if record.paused then
+		record.paused = false
+		return
+	end
+	if record.playing then return end
+	rewind(record)
+	record.playing = true
+	ui.run(self, "OnPlay")
+end
+function m.Pause(self)
+	local record = ui.rec(self, "Pause")
+	if record.playing then record.paused = true end
+end
+function m.Stop(self)
+	local record = ui.rec(self, "Stop")
+	if not record.playing then return end
+	record.playing, record.paused = false, false
+	rewind(record)
+	ui.run(self, "OnStop", true)
+end
+function m.Finish(self)
+	local record = ui.rec(self, "Finish")
+	if not record.playing then return end
+	record.playing, record.paused = false, false
+	finishEach(record, lua.math.huge)
+	ui.run(self, "OnFinished", true)   -- N2
+end
+function m.IsPlaying(self)
+	local record = ui.rec(self, "IsPlaying")
+	return (record.playing and not record.paused) or false
+end
+ui.keep(group, "SetLooping", "looping", ui.check.one("NONE REPEAT BOUNCE"))
+
+function ui.animate(elapsed)
+	for _, record in ipairs({ lua.unpack(made) }) do
+		if record.playing and not record.paused and ui.visible(record.target) then
+			record.time = record.time + elapsed
+			local _, length = plan(record)
+			finishEach(record, record.time)
+			if record.playing and record.time + TIGHT >= length then
+				if record.look.looping and record.look.looping ~= "NONE" and length > 0 then
+					local over = max(0, record.time - length) % length
+					rewind(record)
+					record.time = over
+				else
+					record.playing = false
+					ui.run(record.object, "OnFinished", false)
+				end
+			end
+		end
+	end
+end
+
+-- The settings of one animation -----------------------------------------------------------------------------------------
+
+local function seconds(method, field)
+	a[method] = function(self, value)
+		local record = ui.rec(self, method)
+		if not (ui.number(value, method) >= 0) then error(method .. ": 0 or more seconds", 2) end
+		record[field] = value
+	end
+end
+seconds("SetDuration", "duration")
+seconds("SetStartDelay", "delay")
+function a.SetOrder(self, value)
+	local record = ui.rec(self, "SetOrder")
+	if ui.number(value, "SetOrder") < 1 or value ~= floor(value) then error("SetOrder: a whole number, 1 or more", 2) end
+	record.order = value
+end
+ui.keep(animation, "SetSmoothing", "smoothing", ui.check.one("NONE IN OUT IN_OUT OUT_IN"))
+function a.SetTarget(self, target)
+	local record = ui.rec(self, "SetTarget")
+	ui.widget(target, "ScriptRegion", "SetTarget")
+	record.look.target = target
+end
+
+ui.keep(kinds.Alpha, "SetFromAlpha", "fromAlpha", ui.check.number)
+ui.keep(kinds.Alpha, "SetToAlpha", "toAlpha", ui.check.number)
+ui.keep(kinds.Translation, "SetOffset", "offset", ui.check.numbers(2))
+ui.keep(kinds.Rotation, "SetRadians", "radians", ui.check.number)
+ui.keep(kinds.Scale, "SetScaleFrom", "scaleFrom", ui.check.numbers(2))
+ui.keep(kinds.Scale, "SetScaleTo", "scaleTo", ui.check.numbers(2))
+for _, kind in ipairs({ kinds.Rotation, kinds.Scale }) do
+	function kind.methods.SetOrigin(self, point, x, y)
+		local record = ui.rec(self, "SetOrigin")
+		record.look.origin = { point, ui.number(x, "SetOrigin"), ui.number(y, "SetOrigin") }
+	end
+end

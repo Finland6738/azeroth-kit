@@ -1,6 +1,7 @@
 # Mock
 
-The mock client the tests run on, outside the game: Lua 5.1 as WoW Forever has it, with a clock that only the test moves. It is never shipped.
+The mock client the tests run on, outside the game: Lua 5.1 and the widgets as WoW Forever has them, with a clock, a mouse and a keyboard that only the test
+moves. It is never shipped.
 
 A fact about the client enters with its source (a check in the game with its date, or the documentation) and a test: they are in [docs/client-facts.md](../docs/client-facts.md). The mock client is strict: what
 the real client does not have is an error here too, and what nobody knows is refused ([ADR 0005](../docs/adr/0005-how-strict-the-mock-client-is.md)).
@@ -14,9 +15,24 @@ the real client does not have is an error here too, and what nobody knows is ref
 | `secrets.lua` | secret values |
 | `clock.lua` | time, dates and the loop of the frames |
 | `timers.lua` | `C_Timer` |
+| `client_methods.lua` | the names of the methods the client's widgets have, so that a missing one is an error and not `nil` |
+| `objects.lua` | what every widget is made of: its type, its methods, its scripts and hooks |
+| `layout.lua` | points, sizes, `OnSizeChanged`, the screen |
+| `frames.lua` | `CreateFrame`, showing and hiding, strata and levels, events, `OnUpdate`, moving a window; `UIParent` and `Minimap` |
+| `textures.lua` | textures, lines, masks, colours |
+| `fonts.lua` | font objects, font strings, the measure of a text |
+| `controls.lua` | button, check button, edit box, slider, status bar, scroll frame |
+| `special.lua` | `SimpleHTML`, message frame, cooldown, `GameTooltip` |
+| `animations.lua` | animations, moved by the clock |
+| `input.lua` | the mouse and the keyboard of the test, `UISpecialFrames` |
+| `combat.lua` | combat, secure buttons, protected calls |
 | `tests.lua` | not the client: `describe`, `it` and the assertions |
 
-There are no frames yet: they are step K1.4 and enter in the list of `client.lua`; their `OnUpdate` runs from `Mock.OnFrame`.
+**The widgets have what the five interfaces use, and no more.** A method that the client has and the mock client does not is an error that names it: add it here, with its source
+and a test. A field the client does not have answers `nil`, as in the game.
+
+Items, spells, units, chat, guild and group are step K1.9. So are `PlaySound`, `Settings`, the chat frame, the slash commands and the other functions of the game that are not
+widgets. The template `CommunitiesFrameTabTemplate` of the game is not here: Accord makes a plain button when it is missing.
 
 ## A test
 
@@ -44,6 +60,12 @@ end)
 | make and read a secret | `Mock.Secret(value)`, `Mock.Reveal(secret)` |
 | look at what happened | `Mock.errors` and `Mock.ClearErrors()`, `Mock.output` (the lines of `print`), `Mock.PendingTimers()` |
 | allow a name to be missing, or take one away | `Mock.MayAsk("Name")`, `Mock.Remove("C_Timer.NewTicker")` |
+| send a game event | `Mock.Fire(event, ...)`; `Mock.KnowEvent(name)` for one the mock client does not know |
+| see what only the eye sees | `Mock.Look(widget)`: colours, textures, settings, the lines of a tooltip or of a message frame |
+| use the mouse | `Mock.Click(widget, button)`, `Mock.Hover`, `Mock.Unhover`, `Mock.MouseDown`, `Mock.MouseUp`, `Mock.Drag(widget, dx, dy)`, `Mock.MoveMouse(x, y)`, `Mock.Wheel(widget, delta)`, `Mock.Slide(slider, value)`, `Mock.Link(widget, link)` |
+| use the keyboard | `Mock.Key("ESCAPE")`, `Mock.Type(text)`, `Mock.Modifiers({ shift = true })` |
+| fight | `Mock.EnterCombat()`, `Mock.LeaveCombat()`; `Mock.AllowBlocked()` and `Mock.blocked` for a test that wants a protected call to be refused |
+| change the screen or lose a file | `Mock.SetScreen(width, height, uiScale)`, `Mock.MissingFile(path)` |
 
 The assertions are listed at the top of `tests.lua`, and each part says at its top what it gives to the tests.
 

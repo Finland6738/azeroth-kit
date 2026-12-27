@@ -1,0 +1,183 @@
+-- Part 14: the frames that hold text or time of their own: SimpleHTML, ScrollingMessageFrame, Cooldown, GameTooltip.
+--
+-- Imitates what the interfaces use of each: a SimpleHTML (Azeroth Accord), a message frame (Azeroth Unspoken), a cooldown
+-- (Azeroth Threatwarden) and the game's tooltip. Facts X5, I11, I13 and W19 of docs/client-facts.md. The data of items, spells
+-- and units is not here (roadmap K1.9).
+local Mock, G, H = ...
+local lua = H.lua
+local type, error, ipairs, tostring, floor, max, min = lua.type, lua.error, lua.ipairs, lua.tostring, lua.math.floor,
+	lua.math.max, lua.math.min
+local gsub, gmatch, lower = lua.string.gsub, lua.string.gmatch, lua.string.lower
+
+local ui = Mock.ui
+
+local function type_(name, setup)
+	local kind = ui.kind(name, { ui.Frame }, { name })
+	ui.types[name] = { kind = kind, setup = setup }
+	return kind, kind.methods
+end
+
+-- SimpleHTML --------------------------------------------------------------------------------------------------------------
+
+local html, h = type_("SimpleHTML", function(record) record.styles = {} end)
+ui.scripts(html, "OnHyperlinkClick", "OnHyperlinkEnter OnHyperlinkLeave")
+
+local TAGS = { p = true, h1 = true, h2 = true, h3 = true }
+local function style(self, method, tag)
+	local record = ui.rec(self, method)
+	if not TAGS[tag] then error(method .. ": the first argument is p, h1, h2 or h3", 3) end
+	record.styles[tag] = record.styles[tag] or { look = {} }
+	return record.styles[tag]
+end
+function h.SetFontObject(self, tag, font)
+	local one = style(self, "SetFontObject", tag)
+	if not ui.is(font, "Font") then error("SetFontObject: a font object expected", 2) end
+	one.fontObject = font
+end
+function h.SetTextColor(self, tag, red, green, blue, alpha)
+	style(self, "SetTextColor", tag).look.textColor = ui.colour("SetTextColor", red, green, blue, alpha)
+end
+function h.SetText(self, value) ui.rec(self, "SetText").text = ui.text(value, "SetText") end
+
+-- The blocks of the text, one under the other, each with the font of its tag.
+function h.GetContentHeight(self)
+	local record = ui.rec(self, "GetContentHeight")
+	local text = record.text or ""
+	local width = self:GetWidth()
+	local height = 0
+	local body = gsub(gsub(text, "<[%s/]*[hH][tT][mM][lL][^>]*>", ""), "<[%s/]*[bB][oO][dD][yY][^>]*>", "")
+	body = gsub(body, "<br%s*/?>", "\n")
+	for tag, inside in gmatch(body, "<(%w+)[^>]*>(.-)</%1>") do
+		local one = record.styles[lower(tag)] or record.styles.p
+		local set = one and ui.fontValue(one, "font")
+		local size = set and set[2] or 0
+		inside = gsub(inside, "<[^>]*>", "")
+		height = height + #ui.wrap(inside, size, width > 0 and width or nil, true) * size
+	end
+	return height
+end
+
+-- ScrollingMessageFrame ---------------------------------------------------------------------------------------------------
+
+local messages, s = type_("ScrollingMessageFrame", function(record)
+	record.mouse, record.messages, record.offset, record.mostLines = false, {}, 0, 120
+	record.look.messages = record.messages
+end)
+ui.fontMethods(messages)
+ui.scripts(messages, "OnHyperlinkClick", "OnHyperlinkEnter OnHyperlinkLeave OnMessageScrollChanged")
+
+local function range(record) return max(#record.messages - 1, 0) end
+local function scrollTo(record, offset)
+	record.offset = max(0, min(range(record), offset))
+	record.look.scrollOffset = record.offset
+end
+local function trim(record)
+	while #record.messages > record.mostLines do lua.table.remove(record.messages, 1) end
+end
+function s.AddMessage(self, value, red, green, blue)
+	local record = ui.rec(self, "AddMessage")
+	record.messages[#record.messages + 1] = ui.text(value, "AddMessage")
+	trim(record)
+end
+function s.Clear(self)
+	local record = ui.rec(self, "Clear")
+	for i = #record.messages, 1, -1 do record.messages[i] = nil end
+	scrollTo(record, 0)
+end
+function s.SetMaxLines(self, most)
+	local record = ui.rec(self, "SetMaxLines")
+	record.mostLines = ui.number(most, "SetMaxLines")
+	trim(record)
+end
+ui.keep(messages, "SetFading", "fading", ui.check.flag)
+
+function s.GetMaxScrollRange(self) return range(ui.rec(self, "GetMaxScrollRange")) end
+function s.GetScrollOffset(self) return ui.rec(self, "GetScrollOffset").offset end
+function s.SetScrollOffset(self, offset)
+	scrollTo(ui.rec(self, "SetScrollOffset"), ui.number(offset, "SetScrollOffset"))
+end
+function s.ScrollUp(self) local record = ui.rec(self, "ScrollUp") scrollTo(record, record.offset + 1) end
+function s.ScrollDown(self) local record = ui.rec(self, "ScrollDown") scrollTo(record, record.offset - 1) end
+function s.ScrollToBottom(self) scrollTo(ui.rec(self, "ScrollToBottom"), 0) end
+
+-- Cooldown ----------------------------------------------------------------------------------------------------------------
+
+local cooldown, cd = type_("Cooldown")
+ui.scripts(cooldown, "", "OnCooldownDone")
+-- W18: the template covers the parent and starts hidden.
+ui.templates.CooldownFrameTemplate = {
+	type = "Cooldown",
+	setup = function(record)
+		record.shown, record.reported = false, false
+		if record.parent then record.object:SetAllPoints() end
+	end,
+}
+
+function cd.Clear(self)
+	local record = ui.rec(self, "Clear")
+	if ui.blocked(record, "Clear") then return end
+	record.look.duration = nil
+end
+function cd.SetCooldownFromDurationObject(self, duration, clearIfZero)
+	local record = ui.rec(self, "SetCooldownFromDurationObject")
+	if ui.blocked(record, "SetCooldownFromDurationObject") then return end
+	if duration == nil then error("SetCooldownFromDurationObject: a duration expected", 2) end
+	record.look.duration, record.look.clearIfZero = duration, ui.boolean(clearIfZero)
+end
+
+-- GameTooltip -------------------------------------------------------------------------------------------------------------
+
+local tooltip = ui.kind("GameTooltip", { ui.Frame }, { "GameTooltip" })
+local t = tooltip.methods
+ui.scripts(tooltip, "OnTooltipCleared")
+
+local function clear(record)
+	record.lines = {}
+	record.look.lines = record.lines
+	ui.run(record.object, "OnTooltipCleared")
+end
+function t.SetOwner(self, owner, anchor, x, y)
+	local record = ui.rec(self, "SetOwner")
+	ui.widget(owner, "ScriptRegion", "SetOwner")
+	self:Hide()
+	clear(record)
+	record.look.owner, record.look.anchor = owner, anchor or "ANCHOR_LEFT"
+end
+local function line(record, left, right)
+	local one = { left = left, right = right }
+	record.lines[#record.lines + 1] = one
+	return one
+end
+function t.AddLine(self, value, red, green, blue)
+	local one = line(ui.rec(self, "AddLine"), ui.text(value, "AddLine"))
+	if red ~= nil then one.colour = ui.colour("AddLine", red, green, blue) end
+end
+function t.AddDoubleLine(self, left, right, red, green, blue, rightRed, rightGreen, rightBlue)
+	local one = line(ui.rec(self, "AddDoubleLine"), ui.text(left, "AddDoubleLine"), ui.text(right, "AddDoubleLine"))
+	if red ~= nil then one.colour = ui.colour("AddDoubleLine", red, green, blue) end
+	if rightRed ~= nil then one.rightColour = ui.colour("AddDoubleLine", rightRed, rightGreen, rightBlue) end
+end
+function t.SetText(self, value)
+	local record = ui.rec(self, "SetText")
+	clear(record)
+	line(record, ui.text(value, "SetText"))
+end
+
+-- I13: the mock has no data of items and spells. What was asked is kept and no line is made; a test adds the lines it needs.
+-- W19: no script of the tooltip speaks of an item or a unit.
+local function asked(method, field, check)
+	t[method] = function(self, value)
+		local record = ui.rec(self, method)
+		clear(record)
+		record.look.item, record.look.spell, record.look.link = nil, nil, nil
+		record.look[field] = check(value, method)
+	end
+end
+asked("SetItemByID", "item", ui.number)
+asked("SetSpellByID", "spell", ui.number)
+asked("SetHyperlink", "link", ui.text)
+function t.GetUnit(self) ui.rec(self, "GetUnit") end
+
+local _, own = ui.create(tooltip, "GameTooltip", G.UIParent)
+own.lines, own.strata, own.shown, own.reported = {}, "TOOLTIP", false, false
+own.look.lines = own.lines

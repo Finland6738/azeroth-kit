@@ -5,7 +5,7 @@
 **Exit criterion:** the gallery addon is tested, checked and packaged with the tools of the kit taken at a tag, exactly as an addon would do it.
 No addon is touched.
 
-*State (2026-12-27): K1.1, K1.2 and K1.3 done (nothing of K1.3 was tried in the game), the rest proposed.*
+*State (2026-12-27): K1.1 to K1.4 done (nothing of K1.3 and K1.4 was tried in the game), the rest proposed.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -38,9 +38,9 @@ No addon is touched.
   a method the client does not have is an error.
 - Proposed: Sonnet, high effort. Four related copies to put together, on the base of K1.3.
 - Done when:
-  - [ ] The methods used by the five interfaces exist, each with a test; a method that no copy needs is not there.
-  - [ ] A protected call in combat fails here as in the game.
-  - [ ] The two answers that hid defects are corrected: setting the file of a font object answers nothing, and `SetScript` removes the hooks set before it
+  - [x] The methods used by the five interfaces exist, each with a test; a method that no copy needs is not there. The data of items, spells and units in the tooltip is in K1.9.
+  - [x] A protected call in combat fails here as in the game.
+  - [x] The two answers that hid defects are corrected: setting the file of a font object answers nothing, and `SetScript` removes the hooks set before it
     ([comparison](../comparison.md#defects-of-today), 1 and 7).
 
 ### K1.5 — The simple tools

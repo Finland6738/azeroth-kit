@@ -1,0 +1,279 @@
+-- Part 16: the mouse and the keyboard, given by the test.
+--
+-- Imitates: EnableMouse, EnableMouseWheel, IsMouseOver, EnableKeyboard, SetPropagateKeyboardInput, IsShiftKeyDown,
+-- IsControlKeyDown, IsAltKeyDown, IsMouseButtonDown, UISpecialFrames. Facts I1 to I12 of docs/client-facts.md.
+--
+-- For the tests: Mock.Hover, Mock.Unhover, Mock.MouseDown, Mock.MouseUp, Mock.Click, Mock.MoveMouse, Mock.Drag, Mock.Wheel,
+-- Mock.Slide, Mock.Key, Mock.Type, Mock.Link, Mock.Modifiers. A helper that acts on a widget the player could not reach is an
+-- error of the test.
+local Mock, G, H = ...
+local lua = H.lua
+local type, error, ipairs, pairs, tostring, select = lua.type, lua.error, lua.ipairs, lua.pairs, lua.tostring, lua.select
+local sfind, supper, slower, sgmatch, sgsub, smatch = lua.string.find, lua.string.upper, lua.string.lower, lua.string.gmatch,
+	lua.string.gsub, lua.string.match
+local tsort = lua.table.sort
+
+local ui = Mock.ui
+local records = ui.records
+
+-- The settings --------------------------------------------------------------------------------------------------------
+
+local function switch(kind, method, field)
+	kind.methods[method] = function(self, on)
+		local record = ui.rec(self, method)
+		if ui.blocked(record, method) then return end
+		record[field] = ui.boolean(on)
+	end
+end
+switch(ui.ScriptRegion, "EnableMouse", "mouse")
+switch(ui.ScriptRegion, "EnableMouseWheel", "wheel")
+switch(ui.Frame, "EnableKeyboard", "keyboard")
+switch(ui.Frame, "SetPropagateKeyboardInput", "propagate")
+
+local function over(record)
+	local left, bottom, width, height = ui.rect(record.object)
+	if not left then return false end
+	local scale = ui.effectiveScale(record.object)
+	local x, y = ui.cursor.x / scale, ui.cursor.y / scale
+	return x >= left and x <= left + width and y >= bottom and y <= bottom + height
+end
+function ui.ScriptRegion.methods.IsMouseOver(self)
+	local record = ui.rec(self, "IsMouseOver")
+	return ui.visible(self) and over(record)
+end
+
+ui.scripts(ui.Frame, "OnEnter OnLeave OnMouseDown OnMouseUp OnMouseWheel OnDragStart OnDragStop OnKeyDown",
+	"OnKeyUp OnReceiveDrag")
+
+-- What the player can do ------------------------------------------------------------------------------------------------
+
+local function seen(widget, helper)
+	local record = records[widget]
+	if not record then error(helper .. ": not a widget", 3) end
+	if not ui.visible(widget) then error(helper .. ": the " .. record.kind.name .. " is not on the screen", 3) end
+	return record
+end
+
+local function clickable(widget, helper)
+	local record = records[widget]
+	if not record then error(helper .. ": not a widget", 3) end
+	if not ui.visible(widget) then error(helper .. ": the " .. record.kind.name .. " is not on the screen", 3) end
+	if not record.mouse then error(helper .. ": the mouse is not enabled on this " .. record.kind.name .. " (I6)", 3) end
+	return record
+end
+
+local held = {}
+local modifiers = {}
+
+-- A disabled button gets no OnEnter and no OnLeave unless it asked for them (I12).
+local function moves(record)
+	return ui.enabled(record) or record.look.motionWhileDisabled
+end
+
+function Mock.Hover(widget)
+	local record = clickable(widget, "Mock.Hover")
+	local left, bottom, width, height = ui.rect(widget)
+	if left then
+		local scale = ui.effectiveScale(widget)
+		ui.cursor.x, ui.cursor.y = (left + width / 2) * scale, (bottom + height / 2) * scale
+	end
+	if moves(record) then ui.run(widget, "OnEnter", true) end
+end
+function Mock.Unhover(widget)
+	local record = seen(widget, "Mock.Unhover")
+	if moves(record) then ui.run(widget, "OnLeave", true) end
+end
+
+function Mock.MouseDown(widget, button)
+	local record = clickable(widget, "Mock.MouseDown")
+	button = button or "LeftButton"
+	held[button] = record
+	if ui.enabled(record) then
+		ui.run(widget, "OnMouseDown", button)
+		if record.clicks and (record.clicks[slower(button) .. "down"] or record.clicks.anydown) then
+			ui.click(record, button, true)
+		end
+	end
+end
+function Mock.MouseUp(widget, button)
+	local record = records[widget]
+	button = button or "LeftButton"
+	if not record or held[button] ~= record then error("Mock.MouseUp: the button was not pressed on this widget", 2) end
+	held[button] = nil
+	if ui.enabled(record) and ui.visible(widget) then
+		ui.run(widget, "OnMouseUp", button, true)
+		local clicks = record.clicks
+		if record.kind.name == "Button" or record.kind.name == "CheckButton" then
+			local wanted = clicks and (clicks[slower(button) .. "up"] or clicks.anyup)
+				or (not clicks and button == "LeftButton")
+			if wanted then ui.click(record, button, false) end
+		end
+	end
+end
+function Mock.Click(widget, button)
+	local record = clickable(widget, "Mock.Click")
+	Mock.Hover(widget)
+	if ui.isa(record.kind, "EditBox") then widget:SetFocus() end
+	Mock.MouseDown(widget, button)
+	-- A script of the press can hide the widget: then the release reaches nothing.
+	Mock.MouseUp(widget, button)
+end
+
+function Mock.MoveMouse(x, y)
+	local dx, dy = x - ui.cursor.x, y - ui.cursor.y
+	ui.cursor.x, ui.cursor.y = x, y
+	ui.follow(dx, dy)
+end
+
+function Mock.Drag(widget, dx, dy, button)
+	local record = clickable(widget, "Mock.Drag")
+	button = button or "LeftButton"
+	if not (record.drag and (record.drag[button] or record.drag.AnyButton)) then
+		error("Mock.Drag: the widget did not register for a drag with " .. button, 2)
+	end
+	Mock.Hover(widget)
+	held[button] = record
+	ui.run(widget, "OnMouseDown", button)
+	ui.run(widget, "OnDragStart", button)
+	Mock.MoveMouse(ui.cursor.x + dx, ui.cursor.y + dy)
+	Mock.NextFrame()
+	held[button] = nil
+	ui.run(widget, "OnMouseUp", button, false)
+	ui.run(widget, "OnDragStop")
+end
+
+function Mock.Wheel(widget, delta)
+	if delta ~= 1 and delta ~= -1 then error("Mock.Wheel: delta is 1 (up) or -1 (down)", 2) end
+	local record = seen(widget, "Mock.Wheel")
+	while record and not record.wheel do record = record.parent and records[record.parent] end
+	if not record then error("Mock.Wheel: no widget here takes the wheel", 2) end
+	ui.run(record.object, "OnMouseWheel", delta)
+end
+
+function Mock.Slide(slider, value)
+	local record = clickable(slider, "Mock.Slide")
+	if record.kind.name ~= "Slider" then error("Mock.Slide: not a Slider", 2) end
+	if not ui.enabled(record) then return end
+	if record.obeyStep and record.step and record.step > 0 then
+		local low = record.min or 0
+		value = low + lua.math.floor((value - low) / record.step + 0.5) * record.step
+	end
+	ui.setValue(record, value, true)
+end
+
+function Mock.Modifiers(down)
+	for name in pairs(down or {}) do
+		if name ~= "shift" and name ~= "control" and name ~= "alt" then
+			error("Mock.Modifiers: shift, control and alt", 2)
+		end
+	end
+	modifiers = down or {}
+end
+function G.IsShiftKeyDown() return modifiers.shift and true or false end
+function G.IsControlKeyDown() return modifiers.control and true or false end
+function G.IsAltKeyDown() return modifiers.alt and true or false end
+function G.IsMouseButtonDown(button)
+	if button then return held[button] ~= nil end
+	return lua.next(held) ~= nil
+end
+
+-- The keyboard -----------------------------------------------------------------------------------------------------------
+
+G.UISpecialFrames = {}
+
+-- The frames that hear the keyboard, the one above first.
+local function listeners()
+	local list = {}
+	for _, record in pairs(records) do
+		if record.keyboard and ui.visible(record.object) then list[#list + 1] = record end
+	end
+	tsort(list, function(x, y)
+		local a, b = ui.strataRank[ui.strata(x.object)], ui.strataRank[ui.strata(y.object)]
+		if a ~= b then return a > b end
+		a, b = ui.level(x.object), ui.level(y.object)
+		if a ~= b then return a > b end
+		a, b = x.raised or 0, y.raised or 0
+		if a ~= b then return a > b end
+		return x.made > y.made
+	end)
+	return list
+end
+
+-- The game's own function: every shown frame of the list is hidden at once (I8). Game code is not stopped by the protection.
+local function closeSpecialWindows()
+	local found = false
+	for _, name in pairs(G.UISpecialFrames) do
+		local frame = lua.rawget(G, name)
+		local record = frame and records[frame]
+		if record and record.shown then
+			ui.setShown(frame, false)
+			found = true
+		end
+	end
+	return found
+end
+
+local EDIT_KEYS = { UP = true, DOWN = true, LEFT = true, RIGHT = true }
+
+local function editKey(box, key)
+	local object = box.object
+	if key == "ENTER" then
+		if box.multiLine then ui.insert(box, "\n") else ui.run(object, "OnEnterPressed") end
+	elseif key == "ESCAPE" then
+		ui.run(object, "OnEscapePressed")
+	elseif key == "TAB" then
+		ui.run(object, "OnTabPressed")
+	elseif key == "BACKSPACE" then
+		ui.backspace(box)
+	elseif EDIT_KEYS[key] then
+		ui.run(object, "OnArrowPressed", key)
+	end
+end
+
+-- One key, pressed once. Returns who took it: "edit", "frame", "windows" or "game".
+function Mock.Key(key)
+	if type(key) ~= "string" or key ~= supper(key) then error("Mock.Key: the name of a key, in capitals", 2) end
+	local box = ui.focus
+	if box and ui.visible(box.object) then
+		editKey(box, key)
+		return "edit"
+	end
+	for _, record in ipairs(listeners()) do
+		if ui.visible(record.object) then
+			record.propagate = record.propagate or false
+			ui.run(record.object, "OnKeyDown", key)
+			if not record.propagate then return "frame" end
+		end
+	end
+	if key == "ESCAPE" and closeSpecialWindows() then return "windows" end
+	return "game"
+end
+
+-- Text typed in the edit box that has the focus.
+function Mock.Type(text)
+	local box = ui.focus
+	if not (box and ui.visible(box.object)) then error("Mock.Type: no edit box has the focus", 2) end
+	for letter in sgmatch(text, "[%z\1-\127\194-\244][\128-\191]*") do
+		if ui.focus ~= box then break end
+		ui.insert(box, letter)
+	end
+end
+
+-- A click on a link in a text. The widget must have links enabled and the link must be in its text.
+function Mock.Link(widget, link, text, button)
+	local record = seen(widget, "Mock.Link")
+	if record.look.hyperlinks == false then error("Mock.Link: the links of this widget are off", 2) end
+	if text == nil then
+		local written = record.text or ""
+		if record.look.messages then
+			local all = {}
+			for index, message in ipairs(record.look.messages) do all[index] = tostring(message.text) end
+			written = lua.table.concat(all, "\n")
+		end
+		local plain = sgsub(link, "%p", "%%%0")
+		local from = sfind(written, "|H" .. plain .. "|h")
+		if not from then error("Mock.Link: the link '" .. link .. "' is not in the text of the widget", 2) end
+		text = smatch(written, "(|H" .. plain .. "|h.-|h)", from)
+	end
+	ui.run(widget, "OnHyperlinkClick", link, text, button or "LeftButton")
+end

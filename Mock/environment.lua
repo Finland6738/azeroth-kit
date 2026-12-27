@@ -38,8 +38,9 @@ local ABSENT = set([[
 local NOT_YET = set([[
 	require securecallmethod secureexecuterange pcallwithenv assertsafe assertf issecure issecurevariable forceinsecure
 	debuglocals setprinthandler getprinthandler tostringall strsplittable strconcat strcmputf8i getglobal setglobal nop
-	fastrandom tInvert tDeleteItem CreateFrame InCombatLockdown GetFramerate Enum C_Secrets C_RestrictedActions
-	C_FunctionContainers dropsecretaccess C_Timer.NewTimedSignalMap
+	fastrandom tInvert tDeleteItem GetFramerate Enum C_Secrets C_RestrictedActions
+	C_FunctionContainers dropsecretaccess C_Timer.NewTimedSignalMap PlaySound SOUNDKIT Settings SettingsPanel SlashCmdList
+	DEFAULT_CHAT_FRAME ReloadUI C_Texture C_UI SetCursor GetBindingKey HideUIPanel InterfaceOptions_AddCategory WorldFrame
 	string.concat string.contains string.endswith string.ltrim string.rtrim string.rtgsub
 	table.contains table.count table.create table.freeze table.isfrozen table.getcountinfo table.indexof table.isempty table.keys
 	table.values table.removemulti table.removeunordered table.removevalue
@@ -61,6 +62,9 @@ function Mock.MayAsk(...)
 		asked[name] = true
 	end
 end
+
+-- For the parts that have types of their own: may this name be read although it is not there?
+function Mock.IsAsked(path) return asked[path] == true end
 
 local env = setmetatable({}, {
 	__index = function(_, name)
@@ -276,6 +280,8 @@ end
 -- the path in the repository, for who reads the result of a test.
 Mock.files = {}
 function Mock.Load(path, ...)
+	local addon = ...
+	if type(addon) == "string" then Mock.addonName = addon end   -- the name a blocked call is blamed on
 	local name = "Interface/AddOns/" .. H.prefix .. path
 	Mock.files[name] = path
 	local chunk, err = lua.loadstring(H.read(path), "@" .. name)

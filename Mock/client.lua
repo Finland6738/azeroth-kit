@@ -22,7 +22,18 @@ local PARTS = {
 	"secrets.lua",
 	"clock.lua",         -- time, and the loop of the frames
 	"timers.lua",
-	-- K1.4 adds the frames here. OnUpdate runs from Mock.OnFrame (clock.lua), after the timers.
+	-- Widgets. A part makes what it needs from the parts before it; OnUpdate runs from Mock.OnFrame, after the timers.
+	"client_methods.lua", -- the names of the methods the client has
+	"objects.lua",        -- what every widget is made of: types, methods, scripts
+	"layout.lua",         -- points, sizes, the screen
+	"frames.lua",         -- CreateFrame, showing, events, windows; UIParent and Minimap
+	"textures.lua",
+	"fonts.lua",          -- font objects, font strings, the measure of a text
+	"controls.lua",       -- buttons, edit box, slider, status bar, scroll frame
+	"special.lua",        -- SimpleHTML, message frame, cooldown, GameTooltip
+	"animations.lua",
+	"input.lua",          -- mouse and keyboard of the test, Escape
+	"combat.lua",         -- combat, secure frames, protected calls
 }
 
 -- Builds a new client in the two tables, which are emptied first: who holds `Mock` or `_G` keeps a good reference.

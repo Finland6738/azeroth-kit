@@ -1,0 +1,134 @@
+-- Part 11: textures, lines, masks and colours.
+--
+-- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Fact G9 of
+-- docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
+--
+-- Gives the tests:
+--   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture and SetFont answer false
+local Mock, G, H = ...
+local lua = H.lua
+local type, error, ipairs, tostring, unpack = lua.type, lua.error, lua.ipairs, lua.tostring, lua.unpack
+
+local ui = Mock.ui
+local records = ui.records
+
+local missing = {}
+ui.missing = missing
+function Mock.MissingFile(...)
+	for _, path in ipairs({ ... }) do missing[path] = true end
+end
+
+-- Colours ---------------------------------------------------------------------------------------------------------------
+
+-- A colour as CreateColor gives it: r, g, b and a. No interface calls a method of it, so it has none here.
+local colourMeta = { __index = function(_, key)
+	error("a colour has no '" .. tostring(key) .. "' in the mock client: add it to Mock/textures.lua with its source", 2)
+end }
+function G.CreateColor(red, green, blue, alpha)
+	local c = ui.colour("CreateColor", red, green, blue, alpha)
+	return lua.setmetatable({ r = c[1], g = c[2], b = c[3], a = c[4] }, colourMeta)
+end
+
+-- Textures --------------------------------------------------------------------------------------------------------------
+
+local base = ui.kind("TextureBase", { ui.Region }, { "TextureBase" })
+local t = base.methods
+
+function t.SetTexture(self, asset, wrapH, wrapV, filter)
+	local record = ui.rec(self, "SetTexture")
+	if asset ~= nil and type(asset) ~= "string" and type(asset) ~= "number" then error("SetTexture: a file expected", 2) end
+	if asset ~= nil and missing[asset] then return false end
+	local look = record.look
+	look.texture, look.atlas, look.color = asset, nil, nil
+	look.wrap, look.filter = (wrapH or wrapV) and { wrapH, wrapV } or nil, filter
+	return true
+end
+function t.GetTexture(self) return ui.rec(self, "GetTexture").look.texture end
+function t.SetColorTexture(self, red, green, blue, alpha)
+	local look = ui.rec(self, "SetColorTexture").look
+	look.color, look.texture, look.atlas = ui.colour("SetColorTexture", red, green, blue, alpha), nil, nil
+end
+function t.SetAtlas(self, atlas, useAtlasSize)
+	local look = ui.rec(self, "SetAtlas").look
+	atlas = ui.text(atlas, "SetAtlas")
+	if missing[atlas] then return false end
+	look.atlas, look.texture, look.color, look.useAtlasSize = atlas, nil, nil, ui.boolean(useAtlasSize)
+	return true
+end
+function t.SetTexCoord(self, ...)
+	local n = lua.select("#", ...)
+	if n ~= 4 and n ~= 8 then error("SetTexCoord: 4 or 8 numbers", 2) end
+	local out = { ... }
+	for i = 1, n do ui.number(out[i], "SetTexCoord") end
+	ui.rec(self, "SetTexCoord").look.texCoord = out
+end
+-- G9: the alpha of the vertex colour and the alpha of a texture are one value.
+function t.SetVertexColor(self, red, green, blue, alpha)
+	local record = ui.rec(self, "SetVertexColor")
+	record.look.vertexColor = ui.colour("SetVertexColor", red, green, blue, alpha)
+	record.alpha = record.look.vertexColor[4]
+end
+function t.GetVertexColor(self)
+	local record = ui.rec(self, "GetVertexColor")
+	local c = record.look.vertexColor
+	if not c then return 1, 1, 1, record.alpha or 1 end
+	return c[1], c[2], c[3], record.alpha or 1
+end
+
+ui.keep(base, "SetBlendMode", "blendMode", ui.check.one("DISABLE BLEND ALPHAKEY ADD MOD"))
+ui.keep(base, "SetDesaturated", "desaturated", ui.check.flag)
+ui.keep(base, "SetHorizTile", "horizTile", ui.check.flag)
+ui.keep(base, "SetRotation", "rotation", ui.check.number)
+ui.keep(base, "SetSnapToPixelGrid", "snapToPixelGrid", ui.check.flag)
+ui.keep(base, "SetTexelSnappingBias", "texelSnappingBias", ui.check.number)
+ui.keep(base, "SetTextureSliceMargins", "sliceMargins", ui.check.numbers(4))
+ui.keep(base, "SetTextureSliceMode", "sliceMode", ui.check.number)
+
+function t.SetGradient(self, orientation, from, to)
+	local look = ui.rec(self, "SetGradient").look
+	if orientation ~= "HORIZONTAL" and orientation ~= "VERTICAL" then error("SetGradient: HORIZONTAL or VERTICAL", 2) end
+	if type(from) ~= "table" or type(to) ~= "table" then error("SetGradient: two colours of CreateColor expected", 2) end
+	look.gradient = { orientation, ui.colour("SetGradient", from.r, from.g, from.b, from.a),
+		ui.colour("SetGradient", to.r, to.g, to.b, to.a) }
+end
+function t.SetSpriteSheetCell(self, cell, ...)
+	local look = ui.rec(self, "SetSpriteSheetCell").look
+	look.spriteCell = { ui.number(cell, "SetSpriteSheetCell"), ... }
+end
+
+local texture = ui.kind("Texture", { base }, {})
+function texture.methods.AddMaskTexture(self, mask)
+	local record = ui.rec(self, "AddMaskTexture")
+	ui.widget(mask, "MaskTexture", "AddMaskTexture")
+	record.look.masks = record.look.masks or {}
+	record.look.masks[#record.look.masks + 1] = mask
+end
+local mask = ui.kind("MaskTexture", { base }, {})
+local line = ui.kind("Line", { base }, { "Line" })
+
+local function ends(name, field)
+	line.methods[name] = function(self, point, relativeTo, x, y)
+		local record = ui.rec(self, name)
+		if relativeTo ~= nil then ui.widget(relativeTo, "ScriptRegion", name) end
+		record.look[field] = { point, relativeTo, ui.optional(x, name) or 0, ui.optional(y, name) or 0 }
+	end
+end
+ends("SetStartPoint", "startPoint")
+ends("SetEndPoint", "endPoint")
+ui.keep(line, "SetThickness", "thickness", ui.check.number)
+
+-- On a frame ------------------------------------------------------------------------------------------------------------
+
+local function creator(name, kind)
+	ui.Frame.methods[name] = function(self, globalName, layer, inherits, sublevel)
+		ui.rec(self, name)
+		if inherits ~= nil then error(name .. ": the mock client has no templates for a region", 2) end
+		layer = ui.layer(layer or "ARTWORK", name)
+		local widget, record = ui.newRegion(kind, self, globalName)
+		record.look.layer, record.look.sublevel = layer, ui.optional(sublevel, name)
+		return widget
+	end
+end
+creator("CreateTexture", texture)
+creator("CreateMaskTexture", mask)
+creator("CreateLine", line)

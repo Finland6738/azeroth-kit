@@ -1,0 +1,141 @@
+-- Combat, secure frames and protected calls: Mock/combat.lua. "K1" and the others are the facts of docs/client-facts.md.
+
+local function secureButton(name, parent)
+	local b = CreateFrame("Button", name, parent or UIParent, "SecureActionButtonTemplate")
+	b:SetSize(30, 30)
+	b:SetPoint("CENTER")
+	return b
+end
+
+local function blocked()
+	local out = {}
+	for i, one in ipairs(Mock.blocked) do out[i] = one.call end
+	return out
+end
+
+local function heard()
+	local out = {}
+	local frame = CreateFrame("Frame")
+	frame:SetScript("OnEvent", function(_, event, addon, call) out[#out + 1] = { event, addon, call, InCombatLockdown() } end)
+	frame:RegisterEvent("ADDON_ACTION_BLOCKED")
+	return out
+end
+
+describe("combat", function()
+	it("K1 the lockdown begins after PLAYER_REGEN_DISABLED and ends before PLAYER_REGEN_ENABLED", function()
+		local out = {}
+		local frame = CreateFrame("Frame")
+		frame:SetScript("OnEvent", function(_, event) out[#out + 1] = event .. ":" .. tostring(InCombatLockdown()) end)
+		frame:RegisterEvent("PLAYER_REGEN_DISABLED")
+		frame:RegisterEvent("PLAYER_REGEN_ENABLED")
+		falsy(InCombatLockdown())
+		Mock.EnterCombat()
+		truthy(InCombatLockdown())
+		raises(function() Mock.EnterCombat() end, "already")
+		Mock.LeaveCombat()
+		falsy(InCombatLockdown())
+		raises(function() Mock.LeaveCombat() end, "not in combat")
+		deepEq(out, { "PLAYER_REGEN_DISABLED:false", "PLAYER_REGEN_ENABLED:false" })
+	end)
+	it("K2 a protected call does nothing, raises nothing, and ADDON_ACTION_BLOCKED comes inside it", function()
+		local button = secureButton("KitSecure")
+		local out = heard()
+		Mock.addonName = "KitAddon"
+		Mock.EnterCombat()
+		Mock.AllowBlocked()
+		button:Hide()
+		eq(#out, 1, "before the call returned")
+		truthy(button:IsShown())
+		deepEq(out[1], { "ADDON_ACTION_BLOCKED", "KitAddon", "KitSecure:Hide()", true })
+		deepEq(blocked(), { "KitSecure:Hide()" })
+	end)
+	it("K2 it fails the test unless the test says it wants it", function()
+		local button = secureButton()
+		Mock.EnterCombat()
+		button:SetSize(1, 1)
+		contains(Mock.errors[1].message, "ADDON_ACTION_BLOCKED: Button:SetSize() in combat")
+		contains(Mock.errors[1].stack, "test_mock_combat.lua")
+		Mock.ClearErrors()
+	end)
+	it("K3 what a secure frame is inside of, or anchored to, is protected too", function()
+		local holder = CreateFrame("Frame", "KitHolder", UIParent)
+		local anchor = CreateFrame("Frame", "KitAnchorFrame", UIParent)
+		anchor:SetPoint("CENTER")
+		local button = secureButton(nil, holder)
+		button:SetPoint("CENTER", anchor)
+		local free = CreateFrame("Frame", nil, holder)
+		local icon = button:CreateTexture()
+		Mock.EnterCombat()
+		Mock.AllowBlocked()
+		holder:Hide()
+		anchor:ClearAllPoints()
+		free:Hide()
+		icon:Hide()
+		truthy(holder:IsShown())
+		eq(anchor:GetNumPoints(), 1)
+		falsy(free:IsShown())
+		falsy(icon:IsShown())
+		deepEq(blocked(), { "KitHolder:Hide()", "KitAnchorFrame:ClearAllPoints()" })
+	end)
+	it("K4 SetPropagateKeyboardInput is refused in combat on every frame", function()
+		local frame = CreateFrame("Frame", "KitKeys")
+		Mock.EnterCombat()
+		Mock.AllowBlocked()
+		frame:SetPropagateKeyboardInput(true)
+		deepEq(blocked(), { "KitKeys:SetPropagateKeyboardInput()" })
+	end)
+	it("K5 the protected methods of a secure frame", function()
+		local button = secureButton("KitButton")
+		local scroll = CreateFrame("ScrollFrame", nil, UIParent)
+		secureButton(nil, scroll)
+		local calls = {
+			{ "Show" }, { "Hide" }, { "SetShown", false }, { "SetSize", 1, 1 }, { "SetWidth", 1 }, { "SetHeight", 1 },
+			{ "SetPoint", "TOP" }, { "SetAllPoints" }, { "ClearAllPoints" }, { "SetParent", nil }, { "SetScale", 2 },
+			{ "SetFrameLevel", 3 }, { "SetFrameStrata", "HIGH" }, { "Raise" }, { "Lower" }, { "EnableMouse", false },
+			{ "EnableMouseWheel", true }, { "EnableKeyboard", true }, { "SetAttribute", "type", "item" }, { "Enable" },
+			{ "Disable" }, { "SetEnabled", false }, { "RegisterForClicks", "AnyUp" }, { "SetClampedToScreen", true },
+			{ "SetClampRectInsets", 0, 0, 0, 0 }, { "SetHitRectInsets", 0, 0, 0, 0 }, { "SetHyperlinksEnabled", true },
+			{ "SetToplevel", true }, { "StartMoving" }, { "StartSizing" }, { "StopMovingOrSizing" },
+		}
+		Mock.EnterCombat()
+		Mock.AllowBlocked()
+		for _, call in ipairs(calls) do button[call[1]](button, call[2], call[3], call[4], call[5]) end
+		scroll:SetScrollChild(CreateFrame("Frame"))
+		scroll:SetVerticalScroll(5)
+		eq(#Mock.blocked, #calls + 2)
+		-- What is not protected still works.
+		button:SetAlpha(0.5)
+		button:SetText("x")
+		button:SetClipsChildren(true)
+		eq(button:GetAlpha(), 0.5)
+		eq(#Mock.blocked, #calls + 2)
+	end)
+	it("K5 the calls of a cooldown inside a secure button are not protected", function()
+		local cooldown = CreateFrame("Cooldown", nil, secureButton(), "CooldownFrameTemplate")
+		Mock.EnterCombat()
+		cooldown:SetCooldownFromDurationObject({})
+		cooldown:Clear()
+		eq(#Mock.blocked, 0)
+	end)
+	it("K6 a secure frame made in combat is refused", function()
+		Mock.EnterCombat()
+		raises(function() secureButton() end, "nobody knows")
+		truthy(CreateFrame("Frame"))
+	end)
+	it("after the combat the calls work again", function()
+		local button = secureButton()
+		Mock.EnterCombat()
+		Mock.LeaveCombat()
+		button:Hide()
+		falsy(button:IsShown())
+		eq(#Mock.blocked, 0)
+	end)
+	it("Escape hides a window from the game's side, also in combat", function()
+		local holder = CreateFrame("Frame", "KitWindow", UIParent)
+		secureButton(nil, holder)
+		tinsert(UISpecialFrames, "KitWindow")
+		Mock.EnterCombat()
+		eq(Mock.Key("ESCAPE"), "windows")
+		falsy(holder:IsShown())
+	end)
+end)

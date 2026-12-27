@@ -9,6 +9,7 @@
 --   Mock.ClearErrors()   for a test that wanted them
 -- And the other parts:
 --   Mock.Run(fn, ...)    calls fn as the client calls a function of an addon: true and its results, or false
+--   Mock.Record(message) writes down something a test must fail for, as if it had been an error
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, pcall, select, unpack, tostring, rawget, rawset = lua.type, lua.error, lua.pcall, lua.select, lua.unpack,
@@ -25,6 +26,9 @@ local function record(message, stack)
 	if recording then return end   -- the addon's own handler calls the one that was there before: one error, not two
 	Mock.errors[#Mock.errors + 1] = { message = tostring(message), stack = stack or traceback("", 3) }
 end
+
+-- What the client would not call an error but a test must fail for (combat.lua).
+function Mock.Record(message) record(message) end
 
 local function default(message) record(message) end
 local handler = default
