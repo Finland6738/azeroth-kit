@@ -19,3 +19,8 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   the names of `ns.KitSettings`. Contrast and colour blindness are measured by a test; the blue-yellow colours checked with a wrong matrix are corrected. New groups of
   colours, components and extra themes enter as data only, and a test proves it. Not seen in the game, and nothing draws it yet.
 - How the code is built ([ADR 0006](docs/adr/0006-how-the-code-is-built.md)): six layers over the data, one class for each component with shared methods, behaviours in place of inheritance, and the patterns with where each is used.
+- The core of the mock client, `Mock/`: the Lua of the client, errors, secret values, clock and timers, without frames yet. It is strict
+  ([ADR 0005](docs/adr/0005-how-strict-the-mock-client-is.md)). The facts on which the addons' copies disagree are in
+  [a table](docs/client-facts.md) with their sources. Nothing was tried in the game for this step: 14 short checks are written there.
+- The runner of the tests, `tools/run_tests.py` ([how it works](tools/README.md#run_testspy-the-tests)), for the kit and for an addon through
+  `tools/kit.py test`. One process for each file, or for each class of a long one, and every failure with its file and line.

@@ -1,0 +1,3 @@
+-- Loaded by Tests/test_mock_lua.lua: a file of an addon that raises, always on line 3.
+local addonName = ...
+error("raised on purpose for " .. addonName)

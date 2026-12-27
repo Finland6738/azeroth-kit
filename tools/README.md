@@ -4,6 +4,7 @@
 |---|---|
 | `check_docs.py` | links, indexes, privacy, line endings, identity of the commits: `python -I -X utf8 tools/check_docs.py` |
 | `kit.py` | the entry point an addon keeps: fetches the kit and the libraries, raises the tag, checks, passes the other commands: [below](#kitpy-the-entry-point-of-an-addon) |
+| `run_tests.py` | runs the tests of the kit or of an addon, divided among the cores: [below](#run_testspy-the-tests) |
 | `local.example.ini` | copy it to `local.ini` (never committed) for the folder of the game and the names to look for |
 
 Every other tool comes with milestone K1. A tool has a test of its own and no name of an addon in its code: what differs is read from the `kit.toml` of
@@ -55,3 +56,25 @@ fonts = "the addon ships no font of its own"
 
 The names of the checks that can be skipped come with the checks (K1.6). A whole example is in
 [Tests/example_addon](../Tests/example_addon/kit.toml).
+
+## run_tests.py, the tests
+
+`python -X utf8 tools/run_tests.py` in the kit, `python tools/kit.py test` in an addon. **Not with `-I`**: it would hide `lupa` when that is installed for one user only.
+
+| Option | What it does |
+|---|---|
+| a word | only the tests whose file or name holds it, in any case |
+| `--jobs 2` | how many processes run together: 4 without it |
+| `-v` | also the name of each test that passed |
+| `--stall 60` | stops a file that says nothing for so many seconds: 600 without it |
+| `--root <folder>` | the repository to test: without it `KIT_ADDON_ROOT`, or the folder it is started from |
+
+- **One process for each file**, `Tests/test_*.lua` and `Tests/test_*.py`. A file that fails, does not load, crashes or never ends stops none of the others.
+- **Each failure is at the end, with its file and line**, as `Tests/test_x.lua:12: name of the test`. When the error is in a file of the addon, that place comes first and the line of the test after it.
+- **Silence is not a pass:** a file without tests, or that ends without a result, is a failure.
+- It ends with 0 when everything passed, 1 when something failed, 2 when it was called in a wrong way.
+- **A long file in Python is divided by class:** 20 tests or more, and each class has a process of its own. The classes are those `unittest` finds, and one that runs fewer tests than it has is
+  a failure. The file stays whole with `--jobs 1`, with a filter that is not the name of the file, when it has `setUpModule` or `load_tests`, and when a comment in it says `run_tests: whole`: write that
+  when two classes use the same file or folder. A slow file in Lua is divided by hand.
+
+How a test in Lua is written is in [Mock/README.md](../Mock/README.md).

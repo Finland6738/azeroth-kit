@@ -5,7 +5,7 @@
 **Exit criterion:** the gallery addon is tested, checked and packaged with the tools of the kit taken at a tag, exactly as an addon would do it.
 No addon is touched.
 
-*State (2026-12-27): K1.1 and K1.2 done, K1.3 going on, the rest proposed.*
+*State (2026-12-27): K1.1, K1.2 and K1.3 done (nothing of K1.3 was tried in the game), the rest proposed.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -29,8 +29,8 @@ No addon is touched.
   copies disagree on facts: a timer's handle that is not a table, functions of Lua the client does not have, what `type` answers for a secret value.
 - Proposed: Opus, high effort. To decide which copy is right about the real client is a hard judgement, and a wrong fact spoils every test.
 - Done when:
-  - [ ] Every fact on which the copies disagree is in a table with its source, and has a test. What only the game can tell is in a list of short checks.
-  - [ ] A test that fails is shown with its file and line, and the runner stops nothing else.
+  - [x] Every fact on which the copies disagree is in a table with its source, and has a test. What only the game can tell is in a list of short checks.
+  - [x] A test that fails is shown with its file and line, and the runner stops nothing else.
 
 ### K1.4 — The mock client: frames
 - Depends on: K1.3
