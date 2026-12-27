@@ -145,6 +145,40 @@ describe("the client", function()
 		near(Client.Pixel(), 768 / 1440 / 0.8)
 	end)
 
+	it("gives the name and the surname of a player, and only the name of a creature", function()
+		local Client = load().Client
+		local function of(unit) return { Client.UnitName(unit) } end
+		Mock.Name("target", "Aaaa", "Bbbb")
+		Mock.Name("nameplate1", "Wolf")
+		deepEq(of("player"), { "Tester", "Example" })
+		deepEq(of("target"), { "Aaaa", "Bbbb" })
+		deepEq(of("nameplate1"), { "Wolf" })
+		deepEq(of("nameplate9"), {})
+		-- a first result that already holds both is not written twice
+		Mock.Name("target", "Aaaa Bbbb", "Bbbb")
+		deepEq(of("target"), { "Aaaa Bbbb" })
+		-- a realm is not a surname
+		Mock.Name("target", "Aaaa", "MockRealm")
+		deepEq(of("target"), { "Aaaa" })
+	end)
+
+	it("asks the three calls of a name until one gives the surname, and hands a hidden one as it is", function()
+		local Client = load().Client
+		Mock.Name("target", "Aaaa", "Bbbb")
+		_G.UnitFullName = function() return "Aaaa", "" end
+		_G.UnitNameUnmodified = nil
+		Mock.MayAsk("UnitNameUnmodified")
+		local name, surname = Client.UnitName("target")
+		eq(name, "Aaaa")
+		eq(surname, "Bbbb")   -- from UnitName
+		_G.UnitFullName = function() return Mock.Secret("Aaaa"), Mock.Secret("Cccc") end
+		name, surname = Client.UnitName("target")
+		truthy(issecretvalue(surname))
+		eq(Mock.Reveal(surname), "Cccc")
+		_G.UnitFullName = function() error("not for this unit") end
+		eq(select(2, Client.UnitName("target")), "Bbbb")
+	end)
+
 	it("says whether a value is secret, also where there are none", function()
 		local Client = load().Client
 		eq(Client.IsSecret(Mock.Secret("a")), true)

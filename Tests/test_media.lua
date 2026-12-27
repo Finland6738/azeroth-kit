@@ -1,40 +1,25 @@
--- UI/Media.lua: the paths of the media, and the font of the game in place of one that does not load. The mock client has no frames
--- yet (K1.4), so a FontString, a font object and UIParent are small stand-ins here.
+-- UI/Media.lua: the paths of the media, and the font of the game in place of one that is not there.
 local KIT = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKit\\"
-local GAME, NUMBERS = "Fonts\\GAME.TTF", "Fonts\\NUMBERS.TTF"
+local GAME, NUMBERS = "Fonts\\FRIZQT__.TTF", "Fonts\\ARIALN.TTF"
 local OUTFIT = KIT .. "Media\\Fonts\\Outfit-Regular.ttf"
 local FILES = { "UI/ThemeData.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/Class.lua", "UI/Signal.lua", "UI/Client.lua",
 	"UI/Media.lua" }
 
--- A font object of the client: its SetFont answers nothing.
-local function fontObject(file)
-	local one = { file = file }
-	function one:SetFont(path, size, flags) self.file, self.size, self.flags = path, size, flags end
-	function one:GetFont() return self.file, self.size, self.flags end
-	return one
+local made = 0
+local function fontObject()
+	made = made + 1
+	return CreateFont("ExampleTestFont" .. made)
 end
 
--- A FontString: it keeps the file unless `missing` has it, and answers, or says nothing when `silent`.
-local function fontString(missing, silent)
-	local one = { tried = {} }
-	function one:SetFont(path)
-		self.tried[#self.tried + 1] = path
-		if not missing[path] then self.file = path end
-		if not silent then return not missing[path] end
-	end
-	function one:GetFont() return self.file end
-	return one
-end
+local function text() return CreateFrame("Frame", nil, UIParent):CreateFontString(nil, "ARTWORK") end
 
--- The client the font functions ask, with `probe` as the FontString of UIParent (none: no UIParent).
-local function standIns(probe)
-	_G.GameFontNormal, _G.NumberFontNormal = fontObject(GAME), fontObject(NUMBERS)
-	_G.UIParent = probe and { CreateFontString = function() return probe end } or nil
-end
+local function file(object) return (object:GetFont()) end
 
 local function load(settings)
-	local ns = { KitSettings = settings or { path = KIT } }
-	for _, file in ipairs(FILES) do Mock.Load(file, "ExampleAddon", ns) end
+	settings = settings or { path = KIT }
+	settings.prefix = "ExampleAddon"
+	local ns = { KitSettings = settings }
+	for _, one in ipairs(FILES) do Mock.Load(one, "ExampleAddon", ns) end
 	return ns.Kit.Media, ns.Kit
 end
 
@@ -48,25 +33,37 @@ describe("the files", function()
 end)
 
 describe("a font of the kit", function()
-	it("is set when it loads, although the font object answers nothing", function()
-		standIns(fontString({}))
+	it("is set on a font object, although it answers nothing", function()
 		local Media, Kit = load()
 		local object = fontObject()
 		eq(Media.SetFont(object, "text", 13, "OUTLINE"), "kit")
-		eq(object.file, OUTFIT)
-		eq(object.size, 13)
-		eq(object.flags, "OUTLINE")
+		deepEq({ object:GetFont() }, { OUTFIT, 13, "OUTLINE" })
 		eq(#Kit.Report, 0)
 	end)
 
-	it("gives its place to the game's when it does not load, with one line in the report", function()
-		standIns(fontString({ [OUTFIT] = true }))
+	it("reaches a text through a font object, since a text answers false and keeps its font", function()
 		local Media, Kit = load()
-		local object = fontObject()
+		local one, two = text(), text()
+		eq(one:SetFont(OUTFIT, 13, ""), false)
+		isNil(file(one))
+		eq(Media.SetFont(one, "text", 13), "kit")
+		eq(file(one), OUTFIT)
+		Media.SetFont(two, "text", 13)
+		eq(one:GetFontObject(), two:GetFontObject(), "one object for one file, size and flags")
+		Media.SetFont(two, "text", 14)
+		truthy(one:GetFontObject() ~= two:GetFontObject())
+		eq(#Kit.Report, 0)
+	end)
+
+	it("gives its place to the game's when it is not there, with one line in the report", function()
+		Mock.MissingFile(OUTFIT)
+		local Media, Kit = load()
+		local object, one = fontObject(), text()
 		eq(Media.SetFont(object, "text", 13), "game")
-		eq(object.file, GAME)
-		eq(object.flags, "")
-		eq(Media.SetFont(object, "text", 12), "game")
+		deepEq({ object:GetFont() }, { GAME, 13, "" })
+		eq(Media.SetFont(one, "text", 12), "game")
+		eq(file(one), GAME)
+		eq(Media.SetFont(one, "text", 12), "game")   -- the same file again: not tried again
 		eq(#Kit.Report, 1)
 		contains(Kit.Report[1], "Outfit-Regular.ttf")
 		contains(Kit.Report[1], "GameFontNormal")
@@ -74,95 +71,38 @@ describe("a font of the kit", function()
 	end)
 
 	it("is replaced by the game's font of its kind", function()
-		standIns(fontString({ [KIT .. "Media\\Fonts\\JetBrainsMono-Regular.ttf"] = true }))
+		Mock.MissingFile(KIT .. "Media\\Fonts\\JetBrainsMono-Regular.ttf")
+		CreateFont("NumberFontNormal"):SetFont(NUMBERS, 12, "")
 		local Media = load()
 		local object = fontObject()
 		eq(Media.SetFont(object, "number", 12), "game")
-		eq(object.file, NUMBERS)
-	end)
-
-	it("does not load when trying it is an error", function()
-		local probe = fontString({})
-		function probe:SetFont(path)
-			if path == OUTFIT then error("no such file") end
-			return true
-		end
-		standIns(probe)
-		local Media, Kit = load()
-		eq(Media.SetFont(fontObject(), "text", 13), "game")
-		eq(#Kit.Report, 1)
-	end)
-
-	it("is read back when the FontString answers nothing", function()
-		standIns(fontString({ [OUTFIT] = true }, true))
-		local Media = load()
-		local object = fontObject()
-		eq(Media.SetFont(object, "text", 13), "game")
-		eq(object.file, GAME)
-		eq(Media.SetFont(object, "text-medium", 13), "kit")
-	end)
-
-	it("is read back with other slashes and capitals", function()
-		local probe = fontString({}, true)
-		function probe:GetFont() return (self.file:gsub("\\", "/"):upper()) end
-		standIns(probe)
-		local Media = load()
-		eq(Media.SetFont(fontObject(), "title", 18), "kit")
-	end)
-
-	it("is trusted when nothing says whether it loaded", function()
-		local probe = fontString({}, true)
-		function probe:GetFont() return nil end
-		standIns(probe)
-		local Media, Kit = load()
-		eq(Media.SetFont(fontObject(), "text", 13), "kit")
-		eq(#Kit.Report, 0)
-	end)
-
-	it("is trusted while there is nothing to try it on, and tried later", function()
-		standIns(nil)
-		local Media = load()
-		eq(Media.SetFont(fontObject(), "text", 13), "kit")
-		standIns(fontString({ [OUTFIT] = true }))
-		eq(Media.SetFont(fontObject(), "text", 13), "game")
-	end)
-
-	it("is tried once for each file", function()
-		local probe = fontString({})
-		standIns(probe)
-		local Media = load()
-		for _ = 1, 3 do Media.SetFont(fontObject(), "text", 13) end
-		eq(#probe.tried, 2)   -- the game's file first, then the file
+		eq(file(object), NUMBERS)
 	end)
 
 	it("is not used when the player chooses the font of the game", function()
-		local probe = fontString({})
-		standIns(probe)
 		local Media, Kit = load()
 		local object = fontObject()
 		eq(Media.SetFont(object, "text", 13, "", "game"), "game")
-		eq(object.file, GAME)
-		eq(#probe.tried, 0)
+		eq(file(object), GAME)
 		eq(#Kit.Report, 0)
 	end)
 
 	it("can be the one a theme puts in its place", function()
-		standIns(fontString({}))
 		local Media = load()
 		local object = fontObject()
 		eq(Media.SetFont(object, { file = "Other-Bold", game = "GameFontNormal" }, 18), "kit")
-		eq(object.file, KIT .. "Media\\Fonts\\Other-Bold.ttf")
+		eq(file(object), KIT .. "Media\\Fonts\\Other-Bold.ttf")
 	end)
 
-	it("finds a font of the game without a font object", function()
-		_G.UIParent, _G.GameFontNormal = nil, nil
+	it("finds a font of the game without a font object of the game", function()
+		_G.GameFontNormal = nil
 		local Media, Kit = load()
 		local object = fontObject()
 		Media.SetFont(object, "text", 13, "", "game")
-		eq(object.file, "Fonts\\FRIZQT__.TTF")
+		eq(file(object), "Fonts\\FRIZQT__.TTF")
 		_G.STANDARD_TEXT_FONT = "Fonts\\STANDARD.TTF"
 		Media.SetFont(object, "text", 13, "", "game")
-		eq(object.file, "Fonts\\STANDARD.TTF")
+		eq(file(object), "Fonts\\STANDARD.TTF")
 		eq(#Kit.Report, 0)
 	end)
 end)
@@ -171,28 +111,26 @@ describe("a font of another alphabet", function()
 	local FOLDER = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKitAlphabets"
 
 	it("comes from the folder the addon names, with or without the last backslash", function()
-		standIns(fontString({}))
 		for _, folder in ipairs({ FOLDER, FOLDER .. "\\" }) do
 			local Media = load({ path = KIT, alphabets = folder })
 			local object = fontObject()
 			eq(Media.SetAlphabetFont(object, "hangul", 13), "kit")
-			eq(object.file, FOLDER .. "\\NotoSansKR-Regular.ttf")
+			eq(file(object), FOLDER .. "\\NotoSansKR-Regular.ttf")
 		end
 	end)
 
 	it("is the game's, silently, when the addon left the fonts out", function()
-		standIns(fontString({}))
 		local Media, Kit = load()
 		local object = fontObject()
 		eq(Media.SetAlphabetFont(object, "cyrillic", 13), "game")
-		eq(object.file, GAME)
+		eq(file(object), GAME)
 		eq(#Kit.Report, 0)
 	end)
 
 	it("is the game's, with a line in the report, when the folder is named and the file is not there", function()
-		standIns(fontString({ [FOLDER .. "\\NotoSansSC-Regular.ttf"] = true }))
+		Mock.MissingFile(FOLDER .. "\\NotoSansSC-Regular.ttf")
 		local Media, Kit = load({ path = KIT, alphabets = FOLDER })
-		eq(Media.SetAlphabetFont(fontObject(), "hans", 13), "game")
+		eq(Media.SetAlphabetFont(text(), "hans", 13), "game")
 		eq(#Kit.Report, 1)
 	end)
 end)

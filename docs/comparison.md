@@ -74,7 +74,7 @@ Found while reading. They are corrected in the kit in any case; whether an addon
 
 | | Defect | Where | How sure |
 |---|---|---|---|
-| 1 | **The addon's own fonts are probably never used.** On this client setting the file of a font object answers nothing, and the code takes that for a failure. Threatwarden saw it in the game (25 fonts of 25) and corrected it on 2026-12-20 | Accord, Prestige, FDCP | ✔ same code; the effect in these three not seen in the game |
+| 1 | **The addon's own fonts are probably never used.** On this client setting the file of a font object answers nothing, and the code takes that for a failure. Threatwarden saw it in the game (25 fonts of 25) and corrected it on 2026-12-20. Its correction tries a font string, which answers `false` for good files too ([facts](client-facts.md), X2): the kit does not, and the addons are corrected when they take it | Accord, Prestige, FDCP | ✔ same code; the effect in these three not seen in the game |
 | 2 | **The blue-yellow colours were checked with a wrong matrix.** With the published one, quest and graph colours are too close: 4.1 and 7.5 in Nebula, where 7 and 10 are the least; 4.0 for the graphs of Aurora. The states of the third theme give 7.1 of 10 | Accord; Unspoken only the third theme | ✔ measured again |
 | 3 | A panel opened twice within a third of a second stays 16 points lower | Accord, Threatwarden, Prestige, FDCP | ✔ in the code |
 | 4 | A list open when a fight starts still calls a function the game protects in combat | Accord | ✔ in the code; effect not seen |

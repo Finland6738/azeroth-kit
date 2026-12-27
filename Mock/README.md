@@ -26,12 +26,13 @@ the real client does not have is an error here too, and what nobody knows is ref
 | `animations.lua` | animations, moved by the clock |
 | `input.lua` | the mouse and the keyboard of the test, `UISpecialFrames` |
 | `combat.lua` | combat, secure buttons, protected calls |
+| `units.lua` | the names of the units, with the surname of a player: `Mock.Name` |
 | `tests.lua` | not the client: `describe`, `it` and the assertions |
 
 **The widgets have what the five interfaces use, and no more.** A method that the client has and the mock client does not is an error that names it: add it here, with its source
 and a test. A field the client does not have answers `nil`, as in the game.
 
-Items, spells, units, chat, guild and group are step K1.9. So are `PlaySound`, `Settings`, the chat frame, the slash commands and the other functions of the game that are not
+Items, spells, units but for their names, chat, guild and group are step K1.9. So are `PlaySound`, `Settings`, the chat frame, the slash commands and the other functions of the game that are not
 widgets. The template `CommunitiesFrameTabTemplate` of the game is not here: Accord makes a plain button when it is missing.
 
 ## A test

@@ -1,5 +1,6 @@
 -- The media of the kit: fonts, icons and shapes, as paths built from ns.KitSettings.path (K2.4). A service (layer 2 of ADR 0006).
--- A font file that does not load gives its place to the font of the game, with one line in ns.Kit.Report and no error.
+-- A text gets its font through a font object, always (X10). A font file that is not there gives its place to the font of the game,
+-- with one line in ns.Kit.Report and no error.
 -- It is loaded after ThemeData.lua, IconData.lua, MediaData.lua and Client.lua. Lua 5.1. GPL-3.0. Written for the kit.
 local _, ns = ...
 ns.Kit = ns.Kit or {}
@@ -29,19 +30,41 @@ function Media.Path(folder, file)
 	return ns.KitSettings.path .. Data.folders[folder] .. file
 end
 
--- Sets `file` when it loads, else the game's font `name`, with a line in the report.
-local function setFile(object, file, name, size, flags)
-	local game = Client.GameFont(name, Data.lastFont)
-	if file and Client.FontLoads(file, game) then
-		object:SetFont(file, size, flags or "")
-		return "kit"
+-- The font objects of the kit for a text that was given a file and no object: one for each file, size and flags.
+local made, count = {}, 0
+
+local function objectFor(file, size, flags)
+	local key = file .. "\1" .. size .. "\1" .. flags
+	local object = made[key]
+	if object == nil then
+		count = count + 1
+		object = CreateFont(ns.KitSettings.prefix .. "KitFile-" .. count)
+		if not Client.SetFont(object, file, size, flags) then object = false end
+		made[key] = object
 	end
-	if file then report("the font " .. file .. " did not load: " .. name .. " takes its place") end
-	object:SetFont(game, size, flags or "")
+	return object
+end
+
+-- Gives `target` the file: a font object takes it itself; a text (a FontString, an edit box) takes a font object that has it,
+-- because SetFont of a font string can keep its old font (X2). False when the client did not take the file.
+local function give(target, file, size, flags)
+	if target:GetObjectType() == "Font" then return Client.SetFont(target, file, size, flags) end
+	local object = objectFor(file, size, flags)
+	if not object then return false end
+	target:SetFontObject(object)
+	return true
+end
+
+-- Sets `file` when it is there, else the game's font `name`, with a line in the report.
+local function setFile(target, file, name, size, flags)
+	flags = flags or ""
+	if file and give(target, file, size, flags) then return "kit" end
+	if file then report("the font " .. file .. " is not there: " .. name .. " takes its place") end
+	give(target, Client.GameFont(name, Data.lastFont), size, flags)
 	return "game"
 end
 
--- Sets the font of `object`, a font object or a FontString. `font` is an id of ThemeData.fonts, or the whole { file, game } a theme
+-- Sets the font of `object`, a font object or a text. `font` is an id of ThemeData.fonts, or the whole { file, game } a theme
 -- puts in its place. `choice` is the setting *font*: with "game" the kit's file is not used. Gives "kit" or "game".
 function Media.SetFont(object, font, size, flags, choice)
 	local spec = type(font) == "table" and font or assert(Theme.fonts[font], "no font of this name")

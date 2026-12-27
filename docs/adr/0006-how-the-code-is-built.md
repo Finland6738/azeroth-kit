@@ -79,6 +79,12 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 15. A copied method that has the name of one of the client is refused by `Class.Put` at the first object of its kind, not by a tool: only the client knows its own methods.
 16. Not a correction, but a limit: the engine is three files (`Theme`, `ThemeShape`, `ThemeText`) that share one private table, `Theme.inside`. Nobody else reads it.
 
+### What the game taught (K2.7)
+
+17. **A text gets its font through a font object, always.** On this client `SetFont` of a font string answered `false` for files of an addon that a font object then drew, and a file that is not there raises on both
+    ([facts](../client-facts.md), X1, X2, X10). So only an error refuses a file, and it is the ground that catches it (`Client.SetFont`). `Media` does the rest, so nobody can forget it: a font object takes the file itself, and a
+    text given to `Media` wears a font object of the kit, one for each file, size and flags. There is no trial of a file beforehand. A file that is there and does not draw raises nothing: the report of the gallery says the width.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

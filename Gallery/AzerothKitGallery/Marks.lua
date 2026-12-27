@@ -8,7 +8,7 @@
 -- That a frame cuts as a fill says was not tried in the game: the report and the page of the bars ask it.
 --
 -- The StatusBars are made once for each bar and used again, filled only when the greatest health may have changed, and the bars
--- that have something to make or to fill are done a few at each frame, never all at once.
+-- that have something to make or to fill are done one after another for about 2 ms of a frame, never all at once.
 local _, ns = ...
 local Theme, Client, Kit = ns.Kit.Theme, ns.Kit.Client, ns.Kit
 local Bar = ns.Bar
@@ -17,7 +17,7 @@ local Marks = {}
 ns.Marks = Marks
 
 local LIMIT, LARGE = 100000, 1000000   -- the greatest health the groups go up to; `case.large` may have more
-local AT_ONCE = 2                      -- bars made or filled in one frame
+local BUDGET = 2                       -- ms of one frame for making and filling; then the rest waits. One bar is always done.
 local LEFT = 100                       -- how far left of the widget the frames reach: the worth may stand out there
 local changes = {}                     -- unit -> how many times its greatest health may have changed
 local queue, waiting = {}, false       -- the bars to do, the first first
@@ -203,7 +203,12 @@ end
 local function frame()
 	waiting = false
 	local began, done = ns.Trace.Clock(), 0
-	while done < AT_ONCE and queue[1] do
+	-- a time below zero: somebody started the clock of the client again
+	local function left()
+		local spent = ns.Trace.Clock() - began
+		return spent >= 0 and spent < BUDGET
+	end
+	while queue[1] and (done == 0 or left()) do
 		local widget = table.remove(queue, 1)
 		widget.secret.queued = false
 		if widget.secret.job then

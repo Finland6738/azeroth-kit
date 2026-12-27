@@ -190,6 +190,7 @@
 - Proposed: Opus, high effort. It is design, and many colours are near each other.
 - Done when:
   - [ ] The check in the game is done and its answers are in [the facts of the client](../client-facts.md).
+    On 2026-12-27 the owner found the marks of a hidden health right in the game, as a whole, and asked for what lies over a bar to be centred on it. Still to see: times, a control, the numbers.
   - [x] Every colour keeps the rules of [ADR 0004](../adr/0004-the-rules-of-the-look.md) in each palette, beside the threat, the bars over the enemies and the resources.
   - [x] The owner approved the page, also at the real size.
     On 2026-12-27 they approved it as a whole, with the seven recommended choices: the inside of the square of a neutral enemy dark in its own colour; four signs for who it is; the magic shield lilac, more violet in *red-green*; a person rising for "coming back

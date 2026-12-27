@@ -20,9 +20,10 @@ import trial_addon  # noqa: E402  (a repository of one commit)
 
 GALLERY = "Gallery"
 TOC = "AzerothKitGallery/AzerothKitGallery.toc"
-# One font a second time, at the root of the gallery, for the trial of where a font loads from (FontTries.lua), with its licence.
-COPIES = (("Media/Fonts/Orbitron-Bold.ttf", "AzerothKitGallery/Orbitron-Bold.ttf"),
-          ("Media/Fonts/Orbitron-OFL.txt", "AzerothKitGallery/Orbitron-OFL.txt"))
+# Six copies of one font at the root of the gallery, each asked for the first time at another moment (FontTries.lua), with its licence.
+MOMENTS = ("File", "Loaded", "Login", "World", "Later", "Report")
+COPIES = tuple(("Media/Fonts/Outfit-Regular.ttf", f"AzerothKitGallery/Outfit-{moment}.ttf") for moment in MOMENTS) + (
+    ("Media/Fonts/Outfit-OFL.txt", "AzerothKitGallery/Outfit-OFL.txt"),)
 
 
 def files():

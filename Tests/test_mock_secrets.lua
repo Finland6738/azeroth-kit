@@ -150,4 +150,12 @@ describe("what an addon may know of others", function()
 	end)
 	it("V10 so has no way to ask the power of a unit", function() none(function() return UnitPower end, "UnitPower") end)
 	it("V11 so has no AbbreviateNumbers", function() none(function() return AbbreviateNumbers end, "AbbreviateNumbers") end)
+	it("V12 gives the surname as the second result of a player's name, and none for a creature", function()
+		Mock.Name("target", "Aaaa", "Bbbb")
+		Mock.Name("nameplate1", "Wolf")
+		for _, ask in ipairs({ UnitName, UnitFullName, UnitNameUnmodified }) do
+			deepEq({ ask("target") }, { "Aaaa", "Bbbb" })
+			eq(select(2, ask("nameplate1")), nil)
+		end
+	end)
 end)

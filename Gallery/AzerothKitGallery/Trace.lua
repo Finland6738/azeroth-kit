@@ -58,8 +58,46 @@ local function note(into, kind, value)
 	end
 end
 
+local NAMES = { "UnitName", "UnitFullName", "UnitNameUnmodified" }
+local shapes = {}   -- kind of a player -> what each call of a name gave, never the names
+
+local function results(...) return select("#", ...), { ... } end
+
+-- What one result is, in words. `first` is the name it came after, when this is the second result.
+local function word(value, first)
+	if Client.IsSecret(value) then return "hidden" end
+	if value == nil then return "nil" end
+	if type(value) ~= "string" then return "a " .. type(value) end
+	if value == "" then return "empty" end
+	if value == known(ask("GetRealmName")) or value == known(ask("GetNormalizedRealmName")) then return "the realm" end
+	if type(first) == "string" and not Client.IsSecret(first) and first:sub(-#value - 1) == " " .. value then
+		return "a text already in the first"
+	end
+	return value:find(" ", 1, true) and "a text with a space" or "a text"
+end
+
+local function shape(unit)
+	local parts = {}
+	for _, name in ipairs(NAMES) do
+		local fn, said = _G[name], "not there"
+		if type(fn) == "function" then
+			local n, got = results(pcall(fn, unit))
+			if got[1] then
+				local words = {}
+				for i = 2, n do words[#words + 1] = word(got[i], i == 3 and got[2] or nil) end
+				said = ("%d (%s)"):format(n - 1, table.concat(words, ", "))
+			else
+				said = "raised"
+			end
+		end
+		parts[#parts + 1] = name .. " " .. said
+	end
+	return table.concat(parts, "; ")
+end
+
 local function values(unit)
 	local kind = Trace.Kind(unit)
+	if known(ask("UnitIsPlayer", unit)) then shapes[kind] = shapes[kind] or shape(unit) end
 	note(health, kind, ask("UnitHealthMax", unit))
 	local most = ask("UnitPowerMax", unit)
 	if Client.IsSecret(most) then note(power, kind, ask("UnitPower", unit)) end
@@ -194,6 +232,14 @@ function Trace.Lines(out)
 		if unit == "player" or ask("UnitExists", unit) then values(unit) end
 	end
 	out[#out + 1] = "the bars over the units:"
+	for _, kind in ipairs({ "you", "a friendly player of your group", "a friendly player", "an enemy player" }) do
+		if shapes[kind] then out[#out + 1] = ("  results of the name of %s: %s"):format(kind, shapes[kind]) end
+	end
+	for _, name in ipairs({ "GetRealmName", "GetNormalizedRealmName" }) do
+		local value = ask(name)
+		out[#out + 1] = ("  %s: %s"):format(name, value == nil and "nothing" or Client.IsSecret(value) and "hidden"
+			or value == "" and "empty" or "a text")
+	end
 	byKind(out, "greatest health", health)
 	byKind(out, "power where the greatest is secret", power)
 	out[#out + 1] = ("  bars of nameplates drawn: %d, %d of them with the marks placed by the game"):format(cost.n, cost.hidden)

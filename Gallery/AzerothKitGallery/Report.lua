@@ -37,12 +37,12 @@ local function names()
 			end
 		end
 	end
-	local name, realm = call("UnitName", "player")
-	add(name)
-	add(realm)
-	name, realm = call("UnitFullName", "player")
-	add(name)
-	add(realm)
+	-- the second result of a name is the surname on WoW Forever (V12)
+	for _, one in ipairs({ "UnitName", "UnitFullName", "UnitNameUnmodified" }) do
+		local name, second = call(one, "player")
+		add(name)
+		add(second)
+	end
 	add((call("GetRealmName")))
 	add((call("GetNormalizedRealmName")))
 	add((call("GetGuildInfo", "player")))
@@ -70,22 +70,34 @@ local function listed(out, title, list)
 	for _, one in ipairs(list) do out[#out + 1] = "  " .. one end
 end
 
--- Tries every font of the kit, so that its report says which do not load.
+local SAMPLE = "Azeroth Kit 0123456789 WMli"
+
+-- Every font of the kit on a text, so through a font object, and the width it takes beside the one of the game's font.
 local function fonts()
-	local probe = UIParent:CreateFontString()
-	probe:Hide()
-	local all, bad = 0, 0
-	for id in pairs(ns.Kit.ThemeData.fonts) do
-		all = all + 1
+	local probe = UIParent:CreateFontString(nil, "OVERLAY")
+	local game = UIParent:CreateFontString(nil, "OVERLAY")
+	probe:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
+	probe:SetAlpha(0)   -- shown, so that it is measured, and not seen
+	game:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
+	game:SetAlpha(0)
+	local ids, widths, bad = {}, {}, 0
+	for id in pairs(ns.Kit.ThemeData.fonts) do ids[#ids + 1] = id end
+	table.sort(ids)
+	for _, id in ipairs(ids) do
 		if ns.Kit.Media.SetFont(probe, id, 12, "") ~= "kit" then bad = bad + 1 end
+		probe:SetText(SAMPLE)
+		ns.Kit.Media.SetFont(game, id, 12, "", "game")
+		game:SetText(SAMPLE)
+		widths[#widths + 1] = ("%s %.2f (game %.2f)"):format(ns.Kit.ThemeData.fonts[id].file, probe:GetStringWidth(), game:GetStringWidth())
 	end
-	return bad == 0 and ("all " .. all .. " load") or (bad .. " of " .. all .. " do not load")
+	probe:Hide()
+	game:Hide()
+	local said = bad == 0 and ("all " .. #ids .. " are there") or (bad .. " of " .. #ids .. " are not there")
+	-- a file that is there and is not drawn raises nothing: a width like the game's says it
+	return said .. "; widths through a font object: " .. table.concat(widths, ", ")
 end
 
--- What the client answers when a font is set, as it says it: in the first run in the game the check of the kit
--- (Client.FontLoads) said that no font of the kit loads, also one an addon of the owner draws with. A font that did load gives
--- the sample another width than the game's.
-local SAMPLE = "Azeroth Kit 0123456789 WMli"
+-- What the client answers when a font is set, as it says it, on a font string and on a font object (X1, X2).
 local probeObject
 
 local function asked(object, known, file)

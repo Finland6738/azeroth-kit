@@ -34,6 +34,8 @@ LOSS_WORDS = {"stunned": "Stordito", "afraid": "Impaurito", "charmed": "Ammaliat
               "unknown": "Sotto controllo, non si sa quale", "silenced": "Silenziato", "locked": "Scuola di magia bloccata", "disarmed": "Disarmato", "taunted": "Provocato",
               "rooted": "Radicato", "slowed": "Rallentato", "immune": "Immune ai controlli", "rising": "Sta tornando in vita"}
 LOSS_GROUPS = {"loss-control": "Non controlla il personaggio", "loss-action": "Non può usare qualcosa", "loss-move": "Non si muove bene", "loss-none": "Buono per lui"}
+ADVICE = ("Interrompi", "block", "Calcio", "state-warning")     # what an addon says over a bar
+CALL = ("medical_services", "call-leaf")
 PALETTES = {"standard": "colori normali", "red-green": "per rosso-verde", "blue-yellow": "per blu-giallo"}
 
 # Not chosen, drawn here to compare: two arrows that go up.
@@ -205,8 +207,8 @@ class Parts:
             return el("stack start", el("inline wrap", el("scene large", loss), t("sta tornando in vita", "body-small", "text-3")),
                       el("scene", self.art.bar(on_bar).replace("s-loss_rising", "s-" + name)),
                       el("inline wrap", self.scene(replace(FRIEND, above="returns")), t("può risorgere", "body-small", "text-3")))
-        full = Bar("hostile", "??", "boss", .8, 45000, (MANA, .6), marks=(("armour", "less"),), numbers=("36.0K / 45.0K", "4.0K"))
-        steps = {"numbers": "la riga dei numeri", "worth": "la misura delle tacche", "shortMarks": "le tacche corte", "mark": "armatura e resistenza", "resource": "la risorsa"}
+        full = Bar("hostile", "??", "boss", .8, 45000, (MANA, .6), marks=(("armour", "less"),), numbers=("36.0K / 45.0K", "4.0K"), name="Capo dei predoni", advice=ADVICE)
+        steps = {"numbers": "la riga dei numeri", "advice": "il consiglio di un addon", "name": "il nome", "worth": "la misura delle tacche", "shortMarks": "le tacche corte", "mark": "armatura e resistenza", "resource": "la risorsa"}
 
         def going(order):
             out = [self.scene(full, cls="with-worth", over=16)]
@@ -214,8 +216,10 @@ class Parts:
                 out.append(el("stack gap-xs", self.scene(replace(full, without=tuple(order[:i + 1])), cls="with-worth", over=0 if "mark" in order[:i + 1] else 16), t(f"{i + 1}. va via: {steps[order[i]]}", "body-small", "text-3")))
             return el("stack start", *out)
         order = self.look["healthCrowded"]
-        other = [order[0], order[1], order[2], order[4], order[3]]
-        later = [order[1], order[0], *order[2:]]
+        swap = {"mark": "resource", "resource": "mark"}
+        other = [swap.get(step, step) for step in order]
+        later = [step for step in order if step != "numbers"]
+        later.insert(later.index("worth") + 1, "numbers")
         you = replace(YOU, numbers=("3.1K / 3.4K", "2.8K"))
         boss = replace(BEAST, level="??", who="boss", greatest=4000000, percent=True, health=.6, resource=(MANA, .6), numbers=("2.4M / 4.0M", "88.0K"), loss=Loss("slowed", .6))
         nine = replace(BEAST, who="elite", greatest=9096, health=.65, resource=(RAGE, .5), numbers=("5.9K / 9.1K", "50"))
@@ -230,7 +234,7 @@ class Parts:
             self.choice(4, "«Sta tornando in vita» e «può risorgere»", "I due segni non si devono confondere: prima avevano tutti e due qualcosa che sale.", "Una persona con le braccia alzate non si scambia con due ali.",
                         ("Una persona che si alza", rising("loss_rising")), ("Due frecce in su", rising("arrows_up"))),
             self.choice(5, "Quando non c'è posto", "Con tutti i segni una barra è alta più del doppio di oggi. Se due nemici sono vicini, qualcosa sparisce. Che cosa per prima?",
-                        "Sapere che un nemico ha meno armatura serve di rado; la risorsa dice se può ancora lanciare qualcosa. Barra, livello, chi è, controlli e protezioni restano sempre.",
+                        "Sapere che un nemico ha meno armatura serve di rado; la risorsa dice se può ancora lanciare qualcosa. Barra, livello, chi è, controlli, protezioni e chiamate restano sempre. Il consiglio e il nome sono nuovi nella lista: il loro posto è una mia proposta.",
                         ("Armatura e resistenza prima della risorsa", going(order)), ("La risorsa prima di armatura e resistenza", going(other))),
             self.approval(6, "Il righello", "Dice che il numero accanto è quanto vale la tacca più piccola, scritto corto: 200, 2k, 2m. La forma è più piena di quella delle icone, così si legge anche piccolo.",
                           el("inline wrap", el("scene large", self.lone_ruler(96)), self.scene(replace(BEAST, level="??", who="boss", greatest=45000)),
@@ -299,11 +303,21 @@ class Parts:
                  replace(BEAST, who="elite", greatest=14000, health=.95, name="Predone scelto", threat="warning", percent=True, resource=(RAGE, .4), marks=(("magic", "less"),)),
                  replace(BEAST, health=.4, name="Lupo dei predoni", threat="safe", percent=True, loss=Loss("changed", .8)))
         out = []
-        for words, gap, without in (("Con tutto il posto", 66, ()), ("Vicini: spariscono la misura e le tacche corte", 50, order[:2]), ("Vicinissimi: resta l'essenziale", 34, order)):
-            bars = [self.art.bar(replace(b, without=tuple(without), name=b.name if gap > 40 else ""), "md", 18) for b in three]
+        for words, gap, without in (("Con tutto il posto", 66, ()), ("Vicini: spariscono il consiglio, la misura e le tacche corte", 50, order[:order.index("shortMarks") + 1]),
+                                    ("Vicinissimi: resta l'essenziale", 34, order)):
+            bars = [self.art.bar(replace(b, without=tuple(without)), "md", 18) for b in three]
             placed = "".join(bar.replace('style="', f'style="top:{gap * i}px;', 1) for i, bar in enumerate(bars))
             out.append(el("stack gap-xs", el("scene with-pill", el("crowd", placed, style=f"width:240px;height:{gap * 2 + 66}px")), t(words, "label-medium", cls="wraps")))
         return el("wall", *out)
+
+    def over_the_bar(self):
+        """What lies over a bar, centred on it."""
+        boss = replace(BEAST, level="??", who="boss", greatest=45000, percent=True, marks=(("armour", "more"), ("magic", "less")))
+        cases = (("Nome, consiglio e chiamata", replace(boss, name="Capo dei predoni", advice=ADVICE, call=CALL)),
+                 ("La sola chiamata: scende al posto del consiglio", replace(FRIEND, name="Fratello Tam", call=CALL)),
+                 ("Un nome e cognome troppo lungo: si taglia", replace(boss, name="Nomeinventato Cognomelunghissimo", shape="magic")))
+        return el("stack", self.all_named([(w, b, "") for w, b in cases]),
+                  self.both_sizes(*(b for _, b in cases), cls="real"))
 
     def monitor(self, real=False):
         rows = (("stunned", "Difensore", "health-ally", 1, .5), (None, "Tu", "health-self", .84, 1), ("silenced", "Guaritore", "health-ally", .38, .4), (None, "Mago", "health-ally", .22, 1), ("unknown", "Ladro", "health-ally", .6, 1))
@@ -368,6 +382,7 @@ class Parts:
                  ("controlli", "I quindici segni di controllo", "Il colore dice il gruppo, la forma dice quale. L'anello si svuota con il tempo che resta. Grandi, e nella misura vera delle due barre.", el("seen", self.loss_table())),
                  ("sulle-barre", "Sulle barre", "Il segno sta sulla fine della barra, metà dentro e metà fuori. La percentuale è sempre allo stesso posto.", el("seen", self.loss_on_bars(),
                   t("Una barra quasi piena sotto il segno: gli ultimi 14 punti sono coperti, e la percentuale accanto dice il resto.", "body-large", "text-2", "wraps"), self.almost_full())),
+                 ("sopra", "Sopra la barra", "Nome, consiglio di un addon e chiamata sono centrati sulla barra, non sul quadrato. Il nome si vede nel gioco; consiglio e chiamata sono esempi, perché li scrive l'addon. Misure mie, da approvare.", el("seen", self.over_the_bar())),
                  ("vera", "A grandezza vera", "Come nel gioco, grande e piccola. Qui la grandezza non cambia con i comandi.", el("seen", self.real())),
                  ("vicini", "Nemici vicini", "Il segno della minaccia resta a sinistra. Quando manca il posto sparisce prima quello che serve meno.", el("seen", self.near())),
                  ("insieme", "Nel monitor e nel raid", "Nel monitor il segno ha la sua colonna, a sinistra del nome. Nel raid sta dentro il riquadro, a destra: fuori coprirebbe quello accanto.", el("seen", self.together())),

@@ -39,7 +39,7 @@ class Drawn(unittest.TestCase):
     def test_every_sign(self):
         used = set(re.findall(r'class="sign s-([a-z_]+)(?:-\w+)?"', PAGE))
         drawn = [s for part in ("above", "shape", "loss") for s in SIGNS[part].values()] + [s for k in SIGNS["mark"].values() for s in k.values()]
-        self.assertEqual({name for name, _ in drawn + [SIGNS["worth"]]} | set(SIGNS["who"].values()), used - {"state_safe", "state_warning", "state_danger", "crown", "dragon", "arrows_up"})
+        self.assertEqual({name for name, _ in drawn + [SIGNS["worth"]]} | set(SIGNS["who"].values()), used - {"state_safe", "state_warning", "state_danger", "crown", "dragon", "arrows_up", "coach", "block", "medical_services"})
         self.assertEqual(set(re.findall(r'data-loss="(\w+)"', section("controlli"))), set(SIGNS["loss"]))
         self.assertEqual(set(bars_page.LOSS_WORDS), set(SIGNS["loss"]))
 

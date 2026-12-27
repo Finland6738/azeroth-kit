@@ -69,6 +69,11 @@ local function take(frame, kind, parent)
 	end
 	one:ClearAllPoints()
 	one:SetAlpha(1)
+	if kind == "text" then   -- what a row over the bar had set
+		one:SetWidth(0)
+		one:SetWordWrap(true)
+		one:SetJustifyH("CENTER")
+	end
 	one:Show()
 	return one
 end
@@ -280,6 +285,76 @@ local function pill(frame, case, m, middle)
 	sign(frame, "state_" .. case.threat, "on-state", 11, -width + 3, middle, false, 1)
 end
 
+-- --- the rows over the bar ----------------------------------------------------------------------------------------------------------
+
+-- The places of the rows of healthRows over the bar of `box`: `there[id]` says which have something. `x`: the middle of the health
+-- bar; `y`: the bottom of the row, from the top of the frame.
+function Bar.Rows(box, there)
+	local places, bottom = {}, box.y
+	for _, row in ipairs(Kit.ThemeData.healthRows) do
+		if there[row.id] then
+			bottom = bottom - row.gap
+			places[row.id] = { x = box.x + box.length / 2, y = bottom, width = box.length - 2 * row.clear, row = row }
+			bottom = bottom - row.height
+		end
+	end
+	return places
+end
+
+-- The points the rows of `there` take over the bar.
+local function rowsHeight(there)
+	local height = 0
+	for _, row in ipairs(Kit.ThemeData.healthRows) do
+		if there[row.id] then height = height + row.gap + row.height end
+	end
+	return height
+end
+
+-- `one`, a text, in the place of a row: the game cuts it with "…", a hidden one too, which nobody can measure.
+function Bar.PutText(one, over, place)
+	one:ClearAllPoints()
+	one:SetPoint("BOTTOM", over, "TOPLEFT", place.x, -place.y)
+	one:SetWidth(place.width)
+	one:SetWordWrap(false)
+	one:SetJustifyH("CENTER")
+end
+
+-- An example of the advice of an addon: its mark, its words, then the icon and the name of the spell, centred as one line. The words
+-- keep their width and the game cuts the name.
+local function advice(frame, size, said, place)
+	local row, y = place.row, place.y - place.row.height / 2
+	local words = text(frame, "label-small", size, said.state, L[said.words], "LEFT", 0, y)
+	local tool = text(frame, "label-small", size, "health-worth", L[said.tool], "LEFT", 0, y)
+	local first, spell = row.mark + row.space, words:GetStringWidth() + 2 * row.space
+	local before = first + spell + row.tool + row.space
+	local name = math.min(tool:GetStringWidth(), place.width - before)
+	local x = place.x - (before + name) / 2
+	sign(frame, "coach", said.state, row.mark, x + row.mark / 2, y, false, 5)
+	words:SetPoint("LEFT", frame.over, "TOPLEFT", x + first, -y)
+	disc(frame, x + first + spell + row.tool / 2, y, row.tool, "vital-back", 4)
+	sign(frame, said.icon, "health-worth", row.tool - 2, x + first + spell + row.tool / 2, y, false, 5)
+	tool:SetWidth(name)
+	tool:SetWordWrap(false)
+	tool:SetJustifyH("LEFT")
+	tool:SetPoint("LEFT", frame.over, "TOPLEFT", x + before, -y)
+end
+
+-- The name of an example, and what an addon would put over it.
+local function overBar(frame, case, size, there)
+	local places = Bar.Rows(frame.box, there)
+	if places.name then
+		local name = text(frame, "label-medium", size, "health-worth", L[case.name], "BOTTOM", 0, 0)
+		Bar.PutText(name, frame.over, places.name)
+	end
+	if places.advice then advice(frame, size, case.advice, places.advice) end
+	if places.call then
+		local icon, token = unpack(case.call)
+		local y = places.call.y - places.call.row.height / 2
+		disc(frame, places.call.x, y, places.call.row.height + 2, "vital-back", 4)
+		sign(frame, icon, token, places.call.row.height - 2, places.call.x, y, false, 5)
+	end
+end
+
 -- Draws `case` in `frame` in the size "md" or "sm"; `over`: points kept free above the square. Gives the width and the height it takes.
 function Bar.Draw(frame, case, size, over)
 	for _, pool in pairs(frame.pools) do pool.used = 0 end
@@ -290,8 +365,9 @@ function Bar.Draw(frame, case, size, over)
 	local height, resource = m.height + thick, case.resource and m.resource + thick or 0
 	local tone, inside = unpack(TONES[case.tone])
 	local side, width = m.square, m.width
-	local top = over or m.mark * 1.2
 	local bars = height + (case.resource and EDGE + resource or 0)
+	local there = { name = case.name ~= nil, advice = case.advice ~= nil, call = case.call ~= nil }
+	local top = math.max(over or m.mark * 1.2, rowsHeight(there) - (side - bars) / 2)
 	local cx, middle = side / 2, top + side / 2
 	local x, y, length = side - EDGE, middle - bars / 2, width - 2 * EDGE
 	local edge, strong = "health-edge", EDGE
@@ -334,9 +410,7 @@ function Bar.Draw(frame, case, size, over)
 		text(frame, "number-small", size, "health-worth", L["PERCENT"]:format(math.floor(case.health * 100 + 0.5)), "LEFT",
 			right + m.percent, middle)
 	end
-	if case.name then
-		text(frame, "label-medium", size, "health-worth", L[case.name], "BOTTOMLEFT", side + 2, y - 2)
-	end
+	overBar(frame, case, size, there)
 	if case.threat then pill(frame, case, m, middle) end
 
 	for _, pool in pairs(frame.pools) do

@@ -61,6 +61,12 @@ local function cases()
 		marks = { { "armour", "less" }, { "magic", "more" } }, loss = "slowed", percent = true }) }
 	out[#out + 1] = { "BAR_THREAT", bar("hostile", "??", "boss", 0.8, 45000, { name = "SAMPLE_BANDIT", threat = "danger",
 		percent = true, resource = { "vital-mana", 0.6 } }) }
+	-- what an addon puts over a bar: the kit reads nothing for it
+	out[#out + 1] = { "BAR_ROWS", bar("hostile", "22", nil, 0.86, 4200, { name = "SAMPLE_BANDIT", threat = "warning", percent = true,
+		advice = { words = "SAMPLE_ADVICE", tool = "SAMPLE_TOOL", icon = "block", state = "state-warning" },
+		call = { "medical_services", "call-leaf" } }) }
+	out[#out + 1] = { "BAR_CALL", bar("ally", "58", "player", 0.75, 4200, { name = "SAMPLE_FRIEND",
+		call = { "medical_services", "call-leaf" } }) }
 	return out
 end
 ns.BarCases = cases
@@ -147,17 +153,20 @@ Look.Add("bars", function(content)
 		for _, one in ipairs(samples) do
 			if not Live.Sample(one.widget, one.amount, "md") then one.widget:Hide() end
 		end
-		for _, one in ipairs(cells) do
+		local lowest = TOP + math.ceil(#cells / COLUMNS) * HEIGHT
+		for i, one in ipairs(cells) do
 			-- the pill of the threat lies left of the square
 			local x = one.case.threat and 76 or 8
 			one.name:SetShadowColor(Kit.Theme.Colour("vital-back"))
 			local _, height = Bar.Draw(one.large, one.case, "md")
 			one.large:ClearAllPoints()
 			one.large:SetPoint("TOPLEFT", x, -18)
-			Bar.Draw(one.small, one.case, "sm")
+			local _, little = Bar.Draw(one.small, one.case, "sm")
 			one.small:ClearAllPoints()
 			one.small:SetPoint("TOPLEFT", x, -24 - height)
+			-- a bar with rows over it is taller: those are the last, so the page grows under them
+			lowest = math.max(lowest, TOP + math.floor((i - 1) / COLUMNS) * HEIGHT + 24 + height + little)
 		end
-		return TOP + math.ceil(#cells / COLUMNS) * HEIGHT
+		return lowest
 	end
 end)

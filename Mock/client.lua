@@ -34,6 +34,7 @@ local PARTS = {
 	"animations.lua",
 	"input.lua",          -- mouse and keyboard of the test, Escape
 	"combat.lua",         -- combat, secure frames, protected calls
+	"units.lua",          -- the names of the units
 }
 
 -- Builds a new client in the two tables, which are emptied first: who holds `Mock` or `_G` keeps a good reference.

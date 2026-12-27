@@ -218,9 +218,13 @@ function Live.Draw(widget, unit, size)
 	end
 	write(widget.name, size)
 	write(widget.percent, size)
-	widget.name:ClearAllPoints()
-	widget.name:SetPoint("BOTTOMLEFT", widget, "TOPLEFT", box.side + 2, -box.y + 2)
-	widget.name:SetText((ask("UnitName", unit)))   -- the game may hide it: it is shown, never kept
+	ns.Bar.PutText(widget.name, widget, ns.Bar.Rows(box, { name = true }).name)
+	local name, surname = ns.Kit.Client.UnitName(unit)   -- the game may hide them: they are shown, never kept
+	if name ~= nil and surname ~= nil then
+		widget.name:SetFormattedText(L["FULL_NAME"], name, surname)
+	else
+		widget.name:SetText(name)
+	end
 	widget.percent:ClearAllPoints()
 	widget.percent:SetPoint("LEFT", widget, "TOPLEFT", box.right + box.percent, -box.middle)
 	if box.line then

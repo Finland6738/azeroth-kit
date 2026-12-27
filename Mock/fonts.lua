@@ -128,8 +128,9 @@ local function fontArgument(value, name)
 	return value
 end
 
--- SetFont, GetFont, SetFontObject, GetFontObject, SetTextColor, the justify and the shadow. SetFont of a font object answers
--- nothing (X1), that of a widget says whether the file was loaded (X2).
+-- SetFont, GetFont, SetFontObject, GetFontObject, SetTextColor, the justify and the shadow. A file that is not there raises on
+-- both. SetFont of a font object answers nothing (X1) and keeps the file; that of a widget answers false for a file of an addon and
+-- keeps the font it had (X2), as the game did, and true for a file of the game.
 function ui.fontMethods(kind, isObject)
 	local m = kind.methods
 	function m.SetFont(self, file, height, flags)
@@ -139,9 +140,9 @@ function ui.fontMethods(kind, isObject)
 		if flags == nil and not isObject then flags = "" end
 		if type(flags) ~= "string" then error("SetFont: the flags as a text expected", 2) end
 		if ui.missing[file] then
-			if isObject then return end
-			return false
+			error(("%s:SetFont(): Invalid font asset (%s): file not found"):format(isObject and "Font" or "FontString", file), 2)
 		end
+		if not isObject and file:lower():gsub("/", "\\"):find("^interface\\addons\\") then return false end
 		record.look.font = { file, height, flags }
 		if isObject then return end
 		return true

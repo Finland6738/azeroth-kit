@@ -688,7 +688,15 @@ class Shapes(unittest.TestCase):
         self.assertEqual({c for _, c in drawn} - set(TOKENS), set())
         self.assertEqual(len(names), len(set(names)), "a sign says one thing")
         self.assertEqual(len(signs["loss"]), 15)
-        self.assertEqual(LOOK["healthCrowded"], ["numbers", "worth", "shortMarks", "mark", "resource"])
+        self.assertEqual(LOOK["healthCrowded"], ["numbers", "advice", "worth", "shortMarks", "mark", "resource", "name"])
+
+    def test_the_rows_over_a_bar(self):
+        rows_ = {r["id"]: r for r in LOOK["healthRows"]}
+        self.assertEqual([r["id"] for r in LOOK["healthRows"]], ["name", "advice", "call"])
+        # a row is centred on the health bar and stops short of the signs of armour and resistance, over the square
+        for size, m in LOOK["sizes"]["healthBar"].items():
+            past = m["square"] / 2 + .76 * m["mark"] + m["mark"] / 2 - m["square"]   # how far such a sign goes over the bar
+            self.assertGreaterEqual(rows_["name"]["clear"], past, size)
 
     def test_the_measures_of_a_bar(self):
         """The proportions the owner approved: the square 1.2 times the two bars, the sign of a control as large as the square."""

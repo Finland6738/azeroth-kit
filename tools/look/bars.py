@@ -35,6 +35,8 @@ class Bar:
     marks: tuple = ()             # (kind, "more" or "less")
     loss: Loss = None
     name: str = ""
+    advice: tuple = ()          # (words, the icon of the spell, its name, a token of a state): from an addon
+    call: tuple = ()            # (icon, a token): from an addon
     threat: str = ""
     percent: bool = False
     without: tuple = field(default=())   # what of healthCrowded is not drawn
@@ -134,6 +136,10 @@ class Artist:
         above = over if over is not None else m["mark"] * 1.2 if bar.marks and "mark" not in bar.without else m["above"] / 2 if bar.above else 4
         middle, cx, top = above + side / 2, side / 2, above
         bars = m["height"] + (EDGE + m["resource"] if bar.resource else 0)
+        # the rows over the bar, from the bar upwards: one with nothing takes no room
+        rows = [r for r in self.look["healthRows"] if getattr(bar, r["id"]) and r["id"] not in bar.without]
+        above = max(above, sum(r["gap"] + r["height"] for r in rows) - (side - bars) / 2)
+        middle, top = above + side / 2, above
         x, y, length = side - EDGE, middle - bars / 2, width - 2 * EDGE
         edge, strong = "health-edge", EDGE
         guard = ""
@@ -184,13 +190,30 @@ class Artist:
             out.append(self.loss(bar.loss, size, right, middle))
         if bar.percent:
             out.append(el("percent", f"{round(bar.health * 100)} %", tag="span", style=f"left:{right + m['percent']:g}px;top:{middle:g}px"))
-        if bar.name:
-            out.append(el("who-name", esc(bar.name), tag="span", style=f"left:{side + 2}px;top:{y - 2:g}px"))
+        out += self.rows(bar, rows, x + EDGE + length / 2, y, length)
         if bar.threat:
             out.append(el("pill", sign("state_" + bar.threat, "on-state", 11, 5.5, 5.5), esc(THREAT[bar.threat]), tag="span",
                           style=f"right:calc(100% + 6px);top:{middle:g}px;background:var(--c-state-{bar.threat})"))
         wide = right + (m["percent"] + 34 if bar.percent else m["loss"] / 2 + 2 if bar.loss else 4)
         return el(f"hb z-{size}", *out, style=f"width:{wide:g}px;height:{end:g}px", data_tone=bar.tone)
+
+    def rows(self, bar, rows, centre, bottom, length):
+        """What lies over the bar, each row centred on it."""
+        out = []
+        for row in rows:
+            bottom -= row["gap"]
+            wide, high, at = length - 2 * row["clear"], row["height"], f"left:{centre:g}px;top:{bottom:g}px"
+            if row["id"] == "name":
+                out.append(el("over-row who-name", esc(bar.name), tag="span", style=f"{at};width:{wide:g}px;line-height:{high}px"))
+            elif row["id"] == "advice":
+                words, icon, spell, state = bar.advice
+                out.append(el("over-row advice", sign("coach", state, row["mark"], 0, 0), el("", esc(words), tag="b", style=f"color:var(--c-{state})"),
+                              sign(icon, "health-worth", row["tool"], 0, 0), el("", esc(spell), tag="em"), tag="span", style=f"{at};width:{wide:g}px;height:{high}px;column-gap:{row['space']}px"))
+            else:
+                icon, token = bar.call
+                out += [disc(centre, bottom - high / 2, high / 2 + 1, "vital-back"), sign(icon, token, high - 2, centre, bottom - high / 2)]
+            bottom -= high
+        return out
 
     def named(self, words, bar, size="md", over=None, note=""):
         """A bar with what it is, written under it for the owner and not a part of it."""

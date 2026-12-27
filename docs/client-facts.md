@@ -161,8 +161,8 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 
 | Id | Fact | What the copies say | Here | Source | How sure |
 |---|---|---|---|---|---|
-| X1 | `SetFont` of a font object answers nothing | A P F: true; T: nothing; U: `nil` | nothing | Threatwarden in the game, 2026-12-20 ([comparison](comparison.md#defects-of-today), 1); Blizzard's documentation in its code | seen |
-| X2 | `SetFont` of a font string answers whether the file was loaded | all: true | true, or false after `Mock.MissingFile` | Blizzard's documentation in its code | read |
+| X1 | `SetFont` of a font object answers nothing, and keeps the file, also one of an addon. For a file that is not there it raises `Invalid font asset ... file not found` | A P F: true; T: nothing; U: `nil` | nothing; raises after `Mock.MissingFile` | Threatwarden in the game, 2026-12-20 ([comparison](comparison.md#defects-of-today), 1); the report of the gallery on 2026-12-27 (kit-33dd7b1), for the file kept and the error | seen |
+| X2 | `SetFont` of a font string answers `true` for a file of the game. For a file of an addon it answered `false` and kept its font, although a font object draws the same file (X10); one file was taken once, and why is not known. For a file that is not there it raises | all: true | `false` for a file under `Interface\AddOns`, which keeps the font; raises after `Mock.MissingFile` | the reports of the gallery on 2026-12-27 (kit-33dd7b1, kit-7977ae8) and lines typed by the owner the same day: five fonts of another addon and the Orbitron of three addons, all `false`; its documentation says less | seen |
 | X3 | `SetText` on a font string with no font raises `Font not set` | all take it | raises | gallery | seen |
 | X4 | with nothing set, `GetText` of a font string and of a button is `nil`, of an edit box an empty text | A T P F: an empty text for a font string | as the fact | gallery | seen |
 | X5 | the measure of a text | A: 6 a character at height 12; U: 6, and a line of 14 | a character is half the height, an East Asian one the whole height, a line is the height | the mock client has no font files, so the numbers are the same everywhere | chosen |
@@ -170,6 +170,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | X7 | the game's font objects: `FRIZQT__.TTF`, 10, 12 and 16, gold or white, with a shadow | not measured | the six the interfaces use | Blizzard code, `FontStyles.xml` and `Fonts.xml` | read |
 | X8 | `SetFont` of a font object needs the flags | not measured | raises without them | Blizzard's documentation in its code: the argument cannot be `nil` | read |
 | X9 | `SetFontObject` keeps the colour that `SetTextColor` gave to a text | not measured | as the fact; the shadow is that of the font again | gallery for the colour; for the shadow our guess | seen |
+| X10 | a font object keeps the path of a file of an addon, and a text that wears it is measured with that file: so the `false` of X2 says nothing of the file | not measured | as the fact | the owner, 2026-12-27: the Orbitron of an addon that a font string had just refused, on a font object, on a shown text: `GetFont` gave its path and the width was 188.33, where the file takes 187.2 and the game's font about 157. What was drawn was not looked at on a picture | seen |
 
 ## Mouse and keyboard
 
@@ -223,7 +224,7 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 |---|---|---|---|---|---|
 | V1 | `SetTexture` refuses a path made with a secret text | not measured | raises, in the client's words. A secret number is taken: nobody asked | gallery | seen |
 | V2 | a texture anchored to the end of the fill of a `StatusBar` with a secret greatest value stands where the fill ends | not measured | the mock client does not say how long the fill is | gallery: a texture anchored to the end of the fill stood there | seen |
-| V3 | `UnitHealth` is always secret. `UnitHealthMax` is secret for **every other unit**, player or creature, in a fight or not, although its documentation says it only for who is not controlled by a player. It can be read for yourself; for your pet and your group nobody asked | not measured | absent | gallery, line 49, out of a fight; `print(issecretvalue(h),h)` of `UnitHealthMax("target")` on another player, typed by the owner on 2026-12-27: `true 9096`; its documentation, `UnitDocumentation.lua` and `SecretPredicatesDocumentation.lua`, says less | seen |
+| V3 | `UnitHealth` is always secret. `UnitHealthMax` is secret for **every other unit**, player or creature, in a fight or not, although its documentation says it only for who is not controlled by a player. It can be read for yourself and for your pet; for your group nobody asked | not measured | absent | gallery, line 49, out of a fight; `print(issecretvalue(h),h)` of `UnitHealthMax("target")` on another player, typed by the owner on 2026-12-27: `true 9096`; the report of the gallery on 2026-12-27 (kit-7977ae8): yours and your pet's could be read; its documentation, `UnitDocumentation.lua` and `SecretPredicatesDocumentation.lua`, says less | seen |
 | V4 | level, classification, reaction, "in a fight", "already of others" and the colour of the name (`UnitLevel`, `UnitClassification`, `UnitReaction`, `UnitAffectingCombat`, `UnitIsTapDenied`, `UnitSelectionColor`) are never secret | not measured | absent | its documentation; gallery, out of a fight | seen |
 | V5 | `UnitThreatSituation("player", unit)` is generally not secret for a target, an enemy with a bar and a boss; it gives nothing when you are not on its list | not measured | absent | its documentation; that it gives nothing is from `CompactUnitFrame.lua` | read |
 | V6 | the armour of others is secret when the statistics are; their resistances when they are not of a player or of the group; the auras of anybody are secret in a fight, but for some spells | not measured | absent | its documentation; the gallery, line 51: the armour and a resistance of a creature could be read, and it is not known whether in a fight | read |
@@ -232,6 +233,7 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 | V9 | `UnitIsPVP` is secret when the identity of a unit is restricted (who is not controlled by a player and not in the party or raid); `UnitIsPVPFreeForAll` and `UnitIsPlayer` are not marked so. A region takes a secret boolean in `SetAlphaFromBoolean`. A change of the flag is told by `UNIT_FACTION` and by `PLAYER_FLAGS_CHANGED` | not measured | `SetAlphaFromBoolean` as here; the two functions absent | its documentation, `UnitDocumentation.lua`, `SecretPredicatesDocumentation.lua`, `SimpleRegionAPIDocumentation.lua`; the two events: the gallery, line 53. The secret flag was not met | read |
 | V10 | `UnitPower` is not secret for a unit that has no power of that type, although `UnitPowerMax` is for who is not controlled by a player: a value that can be read says there is no resource | not measured | absent | the rule on secrets of `UnitPower` in its documentation; the report of the gallery says what it heard | read |
 | V11 | `AbbreviateNumbers`, then `SetFormattedText`, take a secret number: a hidden health or resource can be written without being read | not measured | absent | their documentation (`LocalizationDocumentation.lua`, `SimpleFontStringAPIDocumentation.lua`); the report of the gallery says whether the texts were taken | read |
+| V12 | the second result of `UnitFullName("player")` is the **surname** of the character, not a realm. For another player the documentation calls it `unitServer` for `UnitName`, `UnitFullName` and `UnitNameUnmodified`: which of them gives the surname, whether it is hidden and whether a realm comes too was not measured | the one that asked knew it for yourself | `Mock.Name`: a surname from all three for a player, none for a creature | Accord, `Core/Compat.lua`, `Player.Surname`; Threatwarden, ADR 0007; their documentation (`UnitDocumentation.lua`); for another player, the owner on 2026-12-27 saw only the first result on the bars, and the report of the gallery says what each call gives | seen |
 
 ## Checks for the game
 
@@ -311,6 +313,11 @@ cost of line 48 is paid over several frames). What the bars hear is now in the r
 greatest health by kind of unit (V3, also of your pet and your group), whether frames could be hung on a hidden fill, what the two ways of asking a
 control answer (V7) and the power of who has none (V10).
 
+The report with the bars on, the same day (kit-7977ae8, 25 bars, all of friendly players): the greatest health of a friendly player was secret 25 times of 25, and the greatest power too; yours (2937) and your pet's (3173) could be
+read. The marks took 1,957 StatusBars on 19 bars (103 each) in 25.2 ms, at most 2.76 for one bar, and were filled 25 times in 4.5 ms, at most 0.30; drawing one bar took 0.52 ms, at most 1.40. A frame that made or filled marks took
+3.76 ms as a mean and 8.51 at most, with up to 13 bars waiting: too much, so they are now done by time. Frames were hung on a hidden fill 19 times, and their width is a secret number. The levels on a plate: plate 100, bar 107,
+health 108, marks 109, signs 110; the plate merges its layers. No number was written, and a control was asked 42 times and never seen: there was no target and no enemy, so the numbers, a control and creatures are still to see.
+
 Lines 45 to 52 can be pasted alone, in less than five minutes, with one character near a neutral animal, and line 53 in a town; then `/reload`. Until they are answered nothing of [K2.8](roadmap/K2-look.md) depends on them: the page shows both cases.
 
 | Answer | If it is as expected | If it is not |
@@ -318,7 +325,7 @@ Lines 45 to 52 can be pasted alone, in less than five minutes, with one characte
 | Of V1 | the sign of a control is the right one: a file for each kind, named with the word the game uses, and its colour is **in the file**, one for each palette, because it cannot be chosen from a secret | every control has one sign, the chain (`loss_unknown`), with the icon of the spell |
 | Of V2 | the marks of a creature are at the right place: one bar that is not seen for each mark | the marks are only on the bar of who has a greatest health that can be read, yourself; every other has a bar without marks and without the worth of a long one |
 | Of V2, its times | up to 2 ms for 400: a bar that is not seen for each long mark and each short one | over it: only long marks on creatures |
-| Of V3 | the scale is chosen by the game too, with a bar that is full only over the limit of the scale, and frames that cut what is outside them hung on its fill. Whether such a frame cuts as the fill says was not tried | when it can be read, all the marks are worked out by the kit, and V2 is not needed: so only for yourself |
+| Of V3 | the scale is chosen by the game too, with a bar that is full only over the limit of the scale, and frames that cut what is outside them hung on its fill. Seen on 2026-12-27: the owner found the marks right on the bars of the game | when it can be read, all the marks are worked out by the kit, and V2 is not needed: so only for yourself |
 | Of V4 | level, sign of who it is, relation and grey are always right | what is secret is drawn as not known: `??`, no sign, `plate-unknown` |
 | Of V5 | a neutral one that has you on its list is red ([who says the relation](adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen)) | `UnitAffectingCombat` of both, less exact |
 | Of V6 | the marks of armour and resistances are drawn on you and on your group out of a fight, and on nobody else | they are on everybody whose numbers can be read |
@@ -329,7 +336,7 @@ Lines 45 to 52 can be pasted alone, in less than five minutes, with one characte
 
 **Answered on 2026-12-27**, on the right of the table for V1: every control has one sign, the chain, with the icon of the spell. Whether `SetTexture` takes a secret number, as that icon may be, was not asked.
 V2 is as expected, but its times are over the limit (2.4 ms to make 400 bars and 2.6 to give each a secret): at first only long marks on creatures, then,
-after the first look in the game, short ones too, a few bars made at each frame. V3 and V4 are as expected. V5 to V8 wait for a fight.
+after the first look in the game, short ones too, a few bars made at each frame. The owner then found these marks right in the game. V3 and V4 are as expected. V5 to V8 wait for a fight.
 
 ## Seen already, for the next steps
 

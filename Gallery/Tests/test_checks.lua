@@ -33,6 +33,9 @@ local function load(broken)
 	end
 	if type(broken) == "string" then CallErrorHandler(broken) end
 	Mock.Fire("PLAYER_LOGIN")
+	-- the font proof asks again for some seconds (FontTries.lua): its last copy now, and time for all, so no timer of its own is left
+	ns.FontTries.Ask(#ns.FontTries.MOMENTS)
+	Mock.Advance(20)
 end
 
 local function command(text) SlashCmdList.AZEROTHKITGALLERY(text) end
@@ -144,7 +147,7 @@ describe("the gallery", function()
 		contains(text, "WoW 1.60.1, build 71619, interface 16001, enUS")
 		contains(text, "errors while loading: none")
 		contains(text, "what the kit wrote in its report: none")
-		contains(text, "fonts of the kit: all 6 load")
+		contains(text, "fonts of the kit: all 6 are there; widths through a font object: ")
 		contains(text, "1. T9 -- ok")
 		contains(text, "expected: `T9 321`")
 		contains(text, "got: T9 321")

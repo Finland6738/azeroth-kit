@@ -1,92 +1,96 @@
--- The fonts of the kit did not load in the game, although the client finds the file. One file of them is asked from two places, at the
--- login, some seconds later and at the report, on a text that is hidden and on one that is shown, at two sizes, and through a font
--- object. tools/gallery_addon.py puts the copy at the root of the gallery.
+-- Which fonts the client draws, and whether the moment of the first ask matters. In the game a bare font string answered false for
+-- every file of an addon but one, first asked at PLAYER_LOGIN, while a font object drew a file that had been refused so
+-- (docs/client-facts.md, X2 and X10). Six copies of one font, each with its own name, each asked first at another moment and again
+-- 1, 3 and 10 seconds later: what a bare font string answers, and the width a shown text takes through a font object with the file.
+-- tools/gallery_addon.py puts the copies at the root of the gallery, with their licence.
 local addonName, ns = ...
 local Client = ns.Kit.Client
 
 local FontTries = {}
 ns.FontTries = FontTries
 
-local FILE, SIZES, SAMPLE = "Orbitron-Bold.ttf", { 12, 32 }, "Azeroth Kit 0123456789 WMli"
-local LATER = 5
-local heard, shown, object = {}, {}, nil
+local SAMPLE = "Azeroth Kit 0123456789 WMli"
+local AGAIN, AFTER_WORLD = { 1, 3, 10 }, 5
+-- in the order the moments come
+FontTries.MOMENTS = {
+	{ file = "Outfit-File.ttf", when = "while the file runs" },
+	{ file = "Outfit-Loaded.ttf", when = "at ADDON_LOADED" },
+	{ file = "Outfit-Login.ttf", when = "at PLAYER_LOGIN" },
+	{ file = "Outfit-World.ttf", when = "at PLAYER_ENTERING_WORLD" },
+	{ file = "Outfit-Later.ttf", when = AFTER_WORLD .. " seconds after entering the world" },
+	{ file = "Outfit-Report.ttf", when = "when the report is made" },
+}
 
-local function places()
-	return { { "at the root of the gallery", "Interface\\AddOns\\" .. addonName .. "\\" .. FILE },
-		{ "in Libs\\AzerothKit\\Media\\Fonts", ns.Kit.Media.Path("fonts", FILE) } }
+local function path(file) return "Interface\\AddOns\\" .. addonName .. "\\" .. file end
+
+local function shownText(row)
+	local text = UIParent:CreateFontString(nil, "OVERLAY")
+	text:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 8, 8 + 20 * row)
+	return text
 end
 
-local function text(visible, i)
-	local one = UIParent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	if visible then
-		one:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 8, 8 + 20 * i)
-		one:SetText(SAMPLE)
-	else
-		one:Hide()
-	end
-	return one
+local function width(text)
+	local ok, found = pcall(text.GetStringWidth, text)
+	return ok and type(found) == "number" and ("%.2f"):format(found) or "no width"
 end
 
-local function answer(one, file, size)
-	local ok, got = pcall(one.SetFont, one, file, size, "")
+local bare   -- a font string of no template, a new one for each ask so that none keeps an older font
+local function answer(file)
+	bare = UIParent:CreateFontString(nil, "OVERLAY")
+	local ok, got = pcall(bare.SetFont, bare, path(file), 12, "")
+	bare:Hide()
 	if not ok then return "raised" end
 	return tostring(got)
 end
 
--- The width a shown text takes through a font object that holds `file`: not the game's when the font is drawn.
-local function throughObject(file)
-	if not _G.CreateFont then return "no font object" end
-	object = object or CreateFont("AzerothKitGalleryTryFont")
-	local ok = pcall(object.SetFont, object, file, 12, "")
-	if not ok then return "the font object raised" end
-	shown.object = shown.object or text(true, 0)
-	shown.object:SetFontObject(object)
-	shown.object:SetText(SAMPLE)
-	local measured, width = pcall(shown.object.GetStringWidth, shown.object)
-	return measured and type(width) == "number" and ("a width of %.2f"):format(width) or "no width"
+local function hear(i, moment, after)
+	local said = ("font string %s, through a font object %s"):format(answer(moment.file), moment.text and width(moment.text) or "raised")
+	moment.heard[#moment.heard + 1] = (after and ("+" .. after .. " s: ") or "first: ") .. said
+	if after == AGAIN[#AGAIN] and moment.text then moment.text:Hide() end
 end
 
-local function try(when)
-	for i, place in ipairs(places()) do
-		local key = place[1]
-		shown[key] = shown[key] or text(true, i)
-		shown[key]:Show()
-		local said = {}
-		for _, size in ipairs(SIZES) do
-			shown.hidden = shown.hidden or text(false, 0)
-			said[#said + 1] = ("hidden %d %s"):format(size, answer(shown.hidden, place[2], size))
-			said[#said + 1] = ("shown %d %s"):format(size, answer(shown[key], place[2], size))
-		end
-		heard[#heard + 1] = ("%s, %s, %s: %s, through a font object %s"):format(FILE, key, when, table.concat(said, ", "),
-			throughObject(place[2]))
+-- The first ask of the copy `i`, and the later ones.
+function FontTries.Ask(i)
+	local moment = FontTries.MOMENTS[i]
+	if moment.heard then return end
+	moment.heard = {}
+	moment.object = CreateFont(addonName .. "Try" .. i)
+	if Client.SetFont(moment.object, path(moment.file), 12, "") then
+		moment.text = shownText(i)
+		moment.text:SetFontObject(moment.object)
+		moment.text:SetText(SAMPLE)
+	end
+	hear(i, moment)
+	for _, after in ipairs(AGAIN) do
+		Client.After(after, function() hear(i, moment, after) end)
 	end
 end
 
-local function hide()
-	for _, one in pairs(shown) do one:Hide() end
-end
-
--- At the login: now, and once more a little later, when the shown texts have been drawn.
-function FontTries.Start()
-	try("at the login")
-	Client.After(LATER, function()
-		try(LATER .. " seconds later")
-		hide()
-	end)
+-- The width of the sample in the game's font, to tell the two apart.
+local function games()
+	local text = UIParent:CreateFontString(nil, "OVERLAY")
+	text:SetFont(Client.GameFont("GameFontNormal", ns.Kit.MediaData.lastFont), 12, "")
+	text:SetText(SAMPLE)
+	local found = width(text)
+	text:Hide()
+	return found
 end
 
 function FontTries.Lines(out)
-	local before = #heard
-	try("at this report")
-	out[#out + 1] = "one font from two places (true: the client took it):"
-	local known = text(true, 0)
-	known:SetText(SAMPLE)
-	local ok, width = pcall(known.GetStringWidth, known)
-	known:Hide()
-	out[#out + 1] = ("  the game's font takes a width of %s"):format(ok and type(width) == "number" and ("%.2f"):format(width) or "?")
-	for _, line in ipairs(heard) do out[#out + 1] = "  " .. line end
-	while #heard > before do heard[#heard] = nil end
-	hide()
+	Client.Call(FontTries.Ask, #FontTries.MOMENTS)
+	out[#out + 1] = "one font in six copies, each asked first at another moment of this load (after a /reload it is not the first of the game):"
+	out[#out + 1] = "  the game's font takes a width of " .. games()
+	for _, moment in ipairs(FontTries.MOMENTS) do
+		out[#out + 1] = ("  %s, first %s: %s"):format(moment.file, moment.when, moment.heard and table.concat(moment.heard, "; ") or "not asked")
+	end
 end
 
-Client.Listen("PLAYER_LOGIN", FontTries, function() Client.Call(FontTries.Start) end)
+Client.Call(FontTries.Ask, 1)
+Client.Listen("ADDON_LOADED", FontTries, function(_, name)
+	if name == addonName then Client.Call(FontTries.Ask, 2) end
+end)
+Client.Listen("PLAYER_LOGIN", FontTries, function() Client.Call(FontTries.Ask, 3) end)
+Client.Listen("PLAYER_ENTERING_WORLD", FontTries, function()
+	Client.Call(FontTries.Ask, 4)
+	Client.After(AFTER_WORLD, function() Client.Call(FontTries.Ask, 5) end)
+end)

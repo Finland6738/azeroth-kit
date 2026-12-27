@@ -1,7 +1,7 @@
 -- The ground: every call of the client that differs between versions, may fail or needs care (ADR 0006, point 2). Lua 5.1. GPL-3.0.
 -- After Class.lua and Signal.lua. It makes nothing in the game until something is asked.
 --
--- GameFont and FontLoads come from UI/Theme.lua of Azeroth Threatwarden, Pixel and Slice from UI/Theme.lua of Azeroth Accord, same owner,
+-- GameFont comes from UI/Theme.lua of Azeroth Threatwarden, Pixel and Slice from UI/Theme.lua of Azeroth Accord, same owner,
 -- GPL-3.0.
 local _, ns = ...
 local Kit = ns.Kit
@@ -43,6 +43,38 @@ end
 
 -- `fn()` runs at the next frame.
 function Client.NextFrame(fn) Client.After(0, fn) end
+
+-- --- who -------------------------------------------------------------------------------------------------------------------------
+
+local SECOND = { "UnitFullName", "UnitNameUnmodified", "UnitName" }
+
+local function ask(name, unit)
+	local fn = _G[name]
+	if type(fn) ~= "function" then return end
+	local ok, first, second = pcall(fn, unit)
+	if ok then return first, second end
+end
+
+local function realm(text) return text == ask("GetRealmName") or text == ask("GetNormalizedRealmName") end
+
+-- The name of `unit` and, for a player, the surname: nil when there is none. On WoW Forever the second result of a call of a name is
+-- the surname of a character, not a realm (V12); which call gives it for another player is not known, so each is asked until one
+-- does. Either may be hidden: format them, never compare them.
+function Client.UnitName(unit)
+	local name = ask("UnitName", unit)
+	local player = ask("UnitIsPlayer", unit)
+	if Client.IsSecret(player) or not player then return name end
+	for _, call in ipairs(SECOND) do
+		local _, surname = ask(call, unit)
+		if Client.IsSecret(surname) then return name, surname end
+		if type(surname) == "string" and surname ~= "" and not realm(surname) then
+			-- not twice, when the first result holds both
+			if name ~= nil and not Client.IsSecret(name) and name:sub(-#surname - 1) == " " .. surname then return name end
+			return name, surname
+		end
+	end
+	return name
+end
 
 -- --- keyboard and fight ---------------------------------------------------------------------------------------------------------
 
@@ -101,32 +133,11 @@ function Client.GameFont(name, last)
 	return type(file) == "string" and file or last
 end
 
-local probe   -- a FontString that is never shown
-
-local function samePath(a, b)
-	return a:gsub("/", "\\"):lower() == b:gsub("/", "\\"):lower()
-end
-
-local tried = {}   -- file -> whether it loads
-
--- Whether a font file loads. `known` is a file that does, set first so that a failure cannot be read back as a success. On this client
--- SetFont of a FONT OBJECT answers nothing, so its answer never says that a file failed; a FontString answers.
-function Client.FontLoads(file, known)
-	if tried[file] ~= nil then return tried[file] end
-	if not probe then
-		if not _G.UIParent then return true end   -- nothing to try it on: trusted, and tried again the next time
-		probe = _G.UIParent:CreateFontString(nil, "OVERLAY")
-	end
-	probe:SetFont(known, 12, "")
-	local done, ok = pcall(probe.SetFont, probe, file, 12, "")
-	if not done then
-		ok = false
-	elseif type(ok) ~= "boolean" then   -- no answer: read it back, and trust the file when that says nothing either
-		local got = probe:GetFont()
-		ok = type(got) ~= "string" or samePath(got, file)
-	end
-	tried[file] = ok
-	return ok
+-- Sets a font file on `object` and says whether the client took it. Only an error says that it did not: a file that is not there
+-- raises, on a font object and on a font string. The answer of the call says nothing (X1, X2): a font string answered false for files
+-- of an addon that a font object then drew.
+function Client.SetFont(object, file, size, flags)
+	return (pcall(object.SetFont, object, file, size, flags or ""))
 end
 
 -- --- pixels and pictures ----------------------------------------------------------------------------------------------------

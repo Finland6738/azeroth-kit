@@ -51,9 +51,9 @@ python -X utf8 tools\gallery_addon.py <empty folder> --install
 ```
 
 **Close the game and start it again** after an install: it is the safe way for files the client has not seen, and a `/reload` may not be enough.
-It is **not** why the fonts of the kit did not load: they did not load after a new start of the game either (2026-12-27). The cause is not known
-yet, and the report now asks one of them in more ways ([FontTries.lua](AzerothKitGallery/FontTries.lua)): from the root of the gallery too, where
-`gallery_addon.py` puts a second copy of it, at the login, some seconds later, hidden and shown.
+The fonts of the kit did not show in the first runs in the game because the kit asked a font string and took its `false` for a refusal
+([facts](../docs/client-facts.md), X2). Whether the moment of the first ask matters too is what the report asks now ([FontTries.lua](AzerothKitGallery/FontTries.lua)): `gallery_addon.py` puts six copies of one font at the root of the
+gallery, each asked first at another moment and again 1, 3 and 10 seconds later. For some seconds after a login their sample lines are at the bottom left of the screen. Take the report before any `/reload`.
 
 | Command (`/kitg` is `/kitgallery`) | What it does |
 |---|---|
@@ -111,6 +111,8 @@ game blocks something, its bars stay in sight and the gallery says it. Turn off 
 
 The page of the bars has, on top, the same bar for yourself and for your target, for who has no enemy near.
 
+Over the bar is the name, with the surname for a player; the report says what each of the three calls of a name gives for another, never the
+names. The name is centred on the health bar; the page of the bars also shows, as examples, the advice and the call an addon would put over it.
 What the game says without hiding it gives the colour, the square, the sign of who it is and the pill of the threat. Health and resource go to a
 `StatusBar` as they are, and there is no strip of a resource under who has none. Under your bar and your target's there is a line of numbers, the
 health now and in all and the resource now, which the game writes from what may be hidden.

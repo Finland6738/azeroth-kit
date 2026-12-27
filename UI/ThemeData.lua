@@ -571,7 +571,7 @@ D.line = { edge = 1, error = 2, chosen = 2 }
 -- --- fonts -----------------------------------------------------------------------------------------------------------------
 
 -- `file` is the name in Media/Fonts, without the end (K2.4). `game` is the font object of the client that takes its place when
--- the player chooses the font of the game, or when the file does not load.
+-- the player chooses the font of the game, or when the file is not there.
 D.fonts = {
 	text = { file = "Outfit-Regular", game = "GameFontNormal" },
 	["text-medium"] = { file = "Outfit-Medium", game = "GameFontNormal" },
@@ -661,9 +661,20 @@ D.healthSigns = {
 	worth = { "ruler", "health-worth" },
 }
 
+-- The rows over a bar, from the bar upwards: the name, the advice of an addon, the icon of its call. Each is centred on the health bar
+-- (the middle of the nameplate: the square is not counted), one line, cut with "…" by the game. `gap`: the points under a row, from the
+-- bar or from the row below; a row with nothing takes no room, so what is above comes down. `clear`: the points left free at each end of
+-- the bar, so that a long name does not reach the signs of armour and magic resistance over the square. `mark` and `tool`: the sides of
+-- the two icons of an advice, `space` what parts them from its words.
+D.healthRows = {
+	{ id = "name", gap = 2, height = 12, clear = 4 },
+	{ id = "advice", gap = 1, height = 12, clear = 4, mark = 10, tool = 12, space = 2 },
+	{ id = "call", gap = 2, height = 14, clear = 4 },
+}
+
 -- What goes away when two bars would cover each other, the first of the list first. What is not here is always drawn: the bar, the square with
--- the level, who it is, a control, what protects it.
-D.healthCrowded = { "numbers", "worth", "shortMarks", "mark", "resource" }
+-- the level, who it is, a control, what protects it, and a call. `advice` and `name` are rows over the bar (their places are proposed).
+D.healthCrowded = { "numbers", "advice", "worth", "shortMarks", "mark", "resource", "name" }
 
 -- --- what the player can choose ----------------------------------------------------------------------------------------------
 

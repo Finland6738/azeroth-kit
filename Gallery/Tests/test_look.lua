@@ -427,6 +427,7 @@ local function unitsOfTheGame()
 			resource = "RAGE" },
 	}
 	plates = {}
+	Mock.Name("player", "Zzzname", "Qqqsurname")
 	local function of(key)
 		return function(unit) if units[unit] then return units[unit][key] end end
 	end
@@ -487,7 +488,7 @@ describe("the bars over the real units", function()
 		eq(ns.Look.current, "bars")
 		truthy(texts(window())["Your target: none now"])
 		truthy(texts(window())["You"])
-		truthy(texts(window())["Zzzname"])
+		truthy(texts(window())["Zzzname Qqqsurname"])
 		deepEq(Mock.errors, {})
 	end)
 
@@ -907,6 +908,120 @@ describe("the line of numbers", function()
 	end)
 end)
 
+describe("the marks the game places, frame by frame", function()
+	before_boot(function() load() end)
+
+	it("are made by time and not by number: bar after bar until about 2 ms have gone, always at least one", function()
+		Mock.Advance(20)
+		local hung, cost = ns.Trace.Hung, 0
+		ns.Trace.Hung = function(...)
+			Mock.Work(cost)
+			return hung(...)
+		end
+		local function done(amounts)
+			local widgets = {}
+			for i, amount in ipairs(amounts) do
+				widgets[i] = ns.Live.New(UIParent)
+				ns.Live.Sample(widgets[i], amount, "md")
+			end
+			Mock.NextFrame()
+			local n = 0
+			for _, widget in ipairs(widgets) do
+				if not widget.secret.queued then n = n + 1 end
+			end
+			Mock.Advance(2)
+			return n
+		end
+		cost = 3
+		eq(done({ 61, 999, 9096 }), 1)
+		cost = 1.5
+		eq(done({ 61, 999, 9096 }), 2)
+		cost = 0.1
+		eq(done({ 61, 999, 9096 }), 3)
+		ns.Trace.Hung = hung
+		deepEq(Mock.errors, {})
+	end)
+end)
+
+describe("the name over a unit of the game", function()
+	before_boot(function()
+		load()
+		unitsOfTheGame()
+	end)
+
+	it("is name and surname for a player, only the name for a creature, hidden or not", function()
+		units.nameplate3 = { name = "Aaaa", level = 60, class = "normal", player = true, reaction = 6 }
+		Mock.Name("nameplate3", "Aaaa", "Bbbb")
+		local bar = ns.Live.New(UIParent)
+		ns.Live.Draw(bar, "nameplate3", "md")
+		eq(bar.name:GetText(), "Aaaa Bbbb")
+		ns.Live.Draw(bar, "nameplate1", "md")
+		eq(bar.name:GetText(), "Wolf")
+		_G.UnitFullName = function() return Mock.Secret("Aaaa"), Mock.Secret("Cccc") end
+		ns.Live.Draw(bar, "nameplate3", "md")
+		eq(Mock.Reveal(bar.name:GetText()), "Aaaa Cccc")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("is centred on the health bar, in a room of its own that the game cuts, since a hidden name cannot be measured", function()
+		local bar = ns.Live.New(UIParent)
+		for size, width in pairs({ md = 140, sm = 110 }) do
+			ns.Live.Draw(bar, "nameplate1", size)
+			eq(bar.name:GetWidth(), width)
+			eq(Mock.Look(bar.name).wordWrap, false)
+			local point, _, at, x, y = bar.name:GetPoint(1)
+			eq(point, "BOTTOM")
+			eq(at, "TOPLEFT")
+			near(x, bar.box.x + bar.box.length / 2)
+			near(y, -(bar.box.y - 2))
+		end
+	end)
+
+	it("has over it what an addon would put there, each row centred, and a row with nothing takes no room", function()
+		local box = { x = 28, y = 40, length = 148 }
+		local all = ns.Bar.Rows(box, { name = true, advice = true, call = true })
+		deepEq({ all.name.x, all.name.y }, { 102, 38 })
+		deepEq({ all.advice.x, all.advice.y }, { 102, 25 })
+		deepEq({ all.call.x, all.call.y }, { 102, 11 })
+		local alone = ns.Bar.Rows(box, { name = true, call = true })
+		isNil(alone.advice)
+		eq(alone.call.y, 24)   -- in the place of the advice
+		eq(ns.Bar.Rows(box, { call = true }).call.y, 38)
+	end)
+
+	it("draws the rows of the examples, and leaves no width or one line on a text used again", function()
+		local bar = ns.Bar.New(UIParent)
+		local case = { tone = "hostile", level = "22", health = .5, greatest = 4200, name = "SAMPLE_BANDIT",
+			advice = { words = "SAMPLE_ADVICE", tool = "SAMPLE_TOOL", icon = "block", state = "state-warning" },
+			call = { "medical_services", "call-leaf" } }
+		local _, tall = ns.Bar.Draw(bar, case, "md")
+		truthy(texts(bar)["Bandit leader"])
+		truthy(texts(bar)["Interrupt"])
+		truthy(texts(bar)["Kick"])
+		case.advice, case.call, case.name = nil, nil, nil
+		local _, short = ns.Bar.Draw(bar, case, "md")
+		truthy(tall > short)
+		for i = 1, bar.pools.text.used do
+			local one = bar.pools.text[i]
+			eq(Mock.Look(one).wordWrap, true, one:GetText())
+		end
+		deepEq(Mock.errors, {})
+	end)
+
+	it("says in the report what each call of a name gave, and never a name", function()
+		units.nameplate3 = { name = "Aaaa", level = 60, class = "normal", player = true, reaction = 6 }
+		Mock.Name("nameplate3", "Aaaa", "Bbbb")
+		local bar = ns.Live.New(UIParent)
+		ns.Live.Draw(bar, "nameplate3", "md")
+		local said = report()
+		contains(said, "results of the name of a friendly player: UnitName 1 (a text); UnitFullName 2 (a text, a text)")
+		contains(said, "GetRealmName: a text")
+		falsy(said:find("Aaaa", 1, true))
+		falsy(said:find("Bbbb", 1, true))
+		deepEq(Mock.errors, {})
+	end)
+end)
+
 describe("the control of a unit of the game", function()
 	before_boot(function()
 		load()
@@ -961,13 +1076,21 @@ describe("the control of a unit of the game", function()
 		deepEq(Mock.errors, {})
 	end)
 
-	it("says in the report where one font was asked from, at the login, later and at the report", function()
-		Mock.Advance(6)
+	it("asks six copies of one font, each first at another moment, and later again, and says it in the report", function()
+		Mock.Advance(20)
 		local said = report()
-		contains(said, "Orbitron-Bold.ttf, at the root of the gallery, at the login: hidden 12 true, shown 12 true")
-		contains(said, "Orbitron-Bold.ttf, in Libs\\AzerothKit\\Media\\Fonts, 5 seconds later:")
-		contains(said, "at this report")
+		contains(said, "Outfit-File.ttf, first while the file runs: first: font string false, through a font object ")
+		contains(said, "Outfit-Login.ttf, first at PLAYER_LOGIN: first: font string false")
+		contains(said, "+10 s: font string false, through a font object ")
+		contains(said, "Outfit-Report.ttf, first when the report is made: first: font string false")
+		contains(said, "the game's font takes a width of ")
 		falsy(said:find("Zzzname", 1, true))
+		for i, moment in ipairs(ns.FontTries.MOMENTS) do
+			if moment.heard then
+				eq(moment.object:GetFont(), "Interface\\AddOns\\" .. ADDON .. "\\" .. moment.file, i)
+			end
+		end
+		deepEq(Mock.errors, {})
 	end)
 end)
 

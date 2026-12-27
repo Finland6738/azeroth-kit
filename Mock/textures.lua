@@ -4,7 +4,7 @@
 -- of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
 --
 -- Gives the tests:
---   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture and SetFont answer false
+--   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture answers false, SetFont raises
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, ipairs, tostring, unpack = lua.type, lua.error, lua.ipairs, lua.tostring, lua.unpack
