@@ -8,7 +8,7 @@ each milestone.
 - **Built:** the foundations (K1.1): rules, folders, documentation check, and
   [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md); [the entry point of the tools](tools/README.md) (K1.2);
   [the rules of the look](docs/look.md) and their data (K2.1); the mock client with its frames, and the runner of the tests (K1.3, K1.4);
-  [fonts, icons and shapes](Media/README.md) (K2.4); [the theme engine](UI/README.md) and the ground under it (K2.3); the simple tools (K1.5).
+  [fonts, icons and shapes](Media/README.md) (K2.4); [the theme engine](UI/README.md) and the ground under it (K2.3), with motion (K2.5) and Escape and the keyboard (K2.6); the simple tools (K1.5).
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved, with the colours of a player's bars.
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
@@ -16,8 +16,8 @@ each milestone.
   the structure has a place for all of them: 136 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
-- **In progress,** in different files: K2.5, motion, and K2.6, Escape and the keyboard. **Next:** K1.6, the larger checks, and K2.8, the bars of who is on the screen and their signs, with a page to approve.
-- **Everything else is proposed.** Order and content may change until a step starts. Nothing was checked in the game yet: [38 short checks](docs/client-facts.md#checks-for-the-game) wait for it.
+- **Next,** in different files: K1.6, the larger checks, and K2.8, the bars of who is on the screen and their signs, with a page to approve.
+- **Everything else is proposed.** Order and content may change until a step starts. Nothing was checked in the game yet: [44 short checks](docs/client-facts.md#checks-for-the-game) wait for it.
 
 ## Milestones
 

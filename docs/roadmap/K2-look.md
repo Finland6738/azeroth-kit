@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
 
-*State (2026-12-27): K2.1, K2.3 and K2.4 done; nothing of them was seen in the game. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. The colours of a player's bars are decided too: those known from the game, the same in every theme; the one of health changes with K2.8 ([decision](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars)).*
+*State (2026-12-27): K2.1 and K2.3 to K2.6 done; nothing of them was seen in the game. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. The colours of a player's bars are decided too: those known from the game, the same in every theme; the one of health changes with K2.8 ([decision](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars)).*
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md). It starts from the interface Accord has today; the new mockups of Accord stay out (the owner, 2026-12-27)
@@ -110,11 +110,11 @@
     | Health, and the number of the level | `#F5D13B` | `#3C86F6` | `#E8483C` |
     | Inside of the square | `#1F1D06` | `#06182C` | `#2C0A06` |
 
-    Edge `#7F7F7E`, 1 point, around square and bars. Large: health 16, resource 5; small: 10 and 3. A dark line of 1 point (`vital-back`) between health and resource, because the two can have the same colour. A long mark at each quarter
-    and a short one at each twentieth, only the long ones in the small size: parts of the whole and not amounts of health, because the game may hide the greatest health.
+    Edge `#7F7F7E`, 1 point, around square and bars. Large: health 16, resource 5; small: 10 and 3. A dark line of 1 point (`vital-back`) between health and resource, because the two can have the same colour.
+  - **The marks along the health are amounts of it: a short one every 200, a long one every 1,000.** Over a certain health the scale is larger, chosen from the amount, so a boss has marks too. This takes the place of the parts of the whole in the first drawing.
   - Neutral enemies, `plate-neutral`, are orange and no more yellow, because that yellow is too near yours: `#FF9A3C` in *standard* and *blue-yellow*, and ivory `#E6E2D0` in *red-green*, where the orange too is near the yellow.
   - A neutral enemy that is attacked, and in a fight with you, becomes red as an enemy: fill, number and inside of the square together.
-  - The square is only a little larger than the first one drawn (20 points for a bar of 10; 32 was too large), as much as it takes to have the number **in its middle**. A sign can lie on its top edge (cannot die, can come back to life) and one on its bottom edge (who it is).
+  - The square keeps the proportions of the drawing approved above: about 1.2 times the height of the two bars together, with the number **in its middle**. A sign can lie on its top edge (cannot die, can come back to life) and one on its bottom edge (who it is).
   - The signs of more and less armour and magic resistance are **above the square, with no ground and no border**. This takes the place of an earlier choice, the top edge of the bar.
   - Shield for armour, disc for magic resistance, shield with a disc for both. The full shape is more, always at the right; the shape with a cut across it is less, always at the left: a sign on the top edge has its place between them.
     A dark line of about 1 point around the marks, or they are lost on a light ground.
@@ -124,8 +124,19 @@
   - The 15 signs, new drawings made for the kit: stunned (spiral), afraid (ghost), charmed (heart), asleep (two Z), changed into something (sheep), disoriented (looping arrow), under control of an unknown kind (chain); silenced (bubble with
     a slash), a school of magic locked (padlock), disarmed (broken sword), taunted (angry eyes); rooted (anchor), slowed (snail); immune to control (broken chain), coming back to life (person rising).
 - **Proposed, to see on the page:**
+  - The scales of the marks: 200 and 1,000 up to 10,000 of health, then ten times as much at each ten times: 2,000 and 10,000 up to 100,000, and so on. A long one is always five short ones, and there are never more than 9 long and 40 short.
+    Short ones nearer than 4 points are not drawn, and in the small size there are only the long ones.
   - The red of a neutral enemy goes back to orange when the fight with it ends, and the grey of an enemy taken by others wins over the red.
-  - The square is 24 points for a bar of 10, the number 9.5; the sign on the bottom edge 12, on the top edge 12.5, in the colour of the bar, with the edge open around them; the marks above it 12.
+  - The measures, read from that drawing, in points. The signs are in the colour of the bar, with the edge open around them.
+
+    | | Large | Small |
+    |---|---|---|
+    | Health, resource, width | 16, 5, 150 | 10, 3, 120 |
+    | Square | 28 | 20 |
+    | Number of the level | 14 | 9.5 |
+    | Sign on the bottom edge, on the top edge | 13, 14 | 10.5, 11 |
+    | Marks above | 13 | 10.5 |
+
   - On the page of the signs the owner approved, but not asked about one by one:
     - The colour of a sign says its group, on a dark disc `#0F1520`; the shape says which sign.
 
@@ -149,10 +160,15 @@
   - The colours of health are a group of their own, with a rule of their own: the resource under them can be the same. What becomes of `vital-health` is decided here, with [ADR 0004](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars).
   - Who works out the relation: the kit, or the addon that gives it to the bar. The bars of the game (`CompactUnitFrame.lua`) say red when you are on the threat list of the unit (`UnitDetailedThreatSituation`), an answer that can be secret. Then
     `UnitAffectingCombat` of both is left, less exact: an enemy that fights somebody else while you are in another fight is red too.
-  - All of it is about 45 points high, where a bar with its name takes about 25 today: enemies near each other can cover each other. Say what goes away first.
+  - `dragon` cannot be told in the small size, at its real pixels: a simpler drawing, as for the diamond.
+  - With every sign it is much higher than a bar with its name today, about 25 points: enemies near each other can cover each other. Say what goes away first.
   - The lilac proposed for the edge of a magic shield (`#CDB8FF`) is too near the first group in *red-green* (4.4): another one.
   - "Coming back to life" and "can come back to life" must not look alike: both have something that goes up.
   - A sign of control covers the last 12 points of the bar, 6 to 8 % of it. Say how a bar almost full is still read.
+  - The greatest health can be secret. When it can be read, a mark is at its part of the width. When not, a way read in the documentation: for each mark a bar that is not seen, with the secret as its greatest value (`SetMinMaxValues`), and the
+    mark anchored to the end of its fill. To try in the game: whether it works, and what so many bars cost. The scale cannot be chosen by reading it either: from the level and the
+    class of the unit, which is a guess, or with a hidden bar that is full only over the limit.
+  - Whether a bar over the first scale says what a long mark is worth ("10k", "1M"): the same mark means another amount there. A choice of the owner.
 - **What the game allows is not known.** Read in its documentation, not tried: the kind of a control is always secret, and the auras, the armour and the resistances of others can be secret. First of all, a short check in the game,
   with one character: what can be read, whether a neutral animal turns red when attacked and orange again after, and whether a texture takes a path made with a secret value, which would show the right sign without anybody reading it. If it does, the colour is in the file, one file for each sign and palette, because it cannot depend
   on a secret value. What cannot be told gets one sign, the chain, with the icon of the spell and the time if the game draws them. The game may also give one kind for changed, asleep and disoriented.
