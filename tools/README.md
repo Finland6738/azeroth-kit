@@ -11,6 +11,8 @@
 | `release_plan.py` | what a run of the release does: the tag, whether it publishes, CurseForge: [below](#the-workflows) |
 | `trial_addon.py` | makes an addon of an example folder, with local copies in place of GitHub, to try the workflows: [below](#the-trial) |
 | `repo.py` | what the tools share: the repository, git and `local.ini`. Not a command |
+| `build_package.py` | the zip of an addon, without the packager: [below](#build_packagepy-a-package-without-the-packager) |
+| `gallery_addon.py` | makes the gallery of the kit an addon of its own, and installs it in the game: [Gallery/](../Gallery/README.md) |
 | `check_addon.py` | the check of an addon: files, globals, colours, texts, languages, links: [below](#check_addonpy-the-check-of-an-addon) |
 | `check_package.py` | the check of a package: the game files and the licences, nothing else: [below](#check_packagepy-the-check-of-a-package) |
 | `check_structure.py` | the check of the structure of the code of the kit: [below](#check_structurepy-the-structure-of-the-kit) |
@@ -99,6 +101,12 @@ of the libraries, of the kit, and `<Family>-OFL.txt` beside each font), and noth
 
 The same rules were tried with the packager itself ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)). `Tests/test_packager.py` repeats the trial when
 `KIT_PACKAGER` names a `release.sh`, else it is skipped.
+
+## build_package.py, a package without the packager
+
+`build-package [--out <zip>]` writes `build/<package-as>.zip` from what `check-package` works out: the shipped folders of `.pkgmeta`, with what was
+fetched in them and the licences. `@project-version@` in a `.toc` becomes the last tag and `+dev`, or `dev` without a tag. The check of the package
+runs on the zip, and a package with a problem is not left. It is for a proof on the computer: a release is built by the packager.
 
 ## check_structure.py, the structure of the kit
 

@@ -231,7 +231,8 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 
 What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 24 minutes.** Lines 15 to 44 are for the widgets and for motion, 45 to 52 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
 anyway; nothing in K1 stops for them. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
-asked, with the id of the fact. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
+asked, with the id of the fact. Or let [the gallery](../Gallery/README.md#in-the-game) run them, with `/kitg auto`, `/kitg bars` and `/kitg eye`: it
+writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
 
 The third column is what the mock client answers today. A different answer is not a fault: it corrects the table, the mock client and the test, together.

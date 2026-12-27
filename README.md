@@ -37,7 +37,7 @@ The addons are one ecosystem: the same themes, palettes, fonts, icons and compon
 |---|---|---|
 | [`UI/`](UI/README.md) | theme, motion, keyboard and widgets, in Lua | yes |
 | [`Media/`](Media/README.md) | fonts, icons and shapes, with their licences | yes |
-| [`Gallery/`](Gallery/README.md) | a small addon that shows every widget in every theme and state | no |
+| [`Gallery/`](Gallery/README.md) | a small addon that loads the kit: the checks in the game today, every widget in every theme and state later | no |
 | [`Mock/`](Mock/README.md) | the mock client the tests run on | no |
 | [`tools/`](tools/README.md) | checks, package, release | no |
 | [`Tests/`](Tests/README.md) | the tests of the kit itself | no |

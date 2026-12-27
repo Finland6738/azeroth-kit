@@ -10,6 +10,8 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 | `test_check_docs.py` | the documentation check, also on a repository that is not the kit | `python -X utf8 Tests/test_check_docs.py` |
 | `test_ship_step.py`, `test_check_pr_docs.py`, `test_release_notes.py`, `test_sync_wiki.py`, `test_install_addon.py` | one for each tool, on repositories made in temporary folders (`repos.py`): a bare repository in place of GitHub and of the wiki, a function in place of `gh`, a folder in place of the game | `python -X utf8 tools/run_tests.py test_ship_step` |
 | `test_tools_in_addon.py` | the tools run by `tools/kit.py` of an addon, from the fetched copy | `python -X utf8 Tests/test_tools_in_addon.py` |
+| `test_build_package.py` | `build_package.py`: the zip holds what the check of a package accepts, with the version, and no broken package is left | `python -X utf8 Tests/test_build_package.py` |
+| `test_gallery.py` | [the gallery](../Gallery/README.md): its checks say what `docs/client-facts.md` says, word for word; from an empty folder, three commands fetch the kit, run its test and build the package | `python -X utf8 Tests/test_gallery.py` |
 | `test_workflows.py` | the rules of the workflows: pinned actions, permissions, no tests run, no expression in a script, secrets, and the callers of the example addon | `python -X utf8 Tests/test_workflows.py` |
 | `test_release_plan.py`, `test_trial_addon.py` | what a release publishes and refuses; the trial of the workflows, its commands run on the computer | `python -X utf8 Tests/test_release_plan.py` |
 | `test_catalogue.py` | each of the 955 names of the catalogue has one place in one family, and the page says the same | `python -X utf8 Tests/test_catalogue.py` |

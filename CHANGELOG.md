@@ -72,6 +72,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   (`tools/release_plan.py`). No release, wiki page or upload was made with them yet.
 - `check-addon` compares the placeholders (`%s`, `%d`…) of each text between the languages. `kit.py` refuses a comment at the end of a `tag:` line.
   `install-addon` reads an `ignore:` entry with a `/` at its end as the packager does.
+- The [gallery](Gallery/README.md) is an addon that takes the kit as an addon does, and asks the game the
+  [checks of the mock client](docs/client-facts.md#checks-for-the-game): `/kitg auto` runs those that need nobody, `/kitg eye` the others one after
+  the other, and one report is copied from a box. It is never published. `tools/gallery_addon.py` makes it an addon of its own folder, with the local
+  kit. Nothing of it was loaded in the game yet.
+- `kit.py build-package` makes the zip of an addon from what `check-package` works out, without the packager ([how](tools/README.md#build_packagepy-a-package-without-the-packager)).
+  `Mock.Read(path)` gives a test the text of a file, to load what a `.toc` names.
 
 **What an addon must do** (when it adopts the workflows): call them as in [the tools' page](tools/README.md#the-workflows), rename its required
 checks, and give each comment of a `tag:` line of `.pkgmeta` a line of its own.

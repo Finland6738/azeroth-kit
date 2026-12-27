@@ -1,0 +1,297 @@
+-- The gallery on the mock client, loaded as the game loads it: its command, every automatic check, the ones that need the owner with
+-- clicks in place of them, and the report. It says which checks the mock client cannot answer.
+
+local ADDON = "AzerothKitGallery"
+local ns
+
+-- What the mock client has not yet (K1.9), set by the test. The player's name, realm and guild are there to see that no report holds them.
+local function game()
+	_G.SlashCmdList = {}
+	_G.GetLocale = function() return "enUS" end
+	_G.GetBuildInfo = function() return "1.60.1", "71619", "Dec 1 2026", 16001 end
+	_G.UnitName = function() return "Zzzname Qqqsurname" end
+	_G.GetRealmName = function() return "Wwwrealm Vvv" end
+	_G.GetGuildInfo = function() return "Uuuguild" end
+	Mock.MayAsk("AzerothKitGalleryDB")
+end
+
+-- `broken`: an error of the game while the addon loads, raised before PLAYER_LOGIN.
+local function load(broken)
+	game()
+	ns = {}
+	local toc = Mock.Read(ADDON .. "/" .. ADDON .. ".toc")
+	for line in toc:gmatch("[^\r\n]+") do
+		line = line:gsub("\\", "/")
+		if line:find("%.lua$") then
+			Mock.Load(ADDON .. "/" .. line, ADDON, ns)
+		elseif line:find("%.xml$") then
+			local folder = ADDON .. "/" .. line:match("^(.*/)")
+			for file in Mock.Read(ADDON .. "/" .. line):gmatch('<Script file="([^"]+)"') do
+				Mock.Load(folder .. file:gsub("\\", "/"), ADDON, ns)
+			end
+		end
+	end
+	if type(broken) == "string" then CallErrorHandler(broken) end
+	Mock.Fire("PLAYER_LOGIN")
+end
+
+local function command(text) SlashCmdList.AZEROTHKITGALLERY(text) end
+
+-- The lines the mock client cannot answer, why, and what is seen instead: they are asked to the game.
+local CANNOT = {
+	[10] = { "DIFFERENT", "time does not pass inside a frame of the mock client: C3 and C2 stay 0" },
+	[37] = { "FAILED", "the mock client has no GetTextColor on a text (X9)" },
+	[44] = { "DIFFERENT", "the mock client has no GetProgress of an animation, nor the curve of a smoothing (N5)" },
+}
+-- The facts nobody knows: what the mock client does with them is to refuse.
+local REFUSED = { [4] = "T7", [8] = "E12", [9] = "B3", [11] = "S9", [17] = "W10" }
+
+local function result(n) return ns.Runner.results[n] end
+local function mark(n) return ns.Runner.Mark(result(n)) end
+
+local function runAll()
+	command("auto")
+	Mock.Advance(60)
+	Mock.ClearErrors()      -- the lines 2 and 6 raise on purpose
+end
+
+describe("the gallery", function()
+	before_boot(function() load() end)
+
+	it("loads the kit whole, hears no error and writes nothing in the report of the kit", function()
+		notNil(ns.Kit.Theme)
+		notNil(ns.Kit.Keys)
+		notNil(ns.Kit.Motion)
+		eq(#ns.Errors.loading, 0)
+		eq(#ns.Kit.Report, 0)
+		truthy(ns.Errors.heard)
+	end)
+
+	it("lists what it can do", function()
+		command("")
+		contains(table.concat(Mock.output, "\n"), "/kitg auto")
+		contains(table.concat(Mock.output, "\n"), "/kitg stop")
+	end)
+
+	it("has each line of the document once, with a text for who has to do something", function()
+		eq(#ns.Checks, 52)
+		for n, check in ipairs(ns.Checks) do
+			eq(check.n, n)
+			if check.mode == "eye" then
+				notNil(rawget(ns.L, "DO_" .. n), "DO_" .. n)
+				notNil(rawget(ns.L, "LOOK_" .. n), "LOOK_" .. n)
+			end
+		end
+	end)
+
+	it("runs every automatic check, and says which ones the mock client cannot answer", function()
+		runAll()
+		for _, check in ipairs(ns.Checks) do
+			if check.mode == "auto" then
+				notNil(result(check.n), "line " .. check.n .. " did not run")
+				local is, cannot = mark(check.n), CANNOT[check.n]
+				local said = "line " .. check.n .. " (" .. table.concat(result(check.n).lines, " / ") .. ")"
+				if cannot then
+					eq(is, cannot[1], said .. ": " .. cannot[2])
+				else
+					ne(is, "DIFFERENT", said)
+					ne(is, "FAILED", said)
+				end
+			end
+		end
+		for n, id in pairs(REFUSED) do
+			local found = false
+			for _, line in ipairs(result(n).lines) do
+				if line:find("^" .. id .. " ") and line:find("false") then found = true end
+			end
+			truthy(found, "line " .. n .. ": the mock client refuses " .. id)
+		end
+		local order = result(13).lines[1]
+		matches(order, "^order false ", "line 13: not in the facts, plain Lua refuses")
+		eq(mark(13), "to read")
+	end)
+
+	it("leaves nothing shown, waiting or ticking", function()
+		local before = select("#", UIParent:GetChildren())
+		runAll()
+		eq(Mock.PendingTimers(), 0)
+		local shown = {}
+		for i, frame in ipairs({ UIParent:GetChildren() }) do
+			if i > before and frame:IsShown() and frame:GetName() ~= "AzerothKitGalleryReport" then shown[#shown + 1] = frame:GetName() or "?" end
+		end
+		deepEq(shown, {})
+	end)
+
+	it("runs the automatic checks a second time with the same answers", function()
+		runAll()
+		local first = {}
+		for n in pairs(ns.Runner.results) do first[n] = mark(n) end
+		runAll()
+		for n, is in pairs(first) do eq(mark(n), is, "line " .. n) end
+	end)
+
+	it("goes on when a check raises or a callback of it does", function()
+		ns.Checks[1].code = "/run error('the first line is broken')"
+		ns.Checks[2].code = "/run C_Timer.After(.1,function() local x=nil x.y=1 end)"
+		runAll()
+		eq(mark(1), "FAILED")
+		eq(mark(2), "DIFFERENT")
+		contains(result(2).lines[1], "error: ")
+		eq(mark(15), "ok")
+	end)
+
+	it("shows the report in a box, selected, with the client, the errors and the answers, and no name", function()
+		ns.Checks[15].code = [[/run print("W3",true,"W16",UnitName("player"),GetRealmName(),GetGuildInfo("player"))]]
+		runAll()
+		local box = AzerothKitGalleryReport
+		truthy(box:IsShown())
+		local text = box.edit:GetText()
+		contains(text, "WoW 1.60.1, build 71619, interface 16001, enUS")
+		contains(text, "errors while loading: none")
+		contains(text, "what the kit wrote in its report: none")
+		contains(text, "fonts of the kit: all 6 load")
+		contains(text, "1. T9 -- ok")
+		contains(text, "expected: `T9 123`")
+		contains(text, "got: T9 123")
+		contains(text, "7. E1 E10 -- paste this line in the chat: /run print")
+		for _, name in ipairs({ "Zzzname", "Qqqsurname", "Wwwrealm", "Vvv", "Uuuguild" }) do
+			falsy(text:find(name, 1, true), name .. " is in the report")
+		end
+		contains(text, "got: W3 true W16 <name>")
+		eq(AzerothKitGalleryDB.report, text)
+		deepEq(Mock.Look(box.edit).highlight, { 0, -1 })
+	end)
+
+	it("shows the lines to paste alone", function()
+		command("paste")
+		contains(AzerothKitGalleryReport.edit:GetText(), "7. E1 E10 -- paste this line in the chat: /run print")
+	end)
+end)
+
+local function guide() return AzerothKitGalleryGuide end
+local function press(name) Mock.Click(guide()[name]) end
+
+describe("the checks that need the owner", function()
+	before_boot(function() load() end)
+
+	it("start with the bars: 45 to 52, one after the other, and end with the report", function()
+		command("bars")
+		truthy(guide():IsShown())
+		local seen = {}
+		while ns.Runner.Current() do
+			local check = ns.Runner.Current()
+			seen[#seen + 1] = check.n
+			if check.mode == "auto" then
+				Mock.Advance(check.wait + 0.5)
+			else
+				truthy(guide().go:IsShown(), "line " .. check.n)
+				falsy(guide().yes:IsShown(), "line " .. check.n)
+				press("go")
+				truthy(guide().yes:IsShown(), "line " .. check.n)
+				Mock.Advance(10)
+				press(check.n == 52 and "skip" or "yes")
+			end
+		end
+		Mock.ClearErrors()
+		deepEq(seen, { 45, 46, 47, 48, 49, 50, 51, 52 })
+		falsy(guide():IsShown())
+		eq(mark(45), "ok")
+		eq(mark(46), "ok")
+		eq(mark(47), "ok")
+		eq(mark(52), "skipped")
+		local text = AzerothKitGalleryReport.edit:GetText()
+		contains(text, "45. V1 -- ok, owner: yes")
+		contains(text, "52. V7 -- skipped, owner: skip")
+		eq(Mock.PendingTimers(), 0)
+	end)
+
+	it("go on from one to the next, also when a line cannot run here", function()
+		command("eye")
+		local n, latest = 0, nil
+		while ns.Runner.Current() do
+			local check = ns.Runner.Current()
+			n, latest = n + 1, check.n
+			if check.mode == "auto" then
+				Mock.Advance(check.wait + 0.5)
+			else
+				press("go")
+				Mock.Advance(1)
+				press("yes")
+			end
+			truthy(n <= 30, "it does not end")
+		end
+		Mock.ClearErrors()
+		eq(n, 8 + 12)
+		eq(latest, 40, "the line that asks a /reload is the last one")
+		falsy(guide():IsShown())
+	end)
+
+	it("run one line alone, and stop when asked", function()
+		command("line 16")
+		eq(ns.Runner.Current().n, 16)
+		press("go")
+		Mock.Fire("MODIFIER_STATE_CHANGED", "LSHIFT", 1)
+		Mock.Advance(6)
+		eq(guide().heard:GetText(), "The line printed:\nW9 12")
+		press("yes")
+		eq(mark(16), "ok")
+		command("line 41")
+		press("go")
+		command("stop")
+		falsy(guide():IsShown())
+		eq(mark(41), "skipped")
+		eq(Mock.PendingTimers(), 0)
+		command("line 7")
+		contains(table.concat(Mock.output, "\n"), "no line of this number")
+	end)
+
+	it("hear the mouse and the keys the lines ask", function()
+		command("line 26")
+		press("go")
+		local square = select("#", UIParent:GetChildren())
+		Mock.Advance(1)
+		press("yes")
+		eq(mark(26), "ok")
+		truthy(square > 0)
+		command("line 28")
+		press("go")
+		Mock.Key("B")
+		Mock.Advance(9)
+		press("yes")
+		eq(mark(28), "ok")
+	end)
+
+	it("do not let a timer of a line that is over run later", function()
+		command("line 45")
+		press("go")
+		press("skip")
+		Mock.Advance(30)
+		eq(Mock.PendingTimers(), 0)
+		eq(#Mock.errors, 0)
+	end)
+end)
+
+describe("what goes wrong", function()
+	it("an error while loading is at the start of the report, one of another addon is only counted", function()
+		load("Interface/AddOns/AzerothKitGallery/Libs/AzerothKit/UI/Theme.lua:1: broken")
+		CallErrorHandler("Interface/AddOns/Other/Core.lua:1: not ours")
+		Mock.ClearErrors()
+		command("report")
+		local text = AzerothKitGalleryReport.edit:GetText()
+		contains(text, "errors while loading: 1\n  Interface/AddOns/AzerothKitGallery/Libs/AzerothKit/UI/Theme.lua:1: broken")
+		contains(text, "errors of other addons: 1")
+		truthy(text:find("errors while loading", 1, true) < text:find("result: ", 1, true))
+	end)
+
+	it("a call the game blocks while a line runs is in that line", function()
+		load()
+		command("line 30")
+		press("go")
+		Mock.Fire("ADDON_ACTION_BLOCKED", "AzerothKitGallery", "CreateFrame()")
+		Mock.Fire("ADDON_ACTION_BLOCKED", "Other", "Show()")
+		press("yes")
+		eq(result(30).lines[1], "error: AzerothKitGallery: blocked CreateFrame() (ADDON_ACTION_BLOCKED)")
+		eq(#result(30).lines, 1)
+		eq(mark(30), "DIFFERENT")
+	end)
+end)

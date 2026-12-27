@@ -55,7 +55,7 @@ end)
 
 | To | Use |
 |---|---|
-| load a file of the repository | `Mock.Load(path, ...)` |
+| load a file of the repository, or read it | `Mock.Load(path, ...)`, `Mock.Read(path)` |
 | let time pass | `Mock.Advance(seconds)`, `Mock.NextFrame()`, `Mock.Work(ms)` for work inside a frame, `Mock.SetServerTime(epoch)` |
 | make and read a secret | `Mock.Secret(value)`, `Mock.Reveal(secret)` |
 | look at what happened | `Mock.errors` and `Mock.ClearErrors()`, `Mock.output` (the lines of `print`), `Mock.PendingTimers()` |

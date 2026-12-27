@@ -5,6 +5,7 @@
 --
 -- Gives the tests:
 --   Mock.Load(path, ...)     runs a file of the repository as the client does; `...` is what the file receives (name, namespace)
+--   Mock.Read(path)          the text of a file of the repository: for a test that loads what a .toc or an XML names
 --   Mock.MayAsk(name, ...)   reading this missing name answers nil and is no error: a saved variable at the first start, another
 --                            addon, "math.randomseed" for a file that asks first and does without
 --   Mock.Remove(path)        takes something out of the client ("C_Timer.NewTicker"): "this client does not have it"
@@ -279,6 +280,8 @@ end
 -- E8: in the client an error names the file from the folder of the game, with forward slashes. Mock.files brings that name back to
 -- the path in the repository, for who reads the result of a test.
 Mock.files = {}
+function Mock.Read(path) return H.read(path) end
+
 function Mock.Load(path, ...)
 	local addon = ...
 	if type(addon) == "string" then Mock.addonName = addon end   -- the name a blocked call is blamed on

@@ -1,0 +1,18 @@
+# The gallery takes the kit like an addon (ADR 0001 of the kit). No tag of the kit exists yet: until K1.R, `tools/kit.py use`
+# takes the local kit in place of this tag.
+package-as: AzerothKitGallery
+
+externals:
+  AzerothKitGallery/Libs/AzerothKit:
+    url: https://github.com/Finland6738/azeroth-kit
+    tag: v0.1.0
+
+move-folders:
+  AzerothKitGallery/AzerothKitGallery: AzerothKitGallery
+
+# No slash at the end of an entry: with one, the packager leaves nothing out.
+ignore:
+  - Tests
+  - tools
+  - "*.md"
+  - kit.toml

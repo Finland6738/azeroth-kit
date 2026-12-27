@@ -1,0 +1,17 @@
+name = "Azeroth Kit Gallery"
+prefix = "AzerothKitGallery"
+folders = ["AzerothKitGallery"]
+toc = ["AzerothKitGallery/AzerothKitGallery.toc"]
+languages = ["enUS", "itIT"]
+
+[allow.globals]
+SLASH_AZEROTHKITGALLERY1 = "the slash command"
+SLASH_AZEROTHKITGALLERY2 = "the slash command, short"
+
+[allow.colours]
+"AzerothKitGallery/Checks.lua" = "the lines of the document paint plain red, green and white to be seen"
+
+[allow.texts]
+"AzerothKitGallery/Checks.lua" = "the lines of the document and what it expects, word for word"
+"AzerothKitGallery/Report.lua" = "the report is a record for who develops, in English"
+"AzerothKitGallery/Runner.lua" = "lines of the report, in English"

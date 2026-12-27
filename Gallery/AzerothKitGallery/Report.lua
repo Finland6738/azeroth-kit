@@ -1,0 +1,164 @@
+-- The report of the checks: the client, what went wrong while loading, what the kit wrote, and every line of the document with what it
+-- printed beside what is expected. It is a record for who develops, in English. No name of a character, a realm, a guild or an account
+-- is in it.
+local addonName, ns = ...
+
+local Report = {}
+ns.Report = Report
+
+local function call(name, ...)
+	local fn = _G[name]
+	if type(fn) ~= "function" then return nil end
+	local ok, a, b, c, d = pcall(fn, ...)
+	if ok then return a, b, c, d end
+end
+
+local function words(value)
+	if value == nil then return "?" end
+	if _G.issecretvalue and _G.issecretvalue(value) then return "<secret>" end
+	return tostring(value)
+end
+
+-- The names that must not be in the report: those of the player, whole and in their parts.
+local function names()
+	local out, seen = {}, {}
+	local function add(value)
+		if type(value) ~= "string" or (_G.issecretvalue and _G.issecretvalue(value)) then return end
+		for _, one in ipairs({ value, value:match("^%s*(.-)%s*$") }) do
+			if #one >= 2 and not seen[one] then
+				seen[one] = true
+				out[#out + 1] = one
+			end
+		end
+		for part in value:gmatch("%S+") do
+			if #part >= 3 and not seen[part] then
+				seen[part] = true
+				out[#out + 1] = part
+			end
+		end
+	end
+	local name, realm = call("UnitName", "player")
+	add(name)
+	add(realm)
+	name, realm = call("UnitFullName", "player")
+	add(name)
+	add(realm)
+	add((call("GetRealmName")))
+	add((call("GetNormalizedRealmName")))
+	add((call("GetGuildInfo", "player")))
+	table.sort(out, function(a, b) return #a > #b end)
+	return out
+end
+
+local function scrub(text)
+	for _, name in ipairs(names()) do
+		local safe = name:gsub("[%^%$%(%)%%%.%[%]%*%+%-%?]", "%%%0")   -- not `%p`: it follows the language of the computer
+		text = text:gsub(safe, "<name>")
+	end
+	text = text:gsub("Player%-%d+%-%x+", "<guid>")
+	text = text:gsub("WTF([/\\])Account([/\\])[^/\\%s]+", "WTF%1Account%2<name>")
+	-- "|" begins a code in a text of the game, and the box would not show it
+	return (text:gsub("|", "/"))
+end
+
+local function listed(out, title, list)
+	if #list == 0 then
+		out[#out + 1] = title .. ": none"
+		return
+	end
+	out[#out + 1] = title .. ": " .. #list
+	for _, one in ipairs(list) do out[#out + 1] = "  " .. one end
+end
+
+-- Tries every font of the kit, so that its report says which do not load.
+local function fonts()
+	local probe = UIParent:CreateFontString()
+	probe:Hide()
+	local all, bad = 0, 0
+	for id in pairs(ns.Kit.ThemeData.fonts) do
+		all = all + 1
+		if ns.Kit.Media.SetFont(probe, id, 12, "") ~= "kit" then bad = bad + 1 end
+	end
+	return bad == 0 and ("all " .. all .. " load") or (bad .. " of " .. all .. " do not load")
+end
+
+local function client()
+	local version, build, _, interface = call("GetBuildInfo")
+	return ("WoW %s, build %s, interface %s, %s"):format(words(version), words(build), words(interface), words((call("GetLocale"))))
+end
+
+local function version()
+	local metadata = _G.C_AddOns and _G.C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata
+	if type(metadata) ~= "function" then return "?" end
+	local ok, found = pcall(metadata, addonName, "Version")
+	return ok and words(found) or "?"
+end
+
+local function title(check, mark, answer)
+	local ids = #check.ids > 0 and table.concat(check.ids, " ") or "(no fact)"
+	local said = answer and (", owner: " .. answer) or ""
+	local new = ""
+	if check.unknown then new = ", new: " .. table.concat(check.unknown, " ") end
+	return ("%d. %s -- %s%s%s"):format(check.n, ids, mark, said, new)
+end
+
+local function lines(out)
+	local Runner, total, rest = ns.Runner, {}, {}
+	for _, check in ipairs(ns.Checks) do
+		local result = Runner.results[check.n]
+		local mark = result and Runner.Mark(result) or (check.mode == "paste" and "to paste" or "not run")
+		total[mark] = (total[mark] or 0) + 1
+		if result then
+			rest[#rest + 1] = title(check, mark, result.answer)
+			rest[#rest + 1] = "   expected: " .. check.expected
+			if #result.lines == 0 then rest[#rest + 1] = "   got: nothing printed" end
+			for _, line in ipairs(result.lines) do rest[#rest + 1] = "   got: " .. line end
+		end
+	end
+	local counts = {}
+	for _, mark in ipairs({ "ok", "DIFFERENT", "FAILED", "to read", "skipped", "not run", "to paste" }) do
+		if total[mark] then counts[#counts + 1] = total[mark] .. " " .. mark end
+	end
+	out[#out + 1] = "result: " .. table.concat(counts, ", ")
+	out[#out + 1] = ""
+	for _, one in ipairs(rest) do out[#out + 1] = one end
+end
+
+local function paste(out)
+	for _, check in ipairs(ns.Checks) do
+		if check.mode == "paste" then
+			out[#out + 1] = ("%d. %s -- paste this line in the chat: %s"):format(check.n, table.concat(check.ids, " "), check.code)
+			out[#out + 1] = "   expected: " .. check.expected
+		end
+	end
+end
+
+-- The whole report, as a text.
+function Report.Text()
+	local out = { "Azeroth Kit gallery: the checks of docs/client-facts.md" }
+	local ok, wrong = pcall(function()
+		out[#out + 1] = "client: " .. client()
+		out[#out + 1] = "addon: " .. addonName .. " " .. version()
+		out[#out + 1] = "the lines ran as the code of the addon, not typed with /run"
+		if not ns.Errors.heard then out[#out + 1] = "the errors of the game could not be heard" end
+		listed(out, "errors while loading", ns.Errors.loading)
+		listed(out, "errors of the gallery after loading, outside a check", ns.Errors.later)
+		out[#out + 1] = "errors of other addons: " .. ns.Errors.others
+		out[#out + 1] = "fonts of the kit: " .. fonts()
+		listed(out, "what the kit wrote in its report", ns.Kit.Report)
+		lines(out)
+		out[#out + 1] = ""
+		paste(out)
+	end)
+	if not ok then out[#out + 1] = "the report could not be made whole: " .. words(wrong) end
+	local text = scrub(table.concat(out, "\n"))
+	ns.Saved().report = text
+	return text
+end
+
+-- The lines to paste, alone, as the box shows them.
+function Report.Paste()
+	local out = {}
+	paste(out)
+	return scrub(table.concat(out, "\n"))
+end

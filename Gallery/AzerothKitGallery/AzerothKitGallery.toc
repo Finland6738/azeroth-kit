@@ -1,0 +1,17 @@
+## Interface: 16001
+## Title: Azeroth Kit Gallery
+## Notes: Checks of the Azeroth Kit in the game, with /kitg. For its development, never published.
+## Author: Finland6738
+## Version: @project-version@
+## SavedVariables: AzerothKitGalleryDB
+
+Errors.lua
+Locales\enUS.lua
+Locales\itIT.lua
+KitSettings.lua
+Libs\AzerothKit\Kit.xml
+Checks.lua
+Runner.lua
+Report.lua
+Panel.lua
+Commands.lua

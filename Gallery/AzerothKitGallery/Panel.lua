@@ -1,0 +1,162 @@
+-- The two plain windows of the checks, painted with the theme of the kit: the box with a text to copy, and the panel of the line that
+-- needs the owner. They are not components of the kit: those come with K3, and the windows of the gallery with K2.7. Neither hears the
+-- keyboard nor is closed by the kit: a check of the keys would be disturbed.
+local _, ns = ...
+local Theme = ns.Kit.Theme
+
+local Panel = {}
+ns.Panel = Panel
+
+local function window(name, width, height)
+	local frame = CreateFrame("Frame", name, UIParent)
+	frame:SetSize(width, height)
+	frame:SetFrameStrata("DIALOG")
+	frame:EnableMouse(true)
+	-- dragged away when it is over what a line shows
+	frame:SetMovable(true)
+	frame:RegisterForDrag("LeftButton")
+	frame:SetScript("OnDragStart", frame.StartMoving)
+	frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
+	local back = frame:CreateTexture(nil, "BACKGROUND")
+	back:SetAllPoints()
+	Theme.Fill(back, "surface-1")
+	Theme.Edge(frame, "card", "border")
+	frame:Hide()
+	return frame
+end
+
+local function label(parent, token, width, kind)
+	local text = parent:CreateFontString(nil, "OVERLAY")
+	Theme.Font(text, kind or "body-medium")
+	Theme.Text(text, token)
+	text:SetJustifyH("LEFT")
+	if width then text:SetWidth(width) end
+	return text
+end
+
+local function button(parent, key, width, click)
+	local one = CreateFrame("Button", nil, parent)
+	one:SetSize(width, 26)
+	local back = one:CreateTexture(nil, "BACKGROUND")
+	back:SetAllPoints()
+	Theme.Fill(back, "surface-3")
+	local over = one:CreateTexture(nil, "HIGHLIGHT")
+	over:SetAllPoints()
+	Theme.Fill(over, "raised")
+	Theme.Edge(one, "field", "outline")
+	local text = label(one, "text-1")
+	text:SetPoint("CENTER")
+	text:SetText(ns.L[key])
+	one.text = text
+	one:SetScript("OnClick", click)
+	return one
+end
+
+-- --- the box ------------------------------------------------------------------------------------------------------------------
+
+local box
+
+local function buildBox()
+	local frame = window("AzerothKitGalleryReport", 640, 480)
+	frame:SetPoint("CENTER")
+	local title = label(frame, "text-1", 500, "title-small")
+	title:SetPoint("TOPLEFT", 12, -12)
+	title:SetText(ns.L["REPORT_TITLE"])
+	local close = button(frame, "CLOSE", 90, function() frame:Hide() end)
+	close:SetPoint("TOPRIGHT", -10, -6)
+
+	local scroll = CreateFrame("ScrollFrame", "AzerothKitGalleryReportScroll", frame, "UIPanelScrollFrameTemplate")
+	scroll:SetPoint("TOPLEFT", 12, -40)
+	scroll:SetPoint("BOTTOMRIGHT", -32, 12)
+	local edit = CreateFrame("EditBox", nil, scroll)
+	edit:SetMultiLine(true)
+	edit:SetAutoFocus(false)
+	edit:SetMaxLetters(0)
+	Theme.Font(edit, "body-small")
+	edit:SetTextColor(Theme.Colour("text-1"))
+	edit:SetWidth(590)
+	edit:SetScript("OnEscapePressed", function() frame:Hide() end)
+	scroll:SetScrollChild(edit)
+	frame.edit, frame.scroll = edit, scroll
+	return frame
+end
+
+-- Shows `text` in the box, selected: Ctrl+C copies it.
+function Panel.Show(text)
+	box = box or buildBox()
+	box:Show()
+	box.edit:SetText(text)
+	box.edit:SetCursorPosition(0)
+	box.scroll:SetVerticalScroll(0)
+	box.edit:SetFocus()
+	box.edit:HighlightText()
+	return box
+end
+
+-- The box is put away before a line runs: its text would take the keys the line asks.
+function Panel.Close()
+	if not (box and box:IsShown()) then return end
+	box.edit:ClearFocus()
+	box:Hide()
+end
+
+-- --- the line that needs the owner ---------------------------------------------------------------------------------------------
+
+local guide
+
+local function buildGuide()
+	local frame = window("AzerothKitGalleryGuide", 440, 260)
+	-- on the right: the middle of the screen is where the lines put their squares and bars, and the top left has the target
+	frame:SetPoint("TOPRIGHT", -40, -180)
+	local title = label(frame, "accent-text", 416, "title-small")
+	title:SetPoint("TOPLEFT", 12, -12)
+	local todo = label(frame, "text-1", 416)
+	todo:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -10)
+	local look = label(frame, "text-2", 416)
+	look:SetPoint("TOPLEFT", todo, "BOTTOMLEFT", 0, -10)
+	local heard = label(frame, "text-1", 416)
+	heard:SetPoint("TOPLEFT", look, "BOTTOMLEFT", 0, -10)
+	frame.title, frame.todo, frame.look, frame.heard = title, todo, look, heard
+
+	local Runner = ns.Runner
+	frame.go = button(frame, "GO", 90, function() Runner.Go() end)
+	frame.yes = button(frame, "YES", 90, function() Runner.Answer("yes") end)
+	frame.no = button(frame, "NO", 90, function() Runner.Answer("no") end)
+	frame.skip = button(frame, "SKIP", 90, function() Runner.Answer("skip") end)
+	frame.stop = button(frame, "STOP", 70, function() Runner.Stop() end)
+	frame.go:SetPoint("BOTTOMLEFT", 12, 12)
+	frame.yes:SetPoint("BOTTOMLEFT", 12, 12)
+	frame.no:SetPoint("BOTTOMLEFT", 108, 12)
+	frame.skip:SetPoint("BOTTOMLEFT", 204, 12)
+	frame.stop:SetPoint("BOTTOMRIGHT", -12, 12)
+	return frame
+end
+
+-- Draws the panel again for the line shown now; hides it when no line waits.
+function Panel.Guide()
+	local Runner, L = ns.Runner, ns.L
+	local check = Runner.Current()
+	if not check then
+		if guide then guide:Hide() end
+		return
+	end
+	Panel.Close()
+	guide = guide or buildGuide()
+	local at, total = Runner.Position()
+	local ran = Runner.Running(check.n)
+	local auto = check.mode == "auto"
+	guide.title:SetText(L["LINE"]:format(check.n, table.concat(check.ids, " "), at, total))
+	guide.todo:SetText(auto and L["RUNS_ITSELF"] or L["DO_" .. check.n])
+	guide.look:SetText(auto and "" or L["LOOK_" .. check.n])
+	local lines = Runner.Lines()
+	local shown = {}
+	for i = math.max(1, #lines - 4), #lines do shown[#shown + 1] = lines[i] end
+	guide.heard:SetText(ran and #shown > 0 and (L["HEARD"] .. "\n" .. table.concat(shown, "\n")) or "")
+	guide.go:SetShown(not ran and not auto)
+	guide.yes:SetShown(ran and not auto)
+	guide.no:SetShown(ran and not auto)
+	guide.skip:SetShown(not auto)
+	guide:Show()
+end
+
+ns.Runner.OnChange = Panel.Guide

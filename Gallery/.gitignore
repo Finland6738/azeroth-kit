@@ -1,0 +1,6 @@
+# Fetched by tools/kit.py, and built
+AzerothKitGallery/Libs/
+build/
+tools/.cache/
+tools/local.ini
+__pycache__/
