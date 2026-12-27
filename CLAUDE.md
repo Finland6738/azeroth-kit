@@ -36,6 +36,8 @@ short and plain.
     data in the kit, never code in an addon.
 13. **A component is described by six things kept apart** ([ADR 0003](docs/adr/0003-how-a-component-is-described.md)): component, variant, state, size, behaviour, composition. What enters is in
     [the catalogue](docs/catalogue.md). The structure has room for all its 955 names: a new component is only new files.
+14. **The code follows one structure** ([ADR 0006](docs/adr/0006-how-the-code-is-built.md)): layers that use only those under them, one class for each component with shared methods, behaviours added and never
+    inherited, and the patterns of its table. A new pattern is added there first, with its reason.
 
 ## Git
 

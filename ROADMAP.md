@@ -6,13 +6,15 @@ each milestone.
 ## Where things stand (2026-12-27)
 
 - **Built:** the foundations (K1.1): rules, folders, documentation check, and
-  [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md).
+  [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md); [the entry point of the tools](tools/README.md) (K1.2);
+  [the rules of the look](docs/look.md) and their data (K2.1), not yet seen by the owner.
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
   Of the owner's 955 names, [46 components](docs/catalogue.md) make the first version, and
   the structure has a place for all of them: 136 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
-- **Going on together,** in different files: K2.1, the rules of the look; K1.2, the entry point of the tools; K1.3, the core of the mock client.
+- **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
+- **Going on:** K1.3, the core of the mock client. **Next:** K2.2, the page the owner approves.
 - **Everything else is proposed.** Order and content may change until a step starts. Nothing was checked in the game yet.
 
 ## Milestones

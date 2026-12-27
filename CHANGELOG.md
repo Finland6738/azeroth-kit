@@ -18,3 +18,4 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The rules of the look ([page](docs/look.md), [ADR 0004](docs/adr/0004-the-rules-of-the-look.md)) and their data, `UI/ThemeData.lua`: three themes, three palettes and high contrast, states, sizes, shapes, fonts, icons and
   the names of `ns.KitSettings`. Contrast and colour blindness are measured by a test; the blue-yellow colours checked with a wrong matrix are corrected. New groups of
   colours, components and extra themes enter as data only, and a test proves it. Not seen in the game, and nothing draws it yet.
+- How the code is built ([ADR 0006](docs/adr/0006-how-the-code-is-built.md)): six layers over the data, one class for each component with shared methods, behaviours in place of inheritance, and the patterns with where each is used.

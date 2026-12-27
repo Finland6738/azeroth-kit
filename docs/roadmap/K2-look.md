@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
 
-*State (2026-12-27): K2.1 going on, the rest proposed.*
+*State (2026-12-27): K2.1 done but for the part seen on the page of K2.2, which is next.*
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md). It starts from the interface Accord has today; the new mockups of Accord stay out (the owner, 2026-12-27)
@@ -35,7 +35,7 @@
 
 ### K2.3 — The theme engine
 - Depends on: K2.2, K1.4
-- Scope: `ns.Kit.Theme`: reading the settings, painting, change of theme or palette while the windows are open, glow, lines of one real pixel, text sizes. Fonts
+- Scope: the ground and the services of [ADR 0006](../adr/0006-how-the-code-is-built.md) it needs: access to the client, settings, signals, classes. `ns.Kit.Theme`: reading the settings, painting, change of theme or palette while the windows are open, glow, lines of one real pixel, text sizes. Fonts
   through K2.4.
 - Proposed: Opus, high effort. It is the piece with most users, and its cost at each change is felt in the game.
 - Done when:

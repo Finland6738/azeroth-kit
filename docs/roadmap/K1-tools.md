@@ -5,7 +5,7 @@
 **Exit criterion:** the gallery addon is tested, checked and packaged with the tools of the kit taken at a tag, exactly as an addon would do it.
 No addon is touched.
 
-*State (2026-12-27): K1.1 done, K1.2 and K1.3 going on, the rest proposed.*
+*State (2026-12-27): K1.1 and K1.2 done, K1.3 going on, the rest proposed.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -55,7 +55,7 @@ No addon is touched.
 ### K1.6 — The larger checks
 - Depends on: K1.2
 - Scope: the check of the addon (files of the `.toc`, globals, colours and texts outside their place, languages, links: only Ko-fi) and of the package, with what
-  differs read from `kit.toml`. The first real package with the packager: the ignore list of an external and `path:`.
+  differs read from `kit.toml`; the structure of the code ([ADR 0006](../adr/0006-how-the-code-is-built.md), point 11). The first real package with the packager: the ignore list of an external and `path:`.
 - Proposed: Sonnet, high effort. Much code, clear rules.
 - Done when:
   - [ ] For each rule, an example that breaks it is refused.
