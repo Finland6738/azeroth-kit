@@ -104,16 +104,17 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   of this was seen in the game.
 - The name over a bar is name and surname for a player, as on WoW Forever, where the second result of a name is the surname and not a realm
   (`Client.UnitName`, fact V12); a long one is cut at the end of the bar. The mock client has the names of units, with a surname. Which call gives the
-  surname of another player was not seen in the game: the report of the gallery says it.
+  surname of another player was not known: in the game each of the three did for a friendly player, and there was no name of a realm.
 - What lies over a bar is centred on the health bar, in rows that are places of the look (`healthRows`): the name, the advice of an addon, the icon of its
   call ([ADR 0004](docs/adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen), point 22). The pages of the bars show advice and call as
-  examples. Their measures are proposed; nothing of the rows was seen in the game. The owner saw the marks of a hidden health there and found them right.
+  examples. Their measures are proposed; in the game the owner saw the names centred and the marks of a hidden health, and
+  found them right.
 - The fonts of the kit were refused for nothing: `SetFont` of a font string answers `false` for files of an addon that a font object draws. A file is now
   refused only when the call raises (`Client.SetFont`, in place of `Client.FontLoads`), and a text given to `Media` wears a font object of the kit
-  ([ADR 0006](docs/adr/0006-how-the-code-is-built.md), point 17; facts X1, X2, X10). The mock client answers as the game. That the fonts are now drawn
-  was not seen in the game.
+  ([ADR 0006](docs/adr/0006-how-the-code-is-built.md), point 17; facts X1, X2, X10). The mock client answers as the game. Seen in the game: all six
+  fonts of the kit drawn.
 - The marks the game places are made and filled by time, about 2 ms of a frame and at least one bar, in place of two bars a frame: in the game a frame
-  took up to 8.5 ms. Not measured again.
+  took up to 8.5 ms. Then, in the game, 2.1 ms as a mean and 6.2 at most.
 
 **What an addon must do** (when it adopts the workflows): call them as in [the tools' page](tools/README.md#the-workflows), rename its required
 checks, and give each comment of a `tag:` line of `.pkgmeta` a line of its own.

@@ -83,7 +83,7 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 
 17. **A text gets its font through a font object, always.** On this client `SetFont` of a font string answered `false` for files of an addon that a font object then drew, and a file that is not there raises on both
     ([facts](../client-facts.md), X1, X2, X10). So only an error refuses a file, and it is the ground that catches it (`Client.SetFont`). `Media` does the rest, so nobody can forget it: a font object takes the file itself, and a
-    text given to `Media` wears a font object of the kit, one for each file, size and flags. There is no trial of a file beforehand. A file that is there and does not draw raises nothing: the report of the gallery says the width.
+    text given to `Media` wears a font object of the kit, one for each file, size and flags. There is no trial of a file beforehand. A file that is there and does not draw raises nothing: the report of the gallery says the width. Seen in the game the same day: all six fonts of the kit drawn.
 
 ## Alternatives considered
 

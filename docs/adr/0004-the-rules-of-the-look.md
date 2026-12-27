@@ -154,7 +154,7 @@ Decided by the owner on 2026-12-27 with [K2.8](../roadmap/K2-look.md), and appro
     kit reading it; when it refuses there is no number. **Proposed, not decided:** beside the line, the worth of a mark ends before the inner edge of the bar.
 22. **What lies over a bar is centred on it** (the owner, 2026-12-27, who asked for the way of Threatwarden, because the addons that show much over a bar will use this one). The middle of each row is the middle of the health bar, not of the bar with its
     square. The rows are places of the look (`healthRows`), so every addon puts the same thing in the same place: the name, the advice, the call. A row with nothing takes no room. **Proposed, not decided:** the measures, and the 4 points left free
-    at each end of a row, so that a long name does not reach the signs of armour and resistance. A hidden name cannot be measured, so its room is fixed and the game cuts it.
+    at each end of a row, so that a long name does not reach the signs of armour and resistance. A hidden name cannot be measured, so its room is fixed and the game cuts it. Seen in the game the same day: the owner found the names centred as wanted. Advice and call come from an addon, so their places are not seen yet.
 
 Corrected with the measures, on the page beside what was there:
 

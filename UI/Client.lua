@@ -58,7 +58,7 @@ end
 local function realm(text) return text == ask("GetRealmName") or text == ask("GetNormalizedRealmName") end
 
 -- The name of `unit` and, for a player, the surname: nil when there is none. On WoW Forever the second result of a call of a name is
--- the surname of a character, not a realm (V12); which call gives it for another player is not known, so each is asked until one
+-- the surname of a character, not a realm (V12): each of the three calls gave it for a friendly player; each is asked until one
 -- does. Either may be hidden: format them, never compare them.
 function Client.UnitName(unit)
 	local name = ask("UnitName", unit)

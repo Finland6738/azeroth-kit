@@ -128,9 +128,11 @@ local function fontArgument(value, name)
 	return value
 end
 
+local taken = {}   -- the files a font object has had
+
 -- SetFont, GetFont, SetFontObject, GetFontObject, SetTextColor, the justify and the shadow. A file that is not there raises on
 -- both. SetFont of a font object answers nothing (X1) and keeps the file; that of a widget answers false for a file of an addon and
--- keeps the font it had (X2), as the game did, and true for a file of the game.
+-- keeps the font it had (X2), as the game did, unless a font object has had the file; and true for a file of the game.
 function ui.fontMethods(kind, isObject)
 	local m = kind.methods
 	function m.SetFont(self, file, height, flags)
@@ -142,7 +144,8 @@ function ui.fontMethods(kind, isObject)
 		if ui.missing[file] then
 			error(("%s:SetFont(): Invalid font asset (%s): file not found"):format(isObject and "Font" or "FontString", file), 2)
 		end
-		if not isObject and file:lower():gsub("/", "\\"):find("^interface\\addons\\") then return false end
+		if not (isObject or taken[file]) and file:lower():gsub("/", "\\"):find("^interface\\addons\\") then return false end
+		if isObject then taken[file] = true end
 		record.look.font = { file, height, flags }
 		if isObject then return end
 		return true

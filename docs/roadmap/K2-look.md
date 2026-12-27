@@ -94,7 +94,8 @@
   - [ ] The owner ran it in the game, in less than ten minutes, with one character: every theme and palette, a change of scale, Escape, and a fight with a
     window open.
   - [ ] What differs from the approved page is corrected or accepted.
-- Written, not seen in the game: [the pages and the walk](../../Gallery/README.md#the-look) are in the gallery, tried on the mock client.
+- Written and tried on the mock client: [the pages and the walk](../../Gallery/README.md#the-look) are in the gallery. Seen in the game on 2026-12-27: the fonts of the kit and the bars over the real units. Not yet: the walk, a change of
+  scale, Escape and a fight with a window open.
 
 ### K2.8 — The bars of who is on the screen, and their signs
 - Depends on: K2.3. It comes before StatusBar (K3.9); where it stands among the other steps of K2 is free
@@ -190,7 +191,7 @@
 - Proposed: Opus, high effort. It is design, and many colours are near each other.
 - Done when:
   - [ ] The check in the game is done and its answers are in [the facts of the client](../client-facts.md).
-    On 2026-12-27 the owner found the marks of a hidden health right in the game, as a whole, and asked for what lies over a bar to be centred on it. Still to see: times, a control, the numbers.
+    On 2026-12-27 the owner found the marks of a hidden health right in the game, as a whole, and asked for what lies over a bar to be centred on it; then they found the names centred as wanted. The times are measured and the game took the numbers. Still to see: a control and an enemy player.
   - [x] Every colour keeps the rules of [ADR 0004](../adr/0004-the-rules-of-the-look.md) in each palette, beside the threat, the bars over the enemies and the resources.
   - [x] The owner approved the page, also at the real size.
     On 2026-12-27 they approved it as a whole, with the seven recommended choices: the inside of the square of a neutral enemy dark in its own colour; four signs for who it is; the magic shield lilac, more violet in *red-green*; a person rising for "coming back

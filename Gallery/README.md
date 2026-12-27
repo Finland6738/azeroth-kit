@@ -52,8 +52,8 @@ python -X utf8 tools\gallery_addon.py <empty folder> --install
 
 **Close the game and start it again** after an install: it is the safe way for files the client has not seen, and a `/reload` may not be enough.
 The fonts of the kit did not show in the first runs in the game because the kit asked a font string and took its `false` for a refusal
-([facts](../docs/client-facts.md), X2). Whether the moment of the first ask matters too is what the report asks now ([FontTries.lua](AzerothKitGallery/FontTries.lua)): `gallery_addon.py` puts six copies of one font at the root of the
-gallery, each asked first at another moment and again 1, 3 and 10 seconds later. For some seconds after a login their sample lines are at the bottom left of the screen. Take the report before any `/reload`.
+([facts](../docs/client-facts.md), X2). Now they show. Whether the moment of the first ask matters too is in the report ([FontTries.lua](AzerothKitGallery/FontTries.lua)): in the game, with a font object asked first, it did not.
+`gallery_addon.py` puts six copies of one font at the root of the gallery, each asked first at another moment and again 1, 3 and 10 seconds later. For some seconds after a login their sample lines are at the bottom left of the screen. Take the report before any `/reload`.
 
 | Command (`/kitg` is `/kitgallery`) | What it does |
 |---|---|
