@@ -10,4 +10,5 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - Comparison of the five copies of the interface the addons have today: where each piece starts from, what to correct, what stays different.
 - One look for the whole family ([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md)) and how a component is described ([ADR 0003](docs/adr/0003-how-a-component-is-described.md)).
 - The third theme of the family is **Comet**, green, from the values of Threatwarden's *Warden*, measured against *Accord* ([measures](docs/comparison/theme-and-media.md#the-third-theme-accord-against-warden)).
-- The owner's catalogue of 955 names, each with what it became: 46 components in the first version, 26 later ([catalogue](docs/catalogue.md)).
+- The owner's catalogue of 955 names, each with its place: 136 components in 15 families, 46 of them in the first version ([catalogue](docs/catalogue.md)).
+- Planned for the future: two extra themes for players who like all their addons to look alike ([K5](docs/roadmap/K5-more.md)).

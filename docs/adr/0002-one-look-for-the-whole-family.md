@@ -31,6 +31,10 @@ themes to come later.
 8. **The same components**, described as in [ADR 0003](0003-how-a-component-is-described.md). The compact windows over the game use a smaller size of the same components, not another look.
 9. What still differs from one addon to another: name, logo, languages, contents, the groups of colours it uses, compact or full windows.
 
+10. **Extra themes, later.** After the gate, two more themes can be chosen by a player who likes all the addons to look alike: one in the look of *Polestar: UI*, one in the look of *OneForAll - Forever*. They are in
+    every addon too, listed apart from the three of the family, and never the default. Such a theme changes more than colours, so a theme may also set, as data, the line of the window, the ornaments
+    of its corners, the band at the top, the shape of the corners and the font. What they need is in [K5](../roadmap/K5-more.md).
+
 Finland Dragon Credit Points belongs to the family and gets the same look. Its name is not touched by this decision.
 
 ## Alternatives considered

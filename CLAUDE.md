@@ -35,7 +35,7 @@ short and plain.
 12. **One look for the whole family** ([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md)): the same themes (Nebula, Aurora, Comet), palettes, fonts, icons and components in every addon. A new theme is
     data in the kit, never code in an addon.
 13. **A component is described by six things kept apart** ([ADR 0003](docs/adr/0003-how-a-component-is-described.md)): component, variant, state, size, behaviour, composition. What enters is in
-    [the catalogue](docs/catalogue.md).
+    [the catalogue](docs/catalogue.md). The structure has room for all its 955 names: a new component is only new files.
 
 ## Git
 

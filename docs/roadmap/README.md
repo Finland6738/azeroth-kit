@@ -8,6 +8,7 @@ One file for each milestone. A step is one session, one branch and one pull requ
 | **K2** | [K2-look.md](K2-look.md) | rules of the look, page to approve, themes, media, motion, keys | 7 + R | K2.1 next |
 | **K3** | [K3-widgets.md](K3-widgets.md) | the 46 components of the first version | 10 + R | proposed |
 | **K4** | [K4-addons.md](K4-addons.md) | the gate, then the addons | 7 + R | after K3 |
+| **K5** | [K5-more.md](K5-more.md) | extra themes and the next components | 2 + R | for the future |
 
 ```mermaid
 flowchart LR
@@ -15,7 +16,7 @@ flowchart LR
   K11 --> K13[K1.3–K1.4 Mock client] --> K23[K2.3–K2.7 Theme, media, motion, keys]
   K11 --> K21[K2.1 Rules of the look] --> K22{{K2.2 Page: the owner approves}} --> K23
   K23 --> K3[K3 Widgets] --> G{{K4.1 Gate: the owner approves}}
-  K15 --> G --> A[K4 The addons]
+  K15 --> G --> A[K4 The addons] --> M[K5 More themes and components]
 ```
 
 ## Where the numbers come from

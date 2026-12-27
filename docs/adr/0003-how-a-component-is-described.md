@@ -1,6 +1,6 @@
 # 0003. How a component is described
 
-- Status: Accepted (the owner's decision, 2026-12-27; the list of the first version waits for the owner's yes)
+- Status: Accepted (the owner's decision, 2026-12-27; points 7 to 10 added the same day)
 - Date: 2026-12-27
 
 ## Context
@@ -26,8 +26,20 @@ five interfaces of today show where that leads: the same button has the option `
 4. Every component is described by a table in the kit: its variants, states and sizes, with the tokens of each. The page the owner approves, the gallery and the tests read that table, so none
    of them can forget a case.
 5. A state or a variant that a component does not have is not accepted, and the message names those it has.
-6. [The catalogue](../catalogue.md) says for each of the 955 names what it became. A component enters the first version when at least two addons need it, or when the others cannot be built without
+6. [The catalogue](../catalogue.md) says for each of the 955 names what it became, also for those of the future. A component enters the first version when at least two addons need it, or when the others cannot be built without
    it. *LineChart* is the exception: only Accord uses it, but it is written and tested already. The later ones enter one at a time, when an addon asks.
+
+### Room for all of them
+
+The owner wants the project made for the whole catalogue, because many of those names may be used one day.
+
+7. **Families.** Each component belongs to one of 15 families, and a family is a folder: `UI/<Family>/<Component>.lua`, with one list of files, `UI/<Family>/<Family>.xml`. An addon loads the families it
+   uses, so a kit that grows does not weigh on an addon that does not need it. A family says which others it needs.
+8. **A new component is only new files**: its code, its description, its tests, and one line in the list of its family. The description registers itself, and page, gallery and tests find it there. No list of components is written by
+   hand in the engine, and no file of another component changes.
+9. **Tokens are named by role, never by component.** A new family that needs colours adds a group of colours, with a value in every theme and palette, like the groups of today. States and sizes are
+   lists that can grow: a component names the ones it has.
+10. **Names are kept.** The names of the 136 components and of their families are fixed now. What is not built yet is not in the code, not even as an empty function: asking for it is an error that says so.
 
 ## Consequences
 

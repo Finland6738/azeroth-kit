@@ -13,10 +13,12 @@ change of theme while it is visible, a secret value where a text can come from t
 
 ### K3.1 — The common ground
 - Depends on: K2.R
-- Scope: the table that describes a component ([ADR 0003](../adr/0003-how-a-component-is-described.md)) and what draws its states from it; one name for each option, from the tables of the
+- Scope: the families and how a component registers itself ([ADR 0003](../adr/0003-how-a-component-is-described.md), points 7 to 10); the table that describes a component ([ADR 0003](../adr/0003-how-a-component-is-described.md)) and what draws its states from it; one name for each option, from the tables of the
   [comparison](../comparison.md). Then Text, Icon, Divider, Layout, Skeleton, Spinner.
 - Proposed: Opus, high effort. The names stay for years.
 - Done when:
+  - [ ] A component made up for the test, in a family made up for the test, enters with new files only: page, gallery and tests find it.
+  - [ ] An addon that loads one family does not load the others, except those the family says it needs.
   - [ ] A page lists every component with its options, and says how each option of today is called.
   - [ ] An unknown variant, state or size is an error in the tests and nothing in the game.
   - [ ] Tests and gallery take their cases from the table: a variant added there appears in both.

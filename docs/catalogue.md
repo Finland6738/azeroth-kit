@@ -1,17 +1,45 @@
 # The catalogue of components
 
-The owner's catalogue has 955 names. Each one was placed once, with the six things of [ADR 0003](adr/0003-how-a-component-is-described.md): the whole list, with what each name became, is in
-[catalogue.csv](catalogue.csv).
+The owner's catalogue has 955 names, and **the kit is built with room for all of them**, not only for those in use today. Each name has a family, a component and a role in it, with the six
+things of [ADR 0003](adr/0003-how-a-component-is-described.md). The whole list is in [catalogue.csv](catalogue.csv).
 
-| Result | Names | What it means |
+| When | Names | Components |
 |---|---|---|
-| First version | 339 | they become **46 components** with their variants, states, sizes and uses |
+| First version | 339 | **46 components**, built in [K3](roadmap/K3-widgets.md) |
 | Later | 155 | **26 more components**, and additions to the first ones, when an addon asks |
-| In an addon | 57 | a view of one addon (talent tree, narrator, auction page…), built with the kit |
-| The game has it | 46 | chat, action bars, maps, unit frames, colour picker… |
-| No | 358 | not possible in an addon (files, web, video, cameras, sign-in) or of no use there |
+| Future | 461 | **64 more components**, and more uses of the others |
 
-The sorting was done by reading the names and the interfaces of today. The owner can move any of them.
+*When* is an order of work, not a limit: any name can be moved forward. The place of each was given by reading the names and the interfaces of today, and the owner can change it.
+
+The column `note` says what to know before one is built:
+
+| Note | Names | What it means |
+|---|---|---|
+| `view of an addon` | 57 | one addon needs it today and can build it with the kit; it moves here when a second one asks |
+| `the game has one` | 46 | the game already draws it: a new one takes its place or stands beside it |
+| `the client may not allow it` | 71 | it needs files, the network, video, a microphone, a payment or a sign-in. The look can be drawn; what the client really allows is checked before its step. Not tried |
+
+## The families
+
+A family is a folder of the kit, and an addon loads only the families it uses. A family with nothing in the first version is a name kept for later, without an empty folder.
+
+| Family | First version | Later | Future |
+|---|---|---|---|
+| **Base** | Text, Icon, Divider, Layout, Skeleton, Spinner, ScrollArea, Keyboard | — | Image, Announcer |
+| **Actions** | Button, IconButton, SegmentedButtons, Toolbar | — | MinimapButton, ActionPrompt |
+| **Choices** | Checkbox, RadioGroup, Switch, Select, Slider | RangeSlider, NumberStepper, Rating, TransferList, IconGrid | Knob, XYPad, ColorPicker |
+| **Inputs** | TextBox, TextArea, CopyBox, FormField, Form, AppearanceForm | TagInput | CodeInput, RichEditor, CommandLine, QueryBuilder |
+| **Navigation** | Navigation, Menu, Tabs | Breadcrumb, Stepper, Wizard, Pagination, CommandPalette, Tree | MenuBar, Dock |
+| **Feedback** | Badge, Chip, Message, Toast, Notice, EmptyState, ProgressBar, Tooltip | ProgressRing, Popover, CoachMark, Guide | NotificationCenter |
+| **Windows** | Window, TitleBar, Dialog, SidePanel | SplitView | Workspace, Dashboard, Splash |
+| **Content** | Card, Disclosure, List, Sheet | Avatar, Timeline, News | DiffView, Logo, Carousel |
+| **Data** | Table | — | — |
+| **Charts** | LineChart | BarChart, DonutChart, Heatmap | ScatterPlot, BoxPlot, Treemap, RadarChart, SankeyDiagram, NodeGraph, CandlestickChart, WordCloud, Plot3D |
+| **Dates** | — | Calendar, DatePicker | Scheduler, RecurrencePicker, Clock |
+| **Media** | — | — | ImageViewer, MediaPlayer, MediaRecorder, Gallery, ImageEditor, Waveform, FileBrowser, FileUpload |
+| **Editors** | — | — | Canvas, NodeEditor, PropertyEditor, CurveEditor, KeyframeEditor, Gizmo, Viewport3D |
+| **Social** | — | — | Chat, Feed, Thread, Poll |
+| **Game** | StatusBar, IconSlot | Cooldown | ActionBar, UnitFrame, Meter, FloatingText, Tracker, Paperdoll, TalentTree, DialogueBox, Compass, Reticle, Map, Hud, Monitor |
 
 ## The first version
 
@@ -66,10 +94,10 @@ clicked and are not repeated.
 *Checkbox*, *RadioGroup*, *Spinner*, *Disclosure*, *StatusBar* and *IconSlot* are not in the common widgets of any copy. They are in the first version because an addon draws them by hand, or because the
 others need them.
 
-## Later
+## Later and future
 
-Avatar, BarChart, Breadcrumb, Calendar, CoachMark, CommandPalette, Cooldown, DatePicker, DonutChart, Guide, Heatmap, IconGrid, News, NumberStepper, Pagination, Popover, ProgressRing, RangeSlider, Rating,
-SplitView, Stepper, TagInput, Timeline, TransferList, Tree, Wizard.
+They enter one at a time, each with a step of its own ([K5](roadmap/K5-more.md)), and without a change to what is there: the way is in
+[ADR 0003](adr/0003-how-a-component-is-described.md).
 
-Some of them exist in one addon today: the calendar and the search of everything in Accord, the heatmap and the timeline in Threatwarden, the first-run guide in Unspoken. That addon keeps its own, built with
-the kit, until a second one needs it. Then it moves here.
+Some of them exist in one addon today: the calendar and the search of everything in Accord, the heatmap and the timeline in Threatwarden, the first-run guide in Unspoken. That addon keeps its own,
+built with the kit, until a second one needs it. Then it moves here.
