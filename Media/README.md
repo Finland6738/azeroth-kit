@@ -29,7 +29,8 @@ externals:
     path: Media/Alphabets
 ```
 
-This follows the script of the packager, read on 2026-12-27; no package was made with it yet ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)).
+Tried on 2026-12-27 with the packager (`release.sh` v2.7.0) and local copies in place of GitHub: that external holds the five fonts and their
+licences, and the copy of the whole kit does not ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)).
 
 ## Making them again
 

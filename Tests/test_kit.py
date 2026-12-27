@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(KIT_PY))
 import kit  # noqa: E402
 
 COPY = "ExampleAddon/Libs/AzerothKit"
-FONTS = "ExampleAddon/Libs/AzerothKitFonts"
+ALPHABETS = "ExampleAddon/Libs/AzerothKitAlphabets"
 ACE = "ExampleAddon/Libs/Ace3"
 WORKFLOW = ".github/workflows/docs-check.yml"
 
@@ -88,7 +88,7 @@ def kit_files(tag):
         "tools/show_settings.py": SETTINGS,
         "Kit.xml": f"<!-- {tag} -->\n",
         "UI/Theme.lua": f"-- {tag}\n",
-        "Media/Fonts/Extra/alphabet.txt": f"{tag}\n",
+        "Media/Alphabets/alphabet.txt": f"{tag}\n",
         ".pkgmeta": "package-as: AzerothKit\n",
     }
 
@@ -153,7 +153,7 @@ class Fetch(Case):
         self.ok("fetch")
         self.assertEqual(self.text(COPY + "/Kit.xml"), "<!-- v0.1.0 -->\n")
         self.assertTrue(os.path.isfile(self.path(ACE + "/LibStub/LibStub.lua")))
-        self.assertEqual(sorted(os.listdir(self.path(FONTS))), [".fetched", "alphabet.txt"])   # only the folder of path:
+        self.assertEqual(sorted(os.listdir(self.path(ALPHABETS))), [".fetched", "alphabet.txt"])   # only the folder of path:
         self.assertEqual(json.loads(self.text(COPY + "/.fetched"))["tag"], "v0.1.0")
         self.assertEqual(self.leftovers(), [])
         self.assertEqual(self.text("tools/.cache/.gitignore"), "*\n")
@@ -201,7 +201,7 @@ class Fetch(Case):
         self.assertIn("exactly once", self.refused("check"))
 
     def test_an_external_inside_the_copy(self):
-        self.edit(".pkgmeta", FONTS, COPY + "/Fonts")
+        self.edit(".pkgmeta", ALPHABETS, COPY + "/Fonts")
         self.ok("fetch")
         self.ok("check")                                             # the inner folder is not a hand-made change
         self.publish_kit("v0.2.0")
@@ -265,14 +265,14 @@ class Tags(Case):
         self.ok("raise", "v0.2.0")
         pkgmeta = self.text(".pkgmeta")
         self.assertEqual(pkgmeta.count("tag: v0.2.0"), 2)
-        self.assertIn("tag: v0.2.0   # raised with", pkgmeta)          # the comment stays
+        self.assertIn("# Raised with:", pkgmeta)          # the comment stays
         self.assertIn("tag: Release-r1403", pkgmeta)
         self.assertNotIn("\r", pkgmeta)
         self.assertIn(b"docs-check.yml@v0.2.0\r\n", read(self.path(WORKFLOW)))
         self.assertIn(b"old.yml@v0.0.1", read(self.path(WORKFLOW)))    # a comment names no tag
         self.assertEqual(read(self.path("tools/kit.py")), kit_files("v0.2.0")["tools/kit.py"])
         self.assertEqual(self.text(COPY + "/Kit.xml"), "<!-- v0.2.0 -->\n")
-        self.assertEqual(self.text(FONTS + "/alphabet.txt"), "v0.2.0\n")
+        self.assertEqual(self.text(ALPHABETS + "/alphabet.txt"), "v0.2.0\n")
         self.ok("check")
 
     def test_a_workflow_that_names_another_tag_is_refused(self):
@@ -280,7 +280,7 @@ class Tags(Case):
         output = self.refused("check")
         self.assertIn("different tags", output)
         self.assertIn(WORKFLOW + ":7: v0.2.0", output)
-        self.assertIn(".pkgmeta:10: v0.1.0", output)
+        self.assertIn(".pkgmeta:12: v0.1.0", output)
 
     def test_two_externals_of_the_kit_that_differ_are_refused(self):
         text = self.text(".pkgmeta")
@@ -300,7 +300,7 @@ class Tags(Case):
         self.assertEqual(snapshot(self.root), before)
 
     def test_raise_to_a_kit_without_kit_py_changes_nothing(self):
-        self.publish_kit("v0.3.0", {"Kit.xml": "x", "Media/Fonts/Extra/a.txt": "a"})
+        self.publish_kit("v0.3.0", {"Kit.xml": "x", "Media/Alphabets/a.txt": "a"})
         before = snapshot(self.root)
         self.assertIn("no tools/kit.py", self.refused("raise", "v0.3.0"))
         self.assertEqual(snapshot(self.root), before)
@@ -476,7 +476,7 @@ class Use(Case):
         write(self.path("tools/local.ini"), "; mine\n[paths]\naddons = somewhere 100%\n")
         self.ok("use", self.local)
         self.assertEqual(self.text(COPY + "/Kit.xml"), "<!-- local -->\n")
-        self.assertEqual(self.text(FONTS + "/alphabet.txt"), "local\n")
+        self.assertEqual(self.text(ALPHABETS + "/alphabet.txt"), "local\n")
         for name in (".git", ".claude", "tools/local.ini", "tools/.cache", "build"):
             self.assertFalse(os.path.exists(self.path(f"{COPY}/{name}")), name)
         self.assertIn("a local kit is in use", self.refused("check"))
@@ -579,7 +579,7 @@ class KitToml(Case):
         self.assertEqual((settings.name, settings.prefix, settings.folders, settings.languages),
                          ("Example Addon", "ExampleAddon", ["ExampleAddon"], ["enUS", "itIT"]))
         self.assertEqual(settings.toc, ["ExampleAddon/ExampleAddon.toc"])
-        self.assertIn("fonts", settings.skip)
+        self.assertEqual((settings.skip, settings.allow, settings.locales), ({}, {}, []))
 
     def test_skip_may_be_absent_and_a_bom_is_read(self):
         text = self.text("kit.toml")
@@ -617,6 +617,21 @@ class KitToml(Case):
         self.assertIn("entry 'skip.colours'", self.error(good + 'colours = ""\n'))
         self.assertIn("entry 'skip.links'", self.error(good + "links = true\n"))
         self.assertIn("entry 'skip'", self.error(good[:good.index("\n[skip]")] + "\nskip = []\n"))
+
+    def test_locales_and_allow(self):
+        good = self.text("kit.toml")
+        os.makedirs(self.path("ExampleAddon/Texts"), exist_ok=True)
+
+        def with_(lines):
+            return good.replace("\n[skip]", lines + "\n[skip]")
+
+        write(self.path("kit.toml"), with_('locales = ["ExampleAddon/Texts"]\n[allow.globals]\nName = "why"\n'))
+        settings = kit.read_settings(self.root)
+        self.assertEqual((settings.locales, settings.allow), (["ExampleAddon/Texts"], {"globals": {"Name": "why"}}))
+        self.assertIn("entry 'locales'", self.error(with_('locales = ["ExampleAddon/Nowhere"]\n')))
+        self.assertIn("entry 'allow'", self.error(with_("allow = 1\n")))
+        self.assertIn("entry 'allow.globals'", self.error(with_('[allow]\nglobals = "why"\n')))
+        self.assertIn("entry 'allow.globals.Name'", self.error(with_('[allow.globals]\nName = " "\n')))
 
     def test_every_problem_at_once(self):
         message = self.error('name = "x"\nextra = 1\n[table]\n')

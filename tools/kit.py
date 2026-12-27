@@ -143,9 +143,12 @@ class Settings(NamedTuple):
     toc: list
     languages: list
     skip: dict          # check -> why it does not apply
+    locales: list       # folders of the language files, [] for the usual ones
+    allow: dict         # check -> {file, folder, name...: why it may stay}
 
 
 ENTRIES = Settings._fields
+OPTIONAL = ("skip", "locales", "allow")
 
 
 def read_settings(root=ROOT):
@@ -159,7 +162,7 @@ def read_settings(root=ROOT):
         raise KitError(f"kit.toml is not valid TOML: {e}") from None
 
     problems = [f"unknown entry '{key}' (known: {', '.join(ENTRIES)})" for key in data if key not in ENTRIES]
-    problems += [f"missing entry '{key}'" for key in ENTRIES if key != "skip" and key not in data]
+    problems += [f"missing entry '{key}'" for key in ENTRIES if key not in OPTIONAL and key not in data]
 
     def wrong(entry, why):
         problems.append(f"entry '{entry}': {why}")
@@ -193,6 +196,11 @@ def read_settings(root=ROOT):
     for language in strings("languages"):
         if not re.fullmatch(r"[a-z]{2}[A-Z]{2}", language):
             wrong("languages", f"'{language}' is not written like enUS")
+    locales = strings("locales")
+    for folder in locales:
+        parts = relative_parts(folder)
+        if parts is None or not os.path.isdir(os.path.join(root, *parts)):
+            wrong("locales", f"'{folder}' is not a folder of the addon (relative, with /)")
     skip = data.get("skip", {})
     if not isinstance(skip, dict):
         wrong("skip", "a table is expected: [skip], then check = \"why it does not apply\"")
@@ -200,10 +208,21 @@ def read_settings(root=ROOT):
         for check, reason in skip.items():
             if not isinstance(reason, str) or not reason.strip():
                 wrong(f"skip.{check}", "the reason why the check does not apply is expected, as a text")
+    allow = data.get("allow", {})
+    if not isinstance(allow, dict):
+        wrong("allow", "a table is expected: [allow.<check>], then what = \"why it may stay\"")
+        allow = {}
+    for check, exceptions in allow.items():
+        if not isinstance(exceptions, dict):
+            wrong(f"allow.{check}", "a table is expected: what = \"why it may stay\"")
+            continue
+        for what, reason in exceptions.items():
+            if not isinstance(reason, str) or not reason.strip():
+                wrong(f"allow.{check}.{what}", "the reason why it may stay is expected, as a text")
 
     if problems:
         raise KitError("kit.toml:\n" + "\n".join("  " + p for p in problems))
-    return Settings(data["name"], data["prefix"], folders, data["toc"], data["languages"], skip)
+    return Settings(data["name"], data["prefix"], folders, data["toc"], data["languages"], skip, locales, allow)
 
 
 # ------------------------------------------------------------------------------------------------------------- .pkgmeta

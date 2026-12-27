@@ -1,0 +1,310 @@
+"""The check of an addon, offline. What differs from one addon to another is in its kit.toml.
+
+  files      what each .toc and the XML files it includes load is there, with the same capital letters, and no .lua, .xml or
+             .toc of the shipped folders is forgotten (Bindings.xml is loaded by the game by itself);
+  globals    no global is written, but a name that begins with the prefix of the addon and the saved variables of the .toc.
+             A file that does not compile with Lua 5.1 is said here;
+  colours    no colour is written as a value (a hex text, |c, numbers given to the game): the looks are in the kit. White and
+             what cannot be seen are not colours;
+  texts      no text the player reads is written in the code, but the name of the addon: it is in the language files;
+  languages  every language of kit.toml has its file, with the keys of English;
+  links      the only link is the one of Ko-fi.
+
+What is fetched by .pkgmeta (the libraries, the kit) and what its `ignore:` list keeps out is not read, except to see that
+what is loaded is there.
+
+In kit.toml, `[skip] <check> = "why"` leaves a check out, and `[allow.<check>]` holds the exceptions, each with its reason:
+a file or a folder ending in / (files, globals, colours, texts, links), a global (globals), a language that may lack keys
+(languages), a link (links). The language files are in `locales`, else in the folders Locales or Locale of each shipped folder.
+
+Usage: python tools/kit.py check-addon [--root <folder>]
+
+It starts from tools/check_addon.py of Azeroth Accord and Azeroth Threatwarden, and the texts from tools/check_locale.py of
+Finland Dragon Credit Points; same owner, GPL-3.0.
+"""
+import argparse
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import check_package  # noqa: E402  (how the packager reads the ignore list)
+import kit  # noqa: E402
+import lua_source as source  # noqa: E402
+import repo  # noqa: E402
+
+CHECKS = ("files", "globals", "colours", "texts", "languages", "links")
+ALLOWED = CHECKS + ("package",)
+LANGUAGE_FILE = re.compile(r"^[a-z]{2}[A-Z]{2}\.lua$")
+
+# The calls that show a text to the player, and the arguments (from 0) that are the text; None for all of them.
+SINKS = {"SetText": (0,), "SetFormattedText": (0,), "SetTitle": (0,), "SetStatusText": (0,), "SetLabel": (0,),
+         "SetTooltipText": (0,), "AddLine": (0,), "AddDoubleLine": (0, 1), "AddMessage": (0,), "SendChatMessage": (0,),
+         "Print": None, "Printf": (0,), "print": None}
+FIELDS = {"text", "title", "label", "tooltip", "desc", "description", "header", "message", "msg"}
+# What these calls take is not for the player: a message for who develops, the names of templates.
+NOT_SHOWN = {"error", "assert", "CreateFrame"}
+KEYWORDS = {"and", "break", "do", "else", "elseif", "end", "false", "for", "function", "if", "in", "local", "nil", "not",
+            "or", "repeat", "return", "then", "true", "until", "while"}
+MARKUP = re.compile(r"\|c[0-9A-Fa-f]{8}|\|cn\w+:|\|[rn]|\|[TA][^|]*\|[ta]|\|H[^|]*\|h|%[-+ #0-9.]*[a-zA-Z%]")
+WORD = re.compile(r"[^\W\d_]{2,}")
+
+
+def readable(value):
+    """The words of a text, without the codes of the game and the placeholders."""
+    return WORD.findall(MARKUP.sub(" ", value))
+
+
+def texts(tok):
+    """[(line, text)] of the texts that the player would read."""
+    out, stack = [], []     # stack: [bracket, the function called or None, the number of the argument]
+    for i, token in enumerate(tok):
+        before = source.at(tok, i - 1)
+        called = before.value if before and before.kind == "name" and before.value not in KEYWORDS else None
+        if token.kind == "op":
+            if token.value in source.OPEN:
+                stack.append([token.value, called if token.value != "[" else None, 0])
+            elif token.value in source.OPEN.values():
+                if stack:
+                    stack.pop()
+            elif token.value == "," and stack:
+                stack[-1][2] += 1
+            continue
+        if token.kind != "string" or not readable(token.value):
+            continue
+        if (stack and stack[-1][0] == "[") or any(f[1] in NOT_SHOWN for f in stack) or called in NOT_SHOWN:
+            continue
+        call = stack[-1] if stack and stack[-1][0] == "(" else None
+        sink = call[1] if call else called      # f "text" is a call too
+        shown = sink in SINKS and (SINKS[sink] is None or (call[2] if call else 0) in SINKS[sink])
+        field = source.is_op(before, "=") and i >= 2 and tok[i - 2].kind == "name" and tok[i - 2].value in FIELDS
+        sentence = len(readable(token.value)) >= 2 and " " in token.value.strip() and re.search(r"[a-zà-ÿ]", token.value)
+        if shown or field or sentence:
+            out.append((token.line, token.value))
+    return out
+
+
+def locale_keys(tok):
+    """[(key, line)] of a language file: L["KEY"] = …, L.KEY = …, and KEY = "text" in a table."""
+    out, braces = [], 0
+    value = source.at
+    for i, token in enumerate(tok):
+        if source.is_op(token, "{"):
+            braces += 1
+        elif source.is_op(token, "}"):
+            braces -= 1
+        if token.kind == "name" and token.value == "L":
+            if source.is_op(value(tok, i + 1), "[") and value(tok, i + 2) and tok[i + 2].kind == "string" \
+                    and source.is_op(value(tok, i + 3), "]") and source.is_op(value(tok, i + 4), "="):
+                out.append((tok[i + 2].value, token.line))
+            elif source.is_op(value(tok, i + 1), ".") and value(tok, i + 2) and source.is_op(value(tok, i + 3), "="):
+                out.append((tok[i + 2].value, token.line))
+        elif braces and i and (source.is_op(tok[i - 1], "{") or source.is_op(tok[i - 1], ",") or source.is_op(tok[i - 1], ";")):
+            if token.kind == "name" and source.is_op(value(tok, i + 1), "=") and value(tok, i + 2) and tok[i + 2].kind == "string":
+                out.append((token.value, token.line))
+            elif source.is_op(token, "[") and value(tok, i + 1) and tok[i + 1].kind == "string" \
+                    and source.is_op(value(tok, i + 2), "]") and source.is_op(value(tok, i + 3), "=") \
+                    and value(tok, i + 4) and tok[i + 4].kind == "string":
+                out.append((tok[i + 1].value, token.line))
+    return out
+
+
+def covers(table, path=None, name=None):
+    """Whether an exception of [allow.<check>] is for this name, or for this file or a folder of it."""
+    if name is not None and name in table:
+        return True
+    return path is not None and any(key == path or key.endswith("/") and path.startswith(key) for key in table)
+
+
+class Addon:
+    """An addon as the check reads it."""
+
+    def __init__(self, root):
+        self.root = root
+        self.settings = kit.read_settings(root)
+        self.folders = [f.rstrip("/") for f in self.settings.folders]
+        pkgmeta = os.path.join(root, ".pkgmeta")
+        self.externals = [e.target for e in kit.read_externals(root)] if os.path.isfile(pkgmeta) else []
+        self.ignored = check_package.ignored_by(root)
+        self.files = {path for folder in self.folders for path in source.walk(root, folder)}
+        self.read = source.reader(root)
+        # What is written by the addon and shipped: not the fetched folders, not what .pkgmeta keeps out.
+        self.own = sorted(p for p in self.files
+                          if not any(p.startswith(e + "/") for e in self.externals) and not self.ignored(p))
+
+    def of(self, *suffixes):
+        return [p for p in self.own if p.lower().endswith(suffixes)]
+
+    def bytes(self, path):
+        with open(os.path.join(self.root, *path.split("/")), "rb") as f:
+            return f.read()
+
+    def allow(self, check):
+        return self.settings.allow.get(check, {})
+
+
+def check_files(addon, problems):
+    allow, loaded = addon.allow("files"), set()
+    for toc in addon.settings.toc:
+        found, wrong = source.load(toc, addon.files, addon.read)
+        loaded |= found
+        for where, written, why in wrong:
+            if not covers(allow, where, written):
+                problems.append(f"{where}: loads {written}: {why}")
+    for path in addon.of(".lua", ".xml"):
+        folder, _, name = path.rpartition("/")
+        if path not in loaded and not (name == "Bindings.xml" and folder in addon.folders) and not covers(allow, path):
+            problems.append(f"{path}: no .toc loads it")
+    for path in addon.of(".toc"):
+        if path not in addon.settings.toc and not covers(allow, path):
+            problems.append(f"{path}: not in `toc` of kit.toml")
+
+
+def saved_variables(addon):
+    out = set()
+    for toc in addon.settings.toc:
+        fields = source.read_toc(addon.read(toc))[0]
+        for field in ("SavedVariables", "SavedVariablesPerCharacter"):
+            out.update(name.strip() for name in fields.get(field, "").split(",") if name.strip())
+    return out
+
+
+def check_globals(addon, problems):
+    allow, prefix, saved = addon.allow("globals"), addon.settings.prefix, saved_variables(addon)
+    for path in addon.of(".lua"):
+        data = addon.bytes(path)
+        try:
+            written = source.compiled_globals(data, path)[1]
+        except source.DoesNotCompile as e:
+            problems.append(f"{path}: does not compile with Lua 5.1: {e}")
+            continue
+        written = [(name, name, line) for name, line in written]
+        written += source.written_through_g(source.tokens(addon.read(path)))
+        for name, begins, line in written:
+            if begins.startswith(prefix) or name in saved or covers(allow, path, name):
+                continue
+            what = f"the global {name}" if name is not None else "a global with a computed name"
+            problems.append(f"{path}:{line}: writes {what}")
+
+
+def check_colours(addon, problems):
+    allow = addon.allow("colours")
+    for path in addon.of(".lua", ".xml"):
+        if covers(allow, path):
+            continue
+        if path.lower().endswith(".lua"):
+            found = source.colours(source.tokens(addon.read(path)))
+        else:
+            body = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), addon.read(path), flags=re.S)
+            found = [(n, "a colour written in the XML") for n, line in enumerate(body.splitlines(), 1)
+                     if re.search(r"<\w*Color\b[^>]*\b(?:r|color)\s*=", line)]
+        problems += [f"{path}:{line}: {what}" for line, what in found]
+
+
+def locale_folders(addon):
+    if addon.settings.locales:
+        return [f.rstrip("/") for f in addon.settings.locales]
+    return [f"{folder}/{name}" for folder in addon.folders for name in ("Locales", "Locale")
+            if any(p.startswith(f"{folder}/{name}/") for p in addon.own)]
+
+
+def titles(addon):
+    """The names of the addon as its .toc files give them: a name is not a text to translate."""
+    return {re.sub(r"\|c[0-9A-Fa-f]{8}|\|r", "", source.read_toc(addon.read(toc))[0].get("Title", "")).strip()
+            for toc in addon.settings.toc} | {addon.settings.name}
+
+
+def check_texts(addon, problems):
+    allow, places, names = addon.allow("texts"), tuple(f + "/" for f in locale_folders(addon)), titles(addon)
+    for path in addon.of(".lua", ".xml"):
+        if covers(allow, path) or (places and path.startswith(places)):
+            continue
+        if path.lower().endswith(".lua"):
+            found = texts(source.tokens(addon.read(path)))
+        else:
+            body = re.sub(r"<!--.*?-->", lambda m: "\n" * m[0].count("\n"), addon.read(path), flags=re.S)
+            found = [(n, m[1]) for n, line in enumerate(body.splitlines(), 1)
+                     for m in re.finditer(r"\btext\s*=\s*\"([^\"]*[a-z][^\"]*)\"", line)]
+        problems += [f"{path}:{line}: a text written in the code: {value[:40]!r}" for line, value in found
+                     if value not in names]
+
+
+def check_languages(addon, problems):
+    allow = addon.allow("languages")
+    wanted = addon.settings.languages
+    base = "enUS" if "enUS" in wanted else wanted[0]
+    folders = locale_folders(addon)
+    if not folders:
+        problems.append("kit.toml: no language files (a folder Locales or Locale, or `locales`); "
+                        "`[skip] languages` for an addon without texts")
+    for folder in folders:
+        here = {p.rpartition("/")[2] for p in addon.own if p.rpartition("/")[0] == folder}
+        for name in sorted(here):
+            if LANGUAGE_FILE.match(name) and name[:-4] not in wanted:
+                problems.append(f"{folder}/{name}: {name[:-4]} is not in `languages` of kit.toml")
+        keys = {}
+        for code in wanted:
+            path = f"{folder}/{code}.lua"
+            if f"{code}.lua" not in here:
+                problems.append(f"{path}: the file of the language is not there")
+                continue
+            found = locale_keys(source.tokens(addon.read(path)))
+            keys[code] = set()
+            for key, line in found:
+                if key in keys[code]:
+                    problems.append(f"{path}:{line}: the key {key} is there twice")
+                keys[code].add(key)
+            if not found:
+                problems.append(f"{path}: no key found")
+        if not keys.get(base):
+            continue
+        for code, have in keys.items():
+            if code == base or not have:
+                continue
+            path = f"{folder}/{code}.lua"
+            if code not in allow:
+                problems += [f"{path}: lacks the key {key}" for key in sorted(keys[base] - have)]
+            problems += [f"{path}: the key {key} is not in {base}" for key in sorted(have - keys[base])]
+
+
+def check_links(addon, problems):
+    allow = addon.allow("links")
+    for path in addon.of(".lua", ".xml", ".toc"):
+        problems += [f"{path}:{line}: the link {link} (only Ko-fi)" for line, link in source.links(path, addon.read(path))
+                     if not covers(allow, path, link)]
+
+
+def run(root):
+    """The problems of the addon under `root`, and {check: why} of those left out."""
+    addon = Addon(root)
+    settings = addon.settings
+    problems = [f"kit.toml: [skip] {name}: there is no check of this name ({', '.join(CHECKS)})"
+                for name in settings.skip if name not in CHECKS]
+    problems += [f"kit.toml: [allow.{name}]: there is no check of this name ({', '.join(ALLOWED)})"
+                 for name in settings.allow if name not in ALLOWED]
+    for name in CHECKS:
+        if name not in settings.skip:
+            globals()["check_" + name](addon, problems)
+    return problems, {k: v for k, v in settings.skip.items() if k in CHECKS}
+
+
+def main(argv):
+    parser = argparse.ArgumentParser(prog="check_addon", description="The check of an addon.")
+    parser.add_argument("--root", help="the repository of the addon")
+    options = parser.parse_args(argv)
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    try:
+        problems, skipped = run(repo.root(options.root))
+    except (repo.ToolError, kit.KitError, OSError) as e:
+        print(f"check_addon: {e}", file=sys.stderr)
+        return 1
+    for problem in problems:
+        print(problem)
+    for name, why in skipped.items():
+        print(f"not checked: {name} ({why})")
+    print(f"Addon check: {len(problems)} problem(s).")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,10 +1,14 @@
-# What differs from one addon to another, for the tools of the kit. Every entry is required, except [skip].
+# What differs from one addon to another, for the tools of the kit. Every entry is required, except `locales`, [allow] and [skip].
 name = "Example Addon"                       # as the player reads it
 prefix = "ExampleAddon"                      # begins the names of frames: letters, digits and _
 folders = ["ExampleAddon"]                   # the folders that are shipped, relative, with /
 toc = ["ExampleAddon/ExampleAddon.toc"]      # inside those folders
 languages = ["enUS", "itIT"]
+# locales = ["ExampleAddon/Locales"]         # where the language files are, when not in a folder Locales or Locale
+
+# What a check must let through, each with its reason: see the top of tools/check_addon.py and tools/check_package.py.
+# [allow.globals]
+# SLASH_EXAMPLEADDON1 = "the slash command: the game reads it under this name"
 
 [skip]
 # check = "why it does not apply to this addon"
-fonts = "the addon ships no font of its own"

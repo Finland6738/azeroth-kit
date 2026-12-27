@@ -9,6 +9,10 @@
 | `sync_wiki.py` | publishes `docs/wiki` to the wiki of the repository: [below](#sync_wikipy-the-wiki) |
 | `install_addon.py` | installs the addon in the folder of the game: [below](#install_addonpy-in-the-folder-of-the-game) |
 | `repo.py` | what the tools share: the repository, git and `local.ini`. Not a command |
+| `check_addon.py` | the check of an addon: files, globals, colours, texts, languages, links: [below](#check_addonpy-the-check-of-an-addon) |
+| `check_package.py` | the check of a package: the game files and the licences, nothing else: [below](#check_packagepy-the-check-of-a-package) |
+| `check_structure.py` | the check of the structure of the code of the kit: [below](#check_structurepy-the-structure-of-the-kit) |
+| `lua_source.py` | what the checks share to read Lua, `.toc` and XML. Not a command |
 | `kit.py` | the entry point an addon keeps: fetches the kit and the libraries, raises the tag, checks, passes the other commands: [below](#kitpy-the-entry-point-of-an-addon) |
 | `run_tests.py` | runs the tests of the kit or of an addon, divided among the cores: [below](#run_testspy-the-tests) |
 | `look_page.py` | the page on which the owner approves the look, made from `UI/ThemeData.lua`: [below](#look_pagepy-the-page-of-the-look) |
@@ -61,6 +65,45 @@ after its first page is saved in the browser: until then the exit code is 2, or 
 the package would hold it: without files that begin with a dot, Markdown files, and what the `ignore:` lists of `.pkgmeta` name (of the addon and of each
 external). `@project-version@` becomes the last tag and `+dev`. The folders are replaced once every new one is whole, all or none: when one cannot be replaced the old ones are put back, and if that fails too
 they are kept and named. A link is not touched.
+
+## check_addon.py, the check of an addon
+
+`python tools/kit.py check-addon`. It is not `check`, which is about the versions of the kit. It reads what the shipped folders hold, but what is fetched by `.pkgmeta`
+and what its `ignore:` list keeps out. Every problem is printed with its file and line; it ends with 1 when there is one.
+
+| Check | What is refused |
+|---|---|
+| `files` | a file the `.toc` or an XML loads that is not there, or is written with other capital letters; a `.lua`, `.xml` or `.toc` nothing loads (but `Bindings.xml`) |
+| `globals` | a global written, also through `_G`, but a name that begins with the prefix and the saved variables of the `.toc`; a file that does not compile with Lua 5.1 |
+| `colours` | a colour written as a value: a hex text, `\|c`, numbers given to the game, a table `{ r =, g =, b = }`. White and what cannot be seen are not colours |
+| `texts` | a text the player reads, written outside the language files. The name of the addon is not a text |
+| `languages` | a language of `kit.toml` without its file, with keys that English has not or without keys it has; a language file not in `kit.toml`; a key twice |
+| `links` | a link that is not the one of Ko-fi, in a text of the code, an XML or a `.toc` |
+
+Texts and colours are found by what the code looks like (what is given to `SetText`, to `print`, a sentence…): a text built in another way is not seen.
+It needs the package `lupa`, which reads the globals from the compiled file.
+
+## check_package.py, the check of a package
+
+| Call | What it looks at |
+|---|---|
+| `check-package` | what the packager would put in the package, worked out from `.pkgmeta`, the files git tracks and what was fetched (`fetch` first) |
+| `check-package --package <zip or .release>` | a package the packager made, also compared with what was worked out: run it on the same commit |
+| `--list` | also prints the files |
+
+The package holds only the shipped folders: all their game files, those of the libraries and of the kit, what the `.toc` loads, the licences (of the addon,
+of the libraries, of the kit, and `<Family>-OFL.txt` beside each font), and nothing of the tests, tools and documents. A comment at the end of a line of
+`.pkgmeta` is refused: the packager reads it as part of the value. A library ships as its authors made it.
+
+The same rules were tried with the packager itself ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)). `Tests/test_packager.py` repeats the trial when
+`KIT_PACKAGER` names a `release.sh`, else it is skipped.
+
+## check_structure.py, the structure of the kit
+
+`python -X utf8 tools/check_structure.py`, on the kit itself ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 11): every file of `UI/` is in `Kit.xml`
+under the comment of its layer; a file uses `Kit.Name` only of its layer or one under it; only the ground calls the client (but making a frame, a font,
+a colour, the time and `UIParent`); no global; no colour outside the data; no link but Ko-fi; a file over 500 lines says why in its first 30 lines, with
+`Over 500 lines: …`.
 
 ## look_page.py, the page of the look
 
@@ -129,7 +172,7 @@ computer in the last one.
 
 ### kit.toml
 
-At the root of the addon, what differs from one addon to another. Every entry is required, except `[skip]`. An entry that is unknown, missing
+At the root of the addon, what differs from one addon to another. Every entry is required, except `locales`, `[allow]` and `[skip]`. An entry that is unknown, missing
 or wrong is named in the message.
 
 ```toml
@@ -138,13 +181,27 @@ prefix = "ExampleAddon"                      # begins the names of frames: lette
 folders = ["ExampleAddon"]                   # the folders that are shipped, relative, with /
 toc = ["ExampleAddon/ExampleAddon.toc"]      # inside those folders
 languages = ["enUS", "itIT"]
+# locales = ["ExampleAddon/Locales"]         # where the language files are, when not in a folder Locales or Locale
+
+[allow.globals]                              # what a check must let through, each with its reason
+SLASH_EXAMPLEADDON1 = "the slash command"
 
 [skip]
 # check = "why it does not apply to this addon"
-fonts = "the addon ships no font of its own"
 ```
 
-The names of the checks that can be skipped come with the checks (K1.6). A whole example is in
+`[skip]` leaves out a whole check of `check-addon`: `files`, `globals`, `colours`, `texts`, `languages`, `links`; the check says it was left out. `[allow.<check>]`
+holds single exceptions:
+
+| Table | A key is |
+|---|---|
+| `allow.files`, `allow.colours`, `allow.texts` | a file, or a folder ending in `/` |
+| `allow.globals` | the name of a global, or a file or folder |
+| `allow.languages` | a language that may lack keys |
+| `allow.links` | a link, or a file or folder |
+| `allow.package` | a path in the package, or a folder ending in `/` |
+
+A whole example is in
 [Tests/example_addon](../Tests/example_addon/kit.toml).
 
 ## run_tests.py, the tests

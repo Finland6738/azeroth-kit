@@ -7,16 +7,22 @@ externals:
     tag: Release-r1403
   ExampleAddon/Libs/AzerothKit:
     url: https://github.com/Finland6738/azeroth-kit
-    tag: v0.1.0   # raised with: python tools/kit.py raise <tag>
+    # Raised with: python tools/kit.py raise <tag>. A comment has a line of its own: the packager reads one at the end of a
+    # line as part of the value.
+    tag: v0.1.0
   # One folder of the kit, for what only some addons need.
-  ExampleAddon/Libs/AzerothKitFonts:
+  ExampleAddon/Libs/AzerothKitAlphabets:
     url: https://github.com/Finland6738/azeroth-kit
     tag: v0.1.0
-    path: Media/Fonts/Extra
+    path: Media/Alphabets
 
 move-folders:
   ExampleAddon/ExampleAddon: ExampleAddon
 
+# What a player does not need. No slash at the end of an entry: with one, the packager leaves nothing out.
 ignore:
+  - docs
+  - Tests
   - tools
+  - "*.md"
   - kit.toml

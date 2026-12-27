@@ -1,5 +1,8 @@
 ## Interface: 16000
 ## Title: Example Addon
+## SavedVariables: ExampleAddonDB
 
+Locales\enUS.lua
+Locales\itIT.lua
 KitSettings.lua
 Libs\AzerothKit\Kit.xml

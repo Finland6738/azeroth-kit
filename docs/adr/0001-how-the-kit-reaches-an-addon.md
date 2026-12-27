@@ -58,7 +58,7 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
 ### On the computer
 
 7. A file `kit.toml` at the root of the addon says what differs for the tools: name, folders, `.toc` files, languages, prefix, checks that do not
-   apply, each with its reason. It is read with the `tomllib` of Python, without a package to install. Personal paths stay in the git-ignored
+   apply and single exceptions of a check, each with its reason. It is read with the `tomllib` of Python, without a package to install. Personal paths stay in the git-ignored
    `tools/local.ini`.
 8. The addon keeps **one** small file of the kit in its own repository, `tools/kit.py`, because something has to fetch the rest. It fetches the kit and
    the libraries at their tags and passes every other command to the tools of the fetched copy (`python tools/kit.py check`, `test`, `package`…). It is
@@ -100,5 +100,12 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
   computer (`Tests/measure_theme.py`), after a full collection of the garbage, and not in the game. The components of K3 come on top.
 - The first fetch needs the network; after that the tests work without it.
 - Unspoken needs an `externals` list and a packager that reads it before it can take the kit.
-- **Read in the script of the packager on 2026-12-27, not tried yet:** the ignore list of an external's own `.pkgmeta`, and `path:` for a folder of it. K1 tries both
-  with a real package.
+- **Tried with the packager on 2026-12-27** (`release.sh` v2.7.0, the one the release workflows of the addons pin, with local copies in place of
+  GitHub and no tag; `Tests/test_packager.py` repeats it):
+  - The `ignore:` list of an external's own `.pkgmeta` works: the package holds only the game files and the licences of the kit. The list of the addon
+    applies to the externals too.
+  - `path:` gives only that folder, its files at the root of the external's folder. Of the external's `ignore:` list, only the entries under that path count.
+  - An `ignore:` entry with a `/` at its end leaves nothing out. A comment at the end of a line is part of the value (but of `url:`): a `tag:` written
+    so is not found and no package is made, an `ignore:` entry written so leaves nothing out. A comment has a line of its own, and `check-package`
+    refuses the others.
+  - The packager adds a `CHANGELOG.md` and writes the text files with Windows line endings.

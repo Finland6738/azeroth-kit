@@ -62,3 +62,8 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   theme and palette, a square with the level, marks along the health with what a long one is worth, and 27 new signs drawn for the kit: rare, the ruler, more and less armour and resistance, four protections, fifteen controls. `vital-health` is gone, and
   `plate-hostile` and `plate-neutral` have other values. A sign with no ground has a dark shape under it (`Media.Icon(name, "under")`). A page draws every case, `tools/bars_page.py`, and the owner approved it on 2026-12-27. No component draws them yet, and nothing was seen
   in the game: eight more checks are [there](docs/client-facts.md#what-the-answers-on-the-bars-change).
+- The larger checks ([how they work](tools/README.md)): `check-addon` (files, globals, colours, texts, languages, only the link of Ko-fi),
+  `check-package` (the game files and the licences, nothing of tests, tools and documents) and `check-structure` (the layers of the code of the kit).
+  The exceptions of an addon are in `kit.toml`, in `[allow.<check>]`, each with its reason; `locales` names the folders of its languages. The first
+  package was made with the packager, with local copies in place of GitHub ([what was found](docs/adr/0001-how-the-kit-reaches-an-addon.md#consequences)): nothing of it was loaded in the game.
+  What an addon must do: in `.pkgmeta`, no comment at the end of a line and no `/` at the end of an `ignore:` entry.

@@ -60,8 +60,9 @@ proposed.*
   differs read from `kit.toml`; the structure of the code ([ADR 0006](../adr/0006-how-the-code-is-built.md), point 11). The first real package with the packager: the ignore list of an external and `path:`.
 - Proposed: Sonnet, high effort. Much code, clear rules.
 - Done when:
-  - [ ] For each rule, an example that breaks it is refused.
-  - [ ] A package built from the example addon holds the game files and the licences of the kit, and nothing else of it.
+  - [x] For each rule, an example that breaks it is refused.
+  - [x] A package built from the example addon holds the game files and the licences of the kit, and nothing else of it. With `release.sh` v2.7.0 and
+    local copies in place of GitHub; not loaded in the game.
 
 ### K1.7 — The workflows
 - Depends on: K1.5, K1.6
