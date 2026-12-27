@@ -4,7 +4,7 @@ The look of every addon of the family: what each colour is for, how big things a
 [UI/ThemeData.lua](../UI/ThemeData.lua); the page of K2.2 and the theme engine (K2.3) read that file. Why each thing is so is in
 [ADR 0004](adr/0004-the-rules-of-the-look.md). `Tests/test_look.py` checks the file, and that this page says the same.
 
-*State: measured on the computer, not seen in the game. The owner approves the look on the page of K2.2.*
+*State: measured on the computer, not seen in the game. The owner approved the look on the page of K2.2 on 2026-12-27.*
 
 - [Colours](#colours): [groups](#the-groups), [palettes](#palettes-and-high-contrast), [contrast](#contrast), [Comet beside Warden](#comet-beside-warden)
 - [States](#states), [sizes](#sizes), [spaces and shapes](#spaces-and-shapes), [fonts](#fonts), [icons](#icons)

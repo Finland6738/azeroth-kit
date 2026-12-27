@@ -5,10 +5,24 @@
 | `check_docs.py` | links, indexes, privacy, line endings, identity of the commits: `python -I -X utf8 tools/check_docs.py` |
 | `kit.py` | the entry point an addon keeps: fetches the kit and the libraries, raises the tag, checks, passes the other commands: [below](#kitpy-the-entry-point-of-an-addon) |
 | `run_tests.py` | runs the tests of the kit or of an addon, divided among the cores: [below](#run_testspy-the-tests) |
-| `local.example.ini` | copy it to `local.ini` (never committed) for the folder of the game and the names to look for |
+| `look_page.py` | the page on which the owner approves the look, made from `UI/ThemeData.lua`: [below](#look_pagepy-the-page-of-the-look) |
+| `local.example.ini` | copy it to `local.ini` (never committed) for the folder of the game, the names to look for, and where the fonts of the page are |
 
 Every other tool comes with milestone K1. A tool has a test of its own and no name of an addon in its code: what differs is read from the `kit.toml` of
 the addon ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)).
+
+## look_page.py, the page of the look
+
+`python -X utf8 tools/look_page.py` writes `build/look.html`, one file that opens without a network. It takes about a second and needs the package
+`lupa`, and `fontTools` for the icons.
+
+- **Everything drawn comes from the data file.** Colours, sizes, radii, states and texts become CSS variables; `look/*.css` only says which piece uses
+  which one. After a change in `UI/ThemeData.lua`, run it again.
+- **The pieces** are in `look/draw.py`, one function for each component with its cases: variant, state, long text. A component that enters the first
+  version of the [catalogue](../docs/catalogue.md) is added there, and the test says when one is missing.
+- **Fonts and icons** are not in the kit before K2.4. They are read, never written, from a git repository that has them: `--media <folder>`, or `media`
+  in `local.ini`. Without them the page works and says what is missing.
+- **The font of the game** is Blizzard's: it is not in the page, and it is seen in the gallery (K2.7).
 
 ## kit.py, the entry point of an addon
 

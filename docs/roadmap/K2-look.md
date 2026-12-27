@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
 
-*State (2026-12-27): K2.1 done but for the part seen on the page of K2.2, which is next.*
+*State (2026-12-27): K2.1 done. K2.2 done: the owner approved the page. The accepted corrections of Aurora are still to be written in the data, before K2.3.*
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md). It starts from the interface Accord has today; the new mockups of Accord stay out (the owner, 2026-12-27)
@@ -17,8 +17,8 @@
 - Done when:
   - [x] An ADR and the page of the rules are written, and each contradiction between the five specifications of today has one answer.
     [ADR 0004](../adr/0004-the-rules-of-the-look.md), [the rules](../look.md).
-  - [ ] The surfaces of Comet are greener than those of *Warden*, and its colours are measured again; the page of K2.2 shows both side by side.
-    The surfaces are greener and everything is measured; the values of both are [side by side](../look.md#comet-beside-warden). The page of K2.2 is still to come.
+  - [x] The surfaces of Comet are greener than those of *Warden*, and its colours are measured again; the page of K2.2 shows both side by side.
+    The surfaces are greener and everything is measured; the values of both are [side by side](../look.md#comet-beside-warden). The page of K2.2 draws both.
   - [x] The data file has every token in every theme and palette, checked by a test. A fourth theme, made up for the test, is added with a table and nothing else.
   - [x] A test computes the contrast of every permitted pair of text and surface, in every theme and palette, and the distance of the colours for colour
     blindness with the published matrices.
@@ -30,8 +30,13 @@
   ([comparison](../comparison.md#defects-of-today), 1), so the page also shows the font of the game beside them.
 - Proposed: Opus, high effort. The owner decides on it, and the widgets are built to look like it.
 - Done when:
-  - [ ] Each widget of [K3](K3-widgets.md) is there in every state, in every theme and palette.
-  - [ ] The owner approved it. What was approved is written, with the date. **No widget is written before.**
+  - [x] Each widget of [K3](K3-widgets.md) is there in every state, in every theme and palette.
+    `python -X utf8 tools/look_page.py` writes `build/look.html`, and a test compares it with the catalogue. The font of the game is not in it: it is Blizzard's, and it is seen beside
+    the others in the gallery (K2.7).
+  - [x] The owner approved it. What was approved is written, with the date. **No widget is written before.**
+    On 2026-12-27 the owner approved the page as a whole, with its five recommended choices: fields, selects, choice chips and menus square, buttons round; `control-active` for all that is on; least text 12, and 10
+    in `sm`, with a disabled text at 55 %; a window goes back to the size of the player; the corrections of Aurora in [ADR 0004](../adr/0004-the-rules-of-the-look.md). The corrections
+    are still to be written in `UI/ThemeData.lua`, before K2.3.
 
 ### K2.3 — The theme engine
 - Depends on: K2.2, K1.4

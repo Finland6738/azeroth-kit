@@ -1,0 +1,54 @@
+/* The frame of the page, not of the kit: where things are. Colours and texts are those of the look. */
+html{scroll-behavior:smooth;scroll-padding-top:8rem}
+body{margin:0;background:var(--c-bg);color:var(--c-text-1);font:var(--ty-body-large);--rail:13rem}
+.hidden{position:absolute}
+.look.ground{background:var(--c-bg);padding:var(--s-lg);border:var(--l-edge) solid var(--c-border)}
+b{font-family:'Kit text-medium',sans-serif;color:var(--c-text-1);font-weight:inherit}
+p{margin:0;max-width:75ch;line-height:1.5}
+.page-top{position:sticky;top:0;z-index:9;background:var(--c-surface-1);border-bottom:var(--l-edge) solid var(--c-border)}
+.panel-of-controls summary{padding:var(--s-sm) var(--s-lg);cursor:pointer;color:var(--c-text-2)}
+.controls{display:flex;flex-wrap:wrap;gap:var(--s-xs) var(--s-xl);padding:0 var(--s-lg) var(--s-sm);max-height:60vh;overflow:auto}
+.controls .setting{gap:var(--s-sm);flex-wrap:nowrap}
+.controls .setting>.two{flex:none}
+.controls .setting>.two .t+.t{display:none}
+.frame{display:grid;grid-template-columns:var(--rail) minmax(0,1fr)}
+.side-links{position:sticky;top:7.5rem;align-self:start;max-height:calc(100vh - 8rem);overflow:auto;padding:var(--s-lg);display:flex;flex-direction:column;gap:var(--s-xs)}
+.side-links a{color:var(--c-text-2);text-decoration:none;padding:.15rem 0}
+.side-links a:hover{color:var(--c-accent-text)}
+.side-links .sub{color:var(--c-text-3);padding-left:var(--s-md)}
+.main{padding:0 var(--s-xl) 6rem;min-width:0}
+.section{display:flex;flex-direction:column;gap:var(--s-lg);padding-top:3rem}
+.seen{display:flex;flex-direction:column;gap:var(--s-lg);min-width:0}
+.decision{gap:var(--s-lg);padding:var(--s-xl)}
+.sides,.halves{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24rem),1fr));gap:var(--s-lg);align-items:start}
+.side{display:flex;flex-direction:column;gap:var(--s-lg);min-width:0;padding:var(--s-lg);border:var(--l-edge) solid var(--c-border)}
+.side.best{border:var(--l-chosen) solid var(--c-control-active)}
+.thirds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:var(--s-lg)}
+.component{display:flex;flex-direction:column;gap:var(--s-sm);padding-top:var(--s-lg);border-top:var(--l-edge) solid var(--c-border-subtle);min-width:0}
+.cases{display:flex;flex-direction:column;gap:var(--s-lg);padding-top:var(--s-sm);min-width:0}
+.run{display:flex;flex-wrap:wrap;gap:var(--s-lg);align-items:flex-start;min-width:0}
+.named{display:grid;grid-template-columns:6.5rem minmax(0,1fr)}
+.run-name{padding-top:var(--s-md);white-space:normal}
+.case{margin:0;display:flex;flex-direction:column;gap:var(--s-sm);max-width:100%;min-width:0}
+.case figcaption{max-width:16rem}
+.case .stage{max-width:100%;overflow:auto;padding:var(--s-xs)}
+.shot{overflow:auto;padding:var(--s-xs) var(--s-xs) var(--s-xl)}
+.shot>.win{max-width:none}
+.screen{width:calc(var(--w)*1px);height:calc(var(--h)*1px);border:var(--l-chosen) solid var(--c-border-strong);background:var(--c-surface-2);display:flex;align-items:center;justify-content:center}
+.mini{width:calc(var(--w)*1px);height:calc(var(--h)*1px);background:var(--c-surface-1);border:var(--l-edge) solid var(--c-accent-text);box-sizing:border-box}
+.mini-bar{display:block;height:var(--s-sm);background:var(--c-accent-text)}
+.step{width:10rem}
+.pair{display:inline-flex}
+.pair .sw{width:var(--s-xxl);height:var(--s-xl)}
+.steps{display:flex;flex-direction:column}
+.steps>*{padding:var(--s-sm);margin-left:calc(var(--n,0)*var(--s-lg))}
+.step-1{--n:1}.step-2{--n:2}.step-3{--n:3}.step-4{--n:4}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:var(--s-xl)}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:var(--s-xs)}
+.swatch{display:flex;align-items:center;gap:var(--s-sm);min-width:0}
+.swatch .sw{width:var(--s-xxl);height:var(--s-xl);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 0 0 var(--l-edge) var(--c-border)}
+.eyes-protan :is(.seen,.sides){filter:url(#eyes-protan)}
+.eyes-deutan :is(.seen,.sides){filter:url(#eyes-deutan)}
+.eyes-tritan :is(.seen,.sides){filter:url(#eyes-tritan)}
+@media (max-width:900px){html{scroll-padding-top:4rem}.frame{grid-template-columns:minmax(0,1fr)}.side-links{display:none}.main{padding:0 var(--s-md) 4rem}.decision{padding:var(--s-md)}.side{padding:var(--s-md)}
+  .controls .setting{flex-wrap:wrap}.named{grid-template-columns:minmax(0,1fr)}}

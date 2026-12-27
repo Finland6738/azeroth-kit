@@ -1,6 +1,6 @@
 # 0004. The rules of the look
 
-- Status: Accepted for what is measured and corrected. Points marked **(K2.2)** are proposals: the owner says yes or no on the page of K2.2
+- Status: Accepted for what is measured and corrected. Points marked **(K2.2)** are proposals: the owner says yes or no on the page of K2.2. On 2026-12-27 the owner accepted the five choices shown there, the corrections of Aurora included ([K2.2](../roadmap/K2-look.md))
 - Date: 2026-12-27
 
 ## Context

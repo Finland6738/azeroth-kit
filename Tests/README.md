@@ -14,3 +14,4 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 | `test_run_tests.py` | the runner, with tests that fail on purpose, break, end in silence or never end | `python -X utf8 Tests/test_run_tests.py` |
 | `test_kit.py` | the entry point, on a copy of the addon in `example_addon/`, with archives made by the test, without the network | `python -X utf8 Tests/test_kit.py` |
 | `test_look.py` | the data of the look: every token in every theme and palette, contrast, colours for colour blindness, sizes, and that `docs/look.md` and ADR 0004 say the same. It needs the package `lupa` | `python -X utf8 Tests/test_look.py` |
+| `test_look_page.py` | the page of the look: the 46 components with the variants, states and sizes of the catalogue, every value from the data file, nothing loaded from outside. It needs the package `lupa` | `python -X utf8 Tests/test_look_page.py` |

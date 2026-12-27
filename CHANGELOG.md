@@ -24,3 +24,6 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   [a table](docs/client-facts.md) with their sources. Nothing was tried in the game for this step: 14 short checks are written there.
 - The runner of the tests, `tools/run_tests.py` ([how it works](tools/README.md#run_testspy-the-tests)), for the kit and for an addon through
   `tools/kit.py test`. One process for each file, or for each class of a long one, and every failure with its file and line.
+- The page on which the owner approves the look, made by `tools/look_page.py` ([how](tools/README.md#look_pagepy-the-page-of-the-look)) from `UI/ThemeData.lua`: the 46 components of the
+  first version in every variant and state, in every theme, palette, contrast and size, two whole windows, Comet beside *Warden*, and five decisions. The owner approved it on 2026-12-27. It is a drawing in a browser:
+  nothing of it was seen in the game, and the font of the game is not in it.
