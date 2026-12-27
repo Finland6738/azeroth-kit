@@ -1,0 +1,5 @@
+## Interface: 16000
+## Title: Example Addon
+
+KitSettings.lua
+Libs\AzerothKit\Kit.xml

@@ -1,0 +1,10 @@
+# What differs from one addon to another, for the tools of the kit. Every entry is required, except [skip].
+name = "Example Addon"                       # as the player reads it
+prefix = "ExampleAddon"                      # begins the names of frames: letters, digits and _
+folders = ["ExampleAddon"]                   # the folders that are shipped, relative, with /
+toc = ["ExampleAddon/ExampleAddon.toc"]      # inside those folders
+languages = ["enUS", "itIT"]
+
+[skip]
+# check = "why it does not apply to this addon"
+fonts = "the addon ships no font of its own"

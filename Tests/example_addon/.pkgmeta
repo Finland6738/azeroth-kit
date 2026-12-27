@@ -1,0 +1,22 @@
+# The example addon of Tests/test_kit.py: the .pkgmeta of an addon that takes the kit (ADR 0001).
+package-as: ExampleAddon
+
+externals:
+  ExampleAddon/Libs/Ace3:
+    url: https://github.com/WoWUIDev/Ace3
+    tag: Release-r1403
+  ExampleAddon/Libs/AzerothKit:
+    url: https://github.com/Finland6738/azeroth-kit
+    tag: v0.1.0   # raised with: python tools/kit.py raise <tag>
+  # One folder of the kit, for what only some addons need.
+  ExampleAddon/Libs/AzerothKitFonts:
+    url: https://github.com/Finland6738/azeroth-kit
+    tag: v0.1.0
+    path: Media/Fonts/Extra
+
+move-folders:
+  ExampleAddon/ExampleAddon: ExampleAddon
+
+ignore:
+  - tools
+  - kit.toml

@@ -1,0 +1,7 @@
+name: Docs check
+
+on: pull_request
+
+jobs:
+  docs:
+    uses: Finland6738/azeroth-kit/.github/workflows/docs-check.yml@v0.1.0

@@ -20,8 +20,8 @@ No addon is touched.
   `fetch_libs.py`; adds `path:`, and fetches again when the tag in `.pkgmeta` changed.
 - Proposed: Sonnet, high effort. Clear work, but every addon will depend on it.
 - Done when:
-  - [ ] An example addon in the tests takes the kit from a local archive, raises its tag and is refused when two places name different tags.
-  - [ ] A wrong or missing entry of `kit.toml` gives a message that names the entry. The network is never needed by the tests.
+  - [x] An example addon in the tests takes the kit from a local archive, raises its tag and is refused when two places name different tags.
+  - [x] A wrong or missing entry of `kit.toml` gives a message that names the entry. The network is never needed by the tests.
 
 ### K1.3 — The mock client: the core
 - Depends on: K1.1
