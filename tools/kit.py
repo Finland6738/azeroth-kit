@@ -280,6 +280,9 @@ def parse_externals(text):
             raise KitError(f"{where}: `{key}` is not accepted, an external is always at a tag")
         if key in ("url", "tag", "path"):
             current[key] = value
+            if key == "tag" and re.search(r"\s#", raw.lstrip()):
+                raise KitError(f"{where}: a comment at the end of a `tag:` line: the packager reads it as part of the tag "
+                               "and makes no package, so give the comment a line of its own")
             if key == "tag":
                 current["tag_line"] = number
 

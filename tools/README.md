@@ -8,6 +8,8 @@
 | `release_notes.py` | the notes of a release, from the changelog: [below](#release_notespy-the-notes-of-a-release) |
 | `sync_wiki.py` | publishes `docs/wiki` to the wiki of the repository: [below](#sync_wikipy-the-wiki) |
 | `install_addon.py` | installs the addon in the folder of the game: [below](#install_addonpy-in-the-folder-of-the-game) |
+| `release_plan.py` | what a run of the release does: the tag, whether it publishes, CurseForge: [below](#the-workflows) |
+| `trial_addon.py` | makes an addon of an example folder, with local copies in place of GitHub, to try the workflows: [below](#the-trial) |
 | `repo.py` | what the tools share: the repository, git and `local.ini`. Not a command |
 | `check_addon.py` | the check of an addon: files, globals, colours, texts, languages, links: [below](#check_addonpy-the-check-of-an-addon) |
 | `check_package.py` | the check of a package: the game files and the licences, nothing else: [below](#check_packagepy-the-check-of-a-package) |
@@ -63,7 +65,7 @@ after its first page is saved in the browser: until then the exit code is 2, or 
 
 `install-addon [--addons <folder>]` copies each shipped folder to the AddOns folder (`addons` of `[paths]` in `local.ini`), with what was fetched in it, as
 the package would hold it: without files that begin with a dot, Markdown files, and what the `ignore:` lists of `.pkgmeta` name (of the addon and of each
-external). `@project-version@` becomes the last tag and `+dev`. The folders are replaced once every new one is whole, all or none: when one cannot be replaced the old ones are put back, and if that fails too
+external; as in the packager, an entry with a `/` at its end leaves nothing out). `@project-version@` becomes the last tag and `+dev`. The folders are replaced once every new one is whole, all or none: when one cannot be replaced the old ones are put back, and if that fails too
 they are kept and named. A link is not touched.
 
 ## check_addon.py, the check of an addon
@@ -77,7 +79,7 @@ and what its `ignore:` list keeps out. Every problem is printed with its file an
 | `globals` | a global written, also through `_G`, but a name that begins with the prefix and the saved variables of the `.toc`; a file that does not compile with Lua 5.1 |
 | `colours` | a colour written as a value: a hex text, `\|c`, numbers given to the game, a table `{ r =, g =, b = }`. White and what cannot be seen are not colours |
 | `texts` | a text the player reads, written outside the language files. The name of the addon is not a text |
-| `languages` | a language of `kit.toml` without its file, with keys that English has not or without keys it has; a language file not in `kit.toml`; a key twice |
+| `languages` | a language of `kit.toml` without its file, with keys that English has not or without keys it has; a language file not in `kit.toml`; a key twice; a text whose placeholders (`%s`, `%d`…) are not those of English, in the same order (numbered ones, `%1$s`, may change place) |
 | `links` | a link that is not the one of Ko-fi, in a text of the code, an XML or a `.toc` |
 
 Texts and colours are found by what the code looks like (what is given to `SetText`, to `print`, a sentence…): a text built in another way is not seen.
@@ -142,6 +144,97 @@ packages installed for the user. What they download is kept in `tools/.cache/`, 
   is used), a drawing in `own_glyphs.py` if Material Symbols has none, then run the tool and write the new SHA-256 in `Media/README.md`.
   `Tests/test_media.py` says what was forgotten.
 - **A new radius or shape:** `make_shapes.py` and `UI/MediaData.lua`.
+
+## The workflows
+
+Three reusable workflows of the kit, called by an addon **at the tag of its `.pkgmeta`** ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md),
+points 9 and 10; `kit.py raise` writes the new tag in them, `kit.py check` refuses two that differ). Each one fetches the kit with `tools/kit.py fetch` and
+runs its tools. **None runs the tests.**
+
+| Workflow | What it does | The caller grants |
+|---|---|---|
+| `docs.yml` | `check-docs`; on a pull request also the rule on documents (`check-pr-docs`). It publishes nothing | `contents: read`, `pull-requests: read` |
+| `wiki.yml` | publishes `docs/wiki`, only from the default branch | `contents: write` |
+| `release.yml` | builds with the packager, checks the zip, creates the GitHub Release and uploads to CurseForge | `contents: write` |
+
+| Input | Of | Meaning |
+|---|---|---|
+| `check-docs` | `docs.yml` | `false` leaves only the rule for pull requests |
+| `trial` | `wiki.yml`, `release.yml` | does everything but publish |
+| `draft-tag` | `release.yml` | makes a **draft** release of that name; the tag is not pushed |
+| `main-branch` | `release.yml` | the branch a released commit must be on (`main`) |
+| `example` | all | only for the [trial in the kit](#the-trial) |
+
+- **Secret:** only `CF_API_KEY`, for CurseForge, passed by name to `release.yml`; only the job that publishes reads it. Without it, or without
+  `## X-Curse-Project-ID: <number>` in a `.toc`, the upload is skipped. A release candidate (`-rc`) is never uploaded. Everything else uses the token of the run.
+- **Permissions:** GitHub refuses the whole run when the caller grants less than a job of the called workflow asks, also a job that is skipped. So
+  the caller of `wiki.yml` and `release.yml` grants `contents: write` also for a trial; only the jobs that publish take it.
+- **A release** is refused when the tag is not a version (`vX.Y.Z`, `-alpha`, `-beta`, `-rc`) or its commit is not on the main branch. A draft too.
+- The names of the checks of a pull request become `<job of the caller> / <job of the kit>` (`docs / Docs rule`): a required status check of the
+  repository has to be renamed when an addon adopts them.
+
+The three callers of an addon (they are also in [the example addon](../Tests/example_addon/.github/workflows/release.yml)):
+
+```yaml
+# .github/workflows/docs-check.yml
+name: Docs check
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+permissions: {}
+jobs:
+  docs:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: Finland6738/azeroth-kit/.github/workflows/docs.yml@v0.1.0
+```
+
+```yaml
+# .github/workflows/wiki.yml
+name: Wiki
+on:
+  push:
+    branches: [main]
+    paths: ["docs/wiki/**", ".github/workflows/wiki.yml"]   # and the folders of the images its pages show
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wiki:
+    permissions:
+      contents: write
+    uses: Finland6738/azeroth-kit/.github/workflows/wiki.yml@v0.1.0
+```
+
+```yaml
+# .github/workflows/release.yml
+name: Release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      draft_tag:
+        description: "Make a draft release with this tag name; nothing is pushed"
+        type: string
+        default: ""
+permissions: {}
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: Finland6738/azeroth-kit/.github/workflows/release.yml@v0.1.0
+    with:
+      draft-tag: ${{ inputs.draft_tag }}
+    secrets:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+```
+
+### The trial
+
+`.github/workflows/trial.yml` of the kit runs the three on a pull request that touches the workflows, the tools or the example addon. `trial_addon.py`
+makes an addon of `Tests/example_addon`, with a copy of the kit as it is in place of the tag, a stand-in for each library and an old wiki: no
+tag, release or wiki page is made, and no secret is needed. `Tests/test_trial_addon.py` runs the same commands on the computer, but the packager.
 
 ## kit.py, the entry point of an addon
 

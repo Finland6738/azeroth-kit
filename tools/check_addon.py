@@ -7,7 +7,8 @@
   colours    no colour is written as a value (a hex text, |c, numbers given to the game): the looks are in the kit. White and
              what cannot be seen are not colours;
   texts      no text the player reads is written in the code, but the name of the addon: it is in the language files;
-  languages  every language of kit.toml has its file, with the keys of English;
+  languages  every language of kit.toml has its file, with the keys of English and, in each text, the same placeholders
+             (%s, %d…) in the same order; numbered ones (%1$s) may change place;
   links      the only link is the one of Ko-fi.
 
 What is fetched by .pkgmeta (the libraries, the kit) and what its `ignore:` list keeps out is not read, except to see that
@@ -48,6 +49,9 @@ KEYWORDS = {"and", "break", "do", "else", "elseif", "end", "false", "for", "func
             "or", "repeat", "return", "then", "true", "until", "while"}
 MARKUP = re.compile(r"\|c[0-9A-Fa-f]{8}|\|cn\w+:|\|[rn]|\|[TA][^|]*\|[ta]|\|H[^|]*\|h|%[-+ #0-9.]*[a-zA-Z%]")
 WORD = re.compile(r"[^\W\d_]{2,}")
+# What string.format reads. %% is a sign of percent; 1$ names the argument, so those may change place in a translation. The
+# flag of a space is not read: "100% sure" is a text, not a placeholder.
+PLACEHOLDER = re.compile(r"%(?:%|(?:(\d+)\$)?([-+#0]*\d*(?:\.\d+)?[cdiouxXeEfgGqsaA]))")
 
 
 def readable(value):
@@ -84,10 +88,27 @@ def texts(tok):
     return out
 
 
+def text_at(tok, i):
+    """The text of the value that begins at `i`: a string, or strings joined with `..`. None when it is something else."""
+    parts = []
+    while i < len(tok) and tok[i].kind == "string":
+        parts.append(tok[i].value)
+        if not source.is_op(source.at(tok, i + 1), ".."):
+            return "".join(parts)
+        i += 2
+    return None
+
+
 def locale_keys(tok):
-    """[(key, line)] of a language file: L["KEY"] = …, L.KEY = …, and KEY = "text" in a table."""
+    """[(key, line, text or None)] of a language file: L["KEY"] = …, L.KEY = …, and KEY = "text" in a table. A value
+    `true` is a text that is its own key."""
     out, braces = [], 0
     value = source.at
+
+    def text(key, i):
+        found = value(tok, i)
+        return key if found and found.kind == "name" and found.value == "true" else text_at(tok, i)
+
     for i, token in enumerate(tok):
         if source.is_op(token, "{"):
             braces += 1
@@ -96,17 +117,42 @@ def locale_keys(tok):
         if token.kind == "name" and token.value == "L":
             if source.is_op(value(tok, i + 1), "[") and value(tok, i + 2) and tok[i + 2].kind == "string" \
                     and source.is_op(value(tok, i + 3), "]") and source.is_op(value(tok, i + 4), "="):
-                out.append((tok[i + 2].value, token.line))
+                out.append((tok[i + 2].value, token.line, text(tok[i + 2].value, i + 5)))
             elif source.is_op(value(tok, i + 1), ".") and value(tok, i + 2) and source.is_op(value(tok, i + 3), "="):
-                out.append((tok[i + 2].value, token.line))
+                out.append((tok[i + 2].value, token.line, text(tok[i + 2].value, i + 4)))
         elif braces and i and (source.is_op(tok[i - 1], "{") or source.is_op(tok[i - 1], ",") or source.is_op(tok[i - 1], ";")):
             if token.kind == "name" and source.is_op(value(tok, i + 1), "=") and value(tok, i + 2) and tok[i + 2].kind == "string":
-                out.append((token.value, token.line))
+                out.append((token.value, token.line, text(token.value, i + 2)))
             elif source.is_op(token, "[") and value(tok, i + 1) and tok[i + 1].kind == "string" \
                     and source.is_op(value(tok, i + 2), "]") and source.is_op(value(tok, i + 3), "=") \
                     and value(tok, i + 4) and tok[i + 4].kind == "string":
-                out.append((tok[i + 1].value, token.line))
+                out.append((tok[i + 1].value, token.line, text(tok[i + 1].value, i + 4)))
     return out
+
+
+def placeholders(text):
+    """What a text asks of string.format, in the order of the arguments: [(number of the argument, how it is written)].
+    None when it mixes numbered placeholders with others, which string.format refuses."""
+    found = [(number, how) for number, how in PLACEHOLDER.findall(text) if how]
+    numbered = sum(bool(number) for number, _ in found)
+    if not numbered:
+        return list(enumerate((how for _, how in found), 1))
+    if numbered != len(found):
+        return None
+    return sorted({(int(number), how) for number, how in found})
+
+
+def placeholders_differ(base, text):
+    wanted = placeholders(base)
+    if wanted is None or placeholders(text) != wanted:
+        return True
+    # In a text that goes through string.format a lone % (a placeholder half typed) breaks it.
+    return bool(wanted) and PLACEHOLDER.sub("", text).count("%") > PLACEHOLDER.sub("", base).count("%")
+
+
+def shown(text):
+    """The placeholders of a text, for a message."""
+    return " ".join(m[0] for m in PLACEHOLDER.finditer(text) if m[2]) or "none"
 
 
 def covers(table, path=None, name=None):
@@ -242,18 +288,20 @@ def check_languages(addon, problems):
         for name in sorted(here):
             if LANGUAGE_FILE.match(name) and name[:-4] not in wanted:
                 problems.append(f"{folder}/{name}: {name[:-4]} is not in `languages` of kit.toml")
-        keys = {}
+        keys, values = {}, {}
         for code in wanted:
             path = f"{folder}/{code}.lua"
             if f"{code}.lua" not in here:
                 problems.append(f"{path}: the file of the language is not there")
                 continue
             found = locale_keys(source.tokens(addon.read(path)))
-            keys[code] = set()
-            for key, line in found:
+            keys[code], values[code] = set(), {}
+            for key, line, text in found:
                 if key in keys[code]:
                     problems.append(f"{path}:{line}: the key {key} is there twice")
                 keys[code].add(key)
+                if text is not None:
+                    values[code][key] = (text, line)
             if not found:
                 problems.append(f"{path}: no key found")
         if not keys.get(base):
@@ -265,6 +313,11 @@ def check_languages(addon, problems):
             if code not in allow:
                 problems += [f"{path}: lacks the key {key}" for key in sorted(keys[base] - have)]
             problems += [f"{path}: the key {key} is not in {base}" for key in sorted(have - keys[base])]
+            for key, (text, line) in values[code].items():
+                english = values[base].get(key)
+                if english and placeholders_differ(english[0], text):
+                    problems.append(f"{path}:{line}: {key} has the placeholders {shown(text)}, {base} has "
+                                    f"{shown(english[0])}")
 
 
 def check_links(addon, problems):

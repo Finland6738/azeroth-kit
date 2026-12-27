@@ -5,7 +5,7 @@
 **Exit criterion:** the gallery addon is tested, checked and packaged with the tools of the kit taken at a tag, exactly as an addon would do it.
 No addon is touched.
 
-*State (2026-12-27): K1.1 to K1.6 done (nothing of K1.3 and K1.4 was tried in the game; the tools of K1.5 were tried only on temporary folders; the package of K1.6 was made with local copies in place of GitHub and not loaded in the game), the rest
+*State (2026-12-27): K1.1 to K1.7 done (nothing of K1.3 and K1.4 was tried in the game; the tools of K1.5 were tried only on temporary folders; the package of K1.6 was made with local copies in place of GitHub and not loaded in the game; the workflows of K1.7 published nothing), the rest
 proposed.*
 
 ### K1.1 — Foundations
@@ -71,9 +71,9 @@ proposed.*
   because the packager makes no package from it; `check-addon` compares the placeholders (`%s`, `%d`) of a text between the languages, as the addons do today.
 - Proposed: Sonnet, medium effort.
 - Done when:
-  - [ ] The three run from this repository on a trial that publishes nothing.
-  - [ ] No secret and no permission more than the job needs.
-  - [ ] Each of the three corrections has a test that fails without it.
+  - [x] The three run from this repository on a trial that publishes nothing. On a pull request; `workflow_dispatch` works once it is on `main`.
+  - [x] No secret and no permission more than the job needs. The caller of the wiki and of the release grants `contents: write`, which only the jobs that publish take.
+  - [x] Each of the three corrections has a test that fails without it.
 
 ### K1.8 — The proof
 - Depends on: K1.4 to K1.7

@@ -1,0 +1,214 @@
+name: Release (reusable)
+
+# Builds the package of an addon with the BigWigs packager, checks it (tools/check_package.py) and publishes it. It runs no
+# test.
+#
+# An addon calls it with `uses: Finland6738/azeroth-kit/.github/workflows/release.yml@<tag>`, grants `contents: write` and,
+# for CurseForge, passes the secret CF_API_KEY (tools/README.md of the kit, "The workflows").
+#
+#   * a push of a version tag: build, check, create the GitHub Release (a pre-release for -alpha, -beta, -rc) and, when
+#     CurseForge is set up, upload there too;
+#   * `draft-tag`: build, check and create a DRAFT release of that name (the tag is not pushed);
+#   * anything else: build and check, keep the package as a run artifact;
+#   * `trial: true`: the same, and nothing is published.
+# A tag whose commit is not on the main branch is refused, and so is a draft of such a commit (tools/release_plan.py).
+on:
+  workflow_call:
+    inputs:
+      draft-tag:
+        description: "Make a draft release with this tag name (for example v0.0.1-alpha.1); nothing is pushed"
+        type: string
+        default: ""
+      main-branch:
+        description: "The branch a released commit must be on"
+        type: string
+        default: main
+      trial:
+        description: "Does everything but publish"
+        type: boolean
+        default: false
+      example:
+        description: "Only for the trial in the kit: a folder of an example addon to make a temporary addon from"
+        type: string
+        default: ""
+    secrets:
+      CF_API_KEY:
+        description: "The CurseForge token. Without it the upload to CurseForge is skipped"
+        required: false
+
+permissions: {}
+
+jobs:
+  build:
+    name: Build and check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    concurrency:
+      group: kit-release-build-${{ github.ref }}
+      cancel-in-progress: false
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      publish: ${{ steps.plan.outputs.publish }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
+      curseforge: ${{ steps.plan.outputs.curseforge }}
+    steps:
+      - name: Check out the repository with its history and tags
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0   # the packager reads the tags to name the version, and the plan looks for the main branch
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+
+      - name: Find the addon
+        env:
+          EXAMPLE: ${{ inputs.example }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$EXAMPLE" ]]; then
+            python -I -X utf8 tools/trial_addon.py "$EXAMPLE" "$RUNNER_TEMP/trial"
+          else
+            echo "ADDON=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          fi
+
+      - name: Fetch the kit and the libraries
+        working-directory: ${{ env.ADDON }}
+        run: python -I -X utf8 tools/kit.py fetch
+
+      - name: Check that every place names the same tag
+        working-directory: ${{ env.ADDON }}
+        run: python -I -X utf8 tools/kit.py check
+
+      - name: Check what the package will contain
+        working-directory: ${{ env.ADDON }}
+        run: python -I -X utf8 tools/kit.py check-package
+
+      - name: Decide what to publish
+        id: plan
+        working-directory: ${{ env.ADDON }}
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          DRAFT_TAG: ${{ inputs.draft-tag }}
+          MAIN: ${{ inputs.main-branch }}
+        run: >-
+          python -I -X utf8 tools/kit.py release-plan --event="$EVENT" --ref="$REF" --draft-tag="$DRAFT_TAG"
+          --main="$MAIN"
+
+      # So that the version in the .toc and the name of the zip are those of the tag. It is never pushed.
+      - name: Tag the build locally for a draft
+        if: steps.plan.outputs.publish == 'draft'
+        working-directory: ${{ env.ADDON }}
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: |
+          set -euo pipefail
+          if ! git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              tag -a "$TAG" -m "Local tag of a draft build, never pushed"
+          fi
+
+      # -d: build only, upload nothing.
+      - name: Build the package
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          args: -d -t ${{ env.ADDON }}
+
+      - name: Check the zip
+        working-directory: ${{ env.ADDON }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=(.release/*.zip)
+          if [[ ${#zips[@]} -ne 1 ]]; then
+            echo "::error title=Zip not found::expected one zip in .release/, found ${#zips[@]}"
+            exit 1
+          fi
+          python -I -X utf8 tools/kit.py check-package --package "${zips[0]}" --list | tee -a "$GITHUB_STEP_SUMMARY"
+          # Outside .release: an artifact leaves out what is in a folder that begins with a dot.
+          mkdir -p "$RUNNER_TEMP/release"
+          cp "${zips[0]}" "$RUNNER_TEMP/release/"
+
+      - name: Write the release notes
+        if: steps.plan.outputs.publish != 'none'
+        working-directory: ${{ env.ADDON }}
+        env:
+          TAG: ${{ steps.plan.outputs.tag }}
+        run: python -I -X utf8 tools/kit.py release-notes "$TAG" --out "$RUNNER_TEMP/release/release-notes.md"
+
+      - name: Keep the package and the notes as a run artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: package
+          path: ${{ runner.temp }}/release
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish
+    needs: build
+    if: >-
+      !inputs.trial && inputs.example == '' && needs.build.outputs.publish != 'none'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # contents: write is needed to create the release.
+    permissions:
+      contents: write
+    # One publication at a time: a later run waits, a publication half done is not cancelled.
+    concurrency:
+      group: kit-release-publish
+      cancel-in-progress: false
+    env:
+      HAS_CF_KEY: ${{ secrets.CF_API_KEY != '' }}
+    steps:
+      - name: Take the package that was checked
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: package
+          path: ${{ runner.temp }}/release
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+          PUBLISH: ${{ needs.build.outputs.publish }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          zips=("$RUNNER_TEMP"/release/*.zip)
+          args=(release create "$TAG" "${zips[0]}" --title "$TAG" --notes-file "$RUNNER_TEMP/release/release-notes.md")
+          if [[ "$PRERELEASE" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+          if [[ "$PUBLISH" == "draft" ]]; then
+            args+=(--draft --target "$GITHUB_SHA")
+          else
+            args+=(--verify-tag)
+          fi
+          gh "${args[@]}"
+
+      - name: Say that CurseForge is skipped
+        if: needs.build.outputs.curseforge == 'true' && env.HAS_CF_KEY != 'true'
+        run: echo "::notice title=CurseForge skipped::the secret CF_API_KEY is not set"
+
+      # The packager again, the other way: no GitHub token is given, so it uploads to CurseForge only. It builds the package
+      # again from the same commit, which has just passed the checks.
+      - name: Check out the repository for CurseForge
+        if: needs.build.outputs.curseforge == 'true' && env.HAS_CF_KEY == 'true'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Upload to CurseForge
+        if: needs.build.outputs.curseforge == 'true' && env.HAS_CF_KEY == 'true'
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_KEY }}

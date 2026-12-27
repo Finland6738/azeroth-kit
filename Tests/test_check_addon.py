@@ -172,6 +172,35 @@ class Languages(Case):
         self.refused("the key MORE is not in enUS", self.italian(self.ITALIAN + 'L["MORE"] = "Altro"\n'))
         self.refused("the key OPEN is there twice", self.italian(self.ITALIAN + 'L["OPEN"] = "Apri"\n'))
 
+    def placed(self, english, italian):
+        return {"ExampleAddon/Locales/enUS.lua": ADDON["ExampleAddon/Locales/enUS.lua"] + f'L.COUNT = {english}\n',
+                "ExampleAddon/Locales/itIT.lua": self.ITALIAN + f'L.COUNT = {italian}\n'}
+
+    def test_placeholders_that_differ_are_refused(self):
+        for english, italian in (('"%d of %s"', '"%s di %d"'),           # swapped
+                                 ('"%d of %s"', '"%d di"'),              # lost
+                                 ('"%d left"', '"%s rimasti"'),          # another kind
+                                 ('"%.1f s"', '"%d s"'),
+                                 ('"open"', '"apri %s"'),                # added
+                                 ('"%d left"', '"%d rimasti % "'),       # a lone % in a format
+                                 ('"%s and %s"', '"%1$s e %s"'),         # numbered mixed with others
+                                 ('"%s of %d"', '"%1$d di %2$s"'),       # numbered, but the wrong kinds
+                                 ('"%s " .. "%d"', '"%s"')):             # a text joined in the code
+            with self.subTest(english=english, italian=italian):
+                self.refused("COUNT has the placeholders", self.placed(english, italian))
+
+    def test_placeholders_that_are_the_same_pass(self):
+        for english, italian in (('"%d of %s"', '"%d di %s"'),
+                                 ('"%s of %d"', '"%2$d di %1$s"'),       # numbered may change place
+                                 ('"%1$s then %2$s"', '"%2$s dopo %1$s"'),
+                                 ('"100% sure"', '"sicuro al 100%"'),    # no format at all
+                                 ('"%d%%"', '"%d %%"'),
+                                 ('"%s " .. "%d"', '"%s %d"'),
+                                 ('true', '"COUNT"'),
+                                 ('ns.other', '"%s"')):                  # not a text that can be read
+            with self.subTest(english=english, italian=italian):
+                self.passes(self.placed(english, italian))
+
     def test_the_keys_of_a_table(self):
         self.passes({"ExampleAddon/Locales/enUS.lua": 'local _, ns = ...\nns.L = { OPEN = "Open", ["CLOSE"] = "Close" }\n'})
 

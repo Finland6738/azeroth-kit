@@ -66,7 +66,8 @@ def what_stays_out(root):
         for start, patterns in lists:
             if path.startswith(start):
                 here = path[len(start):]
-                if any(fnmatch.fnmatchcase(here, p.rstrip("/")) for p in patterns):
+                # As in the packager: an entry with a / at its end leaves nothing out.
+                if any(fnmatch.fnmatchcase(here, p) for p in patterns if not p.endswith("/")):
                     return True
         return False
 

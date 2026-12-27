@@ -1,0 +1,17 @@
+name: Wiki
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/wiki/**"
+      - ".github/workflows/wiki.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  wiki:
+    permissions:
+      contents: write
+    uses: Finland6738/azeroth-kit/.github/workflows/wiki.yml@v0.1.0

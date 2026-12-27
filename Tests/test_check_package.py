@@ -112,10 +112,11 @@ class Sources(Case):
         self.refused("ExampleAddon/docs/design.txt would ship", {".pkgmeta": PKGMETA.replace("- docs", "- docs/")})
 
     def test_a_comment_at_the_end_of_a_line(self):
-        for good, commented in (("    tag: v1\n", "    tag: v1   # pinned\n"), ("  - docs\n", "  - docs  # ours\n")):
-            self.refused(".pkgmeta:", {".pkgmeta": PKGMETA.replace(good, commented)})
+        self.refused(".pkgmeta:", {".pkgmeta": PKGMETA.replace("  - docs\n", "  - docs  # ours\n")})
         self.refused("the packager reads it as part of the value",
-                     {".pkgmeta": PKGMETA.replace("    tag: v1\n", "    tag: v1 # a\n")})
+                     {".pkgmeta": PKGMETA.replace("  - docs\n", "  - docs # a\n")})
+        # On a `tag:` line kit.py itself refuses it, before the package is looked at.
+        self.refused("a comment at the end of a `tag:` line", {".pkgmeta": PKGMETA.replace("    tag: v1\n", "    tag: v1 # a\n")})
         self.passes({".pkgmeta": PKGMETA.replace("ignore:\n", "# a comment\nignore:\n  # another\n")})
 
     def test_tests_of_the_kit(self):

@@ -268,7 +268,7 @@ class Tags(Case):
         self.assertIn("# Raised with:", pkgmeta)          # the comment stays
         self.assertIn("tag: Release-r1403", pkgmeta)
         self.assertNotIn("\r", pkgmeta)
-        self.assertIn(b"docs-check.yml@v0.2.0\r\n", read(self.path(WORKFLOW)))
+        self.assertIn(b"docs.yml@v0.2.0\r\n", read(self.path(WORKFLOW)))
         self.assertIn(b"old.yml@v0.0.1", read(self.path(WORKFLOW)))    # a comment names no tag
         self.assertEqual(read(self.path("tools/kit.py")), kit_files("v0.2.0")["tools/kit.py"])
         self.assertEqual(self.text(COPY + "/Kit.xml"), "<!-- v0.2.0 -->\n")
@@ -279,7 +279,7 @@ class Tags(Case):
         self.edit(WORKFLOW, "@v0.1.0", "@v0.2.0")
         output = self.refused("check")
         self.assertIn("different tags", output)
-        self.assertIn(WORKFLOW + ":7: v0.2.0", output)
+        self.assertIn(WORKFLOW + ":14: v0.2.0", output)
         self.assertIn(".pkgmeta:12: v0.1.0", output)
 
     def test_two_externals_of_the_kit_that_differ_are_refused(self):
@@ -447,9 +447,16 @@ class Unsafe(Case):
             with self.subTest(text=text), self.assertRaises(kit.KitError):
                 kit.parse_externals(text)
 
+    def test_a_comment_at_the_end_of_a_tag_line_is_refused(self):
+        for tag in ("v1 # pin", "'v1'   #pin"):
+            with self.subTest(tag=tag), self.assertRaisesRegex(kit.KitError, "line 4: .*a line of its own"):
+                kit.parse_externals(f"externals:\n  A/Libs/X:\n    url: https://github.com/o/x\n    tag: {tag}\n")
+        found = kit.parse_externals("externals:\n  A/Libs/X:\n    url: https://github.com/o/x\n    # pin\n    tag: v1\n")
+        self.assertEqual([e.tag for e in found], ["v1"])
+
     def test_pkgmeta_as_it_is_written_today(self):
         found = kit.parse_externals("\ufeffpackage-as: A\r\nexternals: \r\n    'A/Libs/X':   # why\r\n"
-                                    "        url: \"https://github.com/o/x.git\"\r\n        tag: 'v1' # pin\r\n"
+                                    "        url: \"https://github.com/o/x.git\"\r\n        tag: 'v1'\r\n"
                                     "        curse-slug: x\r\nignore:\r\n  - docs\r\n".lstrip("\ufeff"))
         self.assertEqual([(e.target, e.repo, e.tag) for e in found], [("A/Libs/X", "x", "v1")])
 

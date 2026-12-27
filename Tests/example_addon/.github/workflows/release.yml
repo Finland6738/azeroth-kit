@@ -1,0 +1,23 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      draft_tag:
+        description: "Make a draft release with this tag name; nothing is pushed"
+        type: string
+        default: ""
+
+permissions: {}
+
+jobs:
+  release:
+    permissions:
+      contents: write
+    uses: Finland6738/azeroth-kit/.github/workflows/release.yml@v0.1.0
+    with:
+      draft-tag: ${{ inputs.draft_tag }}
+    secrets:
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}

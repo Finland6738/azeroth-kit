@@ -46,6 +46,13 @@ class Install(repos.Case):
         self.assertIn("## Version: v1.2.3+dev\n", self.read("Game folder 100%/AddOns/ExampleAddon/ExampleAddon.toc"))
         self.assertEqual(sorted(os.listdir(self.addons)), ["Another", "ExampleAddon"])
 
+    def test_an_ignore_entry_with_a_slash_at_its_end_leaves_nothing_out(self):
+        self.ini(self.repo)
+        self.write(self.repo, {".pkgmeta": FILES[".pkgmeta"].replace("ExampleAddon/Dev   #", "ExampleAddon/Dev/   #")})
+        code, said = self.run_main(install_addon, "--root", self.repo)
+        self.assertEqual(code, 0, said)
+        self.assertIn("ExampleAddon/Dev/probe.lua", self.installed())    # the packager ships it, so it is installed
+
     def test_a_second_working_copy_takes_the_local_ini_of_the_main_one(self):
         self.ini(self.repo)
         second = self.path("second")

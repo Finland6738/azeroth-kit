@@ -67,3 +67,11 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   The exceptions of an addon are in `kit.toml`, in `[allow.<check>]`, each with its reason; `locales` names the folders of its languages. The first
   package was made with the packager, with local copies in place of GitHub ([what was found](docs/adr/0001-how-the-kit-reaches-an-addon.md#consequences)): nothing of it was loaded in the game.
   What an addon must do: in `.pkgmeta`, no comment at the end of a line and no `/` at the end of an `ignore:` entry.
+- Three reusable [workflows](tools/README.md#the-workflows) an addon calls at its tag: documents, wiki and release, none runs the tests. Each
+  has a trial that publishes nothing; the kit runs the three on its example addon. The release refuses a commit that is not on `main`
+  (`tools/release_plan.py`). No release, wiki page or upload was made with them yet.
+- `check-addon` compares the placeholders (`%s`, `%d`…) of each text between the languages. `kit.py` refuses a comment at the end of a `tag:` line.
+  `install-addon` reads an `ignore:` entry with a `/` at its end as the packager does.
+
+**What an addon must do** (when it adopts the workflows): call them as in [the tools' page](tools/README.md#the-workflows), rename its required
+checks, and give each comment of a `tag:` line of `.pkgmeta` a line of its own.

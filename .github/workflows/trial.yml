@@ -1,0 +1,48 @@
+name: Trial of the workflows
+
+# Runs the three reusable workflows of this repository on an addon made of Tests/example_addon, with local copies in place
+# of GitHub (tools/trial_addon.py). It creates no tag, release or wiki page, needs no secret, and runs no test.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/**"
+      - "tools/**"
+      - "Tests/example_addon/**"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: trial-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  documents:
+    name: Documents
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/docs.yml
+    with:
+      example: Tests/example_addon
+
+  # `contents: write` is the most a called workflow may ask: GitHub refuses the whole run without it. The only jobs that
+  # take it are the ones that publish, and they are skipped in a trial.
+  wiki:
+    name: Wiki
+    permissions:
+      contents: write
+    uses: ./.github/workflows/wiki.yml
+    with:
+      trial: true
+      example: Tests/example_addon
+
+  release:
+    name: Release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/release.yml
+    with:
+      trial: true
+      example: Tests/example_addon
+      draft-tag: v0.0.1-alpha.1
