@@ -1,6 +1,6 @@
 # UI
 
-The Lua files an addon loads: theme, media, and later motion, keyboard, widgets. An addon includes [`Kit.xml`](../Kit.xml), which names them in their order: each file uses only those above it
+The Lua files an addon loads: theme, media, keyboard, and later motion and widgets. An addon includes [`Kit.xml`](../Kit.xml), which names them in their order: each file uses only those above it
 ([the layers](../docs/adr/0006-how-the-code-is-built.md#layers)).
 
 | Layer | File | What it is |
@@ -16,6 +16,7 @@ The Lua files an addon loads: theme, media, and later motion, keyboard, widgets.
 | 2, services | `Media.lua` | `ns.Kit.Media`: sets a font, gives an icon or a shape, from `ns.KitSettings.path` |
 | | `Painter.lua` | `ns.Kit.Painter`: remembers how each object was painted, without keeping it alive |
 | | `Theme.lua`, `ThemeShape.lua`, `ThemeText.lua` | `ns.Kit.Theme`, the theme engine: colours; corners, edges, glow and lines; texts |
+| | `Keys.lua` | `ns.Kit.Keys`: one Escape for one thing, Tab and Enter in a form, in a fight too |
 
 ## Painting
 
@@ -40,6 +41,23 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 - An edge with square corners is of real pixels; a round one is a drawn ring, of 1 or 2 points.
 - A text in another alphabet (Korean, Chinese, Russian…) is not given another font by the engine yet: `Media.SetAlphabetFont` does it, for who calls it.
 - An object that will show a picture of the game: `Theme.Forget(texture)` first.
+
+## Escape, Tab, Enter
+
+How it works, and what is different in a fight, is in [ADR 0007](../docs/adr/0007-escape-and-the-keyboard.md).
+
+| To | Call |
+|---|---|
+| say that something is open, over the rest | `Keys.Opened(frame, close)`, each time it is shown: Escape calls `close(frame)`, which hides it or opens a question over it |
+| hear other keys while it is the topmost | `Keys.Opened(menu, close, { UP = fn, DOWN = fn })`: `fn(menu)`. Out of a fight only |
+| say that it goes away with a fade | `Keys.Closed(frame)`. When it is hidden at once, nothing |
+| give a window its order of Tab | `local form = Keys.Form(window, confirm)`, then `form:Add(widget, options)` in order. The component keeps `form` in its private values |
+| begin | `form:Focus()`, or `form:Focus(widget)`. Without it Tab stays the game's |
+
+- For a control that is not a field, `options.focus(widget, on)` draws the focus and `options.keys` are its keys: a box `{ SPACE = fn }`, a button `{ SPACE = fn, ENTER = fn }`. Enter confirms the form when the control does not take it.
+- An edit box is added **after** its scripts and `SetMultiLine`: `SetScript` would remove what the form adds, and in a text of several lines Enter stays a new line.
+- **The functions receive the frame and are not made around it**, or it would never be let go.
+- Nothing of the kit goes in `UISpecialFrames`.
 
 ## Fonts, icons, shapes
 

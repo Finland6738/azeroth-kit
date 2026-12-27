@@ -39,6 +39,7 @@ For the widgets, from [Widgets](#widgets) on, the same day: A at `8100e0e3`, the
 - **the changelogs and the issues** of Accord and Prestige, where a player's report or a check in the game is written down.
 - **list**: the functions and the `C_` tables an addon found in the running client, 1.60.1 build 70170, 2026-10-01. It holds no other table, so it says nothing on `os` or `debug`.
 - **Blizzard code**: the interface of the game, 1.60.1 build 71619, in the public copy [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source/tree/forever), branch `forever`.
+- **wowlua 262**: [a recording of one fight](https://github.com/DomenikIrrgang/wowlua/issues/262) by somebody else, WoW Forever 1.60.1 build 70888, 2026-11-15.
 - **wiki**: [warcraft.wiki.gg](https://warcraft.wiki.gg/wiki/Lua_functions), which is mostly about retail: true there, likely here.
 
 ## The Lua of the client
@@ -177,13 +178,16 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | I4 | `OnTextChanged` runs only when the text changed | U runs it each time | only then | none | guessed |
 | I5 | `Slider:SetValue` clamps, runs `OnValueChanged` with `userInput` false, and does nothing for the same value | T runs it with the value out of the limits; the others do not run it | as the fact | none; the wiki says what `userInput` means | guessed |
 | I6 | a frame gets the mouse only after `EnableMouse`: setting `OnEnter` does not do it | not measured | as the fact | none | guessed |
-| I7 | a frame that hears the keyboard keeps a key, unless `SetPropagateKeyboardInput(true)` | not measured | as the fact | none | guessed |
+| I7 | a frame that hears the keyboard keeps a key, unless `SetPropagateKeyboardInput(true)`; the client asks at the end of `OnKeyDown` | not measured | as the fact | wiki, `EnableKeyboard`. That a new frame keeps every key is our guess, and line 28 asks it | read |
 | I8 | Escape hides every shown frame of `UISpecialFrames` at once | no copy has `CloseSpecialWindows` | as the fact | Blizzard code, `CloseSpecialWindows` | read |
-| I9 | an edit box with the focus takes the keys and Escape first | not measured | as the fact | none | guessed |
+| I9 | an edit box with the focus takes the keys and Escape first | not measured | as the fact | wiki, `EnableKeyboard`: the order is the focus of an edit box, then strata, then level | read |
 | I10 | an edit box that is hidden loses the focus | all keep it | loses it | none | guessed |
 | I11 | `GameTooltip:SetOwner` hides the tooltip and empties it | A T P F leave it shown | as the fact | none: the wiki's page does not say it | guessed |
 | I12 | a disabled button gets `OnEnter` only after `SetMotionScriptsWhileDisabled` | not measured | as the fact | none: the name of the method; the wiki's page does not say it | guessed |
 | I13 | the tooltip of an item, a spell or a link | not measured | what was asked is kept and no line is made; `GetUnit` gives nothing | the mock client has no data of the game; the domains are step K1.9 | chosen |
+| I14 | of the frames that hear the keyboard, the one above hears a key first: strata, then level | not measured | as the fact | wiki, `EnableKeyboard` and `SetPropagateKeyboardInput` | read |
+| I15 | `GLOBAL_MOUSE_DOWN` comes at every press of the mouse, with the button | not measured | before the `OnMouseDown` of the widget: that order is our guess, and nothing of the kit needs it | Blizzard's documentation in its code; wiki | read |
+| I16 | a key that is held down runs `OnKeyDown` once | not measured | `Mock.Key` is one press | none: more than once, and Escape held down would close everything | guessed |
 
 ## Animations
 
@@ -201,13 +205,14 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | K1 | `InCombatLockdown` is still false in `PLAYER_REGEN_DISABLED`, true after it, false in `PLAYER_REGEN_ENABLED` | all answer false out of combat; the order around the events was not measured | as the fact | lib M1 | seen |
 | K2 | a protected call in combat does nothing and raises nothing; `ADDON_ACTION_BLOCKED` comes inside the call | only T imitates it | as the fact, and the test fails unless it says `Mock.AllowBlocked()`. The text of the call, `Name:Method()`, is our choice | lib ADR 0006 | seen |
 | K3 | the parents of a protected frame, and what it is anchored to, are protected too | not measured | as the fact | wiki, secure execution and tainting | read |
-| K4 | `SetPropagateKeyboardInput` is restricted in combat on every frame | not measured | refused | Blizzard's documentation in its code; wiki | read |
+| K4 | `SetPropagateKeyboardInput` is restricted in combat on every frame | not measured | refused | wowlua 262, on a plain frame; Blizzard's documentation in its code; wiki | seen |
 | K5 | the protected methods: those the documentation marks, such as `Show`, `Hide`, `SetPoint`, and `SetAttribute` | not measured | those of them the mock client has | Blizzard's documentation in its code; wiki for `SetAttribute` | read |
 | K6 | making a secure frame in combat | not measured | refused | none | unknown |
+| K7 | `EnableKeyboard` in combat works on a frame that is not protected | not measured | as the fact | wowlua 262 | seen |
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 16 minutes.** Lines 15 to 38 are for the widgets; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 18 minutes.** Lines 15 to 40 are for the widgets; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
 anyway; nothing in K1 stops for them. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
@@ -254,6 +259,8 @@ The third column is what the mock client answers today. A different answer is no
 | 36 | `/run local T=GameTooltip print("W19",T:HasScript("OnTooltipSetItem"),T:HasScript("OnTooltipSetUnit"))` | `W19 false false` |
 | 37 | `/run local s=CreateFrame("Frame"):CreateFontString()s:SetFontObject(GameFontNormal)s:SetTextColor(0,0,1)s:SetFontObject(GameFontHighlight)print("X9",s:GetTextColor())` | `X9 1 1 1 1`. `X9 0 0 1 1` would mean that the text keeps its colour |
 | 38 | `/run local U,f=UIParent,CreateFrame("Frame")f:RegisterEvent("UI_SCALE_CHANGED")f:SetScript("OnEvent",function()local a=U:GetEffectiveScale()C_Timer.After(1,function()print("G10",a==U:GetEffectiveScale(),a)end)end)` | change the scale of the interface in the options of the game: `G10 true` and the new scale |
+| 39 | `/run local n,f=0,CreateFrame("Frame",nil,UIParent)f:SetPropagateKeyboardInput(true)f:EnableKeyboard(true)f:SetScript("OnKeyDown",function(_,k)if k=="B"then n=n+1 end end)C_Timer.After(6,function()f:Hide()print("I16",n)end)` | hold B down for three seconds, once: `I16 1`, and the bags open, although the frame heard the key |
+| 40 | `/run local f=CreateFrame("Frame","KitZ")tinsert(UISpecialFrames,"KitZ")f:SetScript("OnHide",function()print("I8",InCombatLockdown())C_Timer.After(0,function()f:Show()end)end)` | in a fight with a weak creature press Escape twice, a second apart: `I8 true` twice, no message of a blocked action, and the menu of the game does not open. Then `/reload` |
 
 ## Seen already, for the next steps
 

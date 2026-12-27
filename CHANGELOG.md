@@ -51,3 +51,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   GitHub accepts, links that work outside the repository), `sync-wiki` and `install-addon`. Each works from a second working copy. The runner no longer
   counts a skipped test as passed (a test in Lua can now `skip("reason")`), and `check_docs.py` run from an addon checks the addon. Tried with temporary repositories only: no real
   push, pull request, wiki, release or game folder.
+- Escape and the keyboard, `ns.Kit.Keys` ([how to use it](UI/README.md#escape-tab-enter), [ADR 0007](docs/adr/0007-escape-and-the-keyboard.md)): one press closes one thing, the last opened, also with several addons open and in
+  a fight, and no forbidden function is called when a fight starts, goes on or ends. Tab, Shift+Tab and Enter in a form. Every key the kit does not use reaches the game. In a fight the windows of the game close
+  together with ours, and Tab goes only from field to field. The mock client knows `GLOBAL_MOUSE_DOWN` and says whether a frame hears the keyboard. Nothing was seen in the game: two more checks are
+  [there](docs/client-facts.md#checks-for-the-game).

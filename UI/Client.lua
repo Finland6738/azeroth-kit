@@ -38,6 +38,56 @@ function Client.Listen(event, owner, fn)
 	events[event]:Listen(owner, fn)
 end
 
+-- `fn()` runs at the next frame.
+function Client.NextFrame(fn) C_Timer.After(0, fn) end
+
+-- --- keyboard and fight ---------------------------------------------------------------------------------------------------------
+
+-- Whether the client forbids now what is forbidden in a fight. Still false in PLAYER_REGEN_DISABLED, false again in PLAYER_REGEN_ENABLED.
+function Client.InCombat() return InCombatLockdown() end
+
+-- Whether every key `frame` hears goes on to the next frame and to the game. Forbidden in a fight on every frame: then nothing is asked.
+function Client.PassKeys(frame, on)
+	if not InCombatLockdown() then frame:SetPropagateKeyboardInput(on) end
+end
+
+-- Whether `frame` hears the keys. Forbidden in a fight only on a protected frame, and those of the kit are not.
+function Client.HearKeys(frame, on)
+	if frame:IsKeyboardEnabled() ~= on then frame:EnableKeyboard(on) end
+end
+
+local HELD = { shift = "IsShiftKeyDown", control = "IsControlKeyDown", alt = "IsAltKeyDown" }
+
+function Client.IsHeld(modifier) return _G[HELD[modifier]]() end
+
+-- Gives `frame` the strata and the level of another: the client gives a key first to who is above. Not for a protected frame in a fight.
+function Client.PutBeside(frame, other)
+	frame:SetFrameStrata(other:GetFrameStrata())
+	frame:SetFrameLevel(other:GetFrameLevel())
+end
+
+-- Whether the interface is on the screen: the player can hide it all.
+function Client.ScreenShown() return UIParent:IsVisible() end
+
+-- The game hides `frame`, which has a name, at Escape, together with every other one of its list. In a fight too: it is no protected call.
+function Client.LetGameClose(frame)
+	local list, name = UISpecialFrames, frame:GetName()
+	for _, one in ipairs(list) do
+		if one == name then return end
+	end
+	list[#list + 1] = name
+end
+
+-- The frames of that list whose name ends with `ending`.
+function Client.ClosedByGame(ending)
+	local out = {}
+	for _, name in ipairs(UISpecialFrames) do
+		local frame = type(name) == "string" and name:sub(-#ending) == ending and _G[name]
+		if type(frame) == "table" then out[#out + 1] = frame end
+	end
+	return out
+end
+
 -- --- fonts -------------------------------------------------------------------------------------------------------------------
 
 -- The file of a font object of the game; `last` when not even the game says it.

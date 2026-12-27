@@ -2,7 +2,7 @@
 -- GPL-3.0.
 --
 -- Imitates: InCombatLockdown, PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED, the template SecureActionButtonTemplate, and what
--- a protected call does in combat: nothing, and ADDON_ACTION_BLOCKED inside the call. Facts K1 to K6 of docs/client-facts.md.
+-- a protected call does in combat: nothing, and ADDON_ACTION_BLOCKED inside the call. Facts K1 to K7 of docs/client-facts.md.
 --
 -- A protected call in combat also makes the test fail, as an error would.
 --

@@ -1,7 +1,8 @@
 -- Part 16: the mouse and the keyboard, given by the test.
 --
--- Imitates: EnableMouse, EnableMouseWheel, IsMouseOver, EnableKeyboard, SetPropagateKeyboardInput, IsShiftKeyDown,
--- IsControlKeyDown, IsAltKeyDown, IsMouseButtonDown, UISpecialFrames. Facts I1 to I12 of docs/client-facts.md.
+-- Imitates: EnableMouse, EnableMouseWheel, IsMouseOver, EnableKeyboard, SetPropagateKeyboardInput, IsKeyboardEnabled,
+-- GetPropagateKeyboardInput, IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown, IsMouseButtonDown, GLOBAL_MOUSE_DOWN,
+-- UISpecialFrames. Facts I1 to I16 of docs/client-facts.md.
 --
 -- For the tests: Mock.Hover, Mock.Unhover, Mock.MouseDown, Mock.MouseUp, Mock.Click, Mock.MoveMouse, Mock.Drag, Mock.Wheel,
 -- Mock.Slide, Mock.Key, Mock.Type, Mock.Link, Mock.Modifiers. A helper that acts on a widget the player could not reach is an
@@ -29,6 +30,10 @@ switch(ui.ScriptRegion, "EnableMouse", "mouse")
 switch(ui.ScriptRegion, "EnableMouseWheel", "wheel")
 switch(ui.Frame, "EnableKeyboard", "keyboard")
 switch(ui.Frame, "SetPropagateKeyboardInput", "propagate")
+function ui.Frame.methods.IsKeyboardEnabled(self) return ui.rec(self, "IsKeyboardEnabled").keyboard or false end
+function ui.Frame.methods.GetPropagateKeyboardInput(self)
+	return ui.rec(self, "GetPropagateKeyboardInput").propagate or false
+end
 
 local function over(record)
 	local left, bottom, width, height = ui.rect(record.object)
@@ -88,6 +93,7 @@ function Mock.MouseDown(widget, button)
 	local record = clickable(widget, "Mock.MouseDown")
 	button = button or "LeftButton"
 	held[button] = record
+	Mock.Fire("GLOBAL_MOUSE_DOWN", button)   -- I15
 	if ui.enabled(record) then
 		ui.run(widget, "OnMouseDown", button)
 		if record.clicks and (record.clicks[slower(button) .. "down"] or record.clicks.anydown) then
@@ -133,6 +139,7 @@ function Mock.Drag(widget, dx, dy, button)
 	end
 	Mock.Hover(widget)
 	held[button] = record
+	Mock.Fire("GLOBAL_MOUSE_DOWN", button)
 	ui.run(widget, "OnMouseDown", button)
 	ui.run(widget, "OnDragStart", button)
 	Mock.MoveMouse(ui.cursor.x + dx, ui.cursor.y + dy)
@@ -181,7 +188,7 @@ end
 
 G.UISpecialFrames = {}
 
--- The frames that hear the keyboard, the one above first.
+-- The frames that hear the keyboard, the one above first (I14).
 local function listeners()
 	local list = {}
 	for _, record in pairs(records) do

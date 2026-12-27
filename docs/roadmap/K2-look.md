@@ -78,7 +78,8 @@
   game keeps its keys.
 - Proposed: Opus, high effort. Keyboard and combat are where the client punishes a mistake.
 - Done when:
-  - [ ] Tests cover a menu over a dialog over a window, and a fight that starts with each of them open.
+  - [x] Tests cover a menu over a dialog over a window, and a fight that starts with each of them open.
+    `ns.Kit.Keys`, `Tests/test_keys.lua`, also with two copies of the kit. What is different in a fight is in [ADR 0007](../adr/0007-escape-and-the-keyboard.md#what-is-different-in-a-fight). Not seen in the game.
 
 ### K2.7 — The gallery in the game
 - Depends on: K2.3 to K2.6, K1.8
