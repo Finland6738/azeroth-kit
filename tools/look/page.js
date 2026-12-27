@@ -1,7 +1,7 @@
 // The switches of the page, and the pieces that answer to a click. No library, no network.
 "use strict";
 const body = document.body;
-const chosen = { theme: null, palette: null, high: "usual", size: "md", moves: "yes", effects: "yes", eyes: "none" };
+const chosen = { theme: null, palette: null, high: "usual", size: "md", moves: "yes", effects: "yes", eyes: "none", zoom: "2", scene: "dark" };
 const first = /l-(\S+?)-(standard|red-green|blue-yellow|[a-z]+)-(usual|high)/.exec(body.className);
 chosen.theme = first[1];
 chosen.palette = first[2];
@@ -18,6 +18,8 @@ function put(element, start, name) {
 function show() {
   put(body, "l-", lookClass(chosen.theme, chosen.palette, chosen.high));
   put(body, "eyes-", chosen.eyes === "none" ? "" : "eyes-" + chosen.eyes);
+  put(body, "zoom-", "zoom-" + chosen.zoom);     // the page of the bars only: how large, and on what
+  put(body, "scene-", "scene-" + chosen.scene);
   body.classList.toggle("moves", chosen.moves === "yes");
   body.classList.toggle("effects", chosen.effects === "yes");
   for (const part of document.querySelectorAll("[data-theme]"))

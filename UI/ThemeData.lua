@@ -11,6 +11,7 @@
 -- * Lists are open: a group, a state, a size, a kind of thing, a theme is added at its end, and nothing here asks how many there are.
 --
 -- Written for the kit from the themes of the owner's addons; docs/look.md says which value comes from where. GPL-3.0.
+-- Over 500 lines: it is one table of data, read by the kit and checked by the test as one.
 local _, ns = ...
 ns.Kit = ns.Kit or {}
 
@@ -51,12 +52,18 @@ D.groups = {
 	-- the same in every theme: they are recognised by their colour, or lie over the game and not in a window
 	{ id = "state", shared = true, palette = true, tokens = { "state-safe", "state-warning", "state-danger", "state-unknown" } },
 	{ id = "plate", shared = true, palette = true, tokens = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown",
-		"plate-cast", "plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown" } },
+		"plate-cast", "plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown", "plate-hostile-back", "plate-neutral-back",
+		"plate-other-back" } },
 	{ id = "call", shared = true, palette = true, tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell",
 		"call-key", "call-feather", "call-hammer", "call-tower", "call-horn", "call-rose", "call-snow" } },
 	{ id = "over-the-game", shared = true, tokens = { "on-state", "plate-back", "plate-disc" } },
-	{ id = "vital", shared = true, palette = true, tokens = { "vital-health", "vital-mana", "vital-rage", "vital-energy",
-		"vital-experience", "vital-shield", "vital-back" } },
+	{ id = "vital", shared = true, palette = true, tokens = { "vital-mana", "vital-rage", "vital-energy", "vital-experience",
+		"vital-shield", "vital-back" } },
+	{ id = "health", shared = true, tokens = { "health-self", "health-ally", "health-self-back", "health-ally-back", "health-edge",
+		"health-worth" } },
+	{ id = "loss", shared = true, palette = true, tokens = { "loss-control", "loss-action", "loss-move", "loss-none", "loss-disc" } },
+	{ id = "guard", shared = true, palette = true, tokens = { "guard-magic", "guard-full", "guard-return" } },
+	{ id = "mark", shared = true, tokens = { "mark-armour", "mark-magic", "mark-less" } },
 	{ id = "role", shared = true, tokens = { "role-tank", "role-healer", "role-damage", "on-role" } },
 	{ id = "family", shared = true, tokens = { "family-forge", "family-noble", "family-crystal", "family-myth",
 		"family-ascension", "family-outline" } },
@@ -238,14 +245,21 @@ D.shared = {
 	colours = {
 		["state-safe"] = "#299159", ["state-warning"] = "#B07309", ["state-danger"] = "#E5473C", ["state-unknown"] = "#6F819A",
 		["on-state"] = "#0A0F14", ["plate-back"] = { "#0A0F14", .80 }, ["plate-disc"] = { "#0A0F14", .92 },
-		["plate-hostile"] = "#D8402F", ["plate-neutral"] = "#E3B91C", ["plate-tapped"] = "#9E9E9E", ["plate-unknown"] = "#6F819A",
+		["plate-hostile"] = "#E8483C", ["plate-neutral"] = "#FF9A3C", ["plate-tapped"] = "#9E9E9E", ["plate-unknown"] = "#6F819A",
 		["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E", ["plate-cast-cooling"] = "#FFD84D",
 		["plate-cast-unknown"] = "#B79CFF",
+		["plate-hostile-back"] = "#2C0A06", ["plate-neutral-back"] = "#2A1706", ["plate-other-back"] = "#14171B",
 		["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 		["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#786E64",
 		["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
-		["vital-health"] = "#2FB84C", ["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B",
-		["vital-experience"] = "#B062E6", ["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
+		["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B", ["vital-experience"] = "#B062E6",
+		["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
+		["health-self"] = "#F5D13B", ["health-ally"] = "#3C86F6", ["health-self-back"] = "#1F1D06", ["health-ally-back"] = "#06182C",
+		["health-edge"] = "#7F7F7E", ["health-worth"] = "#C6D2DC",
+		["loss-control"] = "#F06BFF", ["loss-action"] = "#FFA98A", ["loss-move"] = "#3FE8A0", ["loss-none"] = "#F2F6FA",
+		["loss-disc"] = "#0F1520",
+		["guard-magic"] = "#CDB8FF", ["guard-full"] = "#F2C14E", ["guard-return"] = "#F2F6FA",
+		["mark-armour"] = "#F2C14E", ["mark-magic"] = "#6FB0FF", ["mark-less"] = "#FF6F63",
 		["role-tank"] = "#337AEB", ["role-healer"] = "#2CA94B", ["role-damage"] = "#DB3833", ["on-role"] = "#FFFFFF",
 		["family-forge"] = "#F4F4F4", ["family-noble"] = "#3DBE4E", ["family-crystal"] = "#2F7BE0", ["family-myth"] = "#9B4FE0",
 		["family-ascension"] = "#F58A1F", ["family-outline"] = "#101418",
@@ -259,25 +273,33 @@ D.shared = {
 	palettes = {
 		["red-green"] = {
 			["state-safe"] = "#0D7FF2", ["state-warning"] = "#A67B00", ["state-danger"] = "#D35B4E", ["state-unknown"] = "#828282",
-			["plate-hostile"] = "#D55E00", ["plate-neutral"] = "#F0E442", ["plate-tapped"] = "#9E9E9E",
+			["plate-hostile"] = "#E8483C", ["plate-neutral"] = "#E6E2D0", ["plate-tapped"] = "#9E9E9E",
 			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
 			["plate-cast-cooling"] = "#D8B448", ["plate-cast-unknown"] = "#A884CC",
+			["plate-hostile-back"] = "#2C0A06", ["plate-neutral-back"] = "#22211B", ["plate-other-back"] = "#14171B",
 			["call-flame"] = "#DC5F00", ["call-wave"] = "#7850FA", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#417891",
 			["call-tower"] = "#9B6450", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
-			["vital-health"] = "#4BC76E", ["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B",
-			["vital-experience"] = "#A766B6", ["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
+			["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B", ["vital-experience"] = "#A766B6",
+			["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
+			["loss-control"] = "#D8B8EA", ["loss-action"] = "#D89579", ["loss-move"] = "#93F3AB", ["loss-none"] = "#F2F6FA",
+			["loss-disc"] = "#0F1520",
+			["guard-magic"] = "#C39FF3", ["guard-full"] = "#F2C14E", ["guard-return"] = "#F2F6FA",
 		},
 		["blue-yellow"] = {
 			["state-safe"] = "#00908B", ["state-warning"] = "#D24DA6", ["state-danger"] = "#F43427", ["state-unknown"] = "#828282",
-			["plate-hostile"] = "#E8392B", ["plate-neutral"] = "#F2C94C", ["plate-tapped"] = "#9E9E9E",
+			["plate-hostile"] = "#E8483C", ["plate-neutral"] = "#FF9A3C", ["plate-tapped"] = "#9E9E9E",
 			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
 			["plate-cast-cooling"] = "#FCE43C", ["plate-cast-unknown"] = "#B79CFF",
+			["plate-hostile-back"] = "#2C0A06", ["plate-neutral-back"] = "#2A1706", ["plate-other-back"] = "#14171B",
 			["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009B69", ["call-hammer"] = "#417891",
 			["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
-			["vital-health"] = "#2FB84C", ["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B",
-			["vital-experience"] = "#B062E6", ["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
+			["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B", ["vital-experience"] = "#B062E6",
+			["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
+			["loss-control"] = "#C566FF", ["loss-action"] = "#E7AB9F", ["loss-move"] = "#2BF070", ["loss-none"] = "#F2F6FA",
+			["loss-disc"] = "#0F1520",
+			["guard-magic"] = "#CDB8FF", ["guard-full"] = "#F2C14E", ["guard-return"] = "#F2F6FA",
 		},
 	},
 }
@@ -295,7 +317,10 @@ local ROWS = { "bg", "surface-1", "surface-2" }
 local LEVELS = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6" }
 local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" }
 local ROLES = { "role-tank", "role-healer", "role-damage" }
-local VITALS = { "vital-health", "vital-mana", "vital-rage", "vital-energy", "vital-experience", "vital-shield" }
+local VITALS = { "vital-mana", "vital-rage", "vital-energy", "vital-experience", "vital-shield" }
+local RELATIONS = { "health-self", "health-ally", "plate-hostile", "plate-neutral" }   -- whose bar it is
+local BARS = { "health-self", "health-ally", "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown" }
+local LOSSES = { "loss-control", "loss-action", "loss-move", "loss-none" }
 
 -- The least contrast (WCAG 2) of each kind of thing. A rule without `kind` is about a text.
 D.leastContrast = { text = 4.5, sign = 3, disabled = 3, fill = 1.3 }
@@ -351,6 +376,17 @@ D.contrast = {
 	{ text = ROLES, on = { "plate-disc" }, kind = "sign", least = 3 },
 	-- the bars of a player, on their own dark trough in every theme
 	{ text = VITALS, on = { "vital-back" }, kind = "sign", least = 3 },
+	-- the bars of who is on the screen: fill, edge, signs with a dark line around them, the level in its square, the sign of a control
+	{ text = BARS, on = { "vital-back" }, kind = "sign", least = 3 },
+	{ text = { "health-edge", "guard-magic", "guard-full", "guard-return", "mark-armour", "mark-magic", "mark-less" }, on = { "vital-back" },
+		kind = "sign", least = 3 },
+	{ text = { "health-worth" }, on = { "vital-back" }, least = 4.5 },
+	{ text = { "health-self" }, on = { "health-self-back" }, least = 4.5 },
+	{ text = { "health-ally" }, on = { "health-ally-back" }, least = 4.5 },
+	{ text = { "plate-hostile" }, on = { "plate-hostile-back" }, least = 4.5 },
+	{ text = { "plate-neutral" }, on = { "plate-neutral-back" }, least = 4.5 },
+	{ text = { "plate-tapped", "plate-unknown" }, on = { "plate-other-back" }, least = 4.5 },
+	{ text = LOSSES, on = { "loss-disc" }, least = 4.5 },
 	{ text = { "family-forge", "family-noble", "family-crystal", "family-myth", "family-ascension" }, on = { "family-outline" },
 		kind = "sign", least = 3 },
 	{ text = { "cel-text", "cel-text-2", "cel-gold" }, on = { "cel-surface" }, least = 4.5 },
@@ -376,13 +412,22 @@ D.distance = {
 	{ tokens = { "near-careful", "near-may" }, from = { "state-warning", "state-danger" }, least = 7 },
 	{ tokens = { "near-careful" }, from = { "level-6" }, least = 7 },
 	{ tokens = { "state-safe", "state-warning", "state-danger" }, least = 7 },
-	{ tokens = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown" }, least = 7 },
+	{ tokens = RELATIONS, least = 10 },
+	{ tokens = BARS, least = 7 },
+	{ tokens = { "plate-neutral" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown", "state-safe",
+		"state-warning", "state-danger", "state-unknown" }, least = 10 },
+	{ tokens = { "plate-hostile" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 10 },
 	{ tokens = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 7 },
-	{ tokens = { "plate-cast-cooling" }, from = { "plate-neutral" }, least = 7 },
 	{ tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call-key", "call-feather", "call-hammer",
 		"call-tower", "call-horn", "call-rose", "call-snow" }, least = 10, normal = true },
 	{ tokens = ROLES, least = 10, normal = true },
 	{ tokens = VITALS, least = 10 },
+	{ tokens = LOSSES, least = 10 },
+	{ tokens = LOSSES, from = BARS, least = 7 },
+	{ tokens = { "guard-magic" }, from = { "health-self", "health-ally", "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown",
+		"health-edge", "guard-full", "loss-control", "loss-action", "loss-move", "loss-none" }, least = 7 },
+	{ tokens = { "mark-armour", "mark-magic", "mark-less" }, least = 10 },
+	{ tokens = { "mark-less" }, from = { "plate-hostile" }, least = 7 },
 	{ tokens = { "family-forge", "family-noble", "family-crystal", "family-myth", "family-ascension" }, least = 10, normal = true },
 }
 
@@ -457,6 +502,15 @@ D.sizes = {
 	},
 	progress = { sm = { height = 3 }, md = { height = 4 } },   -- 2 more with high contrast
 	statusBar = { sm = { height = 10 }, md = { height = 16, font = "number-small" } },   -- in `sm` the text is beside it
+	-- The bar of who is on the screen. `square`: the one of the level. `who`: the sign on its bottom edge, `above`: on its top edge, `mark`:
+	-- above it, `guard`: the drawing that takes its place, larger because it has lines around it. `loss`: the disc of a control, with `lossIcon` in
+	-- it and a `ring` as thick as this at its edge. `percent`: from the bar to the percentage beside it.
+	healthBar = {
+		sm = { height = 10, resource = 3, width = 120, square = 20, who = 10.5, above = 11, mark = 10.5, guard = 25, loss = 20,
+			lossIcon = 15, ring = 1.5, ruler = 12, percent = 14, font = "level-number" },
+		md = { height = 16, resource = 5, width = 150, square = 28, who = 13, above = 14, mark = 13, guard = 35, loss = 28,
+			lossIcon = 21, ring = 2, ruler = 14, percent = 18, font = "level-number" },
+	},
 	iconSlot = { sm = { height = 24, icon = 22 }, md = { height = 36, icon = 34 } },
 	spinner = { sm = { height = 16 }, md = { height = 24 } },
 	titleBar = { sm = { height = 28, logo = 18, font = "title-small" }, md = { height = 52, logo = 32, font = "display" } },
@@ -545,6 +599,8 @@ D.type = {
 	["label-small"] = { font = "text-medium", size = 12, sm = 10 },
 	number = { font = "number-medium", size = 13, sm = 11 },
 	["number-small"] = { font = "number", size = 12, sm = 10 },
+	["level-number"] = { font = "text-strong", size = 14, sm = 10 },   -- in the square of the level: three digits stay inside it
+	["worth-number"] = { font = "text-strong", size = 12, sm = 10 },   -- what a long mark of a bar is worth
 }
 
 -- What a theme may set besides its colours, and the table with the value it has when it does not. It sets only the keys that differ, and
@@ -563,6 +619,44 @@ D.signs = {
 	["near-careful"] = "near_careful", ["near-may"] = "near_may", ["near-ghost"] = "near_ghost",
 	["role-tank"] = "shield", ["role-healer"] = "medical_services", ["role-damage"] = "swords",
 }
+
+-- --- the bars of who is on the screen -----------------------------------------------------------------------------------------
+
+-- The marks along the health: a short one every `short`, and every `longEvery` of them a long one, up to a greatest health of `upTo`; over it,
+-- both amounts and the limit are `times` as much, again and again. So there are never more than 9 long and 40 short. `nearest`: short marks
+-- nearer than this, in points, are not drawn. `sizes`: where there are short ones at all. `width` and `shortHeight` are what is drawn, in
+-- points and as a part of the height of the bar. Over the first scale what a long mark is worth is written under the square.
+D.healthMarks = { short = 200, longEvery = 5, upTo = 10000, times = 10, nearest = 4, sizes = { sm = false, md = true },
+	width = { short = 1, long = 2 }, shortHeight = .5, colour = "vital-back" }
+
+-- What each sign is. `who`: on the bottom edge of the square, in the colour of the bar; `rare` also for a rare elite, `boss` also in a raid;
+-- a normal enemy and one not known have none. `above`: on
+-- its top edge. `shape`: instead of the square. `mark`: over it, `less` at the left and `more` at the right. `loss`: at the right end of
+-- the bar, on `loss-disc`.
+D.healthSigns = {
+	who = { player = "person", rare = "rare", elite = "star", boss = "skull" },
+	above = { undying = { "guard_undying", "guard-full" }, returns = { "guard_return", "guard-return" } },
+	shape = { magic = { "guard_magic", "guard-magic" }, full = { "guard_full", "guard-full" } },
+	mark = {
+		armour = { more = { "mark_armour_more", "mark-armour" }, less = { "mark_armour_less", "mark-less" } },
+		magic = { more = { "mark_magic_more", "mark-magic" }, less = { "mark_magic_less", "mark-less" } },
+		both = { more = { "mark_both_more", "mark-armour" }, less = { "mark_both_less", "mark-less" } },
+	},
+	loss = {
+		stunned = { "loss_stunned", "loss-control" }, afraid = { "loss_afraid", "loss-control" }, charmed = { "loss_charmed", "loss-control" },
+		asleep = { "loss_asleep", "loss-control" }, changed = { "loss_changed", "loss-control" },
+		disoriented = { "loss_disoriented", "loss-control" }, unknown = { "loss_unknown", "loss-control" },
+		silenced = { "loss_silenced", "loss-action" }, locked = { "loss_locked", "loss-action" }, disarmed = { "loss_disarmed", "loss-action" },
+		taunted = { "loss_taunted", "loss-action" },
+		rooted = { "loss_rooted", "loss-move" }, slowed = { "loss_slowed", "loss-move" },
+		immune = { "loss_immune", "loss-none" }, rising = { "loss_rising", "loss-none" },
+	},
+	worth = { "ruler", "health-worth" },
+}
+
+-- What goes away when two bars would cover each other, the first of the list first. What is not here is always drawn: the bar, the square with
+-- the level, who it is, a control, what protects it.
+D.healthCrowded = { "worth", "shortMarks", "mark", "resource" }
 
 -- --- what the player can choose ----------------------------------------------------------------------------------------------
 

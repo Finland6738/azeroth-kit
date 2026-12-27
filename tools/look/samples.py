@@ -16,6 +16,7 @@ GROUPS = {
     "level": "quanto è difficile: da «niente per te» a «troppo»", "alert": "gli avvisi sopra il gioco", "graph": "i punti di un grafo", "graph-canvas": "il fondo di un grafo", "series": "le linee di un grafico",
     "voice": "le voci che parlano al giocatore", "near": "nemici vicini", "state": "la minaccia, uguale in ogni tema", "plate": "le barre sopra i nemici", "call": "i segni per chiamare un bersaglio",
     "over-the-game": "fondi sopra il gioco", "role": "difesa, cura, danno", "family": "le famiglie di distintivi", "celebration": "la festa quando si vince qualcosa",
+    "health": "la vita: tu e gli amici", "vital": "risorsa, esperienza e scudo", "loss": "i segni di controllo", "guard": "protetto, immortale, può risorgere", "mark": "più e meno armatura e resistenza",
 }
 
 
@@ -136,11 +137,11 @@ def close_pairs(page):
 def bars_sample(page):
     """The bars of a player, in every theme and palette."""
     names = {"standard": "colori normali", "red-green": "per rosso-verde", "blue-yellow": "per blu-giallo"}
-    rows_ = (("health", "Salute", 72, "3.120"), ("mana", "Mana", 45, "1.840"), ("rage", "Rabbia", 30, "30"), ("energy", "Energia", 80, "80"),
-             ("experience", "Esperienza", 58, "58 %"), ("shield", "Scudo", 25, "820"))
+    rows_ = (("health-self", "Salute", 72, "3.120"), ("vital-mana", "Mana", 45, "1.840"), ("vital-rage", "Rabbia", 30, "30"), ("vital-energy", "Energia", 80, "80"),
+             ("vital-experience", "Esperienza", 58, "58 %"), ("vital-shield", "Scudo", 25, "820"))
 
     def line(key, words, value, figure):
-        return el("vline", t(words, "body-small", "text-2"), el("status flat vital", el(f"on-vital-{key}", tag="i", style=f"width:{value}%")), t(figure, "number", "text-1", "num"))
+        return el("vline", t(words, "body-small", "text-2"), el("status flat vital", el(f"on-{key}", tag="i", style=f"width:{value}%")), t(figure, "number", "text-1", "num"))
 
     def panel(theme, palette):
         return follow(page, theme["id"], el("stack gap-xs", t(f"{theme['name']}, {names.get(palette, palette)}", "label-large", "text-2", "wraps"),

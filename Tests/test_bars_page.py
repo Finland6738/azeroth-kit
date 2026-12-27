@@ -1,0 +1,117 @@
+"""Tests of the page on which the owner approves the bars (K2.8): tools/bars_page.py and tools/look/bars.py.
+
+  python -X utf8 Tests/test_bars_page.py
+
+They ask that every bar, sign and state of UI/ThemeData.lua is drawn, that everything drawn comes from there, and that the page opens without a
+network. They need the packages lupa and Pillow; without Pillow they are skipped, and say so. How the page looks is checked with the eyes.
+"""
+import importlib.util
+import os
+import re
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path[:0] = [os.path.join(ROOT, "tools"), os.path.join(ROOT, "Tests")]
+
+import test_look as data   # noqa: E402
+
+import bars_page   # noqa: E402
+from look import bars   # noqa: E402
+
+PILLOW = importlib.util.find_spec("PIL") is not None
+PAGE = bars_page.build(data.SOURCE) if PILLOW else ""
+LOOK, SIGNS = data.LOOK, data.LOOK["healthSigns"]
+FILES = ("tools/bars_page.py", "tools/look/bars.py", "tools/look/bars.css")
+
+
+def section(ident):
+    return PAGE.split(f'id="{ident}"')[1].split("</section>")[0]
+
+
+@unittest.skipUnless(PILLOW, "no Pillow: the page is not made")
+class Drawn(unittest.TestCase):
+    def test_every_relation(self):
+        self.assertEqual({t for t, _ in bars.TONES.values()} | {b for _, b in bars.TONES.values()},
+                         {t for t in data.TOKENS if re.match(r"health-(self|ally)|plate-(hostile|neutral|tapped|unknown|other)", t)})
+        self.assertEqual(set(re.findall(r'data-tone="(\w+)"', section("chi"))), set(bars.TONES))
+
+    def test_every_sign(self):
+        used = set(re.findall(r'class="sign s-([a-z_]+)(?:-\w+)?"', PAGE))
+        drawn = [s for part in ("above", "shape", "loss") for s in SIGNS[part].values()] + [s for k in SIGNS["mark"].values() for s in k.values()]
+        self.assertEqual({name for name, _ in drawn + [SIGNS["worth"]]} | set(SIGNS["who"].values()), used - {"state_safe", "state_warning", "state_danger", "crown", "dragon", "arrows_up"})
+        self.assertEqual(set(re.findall(r'data-loss="(\w+)"', section("controlli"))), set(SIGNS["loss"]))
+        self.assertEqual(set(bars_page.LOSS_WORDS), set(SIGNS["loss"]))
+
+    def test_every_sign_has_its_picture(self):
+        for name in set(re.findall(r'class="sign s-([a-z_-]+)"', PAGE)):
+            self.assertIn(f".s-{name}{{--m:url(data:image/png;base64,", PAGE)
+
+    def test_the_real_size_is_large_and_small_on_three_grounds(self):
+        real = section("vera")
+        for ground in ("on-dark", "on-light", "on-snow"):
+            part = real.split(ground)[1].split("scene real")[0]
+            self.assertEqual({part.count('class="hb z-md"'), part.count('class="hb z-sm"')}, {18}, ground)
+
+    def test_every_theme_and_palette(self):
+        found = set(re.findall(r'data-theme="(\w+)" data-palette="([\w-]+)"', section("temi")))
+        self.assertEqual(found, {(t["id"], p) for t in LOOK["themes"] for p in LOOK["palettes"]})
+
+    def test_seven_choices_with_the_first_as_the_answer(self):
+        self.assertEqual(re.findall(r'data-decision="(\d)"', PAGE), list("1234567"))
+        self.assertEqual([v[0] for _, v in re.findall(r'class="seg lay live is-on"[^>]*data-answer="(\d)" data-value="([^"]+)"', PAGE)], ["A"] * 7)
+
+
+@unittest.skipUnless(PILLOW, "no Pillow: the page is not made")
+class FromTheData(unittest.TestCase):
+    def marks(self, greatest, size="md", **more):
+        drawn = bars.Artist(LOOK).marks(bars.Bar("self", greatest=greatest, **more), size, 0, 0, LOOK["sizes"]["healthBar"][size]["width"] - 2)
+        heights = [float(h) for h in re.findall(r'height="([\d.]+)"', drawn)]
+        return sum(h < max(heights) for h in heights) if heights else 0, sum(h == LOOK["sizes"]["healthBar"][size]["height"] for h in heights)
+
+    def test_the_marks(self):
+        self.assertEqual(self.marks(3400), (13, 3))
+        self.assertEqual(self.marks(10000), (0, 9), "the short ones would be nearer than 4 points")
+        self.assertEqual(self.marks(10001), (4, 1))
+        self.assertEqual(self.marks(3400, "sm"), (0, 3))
+        self.assertEqual(self.marks(3400, without=("shortMarks",)), (0, 3))
+        self.assertEqual(self.marks(0), (0, 0), "not known")
+
+    def test_what_a_long_mark_is_worth(self):
+        worth = lambda n: bars.brief(bars.scale(LOOK["healthMarks"], n)[1])   # noqa: E731
+        self.assertEqual([worth(n) for n in (10000, 10001, 100001, 4000000)], ["1k", "10k", "100k", "1M"])
+        self.assertNotIn("worth", bars.Artist(LOOK).bar(bars.Bar("hostile", greatest=10000)))
+        self.assertIn("10k", bars.Artist(LOOK).bar(bars.Bar("hostile", greatest=10001)))
+
+    def test_a_value_changed_in_the_file_changes_the_page(self):
+        for old, new in (('["health-self"] = "#F5D13B"', '["health-self"] = "#123456"'), ("square = 28", "square = 29")):
+            source = data.SOURCE.replace(old, new, 1)
+            self.assertNotEqual(source, data.SOURCE)
+            self.assertNotEqual(bars_page.build(source), PAGE)
+
+    def test_no_colour_is_written_by_hand(self):
+        for name in FILES:
+            text = data.read(*name.split("/"))
+            self.assertNotRegex(text, r"#[0-9A-Fa-f]{6}\b", name)
+            self.assertNotRegex(text, r"(?i)accord\b|threatwarden|unspoken|prestige|finland|chronicle|[A-Z]:[\\/]", name)
+
+    def test_every_variable_that_is_used_is_made(self):
+        made = set(re.findall(r"(--[a-z][\w-]*):", PAGE))
+        ours = data.read("tools", "look", "bars.css") + PAGE.split("</style>")[1]
+        used = {name for name, fallback in re.findall(r"var\((--[a-z][\w-]*)(,)?", ours) if not fallback}
+        self.assertEqual(used - made, set())
+
+
+@unittest.skipUnless(PILLOW, "no Pillow: the page is not made")
+class File(unittest.TestCase):
+    def test_nothing_is_loaded(self):
+        self.assertNotRegex(PAGE, r"@import|url\((?!#|data:)|\bfetch\(|XMLHttpRequest|<link|<script src|https?://")
+
+    def test_every_link_of_the_page_has_its_place(self):
+        ids = re.findall(r'\bid="([^"]+)"', PAGE)
+        self.assertEqual([i for i in ids if ids.count(i) > 1], [])
+        self.assertEqual(set(re.findall(r'href="#([^"]+)"', PAGE)) - set(ids), set())
+
+
+if __name__ == "__main__":
+    unittest.main()

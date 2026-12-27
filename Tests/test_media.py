@@ -103,13 +103,17 @@ class Names(unittest.TestCase):
         self.assertEqual(set(make_icons.FILLED) - set(make_icons.NAMES), set())
         self.assertEqual(set(make_icons.FILLED) & set(make_icons.SOLID), set(), "a solid icon has one form")
 
+    def test_the_shapes_under_a_sign_are_of_icons(self):
+        self.assertEqual(sorted(ICON_DATA["under"]), sorted(make_icons.UNDER))
+        self.assertEqual(set(make_icons.UNDER) - set(own_glyphs.NAMES), set())
+
     def test_the_table_is_what_the_tool_writes(self):
         self.assertEqual(read("UI", "IconData.lua"), make_icons.table_text().encode("utf-8"))
 
 
 class Atlas(unittest.TestCase):
     def cells(self):
-        return list(ICON_DATA["places"].values()) + list(ICON_DATA["filled"].values())
+        return list(ICON_DATA["places"].values()) + list(ICON_DATA["filled"].values()) + list(ICON_DATA["under"].values())
 
     def test_each_place_is_used_once(self):
         cells = self.cells()

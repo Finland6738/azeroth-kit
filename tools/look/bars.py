@@ -1,0 +1,164 @@
+"""The bars of who is on the screen, drawn for the page the owner approves (K2.8). Used by tools/bars_page.py.
+
+`Bar` is what there is to say of somebody; `Artist.bar` draws it with the measures, the colours, the marks and the names of the signs of
+UI/ThemeData.lua. A colour is a CSS variable, a length is in points of the interface: the page makes them larger with `zoom`.
+"""
+from dataclasses import dataclass, field, replace
+from typing import NamedTuple
+
+from look.draw import el, esc, t
+
+TONES = {   # whose bar it is: the fill, and the inside of the square
+    "self": ("health-self", "health-self-back"), "ally": ("health-ally", "health-ally-back"), "hostile": ("plate-hostile", "plate-hostile-back"),
+    "neutral": ("plate-neutral", "plate-neutral-back"), "tapped": ("plate-tapped", "plate-other-back"), "unknown": ("plate-unknown", "plate-other-back"),
+}
+THREAT = {"safe": "CALMA", "warning": "OCCHIO", "danger": "PERICOLO"}
+EDGE = 1            # of the square and of the bars, and the dark line between health and resource
+STRONG_EDGE = 2     # of the bars of who is protected
+
+
+class Loss(NamedTuple):
+    kind: str              # a key of healthSigns.loss
+    left: float = 1        # the part of its time that is left
+
+
+@dataclass(frozen=True)
+class Bar:
+    tone: str
+    level: str = "60"
+    who: str = ""                 # a key of healthSigns.who
+    health: float = .8
+    greatest: int = 3400          # 0: the game does not say it
+    resource: tuple = ()          # (token, part)
+    above: str = ""
+    shape: str = ""
+    marks: tuple = ()             # (kind, "more" or "less")
+    loss: Loss = None
+    name: str = ""
+    threat: str = ""
+    percent: bool = False
+    without: tuple = field(default=())   # what of healthCrowded is not drawn
+    inside: str = ""              # another colour inside the square, for a choice
+    signs: tuple = ()             # ((name, name of another drawing), ...), for a choice
+    guard: str = ""               # another colour for the protection, for a choice
+
+
+def scale(rule, greatest):
+    """(a short mark, a long one) in health, as docs/look.md says."""
+    short, limit = rule["short"], rule["upTo"]
+    while greatest > limit:
+        short, limit = short * rule["times"], limit * rule["times"]
+    return short, short * rule["longEvery"]
+
+
+def brief(number):
+    """The worth of a long mark. In the game this is a text of the translations."""
+    return f"{number // 10 ** 6}M" if number >= 10 ** 6 else f"{number // 1000}k"
+
+
+def rect(x, y, w, h, token):
+    return f'<rect x="{x:g}" y="{y:g}" width="{max(w, 0):g}" height="{h:g}" style="fill:var(--c-{token})"/>' if w > 0 else ""
+
+
+def sign(name, token, size, x, y, form=""):
+    """An icon of the atlas, `size` points wide, with its middle at x, y."""
+    return (f'<i class="sign s-{name}{"-" + form if form else ""}" '
+            f'style="left:{x - size / 2:g}px;top:{y - size / 2:g}px;width:{size:g}px;height:{size:g}px;background:var(--c-{token})"></i>')
+
+
+def disc(x, y, r, token):
+    return f'<i class="patch" style="left:{x - r:g}px;top:{y - r:g}px;width:{2 * r:g}px;height:{2 * r:g}px;background:var(--c-{token})"></i>'
+
+
+class Artist:
+    def __init__(self, look):
+        self.look, self.signs, self.rule = look, look["healthSigns"], look["healthMarks"]
+
+    def loss(self, loss, size, x=0, y=0, big=0):
+        """The sign of a control: a disc, the ring of the time, the drawing. `big`: as large as this, and not as the bar wants."""
+        m = self.look["sizes"]["healthBar"][size]
+        by = big / m["loss"] if big else 1
+        d, name, token = m["loss"] * by, *self.signs["loss"][loss.kind]
+        ring, r = m["ring"] * by, (m["loss"] - m["ring"]) * by / 2
+        turn = 2 * 3.14159265 * r
+        circle = '<circle cx="{0:g}" cy="{0:g}" r="{1:g}" fill="none" stroke-width="{2:g}" style="stroke:var(--c-{3})"{4}/>'
+        drawn = (circle.format(d / 2, r, ring, token, ' opacity=".25"')
+                 + circle.format(d / 2, r, ring, token, f' stroke-dasharray="{turn * loss.left:.2f} {turn:.2f}" transform="rotate(-90 {d / 2:g} {d / 2:g})"'))
+        return el("loss", f'<svg width="{d:g}" height="{d:g}">{drawn}</svg>', sign(name, token, m["lossIcon"] * by, d / 2, d / 2), tag="span", data_loss=loss.kind,
+                  style=f"left:{x - d / 2:g}px;top:{y - d / 2:g}px;width:{d:g}px;height:{d:g}px;background:var(--c-loss-disc)")
+
+    def marks(self, bar, size, x, y, length):
+        """The marks along the health, from the data. None when the greatest health is not known."""
+        m, rule = self.look["sizes"]["healthBar"][size], self.rule
+        if not bar.greatest:
+            return ""
+        short, long = scale(rule, bar.greatest)
+        fine = rule["sizes"][size] and length * short / bar.greatest >= rule["nearest"] and "shortMarks" not in bar.without
+        out = []
+        for amount in range(short, bar.greatest, short):
+            is_long = amount % long == 0
+            if is_long or fine:
+                width = rule["width"]["long" if is_long and size != "sm" else "short"]
+                out.append(rect(x + length * amount / bar.greatest - width / 2, y, width, m["height"] * (1 if is_long else rule["shortHeight"]), rule["colour"]))
+        return "".join(out)
+
+    def bar(self, bar, size="md", over=None):
+        """`over`: points kept free above the square, so that bars in a row stand at the same height."""
+        m, bar = self.look["sizes"]["healthBar"][size], replace(bar, resource=() if "resource" in bar.without else bar.resource)
+        tone, inside = TONES[bar.tone]
+        inside, other = bar.inside or inside, dict(bar.signs)
+        side, width = m["square"], m["width"]
+        above = over if over is not None else m["mark"] * 1.2 if bar.marks and "mark" not in bar.without else m["above"] / 2 if bar.above else 4
+        middle, cx, top = above + side / 2, side / 2, above
+        bars = m["height"] + (EDGE + m["resource"] if bar.resource else 0)
+        x, y, length = side - EDGE, middle - bars / 2, width - 2 * EDGE
+        edge, strong = "health-edge", EDGE
+        guard = ""
+        if bar.shape:
+            name, token = self.signs["shape"][bar.shape]
+            edge, strong = bar.guard or token, STRONG_EDGE
+            guard = sign(name, inside, m["guard"], cx, middle, "filled") + sign(name, edge, m["guard"], cx, middle)
+        drawn = rect(x + EDGE - strong, y - strong, length + 2 * strong, bars + 2 * strong, edge) + rect(x + EDGE, y, length, bars, "vital-back")
+        drawn += rect(x + EDGE, y, length * bar.health, m["height"], tone) + self.marks(bar, size, x + EDGE, y, length)
+        if bar.resource:
+            drawn += rect(x + EDGE, y + m["height"] + EDGE, length * bar.resource[1], m["resource"], bar.resource[0])
+        if not guard:
+            drawn += rect(0, top, side, side, "health-edge") + rect(EDGE, top + EDGE, side - 2 * EDGE, side - 2 * EDGE, inside)
+        out = [f'<svg width="{side + width:g}" height="{top + side + 4:g}" shape-rendering="crispEdges">{drawn}</svg>', guard,
+               el("level", esc(bar.level), tag="span", style=f"top:{top:g}px;width:{side}px;height:{side}px;color:var(--c-{tone})")]
+        low = top + side
+        if bar.who:
+            name = self.signs["who"][bar.who]
+            out += [disc(cx, low, m["who"] * .57, inside), sign(other.get(name, name), tone, m["who"], cx, low, "filled")]
+            low += m["who"] / 2
+        if bar.above:
+            name, token = self.signs["above"][bar.above]
+            out += [disc(cx, top, m["above"] * .53, inside), sign(other.get(name, name), token, m["above"], cx, top)]
+        if "mark" not in bar.without:
+            for kind, way in bar.marks:
+                name, token = self.signs["mark"][kind][way]
+                at = (m["mark"], cx + (.76 if way == "more" else -.76) * m["mark"], top - m["mark"] * .68)
+                out += [sign(name, "vital-back", *at, "under"), sign(name, token, *at)]
+        end = low + 2
+        short, long = scale(self.rule, bar.greatest or 1)
+        if bar.greatest > self.rule["upTo"] and "worth" not in bar.without:
+            name, token = self.signs["worth"]
+            out.append(el("worth", el("ruler", sign(name, "vital-back", m["ruler"], m["ruler"] / 2, m["ruler"] / 2, "under"), sign(name, token, m["ruler"], m["ruler"] / 2, m["ruler"] / 2),
+                                      tag="span", style=f"width:{m['ruler']}px;height:{m['ruler']}px"), esc(brief(long)), tag="span", style=f"left:{cx}px;top:{low + 1:g}px"))
+            end = low + m["ruler"] + 3
+        right = x + width
+        if bar.loss:
+            out.append(self.loss(bar.loss, size, right, middle))
+        if bar.percent:
+            out.append(el("percent", f"{round(bar.health * 100)} %", tag="span", style=f"left:{right + m['percent']:g}px;top:{middle:g}px"))
+        if bar.name:
+            out.append(el("who-name", esc(bar.name), tag="span", style=f"left:{side + 2}px;top:{y - 2:g}px"))
+        if bar.threat:
+            out.append(el("pill", sign("state_" + bar.threat, "on-state", 11, 5.5, 5.5), esc(THREAT[bar.threat]), tag="span",
+                          style=f"right:calc(100% + 6px);top:{middle:g}px;background:var(--c-state-{bar.threat})"))
+        wide = right + (m["percent"] + 34 if bar.percent else m["loss"] / 2 + 2 if bar.loss else 4)
+        return el(f"hb z-{size}", *out, style=f"width:{wide:g}px;height:{end:g}px", data_tone=bar.tone)
+
+    def named(self, words, bar, size="md", over=None, note=""):
+        """A bar with what it is, written under it for the owner and not a part of it."""
+        return el("said", el("scene", self.bar(bar, size, over)), t(words, "label-medium", "text-1", "wraps"), t(note, "body-small", "text-3", "wraps") if note else "")

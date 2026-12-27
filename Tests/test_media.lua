@@ -224,6 +224,14 @@ describe("an icon", function()
 		eq(#Kit.Report, 0)
 	end)
 
+	it("gives the shape under a sign, and the usual drawing where there is none", function()
+		local Media, Kit = load()
+		local sign, under = { Media.Icon("ruler") }, { Media.Icon("ruler", "under") }
+		truthy(sign[2] ~= under[2] or sign[4] ~= under[4])
+		deepEq({ Media.Icon("star", "under") }, { Media.Icon("star") })
+		eq(#Kit.Report, 0)
+	end)
+
 	it("that no sheet has is info, with a line in the report", function()
 		local Media, Kit = load()
 		deepEq({ Media.Icon("nothing_like_this") }, { Media.Icon("info") })

@@ -12,6 +12,7 @@
 | `kit.py` | the entry point an addon keeps: fetches the kit and the libraries, raises the tag, checks, passes the other commands: [below](#kitpy-the-entry-point-of-an-addon) |
 | `run_tests.py` | runs the tests of the kit or of an addon, divided among the cores: [below](#run_testspy-the-tests) |
 | `look_page.py` | the page on which the owner approves the look, made from `UI/ThemeData.lua`: [below](#look_pagepy-the-page-of-the-look) |
+| `bars_page.py` | the page on which the owner approves the bars of who is on the screen: [below](#bars_pagepy-the-page-of-the-bars) |
 | `make_fonts.py`, `make_icons.py`, `make_shapes.py` | make the files of `Media/`: [below](#the-makers-of-the-media) |
 | `media_sources.py`, `own_glyphs.py` | used by the makers: the pinned sources with their SHA-256, and the owner's drawings |
 | `local.example.ini` | copy it to `local.ini` (never committed) for the folder of the game, the names to look for, and where the fonts of the page are |
@@ -75,6 +76,12 @@ they are kept and named. A link is not touched.
 - **Fonts and icons** are not in the kit before K2.4. They are read, never written, from a git repository that has them: `--media <folder>`, or `media`
   in `local.ini`. Without them the page works and says what is missing.
 - **The font of the game** is Blizzard's: it is not in the page, and it is seen in the gallery (K2.7).
+
+## bars_page.py, the page of the bars
+
+`python -X utf8 tools/bars_page.py` writes `build/bars.html` in the same way: the [bars of who is on the screen](../docs/look.md#the-bars-of-who-is-on-the-screen) in every case, large, small, at the real size and on three grounds. It needs `lupa` and
+Pillow. The signs are the cells of the sheets in `Media/Icons`, the ones the game loads; when the page makes a small one larger, it takes the cell of the large sheet. `look/bars.py` draws one bar, `look/bars.css` puts its parts in place, and the
+switches are those of the page of the look.
 
 ## The makers of the media
 

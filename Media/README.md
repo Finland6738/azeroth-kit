@@ -8,7 +8,7 @@ An addon asks for them through [UI/Media.lua](../UI/Media.lua), by name, never b
 | Folder | What | On disk | Compressed |
 |---|---|---|---|
 | `Fonts/` | Outfit (Regular, Medium, SemiBold), JetBrains Mono (Regular, Medium), Orbitron Bold | 0.3 MB | 0.16 MB |
-| `Icons/` | the 210 icons, their filled forms and the twelve call signs, in two sheets | 5.3 MB | 0.34 MB |
+| `Icons/` | the 237 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 5.3 MB | 0.34 MB |
 | `Shapes/` | the pieces cut in nine for each radius, the circle, the shadow and two glows | 0.4 MB | 0.03 MB |
 | `Alphabets/` | Noto Sans for Latin, Greek and Cyrillic, Korean, two Chinese and Japanese. **An addon may leave it out** | 9.1 MB | 5.0 MB |
 
@@ -58,10 +58,13 @@ each file is the owner (Finland6738), with Claude models as co-authors.
 |---|---|
 | `tools/make_fonts.py` | `tools/make_fonts.py` of Azeroth Unspoken, `tools/make_script_fonts.py` of Azeroth Accord. The five Noto files are byte for byte those of Accord |
 | `tools/make_icons.py` | `tools/make_icons.py` of Azeroth Accord; which names are filled, also from Azeroth Unspoken and Azeroth Prestige |
-| `tools/own_glyphs.py` | `tools/make_media.py` of Azeroth Threatwarden; the dragon from `tools/make_icons.py` of Accord. `near_ghost` is new |
+| `tools/own_glyphs.py` | `tools/make_media.py` of Azeroth Threatwarden; the dragon from `tools/make_icons.py` of Accord. `near_ghost` and the signs of the bars are new |
 | `tools/make_shapes.py` | `tools/make_media.py` of Azeroth Accord. The shadow, the glows, the circle and the shapes of radius 16 and 28 are byte for byte those of Accord |
 
 Logos, badges, emblems and effects of the addons stay out, and so does anything of Blizzard's.
+
+**The signs of the bars** (`rare`, `ruler`, and all that begins with `loss_`, `guard_` and `mark_`) are drawn for the kit, by its owner with a Claude model, from shapes written as numbers in `tools/own_glyphs.py`. The idea of saying these things with a
+sign comes from other games, League of Legends first; no drawing of theirs was copied, traced or used as a source.
 
 ## To know before using them
 
@@ -70,7 +73,7 @@ Logos, badges, emblems and effects of the addons stay out, and so does anything 
   with the file. Its licence does not let the file be cut or filled in. **Outfit** has no `▲ ▼`:
   use an icon.
 - **Icons.** The sheet of 24 px cells serves up to 28 pixels of the screen, the other above. A cell is the square of the symbol; an empty
-  line is between two cells. 327 cells of 400 are used. Above 48 pixels of the screen (an icon of 24 points at 150 % on a 1440p screen,
+  line is between two cells. 363 cells of 400 are used. Above 48 pixels of the screen (an icon of 24 points at 150 % on a 1440p screen,
   say) the large sheet is stretched and looks softer: a third sheet, 4 MB more, was not made.
 - **Shapes.** White with an alpha channel, cut in nine with the margin of `UI/MediaData.lua`, in pixels of the file.
 - Not seen in the game: the fonts, the icons and the shapes on the screen.
@@ -108,8 +111,8 @@ Logos, badges, emblems and effects of the addons stay out, and so does anything 
 
 | File | Source | Author | Licence | SHA-256 |
 |---|---|---|---|---|
-| `Icons/icons_24.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `c9284fcf5fd83ad6b0df6ad5b38a592a9a5f5cefe55412e1d332125c85773b41` |
-| `Icons/icons_48.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `4b2b8c15191aa94f3c22bd384be0739696c510595adb83d10345963d7829e7c7` |
+| `Icons/icons_24.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `47c58a5c17a90a66d1ec6d4fe54ebf6d18637e0d959f236a1f1ff5f04348261d` |
+| `Icons/icons_48.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `c8e6c3be3060a3e0bdf07d7c6dd1486f114b110b3e24768cc33b425ec5d3c334` |
 | `Icons/MaterialSymbols-LICENSE.txt` | `LICENSE` of google/material-design-icons | Google | the licence | `58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd` |
 
 ## Shapes

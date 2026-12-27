@@ -5,7 +5,7 @@
   Media/Icons/MaterialSymbols-LICENSE.txt   Apache 2.0, the licence of the glyphs from Material Symbols
 Both sheets hold the same icons at the same places, 20 in a row: 32-bit uncompressed TGA, white with an alpha channel, so that
 the theme tints them. The icons of docs/look.md (NAMES) are first, at rest (solid for those in SOLID); then the filled form of those in FILLED; then the
-twelve call signs. A glyph of Material Symbols Rounded is drawn at weight 400, grade 0, optical size 24; the drawings of the
+twelve call signs; then the shape under those in UNDER, drawn dark beneath the sign so that it is seen on a light ground. A glyph of Material Symbols Rounded is drawn at weight 400, grade 0, optical size 24; the drawings of the
 owner come from tools/own_glyphs.py. A cell is the square of the symbol: most leave 2 units of 24 empty around them, a few reach its
 edges, so an empty line of 1 unit is between two cells and no icon shows a piece of its neighbour.
 
@@ -76,6 +76,11 @@ NAMES = (
     "state_safe", "state_warning", "state_danger", "state_unknown", "near_far", "near_careful", "near_may",
     "near_ghost", "near_unknown", "predict", "stale", "pull", "coach", "school_holy", "school_fire", "school_nature",
     "school_frost", "school_shadow", "school_arcane", "school_mixed",
+    # who is on the screen, and what happens to them
+    "rare", "ruler", "mark_armour_more", "mark_armour_less", "mark_magic_more", "mark_magic_less", "mark_both_more", "mark_both_less",
+    "guard_magic", "guard_full", "guard_undying", "guard_return",
+    "loss_stunned", "loss_afraid", "loss_charmed", "loss_asleep", "loss_changed", "loss_disoriented", "loss_unknown",
+    "loss_silenced", "loss_locked", "loss_disarmed", "loss_taunted", "loss_rooted", "loss_slowed", "loss_immune", "loss_rising",
 )
 FILLED = (
     "refresh", "share", "push_pin", "warning", "info", "block", "hourglass_top",
@@ -90,7 +95,7 @@ FILLED = (
     "send_money", "account_balance", "savings", "money_bag", "storefront", "shopping_cart", "shopping_bag",
     "receipt_long", "redeem", "inbox", "inventory_2", "back_hand", "eco", "menu_book", "history_edu", "auto_stories",
     "queue_music", "music_note", "list", "list_alt", "checklist", "assignment", "fact_check", "difference",
-    "grid_view", "psychology", "settings", "tune", "palette", "extension", "key",
+    "grid_view", "psychology", "settings", "tune", "palette", "extension", "key", "guard_magic", "guard_full",
 )
 
 # Solid also at rest: its outline is an empty ring, which is what `radio_button_unchecked` says ("off").
@@ -100,14 +105,18 @@ CALLS = ("call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call
          "call-tower", "call-horn", "call-rose", "call-snow")
 
 
+# The signs that lie over the game with no ground of their own.
+UNDER = ("mark_armour_more", "mark_armour_less", "mark_magic_more", "mark_magic_less", "mark_both_more", "mark_both_less", "ruler")
+
+
 def pitch(cell):
     """From a cell to the next: the cell and the empty line, 1 unit of its 24."""
     return cell + cell // 24
 
 
 def cells():
-    """[(name, filled)] in the order of the cells."""
-    return [(n, False) for n in NAMES] + [(n, True) for n in FILLED] + [(n, False) for n in CALLS]
+    """[(name, form)] in the order of the cells. The form is "places" (at rest), "filled" or "under", the names of the table."""
+    return [(n, "places") for n in NAMES] + [(n, "filled") for n in FILLED] + [(n, "places") for n in CALLS] + [(n, "under") for n in UNDER]
 
 
 def code_points(text):
@@ -128,14 +137,16 @@ def symbols(data, size, filled):
     return font
 
 
-def draw_cell(name, filled, cell, fonts, points):
+def draw_cell(name, form, cell, fonts, points):
     """One cell, `cell` px: the alpha of a white glyph."""
     from PIL import Image, ImageDraw
     import own_glyphs
 
     side = cell * SUPERSAMPLE
-    filled = filled or name in SOLID
-    if name in own_glyphs.NAMES:
+    filled = form == "filled" or name in SOLID
+    if form == "under":
+        mask = own_glyphs.draw_under(name, side)
+    elif name in own_glyphs.NAMES:
         mask = own_glyphs.draw(name, filled, side)
     else:
         mask = Image.new("L", (side, side), 0)
@@ -153,8 +164,8 @@ def sheet(cell, width, data, points):
         raise SystemExit(f"{len(todo)} cells do not fit a sheet of {width} px with cells of {cell}")
     fonts = {filled: symbols(data, cell * SUPERSAMPLE, filled) for filled in (False, True)}
     alpha = Image.new("L", (width, width), 0)
-    for i, (name, filled) in enumerate(todo):
-        mask = draw_cell(name, filled, cell, fonts, points)
+    for i, (name, form) in enumerate(todo):
+        mask = draw_cell(name, form, cell, fonts, points)
         if not mask.getbbox():
             raise SystemExit(f"{name}: nothing was drawn")
         alpha.paste(mask, ((i % COLUMNS) * step, (i // COLUMNS) * step))
@@ -185,8 +196,7 @@ def lua_table(entries, indent="\t\t"):
 def table_text():
     """UI/IconData.lua: the sheets, and the place of every name in them, counted from 0 by rows."""
     todo = cells()
-    places = [(n, i) for i, (n, filled) in enumerate(todo) if not filled]
-    filled = [(n, i) for i, (n, full) in enumerate(todo) if full]
+    places, filled, under = ([(n, i) for i, (n, form) in enumerate(todo) if form == one] for one in ("places", "filled", "under"))
     sheets = "\n".join(f'\t\t{{ file = "{f}", cell = {c}, pitch = {pitch(c)}, width = {w}, height = {w}'
                        f'{"" if up is None else f", upTo = {up}"} }},'
                        for f, c, w, up in SHEETS)
@@ -202,6 +212,8 @@ def table_text():
             f"\tplaces = {{\n{lua_table(places)}\n\t}},\n"
             "\t-- the filled form, for what says \"this one\"\n"
             f"\tfilled = {{\n{lua_table(filled)}\n\t}},\n"
+            "\t-- the shape under a sign with no ground of its own, a little larger: drawn dark, beneath it and at the same size\n"
+            f"\tunder = {{\n{lua_table(under)}\n\t}},\n"
             "}\n")
 
 

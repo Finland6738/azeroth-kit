@@ -101,8 +101,8 @@
   - Yourself yellow, **in every palette**, friends blue, enemies red. This takes the place of the green of choice A for the health; rage, mana, energy, experience and shield stay. What says a special state is the border and the sign, not the colour of the bar.
   - Everybody has a square with the level, not a circle, that touches the bars at their left, with a thin edge of a neutral grey, the same for all three. There are marks along the health, and the bar of the resource touches it from
     below. An enemy of the game keeps the pill of the threat, left of the square.
-  - On the bottom edge of the square there is a sign that says who it is: `person` for a player (not the controller, which stays "plays with a controller"), and for the others the signs Threatwarden uses today, but for the rare: rare a full diamond of our own (no more the eye), elite `star`, rare elite `crown`, boss `skull`,
-    boss in a raid `dragon`, nothing for a normal or an unknown one. The disc at the left of the bar goes away, and the level leaves the line of the name.
+  - On the bottom edge of the square there is a sign that says who it is: `person` for a player (not the controller, which stays "plays with a controller"), a full diamond of our own for every rare, elite or not (no more the eye), `star` for an elite, `skull` for every boss, also in a raid,
+    nothing for a normal or an unknown one. That a rare elite and the boss of a raid have no sign of their own was chosen after the first drawing, and confirmed on the page, which said what is lost: a rare elite is harder than a plain rare. The disc at the left of the bar goes away, and the level leaves the line of the name.
   - The drawing of the bars, approved as it is, large and small, with these values:
 
     | | Yourself | A friend | An enemy |
@@ -126,7 +126,7 @@
   - A sign of control lies across the **right end of the bar**, half inside and half outside, centred on its height and as large as the square of the level; the same size where there is no square.
   - The 15 signs, new drawings made for the kit: stunned (spiral), afraid (ghost), charmed (heart), asleep (two Z), changed into something (sheep), disoriented (looping arrow), under control of an unknown kind (chain); silenced (bubble with
     a slash), a school of magic locked (padlock), disarmed (broken sword), taunted (angry eyes); rooted (anchor), slowed (snail); immune to control (broken chain), coming back to life (person rising).
-- **Proposed, to see on the page:**
+- **Proposed on the page, and approved with it:**
   - Short marks nearer than 4 points are not drawn, and in the small size there are only the long ones.
   - The red of a neutral enemy goes back to orange when the fight with it ends, and the grey of an enemy taken by others wins over the red.
   - The measures, read from that drawing, in points. The signs are in the colour of the bar, with the edge open around them.
@@ -135,34 +135,33 @@
     |---|---|---|
     | Health, resource, width | 16, 5, 150 | 10, 3, 120 |
     | Square | 28 | 20 |
-    | Number of the level | 14 | 9.5 |
+    | Number of the level | 14 | 10 |
     | Sign on the bottom edge, on the top edge | 13, 14 | 10.5, 11 |
     | Marks above | 13 | 10.5 |
 
-  - On the page of the signs the owner approved, but not asked about one by one:
+  - On the page of the signs the owner approved, but not asked about one by one; two of the colours are corrected in this step, because they were too near others:
     - The colour of a sign says its group, on a dark disc `#0F1520`; the shape says which sign.
 
       | Group | Standard | Red-green | Blue-yellow |
       |---|---|---|---|
       | The character is not controlled | `#F06BFF` | `#D8B8EA` | `#C566FF` |
-      | Something cannot be used | `#FFA98A` | `#D89579` | `#E08F7E` |
-      | It cannot move well | `#3FE8A0` | `#A3FFC2` | `#2BF070` |
+      | Something cannot be used | `#FFA98A` | `#D89579` | `#E7AB9F` |
+      | It cannot move well | `#3FE8A0` | `#93F3AB` | `#2BF070` |
       | Good for it | `#F2F6FA` | `#F2F6FA` | `#F2F6FA` |
 
     - A ring around the sign empties with the time left. The percentage beside an enemy starts 18 points after the bar, also with no sign, so that it does not jump.
     - In a monitor the sign has its own column, left of the name. In a raid frame it is inside, at the right: half outside it would cover the next one.
   - A sign is told by its shape, never by its colour alone.
 - **To solve in the step:**
-  - One icon has one meaning ([icons](../look.md#icons)). `star` is a favourite and `crown` a record: the rule names what they
-    mean on a bar, and `visibility` loses "a rare one was seen". `person`, `skull` and `dragon` already mean what they say there.
+  - One icon has one meaning ([icons](../look.md#icons)). `star` is a favourite: the rule names what it
+    means on a bar, and `visibility` loses "a rare one was seen". `person` and `skull` already mean what they say there. `crown`, a record, and `dragon`, a raid, are not used on the bars.
   - The diamond of the rare enemy is a new drawing of `tools/own_glyphs.py` with its own name (`rare`, for example) and meaning, so `diamond` stays as it is: a polygon on the grid of 24, (6.4, 3.2) (17.6, 3.2) (22, 9.6) (12, 21.6) (2, 9.6).
   - One red for enemies. On its dark ground the number of the level has a contrast of 4.7 with `#E8483C`, and 4.1 with today's `plate-hostile`, under the 4.5 of a text.
-  - The new `plate-neutral` is measured by a test, in the three palettes, from yourself, friends, enemies, the other bars over the enemies, the colours of a cast and the pill of the threat beside it. Its inside of the square is still to be
-    approved: `#2A1706` with the orange, `#22211B` with the ivory.
+  - The new `plate-neutral` is measured by a test, in the three palettes, from yourself, friends, enemies, the other bars over the enemies, the colours of a cast and the pill of the threat beside it. Its inside of the square is
+    approved with the page: `#2A1706` with the orange, `#22211B` with the ivory.
   - The colours of health are a group of their own, with a rule of their own: the resource under them can be the same. What becomes of `vital-health` is decided here, with [ADR 0004](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars).
   - Who works out the relation: the kit, or the addon that gives it to the bar. The bars of the game (`CompactUnitFrame.lua`) say red when you are on the threat list of the unit (`UnitDetailedThreatSituation`), an answer that can be secret. Then
     `UnitAffectingCombat` of both is left, less exact: an enemy that fights somebody else while you are in another fight is red too.
-  - `dragon` cannot be told in the small size, at its real pixels: a simpler drawing, as for the diamond.
   - With every sign it is much higher than a bar with its name today, about 25 points: enemies near each other can cover each other. Say what goes away first.
   - The lilac proposed for the edge of a magic shield (`#CDB8FF`) is too near the first group in *red-green* (4.4): another one.
   - "Coming back to life" and "can come back to life" must not look alike: both have something that goes up.
@@ -170,9 +169,9 @@
   - The greatest health can be secret. When it can be read, a mark is at its part of the width. When not, a way read in the documentation: for each mark a bar that is not seen, with the secret as its greatest value (`SetMinMaxValues`), and the
     mark anchored to the end of its fill. To try in the game: whether it works, and what so many bars cost. The scale cannot be chosen by reading it either: from the level and the
     class of the unit, which is a guess, or with a hidden bar that is full only over the limit.
-  - The worth of a long mark is a text the player reads: it comes from the translations, not from the bar. Drawn so far: centred on the square, under the sign of who it is; symbol 12 and text 11, in the small size 10.5 and 9.5, which is under
-    the smallest text of the rules (10); `#C6D2DC` with a dark line around, as the marks above. It takes about 15 points more below the bar.
-  - The ruler is a new drawing of `tools/own_glyphs.py` with its own name (`ruler`, for example) and meaning, what a long mark of a bar is worth. Drawn so far, not approved as a shape: on the grid of 24 a full rectangle (1, 5.5) to (23, 18.5) with
+  - The worth of a long mark is a text the player reads: it comes from the translations, not from the bar. Centred on the square, under the sign of who it is; symbol 14 and text 12, in the small size 12 and 10,
+    the smallest text of the rules; `#C6D2DC` with a dark line around, as the marks above. It takes about 15 points more below the bar.
+  - The ruler is a new drawing of `tools/own_glyphs.py` with its own name (`ruler`, for example) and meaning, what a long mark of a bar is worth. The shape is approved with the page: on the grid of 24 a full rectangle (1, 5.5) to (23, 18.5) with
     corners of 2, and three cuts 2.2 wide from its top, at x 6.5, 12 and 17.5, that go down 5.5, 8 and 5.5; a dark line of 1 point around it.
 - **What the game allows is not known.** Read in its documentation, not tried: the kind of a control is always secret, and the auras, the armour and the resistances of others can be secret. First of all, a short check in the game,
   with one character: what can be read, whether a neutral animal turns red when attacked and orange again after, and whether a texture takes a path made with a secret value, which would show the right sign without anybody reading it. If it does, the colour is in the file, one file for each sign and palette, because it cannot depend
@@ -180,8 +179,11 @@
 - Proposed: Opus, high effort. It is design, and many colours are near each other.
 - Done when:
   - [ ] The check in the game is done and its answers are in [the facts of the client](../client-facts.md).
-  - [ ] Every colour keeps the rules of [ADR 0004](../adr/0004-the-rules-of-the-look.md) in each palette, beside the threat, the bars over the enemies and the resources.
-  - [ ] The owner approved the page, also at the real size.
+  - [x] Every colour keeps the rules of [ADR 0004](../adr/0004-the-rules-of-the-look.md) in each palette, beside the threat, the bars over the enemies and the resources.
+  - [x] The owner approved the page, also at the real size.
+    On 2026-12-27 they approved it as a whole, with the seven recommended choices: the inside of the square of a neutral enemy dark in its own colour; four signs for who it is; the magic shield lilac, more violet in *red-green*; a person rising for "coming back
+    to life" and two wings for "can come back to life"; with no room, the worth of a mark goes away first, then the short marks, armour and resistance, the resource; the shape of the ruler; and the small rules: short marks not nearer than 4 points, the red of
+    a neutral one that goes back to orange, the number of the level 10 in the small size and the worth of a mark 12 and 10, the place of the percentage, the control the game puts first.
 
 ### K2.R — Release
 - Depends on: K2.7, K2.8

@@ -8,7 +8,7 @@ The look of every addon of the family: what each colour is for, how big things a
 [colours of a player's bars](adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars) chosen the same day.*
 
 - [Colours](#colours): [groups](#the-groups), [palettes](#palettes-and-high-contrast), [contrast](#contrast), [Comet beside Warden](#comet-beside-warden)
-- [States](#states), [sizes](#sizes), [spaces and shapes](#spaces-and-shapes), [fonts](#fonts), [icons](#icons)
+- [States](#states), [sizes](#sizes), [spaces and shapes](#spaces-and-shapes), [fonts](#fonts), [icons](#icons), [the bars of who is on the screen](#the-bars-of-who-is-on-the-screen)
 - [Room for what comes later](#room-for-what-comes-later): new groups, components, extra themes
 - [What an addon gives: KitSettings](#what-an-addon-gives-kitsettings)
 - [Every value](#every-value), [where the values come from](#where-the-values-come-from), [names of today](#the-names-of-today)
@@ -43,10 +43,14 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `voice` | the six voices that speak to the player | with the name or the icon of the voice |
 | `near` | an estimate about enemies near you: `near-careful`, `near-may`, `near-ghost` | far from the colours of the threat on purpose |
 | `state` | the threat: `state-safe`, `state-warning`, `state-danger`, `state-unknown` | **the same in every theme**, always with its shape |
-| `plate` | bars over the enemies | the same in every theme: they lie over the game |
+| `plate` | bars over the enemies: the fill `plate-hostile`, `plate-neutral`, `plate-tapped`, `plate-unknown`, the inside of the square of the level (`-back`), and what they cast | the same in every theme: they lie over the game |
 | `call` | twelve signs for calling a target | the same in every theme; each has its own drawing |
 | `over-the-game` | `on-state` text on the threat, `plate-back` and `plate-disc` grounds over the game | |
-| `vital` | the bars of a player: `vital-health`, `vital-mana`, `vital-rage`, `vital-energy`, `vital-experience`, `vital-shield`, on the trough `vital-back` | **the same in every theme**, on `vital-back` also in Aurora |
+| `vital` | the bars under the health, and those of a player: `vital-mana`, `vital-rage`, `vital-energy`, `vital-experience`, `vital-shield`, on the trough `vital-back` | **the same in every theme**, on `vital-back` also in Aurora |
+| `health` | the health bar of you, `health-self`, and of a friend, `health-ally`, with the inside of their square; `health-edge` around square and bars; `health-worth` what a long mark is worth | **the same in every theme and palette**. An enemy takes `plate` |
+| `loss` | the sign of a control: `loss-control` the character is not controlled, `loss-action` something cannot be used, `loss-move` it cannot move well, `loss-none` good for it; on `loss-disc` | the same in every theme. The shape says which one |
+| `guard` | what protects: `guard-magic` from magic, `guard-full` from all and from death, `guard-return` comes back to life | the same in every theme. An edge and a shape |
+| `mark` | more armour `mark-armour`, more magic resistance `mark-magic`, less of any `mark-less` | the same in every theme. A full shape is more, a cut one is less |
 | `role` | tank, healer, damage, on the dark disc `plate-disc` | close to the game's own colours of the roles; `on-role` is the sign on them |
 | `family` | five families of badges, and their edge | |
 | `celebration` | the big moment when something is won | only there; no text but `cel-text`, `cel-text-2`, `cel-gold` |
@@ -55,7 +59,7 @@ The colours of the classes and of the quality of an item are the game's: the kit
 
 ### Palettes and high contrast
 
-- `standard` is the theme as it is. `red-green` is for protanopia and deuteranopia, `blue-yellow` for tritanopia. In a palette the groups `outcome`, `level`, `graph`, `near`, `state`, `plate`, `call` and `vital` take other
+- `standard` is the theme as it is. `red-green` is for protanopia and deuteranopia, `blue-yellow` for tritanopia. In a palette the groups `outcome`, `level`, `graph`, `near`, `state`, `plate`, `call`, `vital`, `loss` and `guard` take other
   values; everything else stays.
 - **A colour is never alone**, in any palette: `signs` in the data file says which icon goes with it. A player does not have to turn a palette on to get the icon.
 - **High contrast** is a choice apart, and works with each theme and palette. It changes the token that is asked for, by one step: `text-2` becomes `text-1`, `text-3` becomes `text-2`, each line takes the next
@@ -63,7 +67,7 @@ The colours of the classes and of the quality of an item are the game's: the kit
 
 ### Contrast
 
-`contrast` in the data file is the list of what may lie on what: 289 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+`contrast` in the data file is the list of what may lie on what: 312 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
 
 | | At least | With high contrast |
 |---|---|---|
@@ -78,7 +82,7 @@ Limits to know when a component is made: under the pointer, `ok`, `warn` and `er
 - **Nothing with an edge in `outline` lies on `raised`** (it would be 2.8 in Nebula): a dialog is on `surface-3`.
 - The line under the chosen tab is `control-active` beside `secondary-container`: a pair of the list, as an edge (3).
 - **No text lies on the colour of a bar.** A number is beside the bar, or on a ground of its own in `surface-1`.
-- The bars of a player are drawn on `vital-back` and on no other ground. Health, mana, rage, energy, experience and shield have the colours known from the game.
+- Every bar of a health, a resource, an experience or a shield is drawn on `vital-back` and on no other ground. Mana, rage, energy, experience and shield have the colours known from the game; a health says [whose it is](#the-bars-of-who-is-on-the-screen).
 - **A toast says how something went with its icon and its words**, the icon in `alert-accent`. `ok`, `warn` and `err` are not read on `alert-surface`: in Aurora they would be dark on dark.
 
 How far apart the colours of a group are, and the exceptions, is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances). `python -X utf8 Tests/test_look.py --measures` prints what each one reaches.
@@ -162,6 +166,7 @@ points of the interface. The table has the measures that components share, and t
 | `checkbox` | height 14, click 24, icon 12 | height 18, click 32, icon 16 | — |
 | `control` | height 24, click 24, font label-medium, gap 4, icon 14, padding 12, paddingIcon 8 | height 32, click 32, font label-large, gap 8, icon 18, padding 16, paddingIcon 12 | height 40, click 40, font body-large, gap 8, icon 20, padding 24, paddingIcon 16 |
 | `dialog` | padding 16, width 280 | padding 24, width 420 | — |
+| `healthBar` | height 10, above 11, font level-number, guard 25, loss 20, lossIcon 15, mark 10.5, percent 14, resource 3, ring 1.5, ruler 12, square 20, who 10.5, width 120 | height 16, above 14, font level-number, guard 35, loss 28, lossIcon 21, mark 13, percent 18, resource 5, ring 2, ruler 14, square 28, who 13, width 150 | — |
 | `iconButton` | height 24, click 24, icon 16 | height 32, click 32, icon 20 | — |
 | `iconSlot` | height 24, icon 22 | height 36, icon 34 | — |
 | `menuRow` | height 24, click 24, font body-medium, icon 14, padding 8 | height 32, click 32, font body-medium, icon 18, padding 12 | — |
@@ -221,6 +226,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 | `title-medium` | `text-strong` | 16 | — |
 | `display-small` | `title`, capitals | 15 | — |
 | `body-large` | `text` | 14 | — |
+| `level-number` | `text-strong` | 14 | 10 |
 | `tab` | `text-medium` | 14 | 11 |
 | `title-small` | `text-strong` | 14 | 12 |
 | `body-medium` | `text` | 13 | 11 |
@@ -230,6 +236,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 | `label-medium` | `text-medium` | 12 | 10 |
 | `label-small` | `text-medium` | 12 | 10 |
 | `number-small` | `number` | 12 | 10 |
+| `worth-number` | `text-strong` | 12 | 10 |
 
 - Least size: **12**, and **10** in `sm`. After the size of the text and the scale of the interface are counted, nothing is drawn under 10: it is drawn at 10.
 - A text that does not fit is cut with "…" and shows whole in a tooltip. It never shrinks.
@@ -239,7 +246,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 One name, one icon, one meaning, in every addon. The drawings are [Material Symbols Rounded](https://fonts.google.com/icons) (Apache 2.0) at weight 400, in one atlas; what Material does not have is drawn in the same style and enters the same
 atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without a word always has a tooltip.
 
-210 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
+237 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
 
 ### Doing something
 
@@ -350,7 +357,7 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `crown` | A record; the first of all |
 | `workspace_premium` | A public profile, a certificate |
 | `diamond` | A precious thing, a collection |
-| `star` | A favourite; the main one |
+| `star` | A favourite, the main one; on a bar, an elite enemy |
 | `kid_star` | A star that others gave |
 
 ### People
@@ -413,7 +420,7 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `medical_services` | Healer; healing, potions and bandages |
 | `skull` | A dungeon, a strong enemy |
 | `dragon` | A raid (own drawing) |
-| `visibility` | See, show, a rare one was seen |
+| `visibility` | See, show |
 | `visibility_off` | Hide |
 | `security` | The safety of a guild |
 | `privacy_tip` | Privacy, consent |
@@ -511,7 +518,70 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `school_arcane` | Arcane damage (own drawing) |
 | `school_mixed` | Damage of more than one kind (own drawing) |
 
+### On the bars of who is on the screen
+
+| Icon | Meaning |
+|---|---|
+| `rare` | A rare enemy: a full diamond (own drawing) |
+| `ruler` | What a long mark of a bar is worth (own drawing) |
+| `mark_armour_more` | More armour: a shield (own drawing) |
+| `mark_armour_less` | Less armour: a shield with a cut (own drawing) |
+| `mark_magic_more` | More magic resistance: a disc (own drawing) |
+| `mark_magic_less` | Less magic resistance: a disc with a cut (own drawing) |
+| `mark_both_more` | More of both: a shield with a disc (own drawing) |
+| `mark_both_less` | Less of both: a shield with a disc and a cut (own drawing) |
+| `guard_magic` | Protected from magic: the square without its corners (own drawing) |
+| `guard_full` | Nothing can hurt it: the square as a shield (own drawing) |
+| `guard_undying` | It cannot die: a shield with a heart (own drawing) |
+| `guard_return` | It can come back to life: two wings (own drawing) |
+| `loss_stunned` | Stunned: a spiral (own drawing) |
+| `loss_afraid` | Afraid: a ghost (own drawing) |
+| `loss_charmed` | Charmed: a heart (own drawing) |
+| `loss_asleep` | Asleep: two Z (own drawing) |
+| `loss_changed` | Changed into something: a sheep (own drawing) |
+| `loss_disoriented` | Disoriented: an arrow that makes a loop (own drawing) |
+| `loss_unknown` | Not in control, and why is not known: a chain (own drawing) |
+| `loss_silenced` | Silenced: a bubble with a slash (own drawing) |
+| `loss_locked` | A school of magic is locked: a padlock (own drawing) |
+| `loss_disarmed` | Disarmed: a broken sword (own drawing) |
+| `loss_taunted` | Taunted: two angry eyes (own drawing) |
+| `loss_rooted` | It cannot move from there: an anchor (own drawing) |
+| `loss_slowed` | It moves slowly: a snail (own drawing) |
+| `loss_immune` | No control works on it: a broken chain (own drawing) |
+| `loss_rising` | It is coming back to life: a person who gets up (own drawing) |
+
+`guard_magic` and `guard_full` have two forms: the edge, and the ground under it. The marks and `ruler` have a third, `under`, a little larger and drawn dark beneath them, because they lie on the game with no ground of their own.
+
 The twelve signs of the group `call` are drawings of their own, with the name of their token, and are not icons of the interface. The icons of spells, items and classes are the game's. Logos belong to the addons.
+
+## The bars of who is on the screen
+
+One look for the health of you, a friend and an enemy: over a head, in a monitor, in a raid frame. Why it is so is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen); `python -X utf8 tools/bars_page.py` draws
+every case in `build/bars.html`. The component comes with StatusBar and UnitFrame.
+
+| Who | Fill, number, sign of who it is | Inside of the square |
+|---|---|---|
+| You | `health-self` | `health-self-back` |
+| A friend | `health-ally` | `health-ally-back` |
+| An enemy | `plate-hostile` | `plate-hostile-back` |
+| A neutral enemy, until it fights you | `plate-neutral` | `plate-neutral-back` |
+| An enemy taken by others | `plate-tapped` | `plate-other-back` |
+| Not known | `plate-unknown` | `plate-other-back` |
+
+- **The square** with the level touches the bars at their left and is centred on their height; an edge of 1 point in `health-edge` is around both. An unknown level, or a boss, is "??". The bar of the resource touches the health from below, with
+  a line of 1 point in `vital-back` between them. Without a resource the square is centred on the health.
+- **On the bottom edge** of the square, who it is: a player `person`, every rare `rare`, also an elite one, an elite `star`, every boss `skull`, also in a raid; a normal or an unknown one nothing. The filled form, with the edge open around it.
+- **On the top edge**: it cannot die (`guard_undying`), it can come back to life (`guard_return`). If both are true, the first.
+- **The square changes its shape** when magic does not hurt (`guard_magic`) or nothing does (`guard_full`), and the edge of the bar takes the same colour, 2 points wide. If both are true, the second.
+- **Above the square**, more and less armour and magic resistance, with a dark line around them and no ground: less at the left, more at the right.
+- **Along the health**, a short mark every 200 and a long one every 1,000 up to 10,000 of greatest health; over it, ten times as much for each ten times (`healthMarks`). So never more than 9 long and 40 short. Short ones are not drawn when
+  they would be nearer than 4 points, nor in `sm`. A mark at the very end of the bar is its edge.
+- **Under the square**, over 10,000 only, what a long mark is worth: `ruler` and the number, "10k", "1M". The number is a text of the translations.
+- **A control** has one sign across the right end of the bar, half inside, on `loss-disc`, as large as the square. A ring around it empties with the time left. In a monitor it is in a column at the left of the name; in a raid frame it is inside,
+  at the right. When there is more than one, the one the game puts first.
+- **The percentage** beside an enemy starts 18 points after the bar, 14 in `sm`, also with no sign, so it does not move.
+- **When two bars would cover each other** they lose, in this order, `healthCrowded`: the worth of a mark, the short marks, more and less armour, the resource.
+- **What the game hides** is not guessed: a control of an unknown kind is `loss_unknown`, a health whose greatest value is not known has no marks and no worth, an unknown level is "??".
 
 ## Room for what comes later
 
@@ -720,14 +790,17 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `state-warning` | `#B07309` | `#A67B00` | `#D24DA6` |
 | `state-danger` | `#E5473C` | `#D35B4E` | `#F43427` |
 | `state-unknown` | `#6F819A` | `#828282` | `#828282` |
-| `plate-hostile` | `#D8402F` | `#D55E00` | `#E8392B` |
-| `plate-neutral` | `#E3B91C` | `#F0E442` | `#F2C94C` |
+| `plate-hostile` | `#E8483C` | `#E8483C` | `#E8483C` |
+| `plate-neutral` | `#FF9A3C` | `#E6E2D0` | `#FF9A3C` |
 | `plate-tapped` | `#9E9E9E` | `#9E9E9E` | `#9E9E9E` |
 | `plate-unknown` | `#6F819A` | `#828282` | `#828282` |
 | `plate-cast` | `#6FA8FF` | `#6FA8FF` | `#6FA8FF` |
 | `plate-cast-locked` | `#9E9E9E` | `#9E9E9E` | `#9E9E9E` |
 | `plate-cast-cooling` | `#FFD84D` | `#D8B448` | `#FCE43C` |
 | `plate-cast-unknown` | `#B79CFF` | `#A884CC` | `#B79CFF` |
+| `plate-hostile-back` | `#2C0A06` | `#2C0A06` | `#2C0A06` |
+| `plate-neutral-back` | `#2A1706` | `#22211B` | `#2A1706` |
+| `plate-other-back` | `#14171B` | `#14171B` | `#14171B` |
 | `call-flame` | `#DC5F00` | `#DC5F00` | `#DC5F00` |
 | `call-wave` | `#0069F5` | `#7850FA` | `#0069F5` |
 | `call-leaf` | `#009B00` | `#009B00` | `#009B00` |
@@ -743,13 +816,29 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `on-state` | `#0A0F14` | same | same |
 | `plate-back` | `#0A0F14` 80 % | same | same |
 | `plate-disc` | `#0A0F14` 92 % | same | same |
-| `vital-health` | `#2FB84C` | `#4BC76E` | `#2FB84C` |
 | `vital-mana` | `#3C86F6` | `#3C86F6` | `#3C86F6` |
 | `vital-rage` | `#E8483C` | `#E8483C` | `#E8483C` |
 | `vital-energy` | `#F5D13B` | `#F5D13B` | `#F5D13B` |
 | `vital-experience` | `#B062E6` | `#A766B6` | `#B062E6` |
 | `vital-shield` | `#DDE6EE` | `#DDE6EE` | `#DDE6EE` |
 | `vital-back` | `#0A0F14` | `#0A0F14` | `#0A0F14` |
+| `health-self` | `#F5D13B` | same | same |
+| `health-ally` | `#3C86F6` | same | same |
+| `health-self-back` | `#1F1D06` | same | same |
+| `health-ally-back` | `#06182C` | same | same |
+| `health-edge` | `#7F7F7E` | same | same |
+| `health-worth` | `#C6D2DC` | same | same |
+| `loss-control` | `#F06BFF` | `#D8B8EA` | `#C566FF` |
+| `loss-action` | `#FFA98A` | `#D89579` | `#E7AB9F` |
+| `loss-move` | `#3FE8A0` | `#93F3AB` | `#2BF070` |
+| `loss-none` | `#F2F6FA` | `#F2F6FA` | `#F2F6FA` |
+| `loss-disc` | `#0F1520` | `#0F1520` | `#0F1520` |
+| `guard-magic` | `#CDB8FF` | `#C39FF3` | `#CDB8FF` |
+| `guard-full` | `#F2C14E` | `#F2C14E` | `#F2C14E` |
+| `guard-return` | `#F2F6FA` | `#F2F6FA` | `#F2F6FA` |
+| `mark-armour` | `#F2C14E` | same | same |
+| `mark-magic` | `#6FB0FF` | same | same |
+| `mark-less` | `#FF6F63` | same | same |
 | `role-tank` | `#337AEB` | same | same |
 | `role-healer` | `#2CA94B` | same | same |
 | `role-damage` | `#DB3833` | same | same |
@@ -810,6 +899,14 @@ What changed in Nebula and Aurora, and why:
 | Aurora | `graph-3`, `graph-4`, `graph-8` | `#6E9F2E`, `#2E9A35`, `#8037C2` | `#729D30`, `#159B36`, `#8737C3` | K2.2: the closest two were 8.8 apart, now 10.3 |
 | Aurora | `series-3`, `series-5` | `#B5127B`, `#1A2F8F` | `#B61A7B`, `#1B2F90` | K2.2: with red-green they were 6.6 apart, now 7.3 |
 | Aurora, blue-yellow | `ok` | `#146350` | `#0C4C38` | K2.2: "on" and "it worked" were 2.6 apart, now 10.2 |
+
+The colours over the enemies, the same in every theme, changed with K2.8:
+
+| Token | Was: standard, red-green, blue-yellow | Is | Why |
+|---|---|---|---|
+| `plate-hostile` | `#D8402F`, `#D55E00`, `#E8392B` | `#E8483C` in all three | one red, and the level can be read on its ground |
+| `plate-neutral` | `#E3B91C`, `#F0E442`, `#F2C94C` | `#FF9A3C`, `#E6E2D0`, `#FF9A3C` | far from your yellow |
+| `vital-health` | `#2FB84C`, `#4BC76E`, `#2FB84C` | no more | a health says whose it is |
 
 ### The names of today
 

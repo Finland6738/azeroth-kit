@@ -211,9 +211,25 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | K6 | making a secure frame in combat | not measured | refused | none | unknown |
 | K7 | `EnableKeyboard` in combat works on a frame that is not protected | not measured | as the fact | wowlua 262 | seen |
 
+## What an addon may know of others
+
+For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 2026-12-27. "Its documentation" is Blizzard's documentation in its code (`Blizzard_APIDocumentationGenerated`), 1.60.1 build
+71619: which answers are secret, and when. The copies were not measured. The mock client has none of these functions yet, and says so when one is asked.
+
+| Id | Fact | What the copies say | Here | Source | How sure |
+|---|---|---|---|---|---|
+| V1 | a texture takes a path made with a secret text, and draws that file | not measured | taken and kept, nothing is drawn | none: its documentation says that `SetTexture` takes a secret from an addon, not what is seen | guessed |
+| V2 | a texture anchored to the end of the fill of a `StatusBar` with a secret greatest value stands where the fill ends | not measured | the mock client does not say how long the fill is | none: its documentation says that `SetMinMaxValues` takes a secret from an addon | unknown |
+| V3 | `UnitHealth` is always secret. `UnitHealthMax` is secret for who is not controlled by a player: **every creature**, in a fight or not | not measured | absent | its documentation, `UnitDocumentation.lua` and `SecretPredicatesDocumentation.lua` | read |
+| V4 | level, classification, reaction, "in a fight", "already of others" and the colour of the name (`UnitLevel`, `UnitClassification`, `UnitReaction`, `UnitAffectingCombat`, `UnitIsTapDenied`, `UnitSelectionColor`) are never secret | not measured | absent | its documentation | read |
+| V5 | `UnitThreatSituation("player", unit)` is generally not secret for a target, an enemy with a bar and a boss; it gives nothing when you are not on its list | not measured | absent | its documentation; that it gives nothing is from `CompactUnitFrame.lua` | read |
+| V6 | the armour of others is secret when the statistics are; their resistances when they are not of a player or of the group; the auras of anybody are secret in a fight, but for some spells | not measured | absent | its documentation | read |
+| V7 | the kind, the spell and the time of a control are always secret. How many there are, the `priority` of each and its `displayType` are not. The filter `CROWD_CONTROL` says which auras are controls | not measured | absent | its documentation, `LossOfControlDocumentation.lua`; `AuraUtil.lua` for the filter | read |
+| V8 | a neutral animal that is attacked becomes an enemy (`UnitReaction` under 4), and is neutral again after the fight | not measured | absent | none | unknown |
+
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 19 minutes.** Lines 15 to 44 are for the widgets and for motion; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 24 minutes.** Lines 15 to 44 are for the widgets and for motion, 45 to 52 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. They wait for a session in which the game is open
 anyway; nothing in K1 stops for them. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
@@ -266,6 +282,30 @@ The third column is what the mock client answers today. A different answer is no
 | 42 | `/run for i=1,2 do local a=KitA:CreateAnimation("Translation")a:SetOrder(i)a:SetDuration((i-1)*2)a:SetOffset(0,(i*2-3)*99)end KitA:Play()` | it jumps 99 points down, comes up in 2 seconds and stops where it was: a panel rises this way (`UI/Motion.lua`) |
 | 43 | `/run local t=UIParent:CreateTexture()t:SetSize(50,50)t:SetPoint("LEFT")t:SetColorTexture(0,1,0)t:SetAlpha(.5)local g=t:CreateAnimationGroup()local a=g:CreateAnimation("Alpha")a:SetFromAlpha(.5)a:SetToAlpha(.5)a:SetDuration(5)g:Play()` | a green square that looks the same during the 5 seconds and after them: the animation takes the place of the opacity, it does not multiply it |
 | 44 | `/run local g=CreateFrame("Frame",nil,UIParent):CreateAnimationGroup()local a=g:CreateAnimation("Alpha")a:SetDuration(4)a:SetSmoothing("OUT")g:Play()C_Timer.After(2,function()print("N5",a:GetSmoothProgress(),a:GetProgress())end)` | `N5`, a number over 0.5, then 0.5: the first is after the curve. The mock client answers 0.5 for the first |
+| 45 | `/run local t=UIParent:CreateTexture()t:SetSize(64,64)t:SetPoint("CENTER")print("V1",pcall(t.SetTexture,t,"Interface\\Icons\\"..secretwrap("Spell_Frost_Stun")))C_Timer.After(8,function()t:Hide()end)` | `V1 true`, and an icon at the centre of the screen for 8 seconds. A green square or nothing would mean that the path is taken and not used |
+| 46 | `/run local U=UIParent local b=CreateFrame("StatusBar",nil,U)b:SetSize(200,20)b:SetPoint("CENTER")b:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8")b:SetMinMaxValues(0,secretwrap(4000))b:SetValue(1000)KitB=b` | nothing printed: a white bar at the centre, full for a quarter. Line 47 goes on with it |
+| 47 | `/run local b=KitB local t=UIParent:CreateTexture()t:SetColorTexture(1,0,0)t:SetSize(4,60)print("V2",pcall(t.SetPoint,t,"CENTER",b:GetStatusBarTexture(),"RIGHT"))C_Timer.After(8,function()b:Hide()t:Hide()end)` | `V2 true`, and for 8 seconds a red line where the white ends |
+| 48 | `/run local f,b,s={},CreateFrame,secretwrap(4000)debugprofilestart()for i=1,400 do f[i]=b("StatusBar")f[i]:SetStatusBarTexture("a")end print("V2 made",debugprofilestop())for i=1,400 do f[i]:SetMinMaxValues(0,s)end print("V2 set",debugprofilestop())` | two times in milliseconds, to make 400 bars and to give a secret to each. For the marks of 40 enemies |
+| 49 | `/run local u,s="target",issecretvalue print("V3",s(UnitHealthMax(u)),s(UnitHealthMax("player")),s(UnitHealth("player")))print("V4",s(UnitLevel(u)),s(UnitClassification(u)),s(UnitReaction(u,"player")),s(UnitIsTapDenied(u)))` | with a neutral animal as the target, before the fight: `V3 true false true V4 false false false false` |
+| 50 | `/run local n="player"C_Timer.NewTicker(4,function()local u="target"local t=UnitThreatSituation(n,u)print("V5",issecretvalue(t)and"secret"or t,"V8",UnitReaction(u,n),UnitAffectingCombat(u),UnitSelectionColor(u))end,12)` | hit the animal within 4 seconds and, after about 20, run away until it goes back. A line every 4 seconds: `V5` with `nil`, then a number (`secret` would be news); `V8` with 4, then the reaction in the fight, `true` or `false`, and the colour of its name. **Look at its bar too**: does it turn red, and then yellow again? |
+| 51 | `/run C_Timer.After(9,function()local u,s="target",issecretvalue local a=C_UnitAuras.GetAuraDataByIndex(u,1,"HARMFUL")print("V6",s(UnitArmor(u)),s(UnitResistance(u,2)),s(UnitArmor("player")),a and s(a.spellId))end)` | paste it, then hit the creature with something that leaves an effect on it, within 9 seconds: `V6 true true false true` |
+| 52 | `/run local t,C=UIParent:CreateTexture(),C_LossOfControl t:SetSize(64,64)t:SetPoint("CENTER")C_Timer.After(9,function()local d=C.GetActiveLossOfControlDataByUnit("target",1)print("V7",d.priority,issecretvalue(d.locType))t:SetTexture(d.iconTexture)end)` | only a character with a spell that stops a creature (sheep, stun, root, fear, slow): paste it and use the spell within 9 seconds. `V7`, a number, `true`; then the icon of the spell at the centre. An error means that there was no control |
+
+### What the answers on the bars change
+
+Lines 45 to 52 can be pasted alone, in less than five minutes, with one character near a neutral animal; then `/reload`. Until they are answered nothing of [K2.8](roadmap/K2-look.md) depends on them: the page shows both cases.
+
+| Answer | If it is as expected | If it is not |
+|---|---|---|
+| Of V1 | the sign of a control is the right one: a file for each kind, named with the word the game uses, and its colour is **in the file**, one for each palette, because it cannot be chosen from a secret | every control has one sign, the chain (`loss_unknown`), with the icon of the spell |
+| Of V2 | the marks of a creature are at the right place: one bar that is not seen for each mark | the marks are only on the bars of players, whose greatest health can be read; a creature has a bar without marks and without the worth of a long one |
+| Of V2, its times | up to 2 ms for 400: a bar that is not seen for each long mark and each short one | over it: only long marks on creatures |
+| Of V3 | the scale of a creature is chosen by the game too, with a bar that is full only over the limit of the scale | when it can be read, all the marks are worked out by the kit, and V2 is not needed |
+| Of V4 | level, sign of who it is, relation and grey are always right | what is secret is drawn as not known: `??`, no sign, `plate-unknown` |
+| Of V5 | a neutral one that has you on its list is red ([who says the relation](adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen)) | `UnitAffectingCombat` of both, less exact |
+| Of V6 | the marks of armour and resistances are drawn on you and on your group out of a fight, and on nobody else | they are on everybody whose numbers can be read |
+| Of V7 | the time is a ring the game empties; `priority` may tell the groups apart, and is looked at then | nothing changes: the sign needs V1 |
+| Of V8 | the kit has nothing to do but follow the reaction | the kit turns it red from V5, and orange when the list is empty |
 
 ## Seen already, for the next steps
 

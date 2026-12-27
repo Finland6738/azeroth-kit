@@ -1,7 +1,7 @@
 -- Part 11: textures, lines, masks and colours.
 --
--- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Fact G9 of
--- docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
+-- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Facts G9 and V1
+-- of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
 --
 -- Gives the tests:
 --   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture and SetFont answer false
@@ -36,7 +36,8 @@ local t = base.methods
 
 function t.SetTexture(self, asset, wrapH, wrapV, filter)
 	local record = ui.rec(self, "SetTexture")
-	if asset ~= nil and type(asset) ~= "string" and type(asset) ~= "number" then error("SetTexture: a file expected", 2) end
+	local kind = G.type(asset)   -- a secret path is taken too (V1): the type of what it hides
+	if asset ~= nil and kind ~= "string" and kind ~= "number" then error("SetTexture: a file expected", 2) end
 	if asset ~= nil and missing[asset] then return false end
 	local look = record.look
 	look.texture, look.atlas, look.color = asset, nil, nil

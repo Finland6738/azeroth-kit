@@ -63,10 +63,10 @@ function Media.SetAlphabetFont(object, script, size, flags, choice)
 end
 
 -- The sheet of an icon and its cell, as the arguments of SetTexture and SetTexCoord. `pixels`, the side it is drawn at in pixels
--- of the screen, chooses the sheet; without it the large one. `filled` gives the filled drawing of a name that has one, and the
--- usual one of a name that has not. An unknown name gives "info", with a line in the report.
-function Media.Icon(name, filled, pixels)
-	local index = filled and Icons.filled[name] or Icons.places[name]
+-- of the screen, chooses the sheet; without it the large one. `form` true gives the filled drawing of a name that has one,
+-- "under" the larger shape that is drawn dark beneath it, and the usual one of a name that has not. An unknown name gives "info", with a line in the report.
+function Media.Icon(name, form, pixels)
+	local index = form and Icons[form == "under" and "under" or "filled"][name] or Icons.places[name]
 	if not index then
 		report("no icon named " .. tostring(name) .. ": info takes its place")
 		index = Icons.places.info

@@ -1,0 +1,55 @@
+/* The page of the bars (tools/bars_page.py). The bar itself is drawn by look/bars.py, with the measures of UI/ThemeData.lua. */
+.hb{position:relative;flex:none;--shade:1px 1px 0 var(--c-vital-back),-1px 1px 0 var(--c-vital-back),1px -1px 0 var(--c-vital-back),-1px -1px 0 var(--c-vital-back),0 1px 0 var(--c-vital-back),0 -1px 0 var(--c-vital-back)}
+.hb svg{display:block;overflow:visible}
+.hb>*{position:absolute}
+.hb>svg{position:static}
+.patch,.loss{border-radius:var(--r-radio)}
+.patch,.sign{display:block;position:absolute}
+.sign{-webkit-mask:var(--m) center/100% 100% no-repeat;mask:var(--m) center/100% 100% no-repeat}
+.level{left:0;display:flex;align-items:center;justify-content:center;font:var(--ty-level-number);line-height:1}
+.loss{position:absolute;display:block}
+.sign-alone{position:relative;display:inline-block;flex:none}
+.worth{display:flex;align-items:center;gap:1px;transform:translateX(-50%);font:var(--ty-worth-number);line-height:1;color:var(--c-health-worth);text-shadow:var(--shade);white-space:nowrap}
+.ruler{position:relative;display:block;flex:none}
+.percent{transform:translateY(-50%);font:var(--ty-number-small);line-height:1;color:var(--c-health-worth);text-shadow:var(--shade);white-space:nowrap}
+.who-name{transform:translateY(-100%);font:var(--ty-label-medium);line-height:1.2;color:var(--c-health-worth);text-shadow:var(--shade);white-space:nowrap}
+.pill{transform:translateY(-50%);display:flex;align-items:center;gap:2px;padding:2px 5px 2px 17px;border-radius:var(--r-badge);font:var(--ty-label-small);line-height:1;color:var(--c-on-state);white-space:nowrap}
+.pill .sign{margin:2px 0 0 4px}
+
+/* The game behind the bars: a wood, a meadow in the sun, snow. Made from colours of the look, only to be looked at. */
+.scene{zoom:var(--zoom);background:var(--game);padding:5px 7px;width:max-content;max-width:100%;box-sizing:border-box;overflow:auto hidden}
+.zoom-1{--zoom:1}.zoom-2{--zoom:2}.zoom-3{--zoom:3}
+.scene.real{--zoom:1}
+.scene-dark,.on-dark{--game:color-mix(in srgb,var(--c-call-leaf) 16%,var(--c-vital-back))}
+.scene-light,.on-light{--game:color-mix(in srgb,var(--c-call-bolt) 52%,var(--c-on-role))}
+.scene-snow,.on-snow{--game:color-mix(in srgb,var(--c-call-snow) 14%,var(--c-on-role))}
+.wall{display:flex;flex-wrap:wrap;gap:var(--s-lg);align-items:flex-start}
+.said{display:flex;flex-direction:column;gap:var(--s-xs);min-width:0;max-width:100%}
+.said>.t{max-width:22rem}
+.with-pill{padding-left:92px}
+.pack{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-start}
+.pack.column{flex-direction:column;flex-wrap:nowrap}
+.crowd{position:relative}
+.crowd>.hb{position:absolute}
+.signs-table{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:var(--s-lg)}
+.one-sign{display:flex;flex-direction:column;gap:var(--s-xs)}
+.one-sign .scene{display:flex;align-items:center;gap:8px}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,27rem),1fr));gap:var(--s-lg);align-items:start}
+.three.narrow{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+.three>.side{overflow:hidden}
+
+/* A monitor and a raid frame. */
+.mon{zoom:var(--zoom);width:300px;max-width:100%;background:var(--c-surface-1);border:var(--l-frame) solid var(--c-border);border-radius:var(--r-compactWindow);overflow:hidden}
+.real .mon,.mon.real{zoom:1}
+.mon header{padding:5px 8px;font:var(--ty-title-small);color:var(--c-text-1);border-bottom:var(--l-edge) solid var(--c-border)}
+.mon-row{display:grid;grid-template-columns:20px 72px 1fr 38px;align-items:center;gap:7px;height:24px;padding:0 8px;font:var(--ty-body-medium);color:var(--c-text-1)}
+.mon-row+.mon-row{border-top:var(--l-edge) solid var(--c-border-subtle)}
+.mon-row .loss{position:relative;left:0!important;top:0!important}
+.mon-row .part{height:var(--z-healthBar-height);background:var(--c-vital-back);border:var(--l-edge) solid var(--c-health-edge)}
+.mon-row .part i{display:block;height:100%}
+.mon-row span:last-child{text-align:right;font:var(--ty-number-small)}
+.raid{display:grid;grid-template-columns:repeat(5,78px);gap:3px;width:max-content}
+.unit{position:relative;height:42px;background:var(--c-vital-back);border:var(--l-edge) solid var(--c-health-edge)}
+.unit>.lifebar{position:absolute;left:0;bottom:0;height:12px}
+.unit>.t{position:absolute;left:5px;top:5px;font:var(--ty-label-medium);line-height:1;color:var(--c-health-worth)}
+.unit>.loss{right:3px;left:auto!important;top:auto!important;bottom:2px}

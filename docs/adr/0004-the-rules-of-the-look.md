@@ -1,6 +1,6 @@
 # 0004. The rules of the look
 
-- Status: Accepted. Points marked **(K2.2)** were proposals: the owner accepted them on the page of K2.2 on 2026-12-27, with the corrections of Aurora ([K2.2](../roadmap/K2-look.md)). The [colours of a player's bars](#the-colours-of-a-players-bars) were chosen on the same day
+- Status: Accepted. Points marked **(K2.2)** were proposals: the owner accepted them on the page of K2.2 on 2026-12-27, with the corrections of Aurora ([K2.2](../roadmap/K2-look.md)). The [colours of a player's bars](#the-colours-of-a-players-bars) and [the bars of who is on the screen](#the-bars-of-who-is-on-the-screen) were chosen on the same day
 - Date: 2026-12-27
 
 ## Context
@@ -66,13 +66,26 @@ sign beside its colour. This table and the data file must say the same: **a mini
 | `near-careful` to `near-may` from `state-warning`, `state-danger` | 7 | none |
 | `near-careful` from `level-6` | 7 | none |
 | `state-safe` to `state-danger` | 7 | none |
-| `plate-hostile` to `plate-unknown` | 7 | none |
+| `health-self` to `plate-neutral` | 10 | none |
+| `health-self` to `plate-unknown` | 7 | none |
+| `plate-neutral` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown`, `state-safe`, `state-warning`, `state-danger`, `state-unknown` | 10 | none |
+| `plate-hostile` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown` | 10 | none |
 | `plate-cast` to `plate-cast-unknown` | 7 | none |
-| `plate-cast-cooling` from `plate-neutral` | 7 | none |
 | `call-flame` to `call-snow`, normal eyes | 10 | none |
 | `role-tank` to `role-damage`, normal eyes | 10 | none |
-| `vital-health` to `vital-shield` | 10 | none |
+| `vital-mana` to `vital-shield` | 10 | none |
+| `loss-control` to `loss-none` | 10 | none |
+| `loss-control` to `loss-none` from `health-self`, `health-ally`, `plate-hostile`, `plate-neutral`, `plate-tapped`, `plate-unknown` | 7 | none |
+| `guard-magic` from `health-self`, `health-ally`, `plate-hostile`, `plate-neutral`, `plate-tapped`, `plate-unknown`, `health-edge`, `guard-full`, `loss-control`, `loss-action`, `loss-move`, `loss-none` | 7 | none |
+| `mark-armour` to `mark-less` | 10 | none |
+| `mark-less` from `plate-hostile` | 7 | none |
 | `family-forge` to `family-ascension`, normal eyes | 10 | none |
+
+What the table of the bars leaves out on purpose:
+
+- **A resource from a health.** Rage is the red of an enemy, mana the blue of a friend, energy your yellow: they are the colours of the game. A dark line of 1 point is between the two bars, and the health is always the high one.
+- **Your yellow from a cast that cools down** (2.1 at the least), and **the gold of a shield from your yellow** (3.6): a cast is another bar, under an enemy and with its name; the gold is an edge and a shape.
+- **The red of an enemy from `state-danger`** (0.7): both say danger. The pill of the threat has its shape and its word.
 
 Why the smaller numbers:
 
@@ -92,20 +105,48 @@ Why the smaller numbers:
 
 Decided by the owner on 2026-12-27: **the colours known from the game, the same in every theme, on a dark trough, also in Aurora**.
 
-Health, resource (mana, rage, energy), experience and shield have a group of their own, `vital`, with the trough `vital-back`. No theme can change it, so an extra theme has it without writing it. Red-green
-changes health and experience; blue-yellow changes nothing. Each colour is on `vital-back` at 3 at least, as a bar, and the six are at 10 at least from each other. A bar still says what it is with its
+Resource (mana, rage, energy), experience and shield have a group of their own, `vital`, with the trough `vital-back`. No theme can change it, so an extra theme has it without writing it. Red-green
+changes experience; blue-yellow changes nothing. Each colour is on `vital-back` at 3 at least, as a bar, and the five are at 10 at least from each other. A bar still says what it is with its
 place and its number, never with its colour alone.
 
 What was read, not seen in the game, on 2026-12-27:
 
 - The game (WoW Forever 1.60.1, build 71619, [Gethe/wow-ui-source](https://github.com/Gethe/wow-ui-source/tree/forever), `PowerBarColorUtil.lua`) has mana `0 0 1`, rage `1 0 0`, energy `1 1 0`. For health and experience the files that were read
-  give no number: a picture, or a colour they only name. Green for health and purple for experience are what the game is known for, not checked.
+  give no number: a picture, or a colour they only name. Purple for experience is what the game is known for, not checked.
+- The health was green here for some hours, `vital-health`. That token is no more: a health bar says whose it is ([below](#the-bars-of-who-is-on-the-screen)).
 - None of the addons of the owner draws a bar of the player today.
 
 Why not the numbers of the game: its blue has a contrast of 2.2 on the trough, under 3. Why a dark trough also in Aurora: on its `surface-3` the yellow of energy would be at 1.2 and a light shield at 1.0. The game, the bars over
 the enemies and the alerts have a dark ground too.
 
 Not chosen: the colours each theme already has (`ok`, `series-1`, `err`, `warn`, `accent`, `series-2`) on the trough of every other bar. They would change with the theme and the palette.
+
+### The bars of who is on the screen
+
+Decided by the owner on 2026-12-27 with [K2.8](../roadmap/K2-look.md), and approved on the page of that step the same day. How each part looks is in [the rules](../look.md#the-bars-of-who-is-on-the-screen).
+
+**The colour of a health bar says who it is, and nothing else**: you yellow, a friend blue, an enemy red, in every theme and palette. A special state is an edge and a sign.
+
+12. `vital-health` is gone. A bar takes `health-self`, `health-ally`, or one of the enemies: `plate-hostile`, `plate-neutral`, `plate-tapped`, `plate-unknown`. Your own health is yellow also in a window. **The mark of a bar is its place and its icon**, so
+    health and energy, both yellow, are never told by the colour.
+13. **One red for enemies**, `#E8483C`, in every palette: with the reds of before, the number of the level on its dark ground had 4.1, under the 4.5 of a text. The old values are in [the rules](../look.md#where-the-values-come-from).
+14. The groups `health` and `mark` have one value for every palette, because they pass in each one as they are. `loss` and `guard` change.
+15. **The kit works out the relation, in one place**, and the bar is only told the answer, so every addon says the same of the same enemy. In this order: taken by others, grey; you or your pet are on its list of threat, or, when that is secret,
+    it and you are both in a fight, red; else what the client says of its reaction. When the fight ends the orange comes back by itself, because nothing is remembered. The function comes with UnitFrame.
+16. **What the game hides is not guessed.** An unknown control has the chain, an unknown level "??", an unknown greatest health no marks. What each answer of the game changes is in
+    [the facts of the client](../client-facts.md#what-the-answers-on-the-bars-change).
+17. **When there is no room**, what goes away first is what helps least in a fight: the worth of a mark, the short marks, more and less armour, the resource. The bar, the level, who it is, a control and a protection always stay.
+18. **A bar almost full under the sign of a control** is read from the percentage beside it, which is always there on an enemy, and from the edge of the bar. The sign does not move with the health: the health is always secret, so nothing can depend on it.
+19. **Four signs say who it is**: a player, a rare, an elite, a boss. A rare elite is a rare, and the boss of a raid is a boss. What is lost: a rare elite is harder than a plain rare, and the sign does not say it.
+
+Corrected with the measures, on the page beside what was there:
+
+| Token | Was | Is | Why |
+|---|---|---|---|
+| `loss-move`, red-green | `#A3FFC2` | `#93F3AB` | 5.3 from the ivory of a neutral enemy |
+| `loss-action`, blue-yellow | `#E08F7E` | `#E7AB9F` | 3.0 from the orange of a neutral enemy |
+| `guard-magic`, red-green | `#CDB8FF` | `#C39FF3` | 4.4 from `loss-control` |
+| `mark-less` | `#FF6A5A` | `#FF6F63` | 6.7 from the red of an enemy in blue-yellow |
 
 ### What an addon gives
 

@@ -465,11 +465,31 @@ class Colours(unittest.TestCase):
     def test_the_bars_of_a_player(self):
         """The same in every theme, on their own dark trough, and told apart in every palette."""
         group = next(g for g in LOOK["groups"] if g["id"] == "vital")
-        fills = [f"vital-{n}" for n in ("health", "mana", "rage", "energy", "experience", "shield")]
+        fills = [f"vital-{n}" for n in ("mana", "rage", "energy", "experience", "shield")]
         self.assertEqual(group["tokens"], fills + ["vital-back"])
         self.assertTrue(group["shared"] and group["palette"])
         self.assertEqual([(r["on"], r["kind"], r["least"]) for r in LOOK["contrast"] if r["text"] == fills], [(["vital-back"], "sign", 3)])
         self.assertEqual([(r["least"], "normal" in r) for r in LOOK["distance"] if r["tokens"] == fills], [(10, False)])
+
+    def test_the_bars_of_who_is_on_the_screen(self):
+        """You yellow, friends blue, enemies red: the same colours in every theme and palette, with the number of the level on a ground of its own."""
+        groups = {g["id"]: g for g in LOOK["groups"]}
+        for name in ("health", "plate", "loss", "guard", "mark"):
+            self.assertTrue(groups[name]["shared"], name)
+        self.assertNotIn("palette", groups["health"])
+        for theme in LOOK["themes"]:
+            for palette in LOOK["palettes"]:
+                found = [colour_of(LOOK, theme, palette, t) for t in ("health-self", "health-ally", "plate-hostile", "plate-neutral")]
+                self.assertEqual(found, ["#F5D13B", "#3C86F6", "#E8483C", "#E6E2D0" if palette == "red-green" else "#FF9A3C"])
+        texts = {(t, on) for r in LOOK["contrast"] if r["least"] == 4.5 for t in r["text"] for on in r["on"]}
+        for text, ground in (("health-self", "health-self-back"), ("health-ally", "health-ally-back"), ("plate-hostile", "plate-hostile-back"),
+                             ("plate-neutral", "plate-neutral-back"), ("plate-tapped", "plate-other-back"), ("plate-unknown", "plate-other-back")):
+            self.assertIn((text, ground), texts)
+
+    def test_the_resource_may_have_the_colour_of_the_health(self):
+        """Rage under an enemy, mana under a friend, energy under you: the dark line between the two is what keeps them apart."""
+        self.assertEqual({h for r in LOOK["distance"] for h in r["tokens"] + r.get("from", []) if h.startswith(("health-", "plate-"))
+                          and any(v.startswith("vital-") for v in r["tokens"] + r.get("from", []))}, set())
 
     def test_on_is_not_the_colour_of_a_class(self):
         classes = {"warrior": "#C69B6D", "paladin": "#F48CBA", "hunter": "#AAD372", "rogue": "#FFF468", "priest": "#FFFFFF",
@@ -624,6 +644,44 @@ class Shapes(unittest.TestCase):
                       ("text-1", LOOK["states"]["disabled"]["fillOpacity"])):
             self.assertIn(least, rules)
         self.assertIn(LOOK["states"]["disabled"]["textOpacity"], {r.get("opacity") for r in LOOK["contrast"]})
+
+    def test_the_marks_along_the_health(self):
+        """Never more than 9 long and 40 short, whatever the greatest health is; and what the owner chose for the first two scales."""
+        m = LOOK["healthMarks"]
+
+        def marks(health):
+            short, limit = m["short"], m["upTo"]
+            while health > limit:
+                short, limit = short * m["times"], limit * m["times"]
+            long = short * m["longEvery"]
+            every = (health - 1) // short       # a mark at the very end of the bar is its edge
+            return short, long, every - (health - 1) // long, (health - 1) // long
+        self.assertEqual([marks(h)[:2] for h in (1, 10000, 10001, 100000, 100001)],
+                         [(200, 1000), (200, 1000), (2000, 10000), (2000, 10000), (20000, 100000)])
+        worst = [marks(h)[2:] for h in [*range(1, 100001, 7), *(k * 10 ** n for n in range(2, 10) for k in range(1, 11))]]
+        self.assertEqual((max(s for s, _ in worst), max(g for _, g in worst)), (40, 9))
+        self.assertEqual(m["sizes"], {"sm": False, "md": True})
+
+    def test_the_signs_of_a_bar(self):
+        icons = {r[0].strip("`") for r in rows(read("docs", "look.md"), "## Icons") if r[0].startswith("`")}
+        signs = LOOK["healthSigns"]
+        drawn = [s for part in ("above", "shape", "loss") for s in signs[part].values()]
+        drawn += [s for kind in signs["mark"].values() for s in kind.values()] + [signs["worth"]]
+        names = [i for i, _ in drawn] + list(signs["who"].values())
+        self.assertEqual(set(names) - icons, set())
+        self.assertEqual({c for _, c in drawn} - set(TOKENS), set())
+        self.assertEqual(len(names), len(set(names)), "a sign says one thing")
+        self.assertEqual(len(signs["loss"]), 15)
+        self.assertEqual(LOOK["healthCrowded"], ["worth", "shortMarks", "mark", "resource"])
+
+    def test_the_measures_of_a_bar(self):
+        """The proportions the owner approved: the square 1.2 times the two bars, the sign of a control as large as the square."""
+        for size, m in LOOK["sizes"]["healthBar"].items():
+            bars = m["height"] + 1 + m["resource"]
+            self.assertTrue(1.2 <= m["square"] / bars <= 1.45, (size, m["square"] / bars))
+            self.assertEqual(m["loss"], m["square"], size)
+            self.assertGreater(m["percent"], m["loss"] / 2, "the sign does not touch the percentage")
+            self.assertLess(m["lossIcon"] + 2 * m["ring"], m["loss"], "the ring does not touch the sign")
 
     def test_choices(self):
         choices = LOOK["choices"]
