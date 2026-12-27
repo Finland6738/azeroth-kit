@@ -199,18 +199,14 @@ class Compared(unittest.TestCase):
         # The page draws the four pairs that were too close, and each is far enough now.
         self.assertEqual(len(re.findall(r"distanza \d", PAGE)), 8)
 
-    def test_the_proposed_colours_of_the_bars_keep_the_rules_of_a_group(self):
-        look = look_page.with_vital(data.LOOK, data.read("docs", "adr", "0004-the-rules-of-the-look.md"))
-        group = look["groups"][-1]
-        self.assertEqual(group["tokens"], [f"vital-{n}" for n in ("health", "mana", "rage", "energy", "experience", "shield", "back")])
-        self.assertEqual(data.missing_or_wrong(look) + data.unreadable(look) + data.too_close(look), [])
-        self.assertNotIn(group["id"], [g["id"] for g in data.LOOK["groups"]], "accepted: the page does not need the proposal any more")
-
-    def test_six_decisions_the_new_one_first(self):
-        self.assertEqual(re.findall(r'data-decision="(\d)"', PAGE), list("612345"))
+    def test_five_decisions_with_an_answer_and_the_bars_as_chosen(self):
+        self.assertEqual(re.findall(r'data-decision="(\d)"', PAGE), list("12345"))
         chosen = re.findall(r'class="seg lay live is-on"[^>]*data-answer="(\d)" data-value="(\w)"', PAGE)
-        self.assertEqual(dict(chosen), {"1": "A", "2": "A", "3": "A", "4": "A", "5": "B"}, "what the owner chose, and nothing for the new one")
-        self.assertEqual(PAGE.count("consigliata"), 1)
+        self.assertEqual(dict(chosen), {"1": "A", "2": "A", "3": "A", "4": "A", "5": "B"}, "what the owner chose")
+        self.assertNotIn("consigliata", PAGE)
+        bars = PAGE.split('id="d6"')[1].split("</article>")[0]
+        self.assertEqual(len(re.findall(r'class="status flat vital"', bars)), 6 * len(data.LOOK["themes"]) * len(data.LOOK["palettes"]))
+        self.assertEqual(len(re.findall(r'class="status', bars)), len(re.findall(r'class="status flat vital"', bars)))
 
 
 class File(unittest.TestCase):

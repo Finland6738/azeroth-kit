@@ -1,6 +1,6 @@
 # 0004. The rules of the look
 
-- Status: Accepted. Points marked **(K2.2)** were proposals: the owner accepted them on the page of K2.2 on 2026-12-27, with the corrections of Aurora ([K2.2](../roadmap/K2-look.md)). One part is still [proposed](#the-colours-of-a-players-bars-proposed): the colours of a player's bars
+- Status: Accepted. Points marked **(K2.2)** were proposals: the owner accepted them on the page of K2.2 on 2026-12-27, with the corrections of Aurora ([K2.2](../roadmap/K2-look.md)). The [colours of a player's bars](#the-colours-of-a-players-bars) were chosen on the same day
 - Date: 2026-12-27
 
 ## Context
@@ -16,7 +16,7 @@ blue-yellow colours with a wrong matrix, so some of them are too close. [ADR 000
 1. **One Lua file of data**, [UI/ThemeData.lua](../../UI/ThemeData.lua): colours, contrast and distance to reach, states, sizes, shapes, fonts, choices. The page of K2.2 and the theme engine both read it. What each thing is for is in
    [the rules of the look](../look.md).
 2. **A theme is one table.** A missing token is refused with the names of the theme, the palette and the token, and so is a token that does not exist.
-3. **Colours known by their value, or drawn over the game, are the same in every theme**: threat, enemy bars, calls, roles, families of badges, celebration. A theme cannot change them. This keeps the choice of Threatwarden and Prestige.
+3. **Colours known by their value, or drawn over the game, are the same in every theme**: threat, enemy bars, calls, roles, the bars of a player, families of badges, celebration. A theme cannot change them. This keeps the choice of Threatwarden and Prestige.
 4. **Quests, recipes and enemies share one scale**, `level-1` to `level-6`: they say the same thing, from "nothing for you" to "too hard". There were three groups with nearly the same colours.
 5. **What may lie on what is a list**, with the contrast of each pair. A pair that is not there is not allowed, so a component cannot choose one nobody measured.
 6. **Nothing is made for the first 46 components only.** Tokens are named by role and never by a component; groups, states, sizes and icons are open lists. Every group keeps the same five rules
@@ -71,6 +71,7 @@ sign beside its colour. This table and the data file must say the same: **a mini
 | `plate-cast-cooling` from `plate-neutral` | 7 | none |
 | `call-flame` to `call-snow`, normal eyes | 10 | none |
 | `role-tank` to `role-damage`, normal eyes | 10 | none |
+| `vital-health` to `vital-shield` | 10 | none |
 | `family-forge` to `family-ascension`, normal eyes | 10 | none |
 
 Why the smaller numbers:
@@ -87,22 +88,13 @@ Why the smaller numbers:
 9. `accent-text`, and some outcomes of the palettes, move until no accent looks like a warning or an error, and "on" does not look like "it worked".
 10. The groups it lacked take the values of the dark themes, measured on its own surfaces. The values of *Warden* stay written [beside those of Comet](../look.md#comet-beside-warden).
 
-### The colours of a player's bars (proposed)
+### The colours of a player's bars
 
-**Not accepted yet: these colours are not in the data file.** The page of K2.2 shows them beside the other way, and the owner chooses.
+Decided by the owner on 2026-12-27: **the colours known from the game, the same in every theme, on a dark trough, also in Aurora**.
 
-Health, resource (mana, rage, energy), experience and shield have no colour in the rules, and the page borrowed those of outcomes and of chart lines. The proposal is one group, `vital`, the same in every theme because
-these bars are known by their colour, with its own dark trough, `vital-back`, in every theme.
-
-| Token | standard | red-green | blue-yellow |
-|---|---|---|---|
-| `vital-health` | `#2FB84C` | `#4BC76E` | same |
-| `vital-mana` | `#3C86F6` | same | same |
-| `vital-rage` | `#E8483C` | same | same |
-| `vital-energy` | `#F5D13B` | same | same |
-| `vital-experience` | `#B062E6` | `#A766B6` | same |
-| `vital-shield` | `#DDE6EE` | same | same |
-| `vital-back` | `#0A0F14` | same | same |
+Health, resource (mana, rage, energy), experience and shield have a group of their own, `vital`, with the trough `vital-back`. No theme can change it, so an extra theme has it without writing it. Red-green
+changes health and experience; blue-yellow changes nothing. Each colour is on `vital-back` at 3 at least, as a bar, and the six are at 10 at least from each other. A bar still says what it is with its
+place and its number, never with its colour alone.
 
 What was read, not seen in the game, on 2026-12-27:
 
@@ -113,10 +105,7 @@ What was read, not seen in the game, on 2026-12-27:
 Why not the numbers of the game: its blue has a contrast of 2.2 on the trough, under 3. Why a dark trough also in Aurora: on its `surface-3` the yellow of energy would be at 1.2 and a light shield at 1.0. The game, the bars over
 the enemies and the alerts have a dark ground too.
 
-The rules it would have: each colour on `vital-back` at 3 at least, as a bar; the six at 10 at least from each other, in each palette with the eyes it is for. A test checks these colours as if they were in the data file.
-A bar still says what it is with its place and its number, never with its colour alone.
-
-The other way, without new colours: health `ok`, mana `series-1`, rage `err`, energy `warn`, experience `accent`, shield `series-2`, on the trough of every other bar. The colours would change with the theme and the palette.
+Not chosen: the colours each theme already has (`ok`, `series-1`, `err`, `warn`, `accent`, `series-2`) on the trough of every other bar. They would change with the theme and the palette.
 
 ### What an addon gives
 

@@ -4,8 +4,8 @@ The look of every addon of the family: what each colour is for, how big things a
 [UI/ThemeData.lua](../UI/ThemeData.lua); the page of K2.2 and the theme engine (K2.3) read that file. Why each thing is so is in
 [ADR 0004](adr/0004-the-rules-of-the-look.md). `Tests/test_look.py` checks the file, and that this page says the same.
 
-*State: measured on the computer, not seen in the game. The owner approved the look on the page of K2.2 on 2026-12-27, and the values here are those. The colours of
-a player's bars are not here yet: they are [a proposal](adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars-proposed).*
+*State: measured on the computer, not seen in the game. The owner approved the look on the page of K2.2 on 2026-12-27, and the values here are those, with the
+[colours of a player's bars](adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars) chosen the same day.*
 
 - [Colours](#colours): [groups](#the-groups), [palettes](#palettes-and-high-contrast), [contrast](#contrast), [Comet beside Warden](#comet-beside-warden)
 - [States](#states), [sizes](#sizes), [spaces and shapes](#spaces-and-shapes), [fonts](#fonts), [icons](#icons)
@@ -46,6 +46,7 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `plate` | bars over the enemies | the same in every theme: they lie over the game |
 | `call` | twelve signs for calling a target | the same in every theme; each has its own drawing |
 | `over-the-game` | `on-state` text on the threat, `plate-back` and `plate-disc` grounds over the game | |
+| `vital` | the bars of a player: `vital-health`, `vital-mana`, `vital-rage`, `vital-energy`, `vital-experience`, `vital-shield`, on the trough `vital-back` | **the same in every theme**, on `vital-back` also in Aurora |
 | `role` | tank, healer, damage, on the dark disc `plate-disc` | close to the game's own colours of the roles; `on-role` is the sign on them |
 | `family` | five families of badges, and their edge | |
 | `celebration` | the big moment when something is won | only there; no text but `cel-text`, `cel-text-2`, `cel-gold` |
@@ -54,7 +55,7 @@ The colours of the classes and of the quality of an item are the game's: the kit
 
 ### Palettes and high contrast
 
-- `standard` is the theme as it is. `red-green` is for protanopia and deuteranopia, `blue-yellow` for tritanopia. In a palette the groups `outcome`, `level`, `graph`, `near`, `state`, `plate` and `call` take other
+- `standard` is the theme as it is. `red-green` is for protanopia and deuteranopia, `blue-yellow` for tritanopia. In a palette the groups `outcome`, `level`, `graph`, `near`, `state`, `plate`, `call` and `vital` take other
   values; everything else stays.
 - **A colour is never alone**, in any palette: `signs` in the data file says which icon goes with it. A player does not have to turn a palette on to get the icon.
 - **High contrast** is a choice apart, and works with each theme and palette. It changes the token that is asked for, by one step: `text-2` becomes `text-1`, `text-3` becomes `text-2`, each line takes the next
@@ -62,7 +63,7 @@ The colours of the classes and of the quality of an item are the game's: the kit
 
 ### Contrast
 
-`contrast` in the data file is the list of what may lie on what: 283 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+`contrast` in the data file is the list of what may lie on what: 289 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
 
 | | At least | With high contrast |
 |---|---|---|
@@ -77,6 +78,7 @@ Limits to know when a component is made: under the pointer, `ok`, `warn` and `er
 - **Nothing with an edge in `outline` lies on `raised`** (it would be 2.8 in Nebula): a dialog is on `surface-3`.
 - The line under the chosen tab is `control-active` beside `secondary-container`: a pair of the list, as an edge (3).
 - **No text lies on the colour of a bar.** A number is beside the bar, or on a ground of its own in `surface-1`.
+- The bars of a player are drawn on `vital-back` and on no other ground. Health, mana, rage, energy, experience and shield have the colours known from the game.
 - **A toast says how something went with its icon and its words**, the icon in `alert-accent`. `ok`, `warn` and `err` are not read on `alert-surface`: in Aurora they would be dark on dark.
 
 How far apart the colours of a group are, and the exceptions, is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances). `python -X utf8 Tests/test_look.py --measures` prints what each one reaches.
@@ -730,6 +732,13 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `on-state` | `#0A0F14` | same | same |
 | `plate-back` | `#0A0F14` 80 % | same | same |
 | `plate-disc` | `#0A0F14` 92 % | same | same |
+| `vital-health` | `#2FB84C` | `#4BC76E` | `#2FB84C` |
+| `vital-mana` | `#3C86F6` | `#3C86F6` | `#3C86F6` |
+| `vital-rage` | `#E8483C` | `#E8483C` | `#E8483C` |
+| `vital-energy` | `#F5D13B` | `#F5D13B` | `#F5D13B` |
+| `vital-experience` | `#B062E6` | `#A766B6` | `#B062E6` |
+| `vital-shield` | `#DDE6EE` | `#DDE6EE` | `#DDE6EE` |
+| `vital-back` | `#0A0F14` | `#0A0F14` | `#0A0F14` |
 | `role-tank` | `#337AEB` | same | same |
 | `role-healer` | `#2CA94B` | same | same |
 | `role-damage` | `#DB3833` | same | same |

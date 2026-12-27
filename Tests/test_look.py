@@ -462,6 +462,15 @@ class Colours(unittest.TestCase):
             expected.append((who, str(r["least"]), ex or "none"))
         self.assertEqual(written, expected)
 
+    def test_the_bars_of_a_player(self):
+        """The same in every theme, on their own dark trough, and told apart in every palette."""
+        group = next(g for g in LOOK["groups"] if g["id"] == "vital")
+        fills = [f"vital-{n}" for n in ("health", "mana", "rage", "energy", "experience", "shield")]
+        self.assertEqual(group["tokens"], fills + ["vital-back"])
+        self.assertTrue(group["shared"] and group["palette"])
+        self.assertEqual([(r["on"], r["kind"], r["least"]) for r in LOOK["contrast"] if r["text"] == fills], [(["vital-back"], "sign", 3)])
+        self.assertEqual([(r["least"], "normal" in r) for r in LOOK["distance"] if r["tokens"] == fills], [(10, False)])
+
     def test_on_is_not_the_colour_of_a_class(self):
         classes = {"warrior": "#C69B6D", "paladin": "#F48CBA", "hunter": "#AAD372", "rogue": "#FFF468", "priest": "#FFFFFF",
                    "shaman": "#0070DD", "mage": "#3FC7EB", "warlock": "#8788EE", "druid": "#FF7C0A"}

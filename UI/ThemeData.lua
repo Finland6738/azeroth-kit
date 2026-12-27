@@ -55,6 +55,8 @@ D.groups = {
 	{ id = "call", shared = true, palette = true, tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell",
 		"call-key", "call-feather", "call-hammer", "call-tower", "call-horn", "call-rose", "call-snow" } },
 	{ id = "over-the-game", shared = true, tokens = { "on-state", "plate-back", "plate-disc" } },
+	{ id = "vital", shared = true, palette = true, tokens = { "vital-health", "vital-mana", "vital-rage", "vital-energy",
+		"vital-experience", "vital-shield", "vital-back" } },
 	{ id = "role", shared = true, tokens = { "role-tank", "role-healer", "role-damage", "on-role" } },
 	{ id = "family", shared = true, tokens = { "family-forge", "family-noble", "family-crystal", "family-myth",
 		"family-ascension", "family-outline" } },
@@ -242,6 +244,8 @@ D.shared = {
 		["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 		["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#786E64",
 		["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
+		["vital-health"] = "#2FB84C", ["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B",
+		["vital-experience"] = "#B062E6", ["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
 		["role-tank"] = "#337AEB", ["role-healer"] = "#2CA94B", ["role-damage"] = "#DB3833", ["on-role"] = "#FFFFFF",
 		["family-forge"] = "#F4F4F4", ["family-noble"] = "#3DBE4E", ["family-crystal"] = "#2F7BE0", ["family-myth"] = "#9B4FE0",
 		["family-ascension"] = "#F58A1F", ["family-outline"] = "#101418",
@@ -261,6 +265,8 @@ D.shared = {
 			["call-flame"] = "#DC5F00", ["call-wave"] = "#7850FA", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#417891",
 			["call-tower"] = "#9B6450", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
+			["vital-health"] = "#4BC76E", ["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B",
+			["vital-experience"] = "#A766B6", ["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
 		},
 		["blue-yellow"] = {
 			["state-safe"] = "#00908B", ["state-warning"] = "#D24DA6", ["state-danger"] = "#F43427", ["state-unknown"] = "#828282",
@@ -270,6 +276,8 @@ D.shared = {
 			["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009B69", ["call-hammer"] = "#417891",
 			["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
+			["vital-health"] = "#2FB84C", ["vital-mana"] = "#3C86F6", ["vital-rage"] = "#E8483C", ["vital-energy"] = "#F5D13B",
+			["vital-experience"] = "#B062E6", ["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
 		},
 	},
 }
@@ -287,6 +295,7 @@ local ROWS = { "bg", "surface-1", "surface-2" }
 local LEVELS = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6" }
 local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" }
 local ROLES = { "role-tank", "role-healer", "role-damage" }
+local VITALS = { "vital-health", "vital-mana", "vital-rage", "vital-energy", "vital-experience", "vital-shield" }
 
 -- The least contrast (WCAG 2) of each kind of thing. A rule without `kind` is about a text.
 D.leastContrast = { text = 4.5, sign = 3, disabled = 3, fill = 1.3 }
@@ -340,6 +349,8 @@ D.contrast = {
 		"call-tower", "call-horn", "call-rose", "call-snow" }, on = { "bg", "surface-1", "surface-2", "plate-back" }, kind = "sign", least = 3 },
 	{ text = { "on-role" }, on = ROLES, kind = "sign", least = 3 },
 	{ text = ROLES, on = { "plate-disc" }, kind = "sign", least = 3 },
+	-- the bars of a player, on their own dark trough in every theme
+	{ text = VITALS, on = { "vital-back" }, kind = "sign", least = 3 },
 	{ text = { "family-forge", "family-noble", "family-crystal", "family-myth", "family-ascension" }, on = { "family-outline" },
 		kind = "sign", least = 3 },
 	{ text = { "cel-text", "cel-text-2", "cel-gold" }, on = { "cel-surface" }, least = 4.5 },
@@ -371,6 +382,7 @@ D.distance = {
 	{ tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call-key", "call-feather", "call-hammer",
 		"call-tower", "call-horn", "call-rose", "call-snow" }, least = 10, normal = true },
 	{ tokens = ROLES, least = 10, normal = true },
+	{ tokens = VITALS, least = 10 },
 	{ tokens = { "family-forge", "family-noble", "family-crystal", "family-myth", "family-ascension" }, least = 10, normal = true },
 }
 
