@@ -1,0 +1,543 @@
+-- The look of the family as data: colours, contrast to reach, states, sizes, shapes, fonts. Lua 5.1, no function, nothing of
+-- the game. docs/look.md says what each thing is for; Tests/test_look.py checks every value of this file.
+--
+-- * A colour is "#RRGGBB", or { "#RRGGBB", opacity }.
+-- * A token is named by its role, never by a component. A new component takes the tokens there are; only when it says something new
+--   it brings a new group (see `groups`).
+-- * A theme is ONE table in `themes`, with a value for every token of the groups that are not `shared` (`colours`), and one for
+--   every token of the groups with `palette` in each palette but the first (`palettes`). Adding a theme is adding that table.
+-- * The colour of a token: shared or not, the value of the palette in use if it has one, else that of `colours`. High contrast
+--   comes first: it changes the token that is asked for (`highContrast`), once.
+-- * Lists are open: a group, a state, a size, a kind of thing, a theme is added at its end, and nothing here asks how many there are.
+--
+-- Written for the kit from the themes of the owner's addons; docs/look.md says which value comes from where. GPL-3.0.
+local _, ns = ...
+ns.Kit = ns.Kit or {}
+
+local D = {}
+ns.Kit.ThemeData = D
+
+-- --- the tokens ----------------------------------------------------------------------------------------------------------
+
+D.palettes = { "standard", "red-green", "blue-yellow" }   -- the first is the theme as it is
+
+-- A group is colours that say things of one kind. To add one: its line here, a value for each token in every theme (or in `shared`)
+-- and, with `palette`, in every palette; a rule in `contrast` for each token, or its name in `decoration`; with `palette`, a rule in
+-- `distance`, because colours that change for colour blindness are colours that must be told apart. The test names what is missing.
+D.groups = {
+	-- of each theme
+	{ id = "surface", decoration = { "scrim" },
+		tokens = { "bg", "surface-1", "surface-2", "surface-3", "raised", "scrim" } },
+	{ id = "line", decoration = { "border-subtle", "border", "border-strong", "highlight" },
+		tokens = { "border-subtle", "border", "border-strong", "outline", "highlight" } },
+	{ id = "text", tokens = { "text-1", "text-2", "text-3" } },
+	{ id = "accent", decoration = { "accent-2" },
+		tokens = { "accent", "accent-hover", "accent-text", "on-accent", "accent-2" } },
+	{ id = "glow", decoration = { "neon-core", "grad-1", "grad-2", "grad-3", "grad-4" },
+		tokens = { "neon", "neon-core", "grad-1", "grad-2", "grad-3", "grad-4" } },
+	{ id = "container", tokens = { "secondary-container", "on-secondary-container", "inverse-surface", "inverse-on-surface" } },
+	{ id = "control", tokens = { "control-active" } },
+	{ id = "outcome", palette = true, tokens = { "ok", "warn", "err" } },
+	{ id = "outcome-ink", tokens = { "on-error" } },
+	{ id = "level", palette = true, tokens = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6" } },
+	{ id = "alert", tokens = { "alert-surface", "alert-text", "alert-accent", "on-alert-accent" } },
+	{ id = "graph", palette = true, tokens = { "graph-1", "graph-2", "graph-3", "graph-4", "graph-5", "graph-6", "graph-7",
+		"graph-8", "graph-9" } },
+	{ id = "graph-canvas", decoration = { "graph-line" },
+		tokens = { "graph-bg", "graph-line", "graph-text", "graph-text-hi", "graph-accent" } },
+	{ id = "series", tokens = { "series-1", "series-2", "series-3", "series-4", "series-5", "series-6" } },
+	{ id = "voice", tokens = { "voice-narrator", "voice-inner", "voice-character", "voice-npc", "voice-bard", "voice-romance" } },
+	{ id = "near", palette = true, tokens = { "near-careful", "near-may", "near-ghost" } },
+	-- the same in every theme: they are recognised by their colour, or lie over the game and not in a window
+	{ id = "state", shared = true, palette = true, tokens = { "state-safe", "state-warning", "state-danger", "state-unknown" } },
+	{ id = "plate", shared = true, palette = true, tokens = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown",
+		"plate-cast", "plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown" } },
+	{ id = "call", shared = true, palette = true, tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell",
+		"call-key", "call-feather", "call-hammer", "call-tower", "call-horn", "call-rose", "call-snow" } },
+	{ id = "over-the-game", shared = true, tokens = { "on-state", "plate-back", "plate-disc" } },
+	{ id = "role", shared = true, tokens = { "role-tank", "role-healer", "role-damage", "on-role" } },
+	{ id = "family", shared = true, tokens = { "family-forge", "family-noble", "family-crystal", "family-myth",
+		"family-ascension", "family-outline" } },
+	{ id = "celebration", shared = true, decoration = { "cel-scrim", "cel-flash", "cel-legend-1", "cel-legend-2", "cel-legend-3",
+		"cel-legend-4", "cel-demote", "cel-spark", "cel-ember", "cel-heat", "cel-steam", "cel-rune", "cel-shard", "cel-refract-1",
+		"cel-refract-2", "cel-refract-3", "cel-star", "cel-dust" },
+		tokens = { "cel-scrim", "cel-surface", "cel-text", "cel-text-2", "cel-gold",
+		"cel-flash", "cel-legend-1", "cel-legend-2", "cel-legend-3", "cel-legend-4", "cel-demote", "cel-spark", "cel-ember",
+		"cel-heat", "cel-steam", "cel-rune", "cel-shard", "cel-refract-1", "cel-refract-2", "cel-refract-3", "cel-star",
+		"cel-dust" } },
+}
+
+-- --- the themes ----------------------------------------------------------------------------------------------------------
+
+-- In the order the player sees them. The first is the default. Themes with `extra = true` come after the others, are listed apart and are
+-- never the default. A theme has colours; it may also have `shape`, `frame` and `font` (see `themeMay`), and these three do not.
+D.themes = {
+	{
+		id = "nebula", name = "Nebula", dark = true,
+		colours = {
+			bg = "#0B0612", ["surface-1"] = "#110A1A", ["surface-2"] = "#170F22", ["surface-3"] = "#1E142C", raised = "#2A1D3B",
+			scrim = { "#05020A", .72 },
+			["border-subtle"] = { "#F3EEF7", .08 }, border = { "#F3EEF7", .14 }, ["border-strong"] = { "#F3EEF7", .26 },
+			outline = "#6D637D", highlight = { "#FFFFFF", .06 },
+			["text-1"] = "#F3EEF7", ["text-2"] = "#C3B8D1", ["text-3"] = "#9A8FAB",
+			accent = "#FC7E46", ["accent-hover"] = "#FDA877", ["accent-text"] = "#FC8C46", ["on-accent"] = "#1A0710",
+			["accent-2"] = "#EE4662",
+			neon = "#C45BC4", ["neon-core"] = "#9A2A9A",
+			["grad-1"] = "#FC8C46", ["grad-2"] = "#EE4662", ["grad-3"] = "#9A2A9A", ["grad-4"] = "#702AA8",
+			["secondary-container"] = "#3B2A52", ["on-secondary-container"] = "#EBDDF8",
+			["inverse-surface"] = "#E9E2F0", ["inverse-on-surface"] = "#251B30",
+			["control-active"] = "#36B7AE",
+			ok = "#46C28F", warn = "#F2B33D", err = "#FF6369", ["on-error"] = "#3D0509",
+			["level-1"] = "#A59BB4", ["level-2"] = "#4FD08F", ["level-3"] = "#F7E34F", ["level-4"] = "#FF9A3D",
+			["level-5"] = "#FF737A", ["level-6"] = "#D36FFF",
+			["alert-surface"] = "#251735", ["alert-text"] = "#F8F2FC", ["alert-accent"] = "#FC8C46",
+			["on-alert-accent"] = "#1A0710",
+			["graph-1"] = "#E0676B", ["graph-2"] = "#D4A857", ["graph-3"] = "#A6D46A", ["graph-4"] = "#5CC45F",
+			["graph-5"] = "#55D0AE", ["graph-6"] = "#5AAEDB", ["graph-7"] = "#7D74E6", ["graph-8"] = "#A55DE0",
+			["graph-9"] = "#DB5DA7",
+			["graph-bg"] = "#1E1E1E", ["graph-line"] = { "#FFFFFF", .13 }, ["graph-text"] = "#A0A0A0",
+			["graph-text-hi"] = "#EDEDED", ["graph-accent"] = "#9B7BF7",
+			["series-1"] = "#4CD7F6", ["series-2"] = "#B79CFF", ["series-3"] = "#FF79C6", ["series-4"] = "#D4E157",
+			["series-5"] = "#4A6CFF", ["series-6"] = "#F1F1F1",
+			["voice-narrator"] = "#C4B0FF", ["voice-inner"] = "#7FD4FF", ["voice-character"] = "#FFE08A",
+			["voice-npc"] = "#5BBF66", ["voice-bard"] = "#FF8FB8", ["voice-romance"] = "#FF7F6E",
+			["near-careful"] = "#C7A6FF", ["near-may"] = "#FF7CC4", ["near-ghost"] = "#8FD3FF",
+		},
+		palettes = {
+			["red-green"] = {
+				ok = "#268AF5", warn = "#FBC837", err = "#CA765F",
+				["level-1"] = "#9D9C8E", ["level-2"] = "#5E99FD", ["level-3"] = "#FBF51B", ["level-4"] = "#FEBB71",
+				["level-5"] = "#F67621", ["level-6"] = "#CD7FCB",
+				["graph-1"] = "#1E74AF", ["graph-2"] = "#ECA204", ["graph-3"] = "#D4651C", ["graph-4"] = "#1EE2D6",
+				["graph-5"] = "#239382", ["graph-6"] = "#5EA8F9", ["graph-7"] = "#9ED79C", ["graph-8"] = "#C2455E",
+				["graph-9"] = "#E87DA7",
+				["near-careful"] = "#95A4F6", ["near-may"] = "#F5B5CE", ["near-ghost"] = "#8FD3FF",
+			},
+			["blue-yellow"] = {
+				ok = "#19EBBF", warn = "#FAA7DE", err = "#FE431E",
+				["level-1"] = "#9D9C8E", ["level-2"] = "#19EBBF", ["level-3"] = "#F2BCE3", ["level-4"] = "#FC809C",
+				["level-5"] = "#FB6F49", ["level-6"] = "#D66DFF",
+				["graph-1"] = "#279C94", ["graph-2"] = "#D78CB0", ["graph-3"] = "#D9353C", ["graph-4"] = "#F1BE27",
+				["graph-5"] = "#3367E6", ["graph-6"] = "#38EB6E", ["graph-7"] = "#797120", ["graph-8"] = "#85C8F9",
+				["graph-9"] = "#EE7924",
+				["near-careful"] = "#D9A0FF", ["near-may"] = "#FF6FA0", ["near-ghost"] = "#7FDCD6",
+			},
+		},
+	},
+	{
+		id = "aurora", name = "Aurora", dark = false,
+		colours = {
+			bg = "#F5F8FA", ["surface-1"] = "#FFFFFF", ["surface-2"] = "#EAF0F4", ["surface-3"] = "#E1E9EF", raised = "#FFFFFF",
+			scrim = { "#0B1B2B", .45 },
+			["border-subtle"] = { "#0B1B2B", .07 }, border = { "#0B1B2B", .13 }, ["border-strong"] = { "#0B1B2B", .24 },
+			outline = "#748493", highlight = { "#FFFFFF", .6 },
+			["text-1"] = "#0B1B2B", ["text-2"] = "#3C4E60", ["text-3"] = "#526476",
+			accent = "#0054B6", ["accent-hover"] = "#003F8A", ["accent-text"] = "#0054B6", ["on-accent"] = "#FFFFFF",
+			["accent-2"] = "#00766C",
+			neon = "#008F84", ["neon-core"] = "#009A9A",
+			["grad-1"] = "#0054B6", ["grad-2"] = "#007EA8", ["grad-3"] = "#00A89A", ["grad-4"] = "#70C446",
+			["secondary-container"] = "#C8DAF0", ["on-secondary-container"] = "#0A2A4F",
+			["inverse-surface"] = "#24303D", ["inverse-on-surface"] = "#EEF3F7",
+			["control-active"] = "#00695F",
+			ok = "#176A46", warn = "#835300", err = "#B02329", ["on-error"] = "#FFFFFF",
+			["level-1"] = "#4F5D6B", ["level-2"] = "#146440", ["level-3"] = "#665800", ["level-4"] = "#973B00",
+			["level-5"] = "#B01F26", ["level-6"] = "#8B0F9E",
+			["alert-surface"] = "#182636", ["alert-text"] = "#F2F7FB", ["alert-accent"] = "#FF9A3D",
+			["on-alert-accent"] = "#1F0E00",
+			["graph-1"] = "#C9474C", ["graph-2"] = "#A97E22", ["graph-3"] = "#6E9F2E", ["graph-4"] = "#2E9A35",
+			["graph-5"] = "#1E9C7D", ["graph-6"] = "#2A7FB0", ["graph-7"] = "#4A40C4", ["graph-8"] = "#8037C2",
+			["graph-9"] = "#B83A84",
+			["graph-bg"] = "#FAFAFA", ["graph-line"] = { "#000000", .16 }, ["graph-text"] = "#5C5C5C",
+			["graph-text-hi"] = "#111111", ["graph-accent"] = "#7A55E8",
+			["series-1"] = "#007EC7", ["series-2"] = "#7C2BD9", ["series-3"] = "#B5127B", ["series-4"] = "#5C6B00",
+			["series-5"] = "#1A2F8F", ["series-6"] = "#0F1720",
+			["voice-narrator"] = "#4B2BB3", ["voice-inner"] = "#005F8F", ["voice-character"] = "#935E00",
+			["voice-npc"] = "#0E5A28", ["voice-bard"] = "#9C1F5E", ["voice-romance"] = "#A3301F",
+			["near-careful"] = "#6B35C9", ["near-may"] = "#B0106F", ["near-ghost"] = "#0B6290",
+		},
+		palettes = {
+			["red-green"] = {
+				ok = "#065BB5", warn = "#7D4D05", err = "#845144",
+				["level-1"] = "#3F3E32", ["level-2"] = "#044CB6", ["level-3"] = "#676004", ["level-4"] = "#5F4307",
+				["level-5"] = "#804839", ["level-6"] = "#6F3473",
+				["graph-1"] = "#1870AA", ["graph-2"] = "#3A95B9", ["graph-3"] = "#D26707", ["graph-4"] = "#9E4454",
+				["graph-5"] = "#209890", ["graph-6"] = "#6178EF", ["graph-7"] = "#AD3A00", ["graph-8"] = "#EA4980",
+				["graph-9"] = "#A72B7F",
+				["near-careful"] = "#3D4FD0", ["near-may"] = "#8A0A5C", ["near-ghost"] = "#0B6290",
+			},
+			["blue-yellow"] = {
+				ok = "#146350", warn = "#9F0F80", err = "#B12307",
+				["level-1"] = "#423C31", ["level-2"] = "#045B48", ["level-3"] = "#AB0C94", ["level-4"] = "#642D39",
+				["level-5"] = "#B9050E", ["level-6"] = "#591173",
+				["graph-1"] = "#308877", ["graph-2"] = "#D769A2", ["graph-3"] = "#DB173D", ["graph-4"] = "#AF832B",
+				["graph-5"] = "#8685C9", ["graph-6"] = "#52721A", ["graph-7"] = "#79519A", ["graph-8"] = "#AD5010",
+				["graph-9"] = "#0B9CC8",
+				["near-careful"] = "#7A2BC0", ["near-may"] = "#B01250", ["near-ghost"] = "#00696A",
+			},
+		},
+	},
+	{
+		id = "comet", name = "Comet", dark = true,
+		colours = {
+			bg = "#030F0F", ["surface-1"] = "#0E1E1E", ["surface-2"] = "#142928", ["surface-3"] = "#193231", raised = "#1F3B39",
+			scrim = { "#020908", .72 },
+			["border-subtle"] = { "#EFE8D8", .08 }, border = { "#EFE8D8", .14 }, ["border-strong"] = { "#EFE8D8", .26 },
+			outline = "#86806C", highlight = { "#FFFFFF", .06 },
+			["text-1"] = "#EFE8D8", ["text-2"] = "#CFC5AE", ["text-3"] = "#A8A18D",
+			accent = "#C89B58", ["accent-hover"] = "#DDB676", ["accent-text"] = "#D8B67D", ["on-accent"] = "#221605",
+			["accent-2"] = "#5FAE86",
+			neon = "#9BEBC0", ["neon-core"] = "#4FA37C",
+			["grad-1"] = "#D9B57A", ["grad-2"] = "#A8D9A0", ["grad-3"] = "#5FAE86", ["grad-4"] = "#1F6B5C",
+			["secondary-container"] = "#4A3D24", ["on-secondary-container"] = "#F3E4C3",
+			["inverse-surface"] = "#EDE6D3", ["inverse-on-surface"] = "#13241F",
+			["control-active"] = "#39B8AA",
+			ok = "#5CCB8D", warn = "#F2B33D", err = "#FC7C6B", ["on-error"] = "#3D0702",
+			["level-1"] = "#B3AC98", ["level-2"] = "#62D694", ["level-3"] = "#F7E34F", ["level-4"] = "#FF9A3D",
+			["level-5"] = "#FF9189", ["level-6"] = "#D98BFF",
+			["alert-surface"] = "#133833", ["alert-text"] = "#F4F1E6", ["alert-accent"] = "#FF9A3D",
+			["on-alert-accent"] = "#231000",
+			["graph-1"] = "#E0676B", ["graph-2"] = "#D4A857", ["graph-3"] = "#A6D46A", ["graph-4"] = "#5CC45F",
+			["graph-5"] = "#55D0AE", ["graph-6"] = "#5AAEDB", ["graph-7"] = "#7D74E6", ["graph-8"] = "#A55DE0",
+			["graph-9"] = "#DB5DA7",
+			["graph-bg"] = "#1E1E1E", ["graph-line"] = { "#FFFFFF", .13 }, ["graph-text"] = "#A0A0A0",
+			["graph-text-hi"] = "#EDEDED", ["graph-accent"] = "#9B7BF7",
+			["series-1"] = "#4CD7F6", ["series-2"] = "#B79CFF", ["series-3"] = "#FF79C6", ["series-4"] = "#D4E157",
+			["series-5"] = "#4A6CFF", ["series-6"] = "#F1F1F1",
+			["voice-narrator"] = "#C4B0FF", ["voice-inner"] = "#7FD4FF", ["voice-character"] = "#FFE08A",
+			["voice-npc"] = "#5BBF66", ["voice-bard"] = "#FF8FB8", ["voice-romance"] = "#FF7F6E",
+			["near-careful"] = "#C7A6FF", ["near-may"] = "#FF7CC4", ["near-ghost"] = "#8FD3FF",
+		},
+		palettes = {
+			["red-green"] = {
+				ok = "#6DABDF", warn = "#FFD404", err = "#D58F89",
+				["level-1"] = "#B8B9AA", ["level-2"] = "#4AB8FD", ["level-3"] = "#B8B40B", ["level-4"] = "#FECB74",
+				["level-5"] = "#F4967D", ["level-6"] = "#E091CC",
+				["graph-1"] = "#1E74AF", ["graph-2"] = "#ECA204", ["graph-3"] = "#D4651C", ["graph-4"] = "#1EE2D6",
+				["graph-5"] = "#239382", ["graph-6"] = "#5EA8F9", ["graph-7"] = "#9ED79C", ["graph-8"] = "#C2455E",
+				["graph-9"] = "#E87DA7",
+				["near-careful"] = "#95A4F6", ["near-may"] = "#F5B5CE", ["near-ghost"] = "#8FD3FF",
+			},
+			["blue-yellow"] = {
+				ok = "#45E7CE", warn = "#FDC9F5", err = "#F87962",
+				["level-1"] = "#B8B9AA", ["level-2"] = "#1BEDC2", ["level-3"] = "#FCC6ED", ["level-4"] = "#FF9CB2",
+				["level-5"] = "#FF8A67", ["level-6"] = "#B59CFF",
+				["graph-1"] = "#279C94", ["graph-2"] = "#D78CB0", ["graph-3"] = "#D9353C", ["graph-4"] = "#F1BE27",
+				["graph-5"] = "#3367E6", ["graph-6"] = "#38EB6E", ["graph-7"] = "#797120", ["graph-8"] = "#85C8F9",
+				["graph-9"] = "#EE7924",
+				["near-careful"] = "#D9A0FF", ["near-may"] = "#FF6FA0", ["near-ghost"] = "#7FDCD6",
+			},
+		},
+	},
+}
+
+-- The groups that are the same in every theme. No theme can change them.
+D.shared = {
+	colours = {
+		["state-safe"] = "#299159", ["state-warning"] = "#B07309", ["state-danger"] = "#E5473C", ["state-unknown"] = "#6F819A",
+		["on-state"] = "#0A0F14", ["plate-back"] = { "#0A0F14", .80 }, ["plate-disc"] = { "#0A0F14", .92 },
+		["plate-hostile"] = "#D8402F", ["plate-neutral"] = "#E3B91C", ["plate-tapped"] = "#9E9E9E", ["plate-unknown"] = "#6F819A",
+		["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E", ["plate-cast-cooling"] = "#FFD84D",
+		["plate-cast-unknown"] = "#B79CFF",
+		["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
+		["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#786E64",
+		["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
+		["role-tank"] = "#337AEB", ["role-healer"] = "#2CA94B", ["role-damage"] = "#DB3833", ["on-role"] = "#FFFFFF",
+		["family-forge"] = "#F4F4F4", ["family-noble"] = "#3DBE4E", ["family-crystal"] = "#2F7BE0", ["family-myth"] = "#9B4FE0",
+		["family-ascension"] = "#F58A1F", ["family-outline"] = "#101418",
+		["cel-scrim"] = "#02060A", ["cel-surface"] = "#0B1518", ["cel-text"] = "#F6F1E4", ["cel-text-2"] = "#CFC6AE",
+		["cel-gold"] = "#E8C46A", ["cel-flash"] = "#FFFFFF", ["cel-legend-1"] = "#FF7AD9", ["cel-legend-2"] = "#7AD7FF",
+		["cel-legend-3"] = "#9BFFB0", ["cel-legend-4"] = "#FFE27A", ["cel-demote"] = "#7D8A90", ["cel-spark"] = "#FFD27A",
+		["cel-ember"] = "#FF6A1A", ["cel-heat"] = "#FF8A2A", ["cel-steam"] = "#E8EEF0", ["cel-rune"] = "#7FE3B4",
+		["cel-shard"] = "#BFE3FF", ["cel-refract-1"] = "#FF6B9A", ["cel-refract-2"] = "#7CFFB2", ["cel-refract-3"] = "#7AB8FF",
+		["cel-star"] = "#FFF6D8", ["cel-dust"] = "#C9C2B0",
+	},
+	palettes = {
+		["red-green"] = {
+			["state-safe"] = "#0D7FF2", ["state-warning"] = "#A67B00", ["state-danger"] = "#D35B4E", ["state-unknown"] = "#828282",
+			["plate-hostile"] = "#D55E00", ["plate-neutral"] = "#F0E442", ["plate-tapped"] = "#9E9E9E",
+			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
+			["plate-cast-cooling"] = "#D8B448", ["plate-cast-unknown"] = "#A884CC",
+			["call-flame"] = "#DC5F00", ["call-wave"] = "#7850FA", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
+			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#417891",
+			["call-tower"] = "#9B6450", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
+		},
+		["blue-yellow"] = {
+			["state-safe"] = "#00908B", ["state-warning"] = "#D24DA6", ["state-danger"] = "#F43427", ["state-unknown"] = "#828282",
+			["plate-hostile"] = "#E8392B", ["plate-neutral"] = "#F2C94C", ["plate-tapped"] = "#9E9E9E",
+			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
+			["plate-cast-cooling"] = "#FCE43C", ["plate-cast-unknown"] = "#B79CFF",
+			["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
+			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009B69", ["call-hammer"] = "#417891",
+			["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
+		},
+	},
+}
+
+-- High contrast, in every theme and palette: these tokens show another one. One step only.
+D.highContrast = {
+	["text-2"] = "text-1", ["text-3"] = "text-2",
+	["border-subtle"] = "border", border = "border-strong", ["border-strong"] = "outline", outline = "text-2",
+}
+
+-- --- the rules a theme has to keep -----------------------------------------------------------------------------------------
+
+local SURFACES = { "bg", "surface-1", "surface-2", "surface-3", "raised" }
+local ROWS = { "bg", "surface-1", "surface-2" }
+local LEVELS = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6" }
+local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" }
+local ROLES = { "role-tank", "role-healer", "role-damage" }
+
+-- The least contrast (WCAG 2) of each kind of thing. A rule without `kind` is about a text.
+D.leastContrast = { text = 4.5, sign = 3, disabled = 3, fill = 1.3 }
+
+-- What may be drawn on what, with the least contrast: no rule goes under its kind. A pair that is not here is not allowed. `veil`
+-- is a second colour laid over the surface at the opacity `at` ("self": the colour of the text itself); `opacity` is that of the text;
+-- `high` is the least contrast with high contrast on.
+D.contrast = {
+	-- texts of every window
+	{ text = { "text-1", "text-2" }, on = SURFACES, least = 4.5, high = 7 },
+	{ text = { "text-3" }, on = SURFACES, least = 4.5, high = 6.5 },
+	{ text = { "accent-text", "ok", "warn", "err" }, on = SURFACES, least = 4.5 },
+	-- a row under the pointer, a chosen row, a chosen line of a menu, a text selected in a field, something disabled
+	{ text = { "text-1", "text-2", "text-3", "accent-text" }, on = ROWS, veil = "text-1", at = .08, least = 4.5 },
+	{ text = { "ok", "warn", "err" }, on = { "bg", "surface-1" }, veil = "text-1", at = .08, least = 4.5 },
+	{ text = { "on-secondary-container", "text-1", "text-2" }, on = { "secondary-container" }, least = 4.5 },
+	{ text = { "text-1" }, on = { "surface-3" }, veil = "control-active", at = .24, least = 4.5 },
+	{ text = { "text-1" }, on = { "surface-1", "surface-2" }, veil = "control-active", at = .40, least = 4.5 },
+	{ text = { "text-1" }, on = { "bg", "surface-1", "surface-2", "surface-3" }, veil = "text-1", at = .12,
+		opacity = .55, kind = "disabled", least = 3 },
+	-- texts on a fill
+	{ text = { "on-accent" }, on = { "accent", "accent-hover" }, least = 4.5 },
+	{ text = { "on-error" }, on = { "err" }, least = 4.5 },
+	{ text = { "surface-1" }, on = { "control-active" }, least = 4.5 },
+	{ text = { "ok", "warn", "err", "accent-text", "text-2" }, on = { "surface-1" }, veil = "self", at = .16, least = 4.5 },
+	{ text = { "inverse-on-surface" }, on = { "inverse-surface" }, least = 4.5 },
+	{ text = { "alert-text", "alert-accent" }, on = { "alert-surface" }, least = 4.5 },
+	{ text = { "on-alert-accent" }, on = { "alert-accent" }, least = 4.5 },
+	-- controls, edges, bars
+	{ text = { "control-active" }, on = SURFACES, least = 4.5 },
+	{ text = { "outline" }, on = { "bg", "surface-1", "surface-2", "surface-3" }, kind = "sign", least = 3, high = 6.5 },
+	{ text = { "accent" }, on = { "bg", "surface-1", "surface-2", "surface-3" }, kind = "sign", least = 3 },
+	{ text = { "neon" }, on = { "bg", "surface-1" }, kind = "sign", least = 3 },
+	{ text = { "inverse-surface" }, on = { "bg" }, kind = "sign", least = 3 },
+	{ text = { "secondary-container" }, on = { "surface-1" }, kind = "fill", least = 1.3 },   -- a fill beside another, not an edge
+	-- groups of colours
+	{ text = LEVELS, on = { "bg", "surface-1", "surface-2", "surface-3", "raised", "secondary-container" }, least = 4.5 },
+	{ text = { "graph-text", "graph-text-hi" }, on = { "graph-bg" }, least = 4.5 },
+	{ text = { "graph-1", "graph-2", "graph-3", "graph-4", "graph-5", "graph-6", "graph-7", "graph-8", "graph-9",
+		"graph-accent" }, on = { "graph-bg" }, kind = "sign", least = 3 },
+	{ text = { "series-1", "series-2", "series-3", "series-4", "series-5", "series-6" }, on = { "bg", "surface-1" }, kind = "sign", least = 3 },
+	{ text = { "voice-narrator", "voice-inner", "voice-character", "voice-npc", "voice-bard", "voice-romance" }, on = ROWS,
+		least = 4.5 },
+	{ text = { "near-careful", "near-may", "near-ghost" }, on = ROWS, least = 4.5 },
+	{ text = { "on-state" }, on = STATES, least = 4.5 },
+	{ text = STATES, on = SURFACES, kind = "sign", least = 3 },
+	{ text = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast", "plate-cast-locked",
+		"plate-cast-cooling", "plate-cast-unknown" }, on = { "plate-back", "plate-disc" }, kind = "sign", least = 3 },
+	{ text = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call-key", "call-feather", "call-hammer",
+		"call-tower", "call-horn", "call-rose", "call-snow" }, on = { "bg", "surface-1", "surface-2", "plate-back" }, kind = "sign", least = 3 },
+	{ text = { "on-role" }, on = ROLES, kind = "sign", least = 3 },
+	{ text = ROLES, on = { "plate-disc" }, kind = "sign", least = 3 },
+	{ text = { "family-forge", "family-noble", "family-crystal", "family-myth", "family-ascension" }, on = { "family-outline" },
+		kind = "sign", least = 3 },
+	{ text = { "cel-text", "cel-text-2", "cel-gold" }, on = { "cel-surface" }, least = 4.5 },
+}
+
+-- How far apart two colours have to be (CIEDE2000), seen with normal eyes and, in a palette for colour blindness, with the
+-- eyes that palette is for. 10 is "clearly different". Without `from`, every pair of `tokens`; with it, each of `tokens` from
+-- each of `from`. `normal`: with normal eyes only. `except`: a value of its own for one theme and palette, with its reason in
+-- docs/adr/0004-the-rules-of-the-look.md.
+D.distance = {
+	{ tokens = { "ok", "warn", "err" }, least = 10 },
+	{ tokens = { "accent" }, from = { "warn", "err" }, least = 10 },
+	{ tokens = { "accent-text" }, from = { "warn" }, least = 9 },
+	{ tokens = { "control-active" }, from = { "ok" }, least = 10, except = { aurora = { standard = 9.5, ["blue-yellow"] = 2.5 } } },
+	{ tokens = { "control-active" }, from = { "state-safe" }, least = 10 },
+	{ tokens = LEVELS, least = 7 },
+	{ tokens = { "graph-1", "graph-2", "graph-3", "graph-4", "graph-5", "graph-6", "graph-7", "graph-8", "graph-9" }, least = 10,
+		except = { aurora = { standard = 8.5 } } },
+	{ tokens = { "series-1", "series-2", "series-3", "series-4", "series-5", "series-6" }, least = 10, normal = true },
+	{ tokens = { "series-1", "series-2", "series-3", "series-4", "series-5", "series-6" }, least = 7,
+		except = { aurora = { ["red-green"] = 6.5 } } },
+	{ tokens = { "voice-narrator", "voice-inner", "voice-character", "voice-npc", "voice-bard", "voice-romance" }, least = 10,
+		normal = true },
+	{ tokens = { "near-careful", "near-may", "near-ghost" }, least = 7 },
+	{ tokens = { "near-careful", "near-may" }, from = { "state-warning", "state-danger" }, least = 7 },
+	{ tokens = { "near-careful" }, from = { "level-6" }, least = 7 },
+	{ tokens = { "state-safe", "state-warning", "state-danger" }, least = 7 },
+	{ tokens = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown" }, least = 7 },
+	{ tokens = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 7 },
+	{ tokens = { "plate-cast-cooling" }, from = { "plate-neutral" }, least = 7 },
+	{ tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call-key", "call-feather", "call-hammer",
+		"call-tower", "call-horn", "call-rose", "call-snow" }, least = 10, normal = true },
+	{ tokens = ROLES, least = 10, normal = true },
+	{ tokens = { "family-forge", "family-noble", "family-crystal", "family-myth", "family-ascension" }, least = 10, normal = true },
+}
+
+-- --- states and sizes ------------------------------------------------------------------------------------------------------
+
+-- The states there are. When two would give two grounds, the first of the list wins; the ring of `focus` and the line of `error` are added to
+-- any of them. A component names the states it has, and does not need to have them all.
+D.stateOrder = { "disabled", "loading", "error", "focus", "dragged", "pressed", "hover", "on", "indeterminate", "selected", "readonly",
+	"normal" }
+
+-- Opacities of the layer a state lays over a component, in `text-1`; and what else a state changes.
+D.states = {
+	normal = {},
+	hover = { layer = .08 },
+	focus = { layer = .10, ring = "control-active", ringWidth = 2, ringGap = 2 },   -- keyboard only; the ring is outside
+	pressed = { layer = .10, shrink = .97 },
+	dragged = { layer = .16 },
+	selected = { fill = "secondary-container", text = "on-secondary-container" },
+	on = { fill = "control-active", text = "surface-1" },
+	disabled = { fill = "text-1", fillOpacity = .12, text = "text-1", textOpacity = .55, click = false },
+	loading = { icon = "progress_activity", click = false },   -- the same width as before
+	error = { line = "err", lineWidth = 2, icon = "error" },   -- always with a message
+	readonly = { fill = "surface-2", line = "border" },
+	indeterminate = { icon = "check_indeterminate_small", fill = "control-active", text = "surface-1" },
+}
+
+-- Opacities that are not a state.
+D.veils = { badge = .16, menuChosen = .24, textSelected = .40 }
+
+-- The sizes there are, from the smallest: `sm` is for the compact windows over the game, `md` is the normal one, `lg` for the one
+-- main action of a page. A component names the sizes it has.
+D.sizeOrder = { "sm", "md", "lg" }
+
+-- What a kind of thing measures in each size, in points of the interface. These are measures more than one component shares, and those of
+-- the first components. A component that is not here writes its own in its description, and adds nothing to this file.
+D.sizes = {
+	control = {   -- button, field, select
+		sm = { height = 24, click = 24, padding = 12, paddingIcon = 8, gap = 4, icon = 14, font = "label-medium" },
+		md = { height = 32, click = 32, padding = 16, paddingIcon = 12, gap = 8, icon = 18, font = "label-large" },
+		lg = { height = 40, click = 40, padding = 24, paddingIcon = 16, gap = 8, icon = 20, font = "body-large" },
+	},
+	iconButton = { sm = { height = 24, click = 24, icon = 16 }, md = { height = 32, click = 32, icon = 20 } },
+	checkbox = { sm = { height = 14, click = 24, icon = 12 }, md = { height = 18, click = 32, icon = 16 } },   -- radio too
+	switch = {
+		sm = { width = 28, height = 16, clickWidth = 32, click = 24, handle = 10, handleOn = 12 },
+		md = { width = 40, height = 20, clickWidth = 40, click = 32, handle = 12, handleOn = 14 },
+	},
+	slider = {
+		sm = { height = 24, click = 24, track = 2, filled = 4, handle = 12 },
+		md = { height = 32, click = 32, track = 2, filled = 6, handle = 16 },
+	},
+	row = {   -- a row of a list or of a table
+		sm = { height = 20, click = 20, padding = 8, icon = 14, font = "body-medium" },
+		md = { height = 32, click = 32, padding = 12, icon = 18, font = "body-medium", withButton = 36, twoLines = 44 },
+	},
+	menuRow = {
+		sm = { height = 24, click = 24, padding = 8, icon = 14, font = "body-medium" },
+		md = { height = 32, click = 32, padding = 12, icon = 18, font = "body-medium" },
+	},
+	tab = {
+		sm = { height = 24, click = 24, padding = 8, icon = 14, indicator = 2, font = "tab" },
+		md = { height = 48, click = 48, padding = 16, icon = 18, indicator = 3, font = "tab", secondLevel = 36 },
+	},
+	tableHeader = { sm = { height = 24, click = 24, font = "label-small" }, md = { height = 32, click = 32, font = "label-medium" } },
+	badge = {
+		sm = { height = 16, padding = 4, icon = 12, dot = 6, font = "label-small" },
+		md = { height = 20, padding = 8, icon = 14, dot = 6, font = "label-small" },
+	},
+	progress = { sm = { height = 3 }, md = { height = 4 } },   -- 2 more with high contrast
+	statusBar = { sm = { height = 10 }, md = { height = 16, font = "number-small" } },   -- in `sm` the text is beside it
+	iconSlot = { sm = { height = 24, icon = 22 }, md = { height = 36, icon = 34 } },
+	spinner = { sm = { height = 16 }, md = { height = 24 } },
+	titleBar = { sm = { height = 28, logo = 18, font = "title-small" }, md = { height = 52, logo = 32, font = "display" } },
+	window = { sm = { padding = 8 }, md = { padding = 16 } },
+	dialog = { sm = { width = 280, padding = 16 }, md = { width = 420, padding = 24 } },   -- as wide as its text needs: 280 to 560
+}
+
+-- Measures with one value only.
+D.measures = { toastWidth = 360, panelWidth = 400, tooltipWidth = 280, tooltipPadding = 12, focusRing = 2, highContrastBar = 2 }
+
+-- --- spaces and shapes -----------------------------------------------------------------------------------------------------
+
+-- Every distance is one of these. `page` is the margin of a page, `cards` between two cards, `card` inside a card.
+D.space = { xs = 4, sm = 8, md = 12, lg = 16, xl = 24, xxl = 32, page = 16, cards = 12, card = 16 }
+
+-- The radii there are; "full" is half the height. `radius` says which one each kind of thing has.
+D.radii = { 0, 4, 8, 12, 16, 28, "full" }
+D.radius = {
+	field = 0, select = 0, menu = 0, choiceChip = 0, checkbox = 0, row = 0, bar = 0,
+	snackbar = 4, chosenRow = 4, tableHeader = 8, tooltip = 8, compactWindow = 8, card = 12, window = 12,
+	panel = 16, toast = 16, dialog = 28,
+	button = "full", iconButton = "full", segment = "full", badge = "full", switch = "full", radio = "full", scrollbar = "full",
+}
+
+-- The window: `line` is the token of its edge, `lineWidth` in real pixels, `inner` the token of a second line inside, `highlight` the light on
+-- the top edge. `corner` and `band` are drawings: false, or { file = name in Media/Frames, size = points, colour = token }. A compact
+-- window shows the lines only.
+D.frame = { line = "border", lineWidth = 1, inner = false, highlight = true, corner = false, band = false }
+
+-- Widths of lines, in real pixels of the screen, but for the ring of the focus, which is in points.
+D.line = { edge = 1, error = 2, chosen = 2 }
+
+-- --- fonts -----------------------------------------------------------------------------------------------------------------
+
+-- `file` is the name in Media/Fonts, without the end (K2.4). `game` is the font object of the client that takes its place when
+-- the player chooses the font of the game, or when the file does not load.
+D.fonts = {
+	text = { file = "Outfit-Regular", game = "GameFontNormal" },
+	["text-medium"] = { file = "Outfit-Medium", game = "GameFontNormal" },
+	["text-strong"] = { file = "Outfit-SemiBold", game = "GameFontNormal" },
+	number = { file = "JetBrainsMono-Regular", game = "NumberFontNormal" },
+	["number-medium"] = { file = "JetBrainsMono-Medium", game = "NumberFontNormal" },
+	title = { file = "Orbitron-Bold", game = "GameFontNormal" },
+}
+
+-- The least size of a text, and the least that is drawn after the scale of the window and the size of the text are counted.
+D.leastText = { md = 12, sm = 10, drawn = 10 }
+
+-- Each kind of text: its font and its size in points; `sm` where a compact window writes it smaller. `capitals`: only for
+-- languages that have them.
+D.type = {
+	["big-word"] = { font = "title", size = 34, sm = 28, capitals = true },
+	["display-large"] = { font = "title", size = 28, capitals = true },
+	display = { font = "title", size = 22, sm = 12, capitals = true },
+	["display-medium"] = { font = "title", size = 18, capitals = true },
+	["display-small"] = { font = "title", size = 15, capitals = true },
+	["title-large"] = { font = "text-strong", size = 18 },
+	["title-medium"] = { font = "text-strong", size = 16 },
+	["title-small"] = { font = "text-strong", size = 14, sm = 12 },
+	tab = { font = "text-medium", size = 14, sm = 11 },
+	["body-large"] = { font = "text", size = 14 },
+	["body-medium"] = { font = "text", size = 13, sm = 11 },
+	["body-small"] = { font = "text", size = 12, sm = 10 },
+	["label-large"] = { font = "text-medium", size = 13, sm = 11 },
+	["label-medium"] = { font = "text-medium", size = 12, sm = 10 },
+	["label-small"] = { font = "text-medium", size = 12, sm = 10 },
+	number = { font = "number-medium", size = 13, sm = 11 },
+	["number-small"] = { font = "number", size = 12, sm = 10 },
+}
+
+-- What a theme may set besides its colours, and the table with the value it has when it does not. It sets only the keys that differ, and
+-- no key that is not in that table: shape = { button = 4 }, frame = { line = "accent" }, font = { title = { file = , game = } }.
+-- Everything else (sizes, spaces, states, signs, sizes of the texts) is the same in every theme.
+D.themeMay = { shape = "radius", frame = "frame", font = "fonts" }
+
+-- --- signs -----------------------------------------------------------------------------------------------------------------
+
+-- A colour never says something alone: the icon that goes with it, in every palette.
+D.signs = {
+	ok = "check_circle", warn = "warning", err = "error",
+	["state-safe"] = "state_safe", ["state-warning"] = "state_warning", ["state-danger"] = "state_danger",
+	["state-unknown"] = "state_unknown",
+	["near-careful"] = "near_careful", ["near-may"] = "near_may", ["near-ghost"] = "near_ghost",
+	["role-tank"] = "shield", ["role-healer"] = "medical_services", ["role-damage"] = "swords",
+}
+
+-- --- what the player can choose ----------------------------------------------------------------------------------------------
+
+-- The keys an addon keeps for the kit (`ns.KitSettings.get` and `set`), with the first value and those allowed. `themes`: the
+-- id of any theme of this file.
+D.choices = {
+	theme = { default = "nebula", values = "themes" },
+	palette = { default = "standard", values = "palettes" },
+	highContrast = { default = false, values = { false, true } },
+	effects = { default = true, values = { true, false } },   -- glow and gradients
+	animations = { default = true, values = { true, false } },
+	font = { default = "kit", values = { "kit", "game" } },
+	textSize = { default = 100, values = { 100, 115, 130 } },   -- per cent
+	scale = { default = 100, least = 80, most = 150, step = 10 },   -- per cent
+}

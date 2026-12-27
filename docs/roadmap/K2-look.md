@@ -15,10 +15,12 @@
   values in one Lua data file, which the page of K2.2 and the theme engine both read. The exact names of `ns.KitSettings`.
 - Proposed: Opus, high effort. This is the design everything else follows.
 - Done when:
-  - [ ] An ADR and the page of the rules are written, and each contradiction between the five specifications of today has one answer.
+  - [x] An ADR and the page of the rules are written, and each contradiction between the five specifications of today has one answer.
+    [ADR 0004](../adr/0004-the-rules-of-the-look.md), [the rules](../look.md).
   - [ ] The surfaces of Comet are greener than those of *Warden*, and its colours are measured again; the page of K2.2 shows both side by side.
-  - [ ] The data file has every token in every theme and palette, checked by a test. A fourth theme, made up for the test, is added with a table and nothing else.
-  - [ ] A test computes the contrast of every permitted pair of text and surface, in every theme and palette, and the distance of the colours for colour
+    The surfaces are greener and everything is measured; the values of both are [side by side](../look.md#comet-beside-warden). The page of K2.2 is still to come.
+  - [x] The data file has every token in every theme and palette, checked by a test. A fourth theme, made up for the test, is added with a table and nothing else.
+  - [x] A test computes the contrast of every permitted pair of text and surface, in every theme and palette, and the distance of the colours for colour
     blindness with the published matrices.
 
 ### K2.2 — The page the owner approves

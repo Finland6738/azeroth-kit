@@ -1,0 +1,778 @@
+# The rules of the look
+
+The look of every addon of the family: what each colour is for, how big things are, what an icon means. The values are data, in
+[UI/ThemeData.lua](../UI/ThemeData.lua); the page of K2.2 and the theme engine (K2.3) read that file. Why each thing is so is in
+[ADR 0004](adr/0004-the-rules-of-the-look.md). `Tests/test_look.py` checks the file, and that this page says the same.
+
+*State: measured on the computer, not seen in the game. The owner approves the look on the page of K2.2.*
+
+- [Colours](#colours): [groups](#the-groups), [palettes](#palettes-and-high-contrast), [contrast](#contrast), [Comet beside Warden](#comet-beside-warden)
+- [States](#states), [sizes](#sizes), [spaces and shapes](#spaces-and-shapes), [fonts](#fonts), [icons](#icons)
+- [Room for what comes later](#room-for-what-comes-later): new groups, components, extra themes
+- [What an addon gives: KitSettings](#what-an-addon-gives-kitsettings)
+- [Every value](#every-value), [where the values come from](#where-the-values-come-from), [names of today](#the-names-of-today)
+
+## Colours
+
+The look a player sees is **a theme × a palette × high contrast**. A component asks for a colour by the name of its **token**, never by its value.
+
+There are three themes, in this order: **Nebula** (dark, violet and orange, the default), **Aurora** (light, blue and teal), **Comet** (dark green, gold and mint). A theme is one table
+in `themes` with a value for every token. A fourth one is one more table, and nothing else changes. It cannot leave a token out, add one, or change a shared one.
+
+**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 136 components of the [catalogue](catalogue.md) find their colours here, and not only the 46 of the first version.
+
+### The groups
+
+| Group | What it is for | Rule |
+|---|---|---|
+| `surface` | grounds, from the lowest: `bg` page, `surface-1` card and window, `surface-2` card in a card and field that is only read, `surface-3` menu and tooltip, `raised` what is above all; `scrim` behind a dialog | a thing on another is one step higher |
+| `line` | `border-subtle` between rows, `border` around a card and a window, `border-strong` where the edge must be seen more, `outline` around a control, `highlight` the light on the top edge | only `outline` is enough to say "here is a control" |
+| `text` | `text-1` texts, `text-2` second texts, `text-3` captions and hints | a text that is needed is never `text-3` |
+| `accent` | `accent` ground of the main button, with `on-accent` on it; `accent-text` links and titles; `accent-hover`; `accent-2` ornament | one main button for each view. Never for "on" |
+| `glow` | `neon`, `neon-core` and the gradient `grad-1` to `grad-4` | ornament: at most one glow in a view, none in compact windows, none with the effects off |
+| `container` | `secondary-container` chosen row and tab, with `on-secondary-container` on it; `inverse-surface` snackbar | inside a chosen row the colours of outcomes give way to `on-secondary-container` |
+| `control` | `control-active`: **whatever is on**, in every control: switch, checkbox, radio, slider, chosen segment, ring of the focus | the text or the tick on it is `surface-1` |
+| `outcome` | `ok`, `warn`, `err`: how something went | always with its icon |
+| `outcome-ink` | `on-error`, the text on a button that destroys | |
+| `level` | six steps from "nothing for you" to "too hard": quests, recipes, enemies | next to it the number, the word or the dots |
+| `alert` | what calls the player from the corner of the screen | the same dark ground also in Aurora: it lies over the game |
+| `graph` | nine colours for the points of a graph | with a name or a legend |
+| `graph-canvas` | ground, lines and texts of a graph | |
+| `series` | six lines of one chart; the player is always `series-1` | with a legend, and names at the end of the lines |
+| `voice` | the six voices that speak to the player | with the name or the icon of the voice |
+| `near` | an estimate about enemies near you: `near-careful`, `near-may`, `near-ghost` | far from the colours of the threat on purpose |
+| `state` | the threat: `state-safe`, `state-warning`, `state-danger`, `state-unknown` | **the same in every theme**, always with its shape |
+| `plate` | bars over the enemies | the same in every theme: they lie over the game |
+| `call` | twelve signs for calling a target | the same in every theme; each has its own drawing |
+| `over-the-game` | `on-state` text on the threat, `plate-back` and `plate-disc` grounds over the game | |
+| `role` | tank, healer, damage, on the dark disc `plate-disc` | close to the game's own colours of the roles; `on-role` is the sign on them |
+| `family` | five families of badges, and their edge | |
+| `celebration` | the big moment when something is won | only there; no text but `cel-text`, `cel-text-2`, `cel-gold` |
+
+The colours of the classes and of the quality of an item are the game's: the kit reads them from the client, and no theme changes them.
+
+### Palettes and high contrast
+
+- `standard` is the theme as it is. `red-green` is for protanopia and deuteranopia, `blue-yellow` for tritanopia. In a palette the groups `outcome`, `level`, `graph`, `near`, `state`, `plate` and `call` take other
+  values; everything else stays.
+- **A colour is never alone**, in any palette: `signs` in the data file says which icon goes with it. A player does not have to turn a palette on to get the icon.
+- **High contrast** is a choice apart, and works with each theme and palette. It changes the token that is asked for, by one step: `text-2` becomes `text-1`, `text-3` becomes `text-2`, each line takes the next
+  stronger one, `outline` becomes `text-2`. Bars are 2 points thicker.
+
+### Contrast
+
+`contrast` in the data file is the list of what may lie on what: 282 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+
+| | At least | With high contrast |
+|---|---|---|
+| `text-1`, `text-2` on every surface | 4.5 | 7 |
+| `text-3` on every surface | 4.5 | 6.5 |
+| Every other text, also `ok`, `warn`, `err`, a level and a voice | 4.5 | 4.5 |
+| Edge of a control, icon that means something, bar, point of a graph, line of a chart | 3 | 3; `outline` 6.5 |
+| A text that is disabled | 3 | 3 |
+
+Limits to know when a component is made: under the pointer, `ok`, `warn` and `err` are allowed on `bg` and `surface-1` only; levels go on every surface and on a chosen row; voices and the `near` colours go on `bg`, `surface-1` and `surface-2`.
+
+How far apart the colours of a group are, and the exceptions, is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances). `python -X utf8 Tests/test_look.py --measures` prints what each one reaches.
+
+### Comet beside Warden
+
+Comet starts from the theme *Warden*. Here is what changed, so that the page of K2.2 can show both.
+
+| Token | Warden | Comet |
+|---|---|---|
+| `bg` | `#06141A` | `#030F0F` |
+| `surface-1` | `#0B1D22` | `#0E1E1E` |
+| `surface-2` | `#11272B` | `#142928` |
+| `surface-3` | `#173135` | `#193231` |
+| `raised` | `#1E3B3E` | `#1F3B39` |
+| `accent-text` | `#D9B57A` | `#D8B67D` |
+| `scrim` | `#02090C` 72 % | `#020908` 72 % |
+| `err`, red-green | `#DC8C81` | `#D58F89` |
+| `ok`, blue-yellow | `#31E1C7` | `#45E7CE` |
+| `warn`, blue-yellow | `#F3BEE6` | `#FDC9F5` |
+
+Every other token of the theme *Warden* is the same in Comet. Notices, graph, levels, voices and the snackbar have no value in *Warden*: they are new.
+
+| Measure | Warden | Comet |
+|---|---|---|
+| One surface from the next | 1.08, 1.11, 1.13, 1.15 | 1.13, 1.13, 1.12, 1.13 |
+| Tone of the surfaces (180 green, 240 blue) | 186 to 198 | 176 to 180 |
+| `accent` from `warn`: standard, red-green, blue-yellow | 10.5, 17.5, 14.1 | 10.5, 17.5, 16.7 |
+| `accent` from `err`: the same | 25.3, **8.3**, 11.8 | 25.3, 10.8, 11.8 |
+| `accent-text` from `warn`: the same | 9.7, 15.0, **8.2** | 10.3, 15.3, 10.1 |
+| `ok` from `control-active`: the same | 14.3, 14.8, 10.1 | 14.3, 14.8, 11.4 |
+| The two closest of `ok`, `warn`, `err`: the same | 31.1, 22.8, 21.7 | 31.1, 24.7, 24.2 |
+
+The first row is contrast, the others but the tone are CIEDE2000, the worst of the eyes each palette is for. The [comparison](comparison/theme-and-media.md#the-third-theme-accord-against-warden) says 7.7 and 4.3 for `accent` and `ok` seen by a tritanope: those are
+the *standard* colours. With the palette made for them they were already far enough.
+
+## States
+
+A state lays a layer of `text-1` over the component, or changes its tokens. The list is open, and a component names the ones it has (`stateOrder`, `states`). When two states would give two grounds, the higher row wins; the ring of the focus
+and the edge of an error are added to any of them.
+
+| State | How it shows |
+|---|---|
+| `disabled` | text and icon in `text-1` at 55 %, ground `text-1` at 12 %, no colour, no click. The tooltip still works and says why |
+| `loading` | the icon turns, the width does not change, no click |
+| `error` | edge of 2 points in `err`, and under it a message with the icon |
+| `focus` | ring of 2 points in `control-active`, 2 points outside, and a layer of 10 %. Only when the keyboard is used |
+| `dragged` | layer of 16 % |
+| `pressed` | layer of 10 %, and the component shrinks to 97 % if the animations are on |
+| `hover` | layer of 8 % |
+| `on` | ground `control-active`, tick or text `surface-1` |
+| `selected` | ground `secondary-container`, text `on-secondary-container` |
+| `indeterminate` | like `on`, with a line and not a tick |
+| `readonly` | ground `surface-2`, edge `border`: it can be read and copied |
+| `normal` | nothing |
+
+Three veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %.
+
+## Sizes
+
+`sm` is for the compact windows over the game, `md` for every other window, `lg` for the one main action of a page. The list is open (`sizeOrder`), and a component names the ones it has. Measures are in
+points of the interface. The table has the measures that components share, and those of the first ones; a later component brings its own in its description.
+
+| | `sm` | `md` | `lg` |
+|---|---|---|---|
+| `badge` | height 16, dot 6, font label-small, icon 12, padding 4 | height 20, dot 6, font label-small, icon 14, padding 8 | — |
+| `checkbox` | height 14, click 24, icon 12 | height 18, click 32, icon 16 | — |
+| `control` | height 24, click 24, font label-medium, gap 4, icon 14, padding 12, paddingIcon 8 | height 32, click 32, font label-large, gap 8, icon 18, padding 16, paddingIcon 12 | height 40, click 40, font body-large, gap 8, icon 20, padding 24, paddingIcon 16 |
+| `dialog` | padding 16, width 280 | padding 24, width 420 | — |
+| `iconButton` | height 24, click 24, icon 16 | height 32, click 32, icon 20 | — |
+| `iconSlot` | height 24, icon 22 | height 36, icon 34 | — |
+| `menuRow` | height 24, click 24, font body-medium, icon 14, padding 8 | height 32, click 32, font body-medium, icon 18, padding 12 | — |
+| `progress` | height 3 | height 4 | — |
+| `row` | height 20, click 20, font body-medium, icon 14, padding 8 | height 32, click 32, font body-medium, icon 18, padding 12, twoLines 44, withButton 36 | — |
+| `slider` | height 24, click 24, filled 4, handle 12, track 2 | height 32, click 32, filled 6, handle 16, track 2 | — |
+| `spinner` | height 16 | height 24 | — |
+| `statusBar` | height 10 | height 16, font number-small | — |
+| `switch` | height 16, click 24, clickWidth 32, handle 10, handleOn 12, width 28 | height 20, click 32, clickWidth 40, handle 12, handleOn 14, width 40 | — |
+| `tab` | height 24, click 24, font tab, icon 14, indicator 2, padding 8 | height 48, click 48, font tab, icon 18, indicator 3, padding 16, secondLevel 36 | — |
+| `tableHeader` | height 24, click 24, font label-small | height 32, click 32, font label-medium | — |
+| `titleBar` | height 28, font title-small, logo 18 | height 52, font display, logo 32 | — |
+| `window` | padding 8 | padding 16 | — |
+
+- `click` is the area that answers to the mouse, also when what is drawn is smaller: **32** in `md`, **24** in `sm`; only the rows of a compact list have 20, because they are one above the other and as wide as the window.
+- A row of a list is 36 high when it has a button in it and 44 when it has two lines. A tab of the second level is 36 high.
+- One value for each: toast 360 wide, side panel at most 400, tooltip at most 280 with 12 inside. A dialog is as wide as its text needs, from 280 to 560.
+- **A window made smaller by a small screen goes back to the size the player chose** as soon as there is room: the size it had to take is never saved.
+
+## Spaces and shapes
+
+- Every distance is a step of the grid: 4, 8, 12, 16, 24, 32. Margin of a page 16, between two cards 12, inside a card 16.
+- Corners: 0, 4, 8, 12, 16, 28 and *full* (half the height). No other radius.
+
+| Radius | What |
+|---|---|
+| 0 | text box, text area, select, menu, choice chip, checkbox, row, bar |
+| 4 | snackbar, chosen row |
+| 8 | header of a table, tooltip, compact window |
+| 12 | card, window |
+| 16 | side panel, toast |
+| 28 | dialog |
+| full | button, icon button, segments, badge, switch, radio, scroll bar |
+
+- In short: **what you press is round, what you fill in or choose from is square.**
+- An edge is one real pixel of the screen, at every scale. An error and a chosen thing have 2.
+- A window has the line `border`, one pixel wide, a light on its top edge, no second line, no ornament and no band (`frame`).
+- A shadow is under a window, a dialog, a tooltip, a toast and a side panel. A menu has an edge in `outline` and no shadow, a card an edge in `border` and no shadow.
+
+## Fonts
+
+| Name | File | Used for |
+|---|---|---|
+| `text`, `text-medium`, `text-strong` | Outfit Regular, Medium, SemiBold | texts, labels, titles of a part |
+| `number`, `number-medium` | JetBrains Mono Regular, Medium | numbers in columns, times, percentages: the digits have one width |
+| `title` | Orbitron Bold | title of a window or a page and big words, in capitals. It lacks some signs, like the middle dot and the arrows, and other alphabets: there `text-strong` takes its place |
+
+Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/0002-one-look-for-the-whole-family.md)). With the font of the game, sizes stay the same. The files enter with K2.4.
+
+| Text | Font | Points | In `sm` |
+|---|---|---|---|
+| `big-word` | `title`, capitals | 34 | 28 |
+| `display-large` | `title`, capitals | 28 | — |
+| `display` | `title`, capitals | 22 | 12 |
+| `display-medium` | `title`, capitals | 18 | — |
+| `title-large` | `text-strong` | 18 | — |
+| `title-medium` | `text-strong` | 16 | — |
+| `display-small` | `title`, capitals | 15 | — |
+| `body-large` | `text` | 14 | — |
+| `tab` | `text-medium` | 14 | 11 |
+| `title-small` | `text-strong` | 14 | 12 |
+| `body-medium` | `text` | 13 | 11 |
+| `label-large` | `text-medium` | 13 | 11 |
+| `number` | `number-medium` | 13 | 11 |
+| `body-small` | `text` | 12 | 10 |
+| `label-medium` | `text-medium` | 12 | 10 |
+| `label-small` | `text-medium` | 12 | 10 |
+| `number-small` | `number` | 12 | 10 |
+
+- Least size: **12**, and **10** in `sm`. After the size of the text and the scale of the interface are counted, nothing is drawn under 10: it is drawn at 10.
+- A text that does not fit is cut with "…" and shows whole in a tooltip. It never shrinks.
+
+## Icons
+
+One name, one icon, one meaning, in every addon. The drawings are [Material Symbols Rounded](https://fonts.google.com/icons) (Apache 2.0) at weight 400, in one atlas; what Material does not have is drawn in the same style and enters the same
+atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without a word always has a tooltip.
+
+210 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
+
+### Doing something
+
+| Icon | Meaning |
+|---|---|
+| `add` | A new item, or one step more |
+| `remove` | One step less |
+| `check` | Yes, done, chosen |
+| `close` | Close, no, take away a choice |
+| `cancel` | Take back something you asked for |
+| `edit` | Change the text or the fields |
+| `delete` | Delete one thing |
+| `delete_sweep` | Delete everything in a list |
+| `save` | Save |
+| `content_copy` | Copy |
+| `select_all` | Select all |
+| `undo` | One change back |
+| `refresh` | Load again |
+| `restart_alt` | Back to the first values |
+| `search` | Search for a word |
+| `manage_search` | Scan: search many things, one after the other |
+| `filter_alt` | Filter |
+| `share` | Share with others |
+| `link` | Two things tied together |
+| `file_export` | Take data out as a text |
+| `upload_file` | Bring data in from a text |
+| `download` | Get what is newer |
+| `upload` | Bring old data over |
+| `backup` | A copy kept safe |
+| `open_in_new` | Open in a window of its own |
+| `close_fullscreen` | Put it back in the main window |
+| `push_pin` | Keep in place, keep for good |
+| `play_arrow` | Play, go on |
+| `pause` | Pause |
+| `skip_previous` | To the start, or the one before |
+| `skip_next` | To the end, or the next one |
+| `arrow_forward` | One step forward |
+| `arrow_back` | Back; one step back |
+| `done_all` | All done, all read |
+
+### Parts of a component
+
+| Icon | Meaning |
+|---|---|
+| `chevron_right` | There is more this way: a branch, a page, a menu that opens |
+| `chevron_left` | The page before |
+| `expand_more` | Open: click to close; also the arrow of a select |
+| `arrow_upward` | Rising order |
+| `arrow_downward` | Falling order |
+| `south_east` | The corner that changes the size of a window |
+| `drag_indicator` | Hold here to move |
+| `more_vert` | More actions |
+| `view_column` | Columns |
+| `check_indeterminate_small` | Some of them, not all |
+| `fiber_manual_record` | A dot: on, present |
+| `radio_button_unchecked` | An empty dot: off, nothing known |
+| `progress_activity` | Working, wait a moment |
+| `keyboard` | A key of the keyboard |
+
+### How something went or is
+
+| Icon | Meaning |
+|---|---|
+| `check_circle` | It worked; all good |
+| `warning` | Careful |
+| `error` | It did not work; urgent |
+| `info` | Something to know; also what shows for a name that does not exist |
+| `help` | Help; not sure |
+| `dangerous` | Harmful on purpose |
+| `report` | Unusual, to be looked at |
+| `block` | Not allowed; blocked |
+| `lock` | Locked; only you see it |
+| `lock_open` | Unlocked |
+| `power_settings_new` | Switched off |
+| `hourglass_top` | Still to come; on trial |
+| `pending_actions` | Waiting for someone to act |
+| `notifications` | Notices |
+| `notifications_off` | No notices |
+| `volume_off` | Silent |
+
+### Time
+
+| Icon | Meaning |
+|---|---|
+| `schedule` | Hours, a time of the day |
+| `timer` | A time that runs down |
+| `calendar_month` | The calendar |
+| `calendar_add_on` | Put an event in the calendar |
+| `event` | One event with a date |
+| `event_available` | I will be there |
+| `event_busy` | I will not be there |
+| `event_repeat` | It comes again |
+| `history` | What happened before |
+| `timeline` | A log, in order of time |
+
+### Numbers
+
+| Icon | Meaning |
+|---|---|
+| `analytics` | Statistics |
+| `leaderboard` | A ranking |
+| `show_chart` | How a number changed over time |
+| `trending_up` | It rises; a level gained |
+| `trending_flat` | It stays the same |
+| `trending_down` | It falls |
+| `military_tech` | A rank or an honour that was earned |
+| `emoji_events` | A season, a competition |
+| `crown` | A record; the first of all |
+| `workspace_premium` | A public profile, a certificate |
+| `diamond` | A precious thing, a collection |
+| `star` | A favourite; the main one |
+| `kid_star` | A star that others gave |
+
+### People
+
+| Icon | Meaning |
+|---|---|
+| `person` | One person; you |
+| `group` | Some people together |
+| `groups` | A guild |
+| `person_add` | Add a person |
+| `person_off` | Remove or hide a person |
+| `person_check` | Accept or invite a person; it suits you |
+| `person_cancel` | Refuse a person |
+| `person_search` | Look for a person |
+| `group_add` | Make a group; join a group |
+| `group_remove` | Leave a group; close it |
+| `group_eye` | Look for a group |
+| `shield_person` | An officer |
+| `switch_account` | The account behind the characters |
+| `contacts` | Contacts |
+| `badge` | Who a character is: name and title |
+| `handshake` | A relationship |
+| `hub` | Who knows whom: a graph |
+| `school` | Learn; a guide, a mentor |
+| `swap_horiz` | One in the place of another |
+| `swap_vert` | A change of rank |
+| `sensors` | Online now |
+| `sports_esports` | Plays with a controller |
+| `mouse` | Plays with mouse and keyboard |
+
+### Talking
+
+| Icon | Meaning |
+|---|---|
+| `chat` | Write to one person |
+| `forum` | A conversation, a dialogue |
+| `campaign` | Say it to everyone |
+| `record_voice_over` | A voice that speaks |
+| `ink_pen` | Write a line of your character |
+| `mood` | Emotes and feelings |
+| `waving_hand` | A greeting |
+| `favorite` | Liking, love; the support to the addon |
+| `heart_broken` | A like taken back |
+| `volunteer_activism` | Thanks given to a person |
+| `celebration` | A party, the community |
+| `how_to_vote` | Vote |
+| `ballot` | A poll with its answers |
+| `quiz` | A quiz |
+
+### Places and dangers of the game
+
+| Icon | Meaning |
+|---|---|
+| `home` | The first page; a house |
+| `explore` | Quests, the open world |
+| `location_on` | A place on the map |
+| `flag` | A goal, a milestone |
+| `swords` | Damage; a fight between players |
+| `shield` | Tank; protection |
+| `medical_services` | Healer; healing, potions and bandages |
+| `skull` | A dungeon, a strong enemy |
+| `dragon` | A raid (own drawing) |
+| `visibility` | See, show, a rare one was seen |
+| `visibility_off` | Hide |
+| `security` | The safety of a guild |
+| `privacy_tip` | Privacy, consent |
+
+### Things and work
+
+| Icon | Meaning |
+|---|---|
+| `apparel` | Equipment |
+| `construction` | Professions |
+| `handyman` | A craft that is asked for |
+| `build` | A kit of equipment |
+| `account_tree` | A build of talents, saved |
+| `park` | A tree of talents |
+| `local_cafe` | Taking it easy; food and rest |
+| `paid` | Coins and points |
+| `send_money` | Give money |
+| `account_balance` | A bank |
+| `savings` | Money put aside |
+| `money_bag` | A lot of money |
+| `storefront` | A market |
+| `gavel` | An auction |
+| `shopping_cart` | The shopping list |
+| `add_shopping_cart` | Put in the shopping list |
+| `remove_shopping_cart` | Take out of the shopping list |
+| `shopping_cart_off` | Empty the shopping list |
+| `shopping_bag` | Bags; gathering |
+| `receipt_long` | What came in and went out |
+| `redeem` | A gift |
+| `inbox` | What arrived and waits |
+| `inventory_2` | Archive, closed things |
+| `back_hand` | A hand that takes |
+| `eco` | A beginner; something that grows |
+| `train` | A train |
+
+### Pages and texts
+
+| Icon | Meaning |
+|---|---|
+| `menu_book` | Something to read: a handbook, a catalogue |
+| `history_edu` | A journal that is written for you |
+| `auto_stories` | Stories |
+| `library_books` | Packs of texts |
+| `queue_music` | A book of songs |
+| `music_note` | Music, a song |
+| `list` | A list of everyone |
+| `list_alt` | A list with details |
+| `checklist` | Things to do |
+| `assignment` | A task given to somebody |
+| `fact_check` | Who was there: a check of a list |
+| `edit_note` | A note that was changed |
+| `bookmark` | A model kept to be used again |
+| `difference` | Two versions of one thing |
+| `grid_view` | A grid, a bingo card |
+| `view_kanban` | People put in columns |
+| `psychology` | Character and traits |
+
+### Settings
+
+| Icon | Meaning |
+|---|---|
+| `settings` | Settings |
+| `tune` | Options of this page |
+| `palette` | Colours and appearance |
+| `format_size` | Size of the text and of the window |
+| `language` | Language |
+| `speed` | How much and how often |
+| `extension` | Addons and modules |
+| `database` | Saved data |
+| `key` | A key that proves who you are |
+| `bug_report` | Report a problem |
+
+### Threat and other own drawings
+
+| Icon | Meaning |
+|---|---|
+| `state_safe` | Safe: a shield with a tick (own drawing) |
+| `state_warning` | Close to the limit: a triangle (own drawing) |
+| `state_danger` | You have the enemy: an octagon (own drawing) |
+| `state_unknown` | Not known: a dashed circle (own drawing) |
+| `near_far` | An enemy that is far (own drawing) |
+| `near_careful` | An enemy near you: careful (own drawing) |
+| `near_may` | An enemy that may attack you (own drawing) |
+| `near_ghost` | Where an enemy was seen last (own drawing) |
+| `near_unknown` | An enemy that cannot be judged (own drawing) |
+| `predict` | What will happen if nothing changes (own drawing) |
+| `stale` | A number that is no longer fresh (own drawing) |
+| `pull` | The start of a fight (own drawing) |
+| `coach` | A piece of advice (own drawing) |
+| `school_holy` | Holy damage (own drawing) |
+| `school_fire` | Fire damage (own drawing) |
+| `school_nature` | Nature damage (own drawing) |
+| `school_frost` | Frost damage (own drawing) |
+| `school_shadow` | Shadow damage (own drawing) |
+| `school_arcane` | Arcane damage (own drawing) |
+| `school_mixed` | Damage of more than one kind (own drawing) |
+
+The twelve signs of the group `call` are drawings of their own, with the name of their token, and are not icons of the interface. The icons of spells, items and classes are the game's. Logos belong to the addons.
+
+## Room for what comes later
+
+What comes later enters as data. `Tests/test_look.py` proves it with a made-up group, a made-up component and a made-up extra theme.
+
+### A new group of colours
+
+A component takes the tokens there are. When a new family has to say something that no group says (a heat, a rarity, a kind of place), it adds a group. Every group has:
+
+1. an `id` and tokens named by role;
+2. **a value in every theme**, or `shared` and one value for all of them;
+3. for each token, a rule in `contrast` that says on what it may lie, or its name in `decoration` when nothing is read on it or by it;
+4. `palette`, when its colours must be told apart: then a value in every palette, and a rule in `distance`;
+5. a line in [the groups](#the-groups).
+
+The test names the token, the theme and the palette of what is missing. Groups stay in the data file, also those of a family few addons load: so a theme is always one whole table.
+
+### A new component
+
+Its description names states of `stateOrder`, sizes of `sizeOrder`, and pairs of `contrast`. It brings its own measures, on the grid of 4 points. Nothing in the data file changes for it. The form of a description is decided in K3.1.
+
+### Extra themes
+
+Nebula, Aurora and Comet are the three themes of the family. After the gate there may be **extra** ones ([ADR 0002](adr/0002-one-look-for-the-whole-family.md), point 10; [K5](roadmap/K5-more.md)): `extra = true`, after the others, listed apart, never the default.
+None is made now. An extra theme has every token and passes the same tests. Besides its colours it may set only this:
+
+| Field | What it may change | When it does not |
+|---|---|---|
+| `shape` | the radius of any kind of thing, among the radii there are | `radius`: [spaces and shapes](#spaces-and-shapes) |
+| `frame` | the window: token and width of its `line`, a second line `inner`, the light on the top edge (`highlight`), the ornament of the corners (`corner`), the band at the top (`band`) | `frame`: a line in `border` and nothing else |
+| `font` | the file, and the font of the game that takes its place, for any of the six [fonts](#fonts) | `fonts` |
+
+- It writes only what differs. A key that does not exist is refused by name.
+- `corner` and `band` are drawings of the kit, white and painted with a token: file, size in points, colour. They lie under everything; a text never lies on them without a ground of its own, because a contrast on a drawing cannot be measured.
+- A compact window shows the lines only.
+- **Not** in a theme: sizes, spaces, states, signs, icons and sizes of the texts. A window keeps its measures when the theme changes, and a player finds things where they were.
+
+## What an addon gives: KitSettings
+
+The addon writes one table, `ns.KitSettings`, before it loads the kit ([ADR 0001](adr/0001-how-the-kit-reaches-an-addon.md)). The names are these, and no others: an unknown one is an error in the tests.
+
+| Name | What | Needed |
+|---|---|---|
+| `name` | the name of the addon, for the title of a window | yes |
+| `prefix` | how the names of its frames begin | yes |
+| `path` | folder of the kit in the addon: `Interface\\AddOns\\<addon>\\Libs\\AzerothKit\\` | yes |
+| `get(key)` | the value the player chose, or nothing | yes |
+| `set(key, value)` | keeps a value | yes |
+| `watch(callback)` | the addon calls `callback(key)` when a value changes without the kit: another profile, a command, a reset | yes |
+| `text(key)` | the text in the language of the player, or nothing: then the kit shows the English one | yes |
+| `style` | `"full"` (as when it is missing) or `"compact"`: the size `md` or `sm` when a component does not say its own | no |
+| `logo` | path of the logo for the title of the window | no |
+| `alphabets` | folder of the fonts of the other alphabets | no |
+
+If a needed one is missing, the loading stops and the message names it. An addon gives no theme, colour, font or icon.
+
+### What the player chooses
+
+The keys the kit asks to `get` and `set`. The values are in `choices` in the data file. An unknown value counts as the first one.
+
+| Key | Values | First |
+|---|---|---|
+| `theme` | the `id` of a theme | `nebula` |
+| `palette` | `standard`, `red-green`, `blue-yellow` | `standard` |
+| `highContrast` | yes, no | no |
+| `effects` | yes, no: glow and gradients | yes |
+| `animations` | yes, no | yes |
+| `font` | `kit`, `game` | `kit` |
+| `textSize` | 100, 115, 130 % | 100 |
+| `scale` | 80 to 150 %, by 10 | 100 |
+| `window.<id>` | place and size of a window, as the player left it | — |
+
+The addon keeps the look **for the whole account**, and the places of the windows **for each character**.
+
+## Every value
+
+Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacity.
+
+#### Of each theme
+
+| Token | Nebula | Aurora | Comet |
+|---|---|---|---|
+| `bg` | `#0B0612` | `#F5F8FA` | `#030F0F` |
+| `surface-1` | `#110A1A` | `#FFFFFF` | `#0E1E1E` |
+| `surface-2` | `#170F22` | `#EAF0F4` | `#142928` |
+| `surface-3` | `#1E142C` | `#E1E9EF` | `#193231` |
+| `raised` | `#2A1D3B` | `#FFFFFF` | `#1F3B39` |
+| `scrim` | `#05020A` 72 % | `#0B1B2B` 45 % | `#020908` 72 % |
+| `border-subtle` | `#F3EEF7` 8 % | `#0B1B2B` 7 % | `#EFE8D8` 8 % |
+| `border` | `#F3EEF7` 14 % | `#0B1B2B` 13 % | `#EFE8D8` 14 % |
+| `border-strong` | `#F3EEF7` 26 % | `#0B1B2B` 24 % | `#EFE8D8` 26 % |
+| `outline` | `#6D637D` | `#748493` | `#86806C` |
+| `highlight` | `#FFFFFF` 6 % | `#FFFFFF` 60 % | `#FFFFFF` 6 % |
+| `text-1` | `#F3EEF7` | `#0B1B2B` | `#EFE8D8` |
+| `text-2` | `#C3B8D1` | `#3C4E60` | `#CFC5AE` |
+| `text-3` | `#9A8FAB` | `#526476` | `#A8A18D` |
+| `accent` | `#FC7E46` | `#0054B6` | `#C89B58` |
+| `accent-hover` | `#FDA877` | `#003F8A` | `#DDB676` |
+| `accent-text` | `#FC8C46` | `#0054B6` | `#D8B67D` |
+| `on-accent` | `#1A0710` | `#FFFFFF` | `#221605` |
+| `accent-2` | `#EE4662` | `#00766C` | `#5FAE86` |
+| `neon` | `#C45BC4` | `#008F84` | `#9BEBC0` |
+| `neon-core` | `#9A2A9A` | `#009A9A` | `#4FA37C` |
+| `grad-1` | `#FC8C46` | `#0054B6` | `#D9B57A` |
+| `grad-2` | `#EE4662` | `#007EA8` | `#A8D9A0` |
+| `grad-3` | `#9A2A9A` | `#00A89A` | `#5FAE86` |
+| `grad-4` | `#702AA8` | `#70C446` | `#1F6B5C` |
+| `secondary-container` | `#3B2A52` | `#C8DAF0` | `#4A3D24` |
+| `on-secondary-container` | `#EBDDF8` | `#0A2A4F` | `#F3E4C3` |
+| `inverse-surface` | `#E9E2F0` | `#24303D` | `#EDE6D3` |
+| `inverse-on-surface` | `#251B30` | `#EEF3F7` | `#13241F` |
+| `control-active` | `#36B7AE` | `#00695F` | `#39B8AA` |
+| `ok` | `#46C28F` | `#176A46` | `#5CCB8D` |
+| `warn` | `#F2B33D` | `#835300` | `#F2B33D` |
+| `err` | `#FF6369` | `#B02329` | `#FC7C6B` |
+| `on-error` | `#3D0509` | `#FFFFFF` | `#3D0702` |
+| `level-1` | `#A59BB4` | `#4F5D6B` | `#B3AC98` |
+| `level-2` | `#4FD08F` | `#146440` | `#62D694` |
+| `level-3` | `#F7E34F` | `#665800` | `#F7E34F` |
+| `level-4` | `#FF9A3D` | `#973B00` | `#FF9A3D` |
+| `level-5` | `#FF737A` | `#B01F26` | `#FF9189` |
+| `level-6` | `#D36FFF` | `#8B0F9E` | `#D98BFF` |
+| `alert-surface` | `#251735` | `#182636` | `#133833` |
+| `alert-text` | `#F8F2FC` | `#F2F7FB` | `#F4F1E6` |
+| `alert-accent` | `#FC8C46` | `#FF9A3D` | `#FF9A3D` |
+| `on-alert-accent` | `#1A0710` | `#1F0E00` | `#231000` |
+| `graph-1` | `#E0676B` | `#C9474C` | `#E0676B` |
+| `graph-2` | `#D4A857` | `#A97E22` | `#D4A857` |
+| `graph-3` | `#A6D46A` | `#6E9F2E` | `#A6D46A` |
+| `graph-4` | `#5CC45F` | `#2E9A35` | `#5CC45F` |
+| `graph-5` | `#55D0AE` | `#1E9C7D` | `#55D0AE` |
+| `graph-6` | `#5AAEDB` | `#2A7FB0` | `#5AAEDB` |
+| `graph-7` | `#7D74E6` | `#4A40C4` | `#7D74E6` |
+| `graph-8` | `#A55DE0` | `#8037C2` | `#A55DE0` |
+| `graph-9` | `#DB5DA7` | `#B83A84` | `#DB5DA7` |
+| `graph-bg` | `#1E1E1E` | `#FAFAFA` | `#1E1E1E` |
+| `graph-line` | `#FFFFFF` 13 % | `#000000` 16 % | `#FFFFFF` 13 % |
+| `graph-text` | `#A0A0A0` | `#5C5C5C` | `#A0A0A0` |
+| `graph-text-hi` | `#EDEDED` | `#111111` | `#EDEDED` |
+| `graph-accent` | `#9B7BF7` | `#7A55E8` | `#9B7BF7` |
+| `series-1` | `#4CD7F6` | `#007EC7` | `#4CD7F6` |
+| `series-2` | `#B79CFF` | `#7C2BD9` | `#B79CFF` |
+| `series-3` | `#FF79C6` | `#B5127B` | `#FF79C6` |
+| `series-4` | `#D4E157` | `#5C6B00` | `#D4E157` |
+| `series-5` | `#4A6CFF` | `#1A2F8F` | `#4A6CFF` |
+| `series-6` | `#F1F1F1` | `#0F1720` | `#F1F1F1` |
+| `voice-narrator` | `#C4B0FF` | `#4B2BB3` | `#C4B0FF` |
+| `voice-inner` | `#7FD4FF` | `#005F8F` | `#7FD4FF` |
+| `voice-character` | `#FFE08A` | `#935E00` | `#FFE08A` |
+| `voice-npc` | `#5BBF66` | `#0E5A28` | `#5BBF66` |
+| `voice-bard` | `#FF8FB8` | `#9C1F5E` | `#FF8FB8` |
+| `voice-romance` | `#FF7F6E` | `#A3301F` | `#FF7F6E` |
+| `near-careful` | `#C7A6FF` | `#6B35C9` | `#C7A6FF` |
+| `near-may` | `#FF7CC4` | `#B0106F` | `#FF7CC4` |
+| `near-ghost` | `#8FD3FF` | `#0B6290` | `#8FD3FF` |
+
+#### Of each theme, in the palettes for colour blindness
+
+| Token | Nebula, red-green | Nebula, blue-yellow | Aurora, red-green | Aurora, blue-yellow | Comet, red-green | Comet, blue-yellow |
+|---|---|---|---|---|---|---|
+| `ok` | `#268AF5` | `#19EBBF` | `#065BB5` | `#146350` | `#6DABDF` | `#45E7CE` |
+| `warn` | `#FBC837` | `#FAA7DE` | `#7D4D05` | `#9F0F80` | `#FFD404` | `#FDC9F5` |
+| `err` | `#CA765F` | `#FE431E` | `#845144` | `#B12307` | `#D58F89` | `#F87962` |
+| `level-1` | `#9D9C8E` | `#9D9C8E` | `#3F3E32` | `#423C31` | `#B8B9AA` | `#B8B9AA` |
+| `level-2` | `#5E99FD` | `#19EBBF` | `#044CB6` | `#045B48` | `#4AB8FD` | `#1BEDC2` |
+| `level-3` | `#FBF51B` | `#F2BCE3` | `#676004` | `#AB0C94` | `#B8B40B` | `#FCC6ED` |
+| `level-4` | `#FEBB71` | `#FC809C` | `#5F4307` | `#642D39` | `#FECB74` | `#FF9CB2` |
+| `level-5` | `#F67621` | `#FB6F49` | `#804839` | `#B9050E` | `#F4967D` | `#FF8A67` |
+| `level-6` | `#CD7FCB` | `#D66DFF` | `#6F3473` | `#591173` | `#E091CC` | `#B59CFF` |
+| `graph-1` | `#1E74AF` | `#279C94` | `#1870AA` | `#308877` | `#1E74AF` | `#279C94` |
+| `graph-2` | `#ECA204` | `#D78CB0` | `#3A95B9` | `#D769A2` | `#ECA204` | `#D78CB0` |
+| `graph-3` | `#D4651C` | `#D9353C` | `#D26707` | `#DB173D` | `#D4651C` | `#D9353C` |
+| `graph-4` | `#1EE2D6` | `#F1BE27` | `#9E4454` | `#AF832B` | `#1EE2D6` | `#F1BE27` |
+| `graph-5` | `#239382` | `#3367E6` | `#209890` | `#8685C9` | `#239382` | `#3367E6` |
+| `graph-6` | `#5EA8F9` | `#38EB6E` | `#6178EF` | `#52721A` | `#5EA8F9` | `#38EB6E` |
+| `graph-7` | `#9ED79C` | `#797120` | `#AD3A00` | `#79519A` | `#9ED79C` | `#797120` |
+| `graph-8` | `#C2455E` | `#85C8F9` | `#EA4980` | `#AD5010` | `#C2455E` | `#85C8F9` |
+| `graph-9` | `#E87DA7` | `#EE7924` | `#A72B7F` | `#0B9CC8` | `#E87DA7` | `#EE7924` |
+| `near-careful` | `#95A4F6` | `#D9A0FF` | `#3D4FD0` | `#7A2BC0` | `#95A4F6` | `#D9A0FF` |
+| `near-may` | `#F5B5CE` | `#FF6FA0` | `#8A0A5C` | `#B01250` | `#F5B5CE` | `#FF6FA0` |
+| `near-ghost` | `#8FD3FF` | `#7FDCD6` | `#0B6290` | `#00696A` | `#8FD3FF` | `#7FDCD6` |
+
+#### The same in every theme
+
+| Token | standard | red-green | blue-yellow |
+|---|---|---|---|
+| `state-safe` | `#299159` | `#0D7FF2` | `#00908B` |
+| `state-warning` | `#B07309` | `#A67B00` | `#D24DA6` |
+| `state-danger` | `#E5473C` | `#D35B4E` | `#F43427` |
+| `state-unknown` | `#6F819A` | `#828282` | `#828282` |
+| `plate-hostile` | `#D8402F` | `#D55E00` | `#E8392B` |
+| `plate-neutral` | `#E3B91C` | `#F0E442` | `#F2C94C` |
+| `plate-tapped` | `#9E9E9E` | `#9E9E9E` | `#9E9E9E` |
+| `plate-unknown` | `#6F819A` | `#828282` | `#828282` |
+| `plate-cast` | `#6FA8FF` | `#6FA8FF` | `#6FA8FF` |
+| `plate-cast-locked` | `#9E9E9E` | `#9E9E9E` | `#9E9E9E` |
+| `plate-cast-cooling` | `#FFD84D` | `#D8B448` | `#FCE43C` |
+| `plate-cast-unknown` | `#B79CFF` | `#A884CC` | `#B79CFF` |
+| `call-flame` | `#DC5F00` | `#DC5F00` | `#DC5F00` |
+| `call-wave` | `#0069F5` | `#7850FA` | `#0069F5` |
+| `call-leaf` | `#009B00` | `#009B00` | `#009B00` |
+| `call-bolt` | `#789100` | `#789100` | `#789100` |
+| `call-bell` | `#787332` | `#787332` | `#787332` |
+| `call-key` | `#C837EB` | `#C837EB` | `#C837EB` |
+| `call-feather` | `#009696` | `#009696` | `#009B69` |
+| `call-hammer` | `#786E64` | `#417891` | `#417891` |
+| `call-tower` | `#C37364` | `#9B6450` | `#C37364` |
+| `call-horn` | `#A55582` | `#A55582` | `#A55582` |
+| `call-rose` | `#FF009B` | `#FF009B` | `#FF009B` |
+| `call-snow` | `#0091D2` | `#0091D2` | `#0091D2` |
+| `on-state` | `#0A0F14` | same | same |
+| `plate-back` | `#0A0F14` 80 % | same | same |
+| `plate-disc` | `#0A0F14` 92 % | same | same |
+| `role-tank` | `#337AEB` | same | same |
+| `role-healer` | `#2CA94B` | same | same |
+| `role-damage` | `#DB3833` | same | same |
+| `on-role` | `#FFFFFF` | same | same |
+| `family-forge` | `#F4F4F4` | same | same |
+| `family-noble` | `#3DBE4E` | same | same |
+| `family-crystal` | `#2F7BE0` | same | same |
+| `family-myth` | `#9B4FE0` | same | same |
+| `family-ascension` | `#F58A1F` | same | same |
+| `family-outline` | `#101418` | same | same |
+| `cel-scrim` | `#02060A` | same | same |
+| `cel-surface` | `#0B1518` | same | same |
+| `cel-text` | `#F6F1E4` | same | same |
+| `cel-text-2` | `#CFC6AE` | same | same |
+| `cel-gold` | `#E8C46A` | same | same |
+| `cel-flash` | `#FFFFFF` | same | same |
+| `cel-legend-1` | `#FF7AD9` | same | same |
+| `cel-legend-2` | `#7AD7FF` | same | same |
+| `cel-legend-3` | `#9BFFB0` | same | same |
+| `cel-legend-4` | `#FFE27A` | same | same |
+| `cel-demote` | `#7D8A90` | same | same |
+| `cel-spark` | `#FFD27A` | same | same |
+| `cel-ember` | `#FF6A1A` | same | same |
+| `cel-heat` | `#FF8A2A` | same | same |
+| `cel-steam` | `#E8EEF0` | same | same |
+| `cel-rune` | `#7FE3B4` | same | same |
+| `cel-shard` | `#BFE3FF` | same | same |
+| `cel-refract-1` | `#FF6B9A` | same | same |
+| `cel-refract-2` | `#7CFFB2` | same | same |
+| `cel-refract-3` | `#7AB8FF` | same | same |
+| `cel-star` | `#FFF6D8` | same | same |
+| `cel-dust` | `#C9C2B0` | same | same |
+
+## Where the values come from
+
+The five addons have one owner and are under GPL-3.0. Read on 2026-12-27, at the commits named in the [comparison](comparison.md).
+
+| What | From |
+|---|---|
+| Nebula and Aurora: all but what is below | Accord, the same in the other addons |
+| `control-active` of Nebula; `series`, `near`, `level-6`; every `state`, `plate`, `call`, `on-state` | Threatwarden |
+| `voice` | Unspoken |
+| `family`, `celebration` | Prestige |
+| Comet | Threatwarden's *Warden*; notices, graph and levels start from Accord |
+| `role` | the kit: colours like those of the game's own signs |
+
+What changed in Nebula and Aurora, and why:
+
+| Theme, palette | Token | Was | Is | Why |
+|---|---|---|---|---|
+| Nebula | `control-active` | `#2EC4A6` | `#36B7AE` | farther from `ok` |
+| Nebula | `level-6` | `#CC66FF` | `#D36FFF` | readable on a chosen row |
+| Nebula, red-green | `level-6` | `#BE6DC7` | `#CD7FCB` | the same |
+| Nebula, blue-yellow | `level-4`, `level-6` | `#FE6C8F`, `#D056F5` | `#FC809C`, `#D66DFF` | `level-4` was 4.1 from `level-5`; readable on a chosen row |
+| Nebula, blue-yellow | `graph-2`, `graph-6`, `graph-8`, `graph-9` | `#E87DA7`, `#39EA6C`, `#83CAFB`, `#E67A2A` | `#D78CB0`, `#38EB6E`, `#85C8F9`, `#EE7924` | the closest two were 7.5 apart, now 10.3 |
+| Aurora, blue-yellow | `graph-1`, `graph-2`, `graph-4`, `graph-9` | `#2A9887`, `#CF6BA1`, `#B48427`, `#3A95B9` | `#308877`, `#D769A2`, `#AF832B`, `#0B9CC8` | the closest two were 4.0 apart, now 10.3 |
+
+### The names of today
+
+For the steps that change the addons (K4).
+
+| Name in the kit | Names today |
+|---|---|
+| `level-1` to `level-5` | `quest-gray`, `quest-green`, `quest-yellow`, `quest-orange`, `quest-red`; `diff-grey`, `diff-green`, `diff-yellow`, `diff-orange`, `diff-red` |
+| `level-1` to `level-4` | `prof-gray`, `prof-green`, `prof-yellow`, `prof-orange` |
+| `level-6` | `diff-purple` |
+| `alert-surface`, `alert-text`, `alert-accent`, `on-alert-accent` | `toast-surface`, `toast-text`, `toast-accent`, `toast-on-accent` |
+| theme `comet` | `accord`, `warden`, `prestige`, `drago`: the addon changes the saved value once, or the player would find Nebula ([ADR 0002](adr/0002-one-look-for-the-whole-family.md), point 2) |
+| palette `standard`, `red-green`, `blue-yellow` | `normal`, `rg`, `by`; `standard`, `redgreen`, `blueyellow` |
+| `highContrast`, `effects`, `animations` | the choices of accessibility, *Neon effects*, *Animations* |
+| `states` | the table `STATE` of opacities. The threat colours that one addon calls `STATE` are the group `state` |
+| `series-1` to `series-6` | the older list `SERIES`, made of `accent`, `neon`, `ok`, `warn` and others, is not used any more: a line of a chart must not look like an outcome |
+| icons | the short names (`cross`, `gear`, `eye`) are not used any more: the name is Material's |

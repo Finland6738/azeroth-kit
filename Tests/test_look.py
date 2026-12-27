@@ -1,0 +1,658 @@
+"""Tests of the look: UI/ThemeData.lua, and the pages that describe it (docs/look.md, ADR 0004).
+
+  python -X utf8 Tests/test_look.py              runs the tests
+  python -X utf8 Tests/test_look.py --tables     prints the tables of docs/look.md that are made from the data file
+  python -X utf8 Tests/test_look.py --measures   prints the closest pair and the least contrast of each rule
+
+It needs the Python package lupa (Lua 5.1). The contrast is WCAG 2's. The distance is CIEDE2000, with normal eyes and with those a palette
+is for, simulated with the matrices of Machado, Oliveira and Fernandes (2009, severity 1, in linear RGB).
+Adapted from tools/check_colour_vision.py of the owner's addons, same author, GPL-3.0. Two of its copies have a wrong third row for tritan.
+"""
+import copy
+import csv
+import math
+import os
+import re
+import sys
+import unittest
+
+from lupa import lua51
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MATRICES = {
+    "protan": ((0.152286, 1.052583, -0.204868), (0.114503, 0.786281, 0.099216), (-0.003882, -0.048116, 1.051998)),
+    "deutan": ((0.367322, 0.860646, -0.227968), (0.280085, 0.672501, 0.047413), (-0.011820, 0.042940, 0.968881)),
+    "tritan": ((1.255528, -0.076749, -0.178779), (-0.078411, 0.930809, 0.147602), (0.004733, 0.691367, 0.303900)),
+}
+EYES = {"standard": (None,), "red-green": (None, "protan", "deutan"), "blue-yellow": (None, "tritan")}
+
+
+# --- reading ---------------------------------------------------------------------------------------------------------------
+
+def read(*path):
+    with open(os.path.join(ROOT, *path), encoding="utf-8") as f:
+        return f.read()
+
+
+def run_lua(source):
+    """Runs the data file as the client does. Gives the namespace and the names of the globals it wrote."""
+    lua = lua51.LuaRuntime()
+    before = set(lua.globals())
+    ns = lua.table()
+    lua.eval("function(s, ns) assert(loadstring(s, '@ThemeData.lua'))('AnyAddon', ns) end")(source, ns)
+    return ns, set(lua.globals()) - before
+
+
+def plain(v):
+    """A Lua table as a list or a dictionary of Python."""
+    if lua51.lua_type(v) != "table":
+        return v
+    keys = list(v.keys())
+    if keys and all(isinstance(k, int) for k in keys):
+        return [plain(v[i]) for i in range(1, len(keys) + 1)]
+    return {k: plain(v[k]) for k in keys}
+
+
+# --- colours ---------------------------------------------------------------------------------------------------------------
+
+def rgb(colour):
+    return tuple(int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5))
+
+
+def linear(c):
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def gamma(c):
+    c = max(0.0, min(1.0, c))
+    return c * 12.92 if c <= 0.0031308 else 1.055 * c ** (1 / 2.4) - 0.055
+
+
+def seen_by(colour, eyes):
+    if eyes is None:
+        return colour
+    v = [linear(x) for x in colour]
+    return tuple(gamma(sum(a * b for a, b in zip(row, v))) for row in MATRICES[eyes])
+
+
+def over(top, under, opacity):
+    return tuple(a * opacity + b * (1 - opacity) for a, b in zip(top, under))
+
+
+def contrast(a, b):
+    def light(c):
+        r, g, b = (linear(v) for v in c)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    x, y = sorted((light(a), light(b)))
+    return (y + 0.05) / (x + 0.05)
+
+
+def lab(colour):
+    r, g, b = (linear(v) for v in colour)
+    xyz = ((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b,
+           (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
+    fx, fy, fz = (t ** (1 / 3) if t > 216 / 24389 else (24389 / 27 * t + 16) / 116 for t in xyz)
+    return 116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)
+
+
+def ciede2000(one, two):
+    """Sharma, Wu and Dalal (2005), between two CIELAB colours."""
+    (l1, a1, b1), (l2, a2, b2) = one, two
+    cb = (math.hypot(a1, b1) + math.hypot(a2, b2)) / 2
+    g = 0.5 * (1 - math.sqrt(cb ** 7 / (cb ** 7 + 25 ** 7)))
+    a1, a2 = (1 + g) * a1, (1 + g) * a2
+    c1, c2 = math.hypot(a1, b1), math.hypot(a2, b2)
+    h1, h2 = math.degrees(math.atan2(b1, a1)) % 360, math.degrees(math.atan2(b2, a2)) % 360
+    grey = c1 * c2 == 0
+    dh = 0 if grey else (h2 - h1 + 180) % 360 - 180
+    if grey:
+        hb = h1 + h2
+    elif abs(h1 - h2) <= 180:
+        hb = (h1 + h2) / 2
+    else:
+        hb = (h1 + h2 + (360 if h1 + h2 < 360 else -360)) / 2
+    dl, dc = l2 - l1, c2 - c1
+    dh = 2 * math.sqrt(c1 * c2) * math.sin(math.radians(dh / 2))
+    lb, cb = (l1 + l2) / 2, (c1 + c2) / 2
+    t = (1 - 0.17 * math.cos(math.radians(hb - 30)) + 0.24 * math.cos(math.radians(2 * hb))
+         + 0.32 * math.cos(math.radians(3 * hb + 6)) - 0.20 * math.cos(math.radians(4 * hb - 63)))
+    sl = 1 + 0.015 * (lb - 50) ** 2 / math.sqrt(20 + (lb - 50) ** 2)
+    sc, sh = 1 + 0.045 * cb, 1 + 0.015 * cb * t
+    rt = (-math.sin(math.radians(60 * math.exp(-(((hb - 275) / 25) ** 2))))
+          * 2 * math.sqrt(cb ** 7 / (cb ** 7 + 25 ** 7)))
+    return math.sqrt((dl / sl) ** 2 + (dc / sc) ** 2 + (dh / sh) ** 2 + rt * (dc / sc) * (dh / sh))
+
+
+def distance(a, b, eyes=None):
+    return ciede2000(lab(seen_by(rgb(a), eyes)), lab(seen_by(rgb(b), eyes)))
+
+
+# --- the rules of the data file ----------------------------------------------------------------------------------------------
+
+def hex_of(value):
+    return value if isinstance(value, str) else value[0]
+
+
+def colour_of(look, theme, palette, token, high=False):
+    """The colour a token has, as the head of the data file says."""
+    if high:
+        token = look["highContrast"].get(token, token)
+    for where in (theme, look["shared"]):
+        for colours in (where["palettes"].get(palette, {}), where["colours"]):
+            if token in colours:
+                return hex_of(colours[token])
+    raise KeyError(token)
+
+
+def well_written(value):
+    if isinstance(value, list):
+        return len(value) == 2 and well_written(value[0]) and isinstance(value[1], float) and 0 < value[1] < 1
+    return isinstance(value, str) and re.fullmatch(r"#[0-9A-F]{6}", value) is not None
+
+
+def missing_or_wrong(look):
+    """What is missing or wrong in the themes, one line each, with the name of the theme, the palette and the token."""
+    found = wrong_groups(look)
+    own = [t for g in look["groups"] if not g.get("shared") for t in g["tokens"]]
+    own_palette = [t for g in look["groups"] if not g.get("shared") and g.get("palette") for t in g["tokens"]]
+    shared = [t for g in look["groups"] if g.get("shared") for t in g["tokens"]]
+    shared_palette = [t for g in look["groups"] if g.get("shared") and g.get("palette") for t in g["tokens"]]
+
+    def check(who, values, tokens):
+        for t in tokens:
+            if t not in values:
+                found.append(f"{who}: no value for the token {t}")
+            elif not well_written(values[t]):
+                found.append(f"{who}: {t} is not a colour: {values[t]}")
+        for t in sorted(set(values) - set(tokens)):
+            found.append(f"{who}: {t} is " + ("the same in every theme and cannot be changed" if t in shared else "not a token here"))
+
+    for where, tokens, with_palette in [(t, own, own_palette) for t in look["themes"]] + [(look["shared"], shared, shared_palette)]:
+        who = where.get("id", "shared")
+        check(who, where["colours"], tokens)
+        for p in look["palettes"][1:]:
+            check(f"{who}, {p}", where["palettes"].get(p, {}), with_palette)
+        for p in sorted(set(where["palettes"]) - set(look["palettes"][1:])):
+            found.append(f"{who}: {p} is not a palette")
+    family = True
+    for t in look["themes"]:
+        family = family and not t.get("extra")
+        if not family and not t.get("extra"):
+            found.append(f"{t['id']}: a theme of the family comes before the extra ones")
+        for field in sorted(set(t) - {"id", "name", "dark", "extra", "colours", "palettes"}):
+            found += [f"{t['id']}: {m}" for m in wrong_beside_colours(look, field, t[field])]
+    return found
+
+
+def wrong_beside_colours(look, field, values):
+    """What is wrong in the shape, the frame or the font of a theme."""
+    if field not in look["themeMay"]:
+        return [f"a theme cannot set {field}"]
+    usual, tokens = look[look["themeMay"][field]], {t for g in look["groups"] for t in g["tokens"]}
+
+    def good(key, value):
+        if field == "shape":
+            return value in look["radii"]
+        if field == "font":
+            return isinstance(value, dict) and set(value) == {"file", "game"}
+        if key in ("corner", "band"):
+            return value is False or (isinstance(value, dict) and set(value) == {"file", "size", "colour"} and value["colour"] in tokens)
+        if key == "lineWidth":
+            return isinstance(value, int) and value > 0
+        return isinstance(value, bool) if key == "highlight" else value in tokens or (key == "inner" and value is False)
+    return [f"{field} has no {k}" if k not in usual else f"{field}: {k} cannot be {v}" for k, v in sorted(values.items())
+            if k not in usual or not good(k, v)]
+
+
+def wrong_groups(look):
+    """What a group of colours does not have, one line each."""
+    found, seen = [], set()
+    measured = {t for r in look["contrast"] for t in r["text"] + r["on"]}
+    apart = {t for r in look["distance"] for t in r["tokens"]}
+    for g in look["groups"]:
+        for t in g["tokens"]:
+            if t in seen:
+                found.append(f"group {g['id']}: {t} is there twice")
+            if (t in measured) == (t in g.get("decoration", [])):
+                found.append(f"group {g['id']}: {t} needs a rule of contrast, or its name in decoration, and not both")
+        if g.get("palette") and not apart & set(g["tokens"]):
+            found.append(f"group {g['id']}: it changes for colour blindness and has no rule of distance")
+        seen |= set(g["tokens"])
+    return found + [f"a rule names {t}, which is not a token" for t in sorted((measured | apart) - seen)]
+
+
+def wrong_component(look, described):
+    """What the description of a component names and the look does not have. K3.1 decides the rest of a description."""
+    name, found = described["name"], []
+    pairs = {(t, on) for r in look["contrast"] if "veil" not in r for t in r["text"] for on in r["on"]}
+    found += [f"{name}: {s} is not a state" for s in described["states"] if s not in look["stateOrder"]]
+    found += [f"{name}: {s} is not a size" for s in described["sizes"] if s not in look["sizeOrder"]]
+    found += [f"{name}: {text} on {on} is not allowed" for text, on in described["draws"] if (text, on) not in pairs]
+    return found
+
+
+def contrasts(look, theme, palette, high):
+    """(rule, text, surface, contrast, least) of every permitted pair."""
+    def value(token):
+        return rgb(colour_of(look, theme, palette, token, high))
+    for rule in look["contrast"]:
+        least = rule.get("high", rule["least"]) if high else rule["least"]
+        for text in rule["text"]:
+            for surface in rule["on"]:
+                top, under = value(text), value(surface)
+                if "veil" in rule:
+                    under = over(top if rule["veil"] == "self" else value(rule["veil"]), under, rule["at"])
+                if "opacity" in rule:
+                    top = over(top, under, rule["opacity"])
+                yield rule, text, surface, contrast(top, under), least
+
+
+def least_of(rule, theme, palette):
+    return rule.get("except", {}).get(theme["id"], {}).get(palette, rule["least"])
+
+
+def closest(look, theme, palette, rule):
+    """(distance, token, token, eyes) of the closest pair of a rule."""
+    tokens = rule["tokens"]
+    if "from" in rule:
+        pairs = [(a, b) for a in tokens for b in rule["from"]]
+    else:
+        pairs = [(a, b) for i, a in enumerate(tokens) for b in tokens[i + 1:]]
+    eyes = (None,) if rule.get("normal") else EYES[palette]
+    return min(((distance(colour_of(look, theme, palette, a), colour_of(look, theme, palette, b), e), a, b, e)
+                for a, b in pairs for e in eyes), key=lambda m: m[0])
+
+
+def unreadable(look, themes=None):
+    return [f"{t['id']}, {p}{', high contrast' if high else ''}: {text} on {on} {c:.2f}, under {least}"
+            for t in themes or look["themes"] for p in look["palettes"] for high in (False, True)
+            for _, text, on, c, least in contrasts(look, t, p, high) if c < least]
+
+
+def too_close(look, themes=None):
+    found = []
+    for t in themes or look["themes"]:
+        for p in look["palettes"]:
+            for rule in look["distance"]:
+                d, a, b, eyes = closest(look, t, p, rule)
+                if d < least_of(rule, t, p):
+                    found.append(f"{t['id']}, {p}, {eyes or 'normal'} eyes: {a} and {b} {d:.1f}, under {least_of(rule, t, p)}")
+    return found
+
+
+# --- the pages ----------------------------------------------------------------------------------------------------------------
+
+def shown(value):
+    return f"`{value}`" if isinstance(value, str) else f"`{value[0]}` {round(value[1] * 100)} %"
+
+
+def value_tables(look):
+    """The tables of values of docs/look.md."""
+    out = ["#### Of each theme", "", "| Token | " + " | ".join(t["name"] for t in look["themes"]) + " |",
+           "|---" * (len(look["themes"]) + 1) + "|"]
+    own = [g for g in look["groups"] if not g.get("shared")]
+    for g in own:
+        for token in g["tokens"]:
+            out.append(f"| `{token}` | " + " | ".join(shown(t["colours"][token]) for t in look["themes"]) + " |")
+    out += ["", "#### Of each theme, in the palettes for colour blindness", "",
+            "| Token | " + " | ".join(f"{t['name']}, {p}" for t in look["themes"] for p in look["palettes"][1:]) + " |",
+            "|---" * (len(look["themes"]) * 2 + 1) + "|"]
+    for g in own:
+        for token in g["tokens"] if g.get("palette") else []:
+            out.append(f"| `{token}` | " + " | ".join(
+                shown(t["palettes"][p][token]) for t in look["themes"] for p in look["palettes"][1:]) + " |")
+    out += ["", "#### The same in every theme", "", "| Token | " + " | ".join(look["palettes"]) + " |", "|---|---|---|---|"]
+    for g in look["groups"]:
+        for token in g["tokens"] if g.get("shared") else []:
+            values = [look["shared"]["colours"][token]]
+            values += [look["shared"]["palettes"][p][token] if g.get("palette") else None for p in look["palettes"][1:]]
+            out.append(f"| `{token}` | " + " | ".join(shown(v) if v else "same" for v in values) + " |")
+    return "\n".join(out)
+
+
+def size_tables(look):
+    """The tables of sizes and of texts of docs/look.md."""
+    def cell(m):
+        return ", ".join(f"{k} {v}" for k, v in sorted(m.items(), key=lambda i: (i[0] != "height", i[0]))) if m else "—"
+    out = ["| | " + " | ".join(f"`{s}`" for s in look["sizeOrder"]) + " |", "|---" * (len(look["sizeOrder"]) + 1) + "|"]
+    out += [f"| `{kind}` | " + " | ".join(cell(s.get(k)) for k in look["sizeOrder"]) + " |" for kind, s in sorted(look["sizes"].items())]
+    texts = ["| Text | Font | Points | In `sm` |", "|---|---|---|---|"]
+    texts += [f"| `{n}` | `{t['font']}`{', capitals' if t.get('capitals') else ''} | {t['size']} | {t.get('sm', '—')} |"
+              for n, t in sorted(look["type"].items(), key=lambda i: (-i[1]["size"], i[0]))]
+    return "\n".join(out), "\n".join(texts)
+
+
+def rows(page, title):
+    """The rows of the tables between a heading and the next one of the same level or higher."""
+    level = len(title.split(" ")[0])
+    body = page.split("\n" + title + "\n")[1]
+    body = re.split(r"^#{1,%d} " % level, body, flags=re.M)[0]
+    return [[c.strip() for c in line.strip("|").split("|")] for line in body.splitlines()
+            if line.startswith("|") and not line.startswith("|---")]
+
+
+SOURCE = read("UI", "ThemeData.lua")
+LOOK = plain(run_lua(SOURCE)[0]["Kit"]["ThemeData"])
+TOKENS = [t for g in LOOK["groups"] for t in g["tokens"]]
+
+
+# --- the tests -----------------------------------------------------------------------------------------------------------------
+
+class Measures(unittest.TestCase):
+    def test_the_matrices_keep_the_greys(self):
+        for rows_ in MATRICES.values():
+            for row in rows_:
+                self.assertAlmostEqual(sum(row), 1, places=5)
+
+    def test_ciede2000_against_the_published_pairs(self):
+        for one, two, expected in (((50, 2.6772, -79.7751), (50, 0, -82.7485), 2.0425), ((50, 3.1571, -77.2803), (50, 0, -82.7485), 2.8615),
+                                   ((50, 2.5, 0), (73, 25, -18), 27.1492), ((50, 2.5, 0), (50, 3.2972, 0), 1.0),
+                                   ((60.2574, -34.0099, 36.2677), (60.4626, -34.1751, 39.4387), 1.2644)):
+            self.assertAlmostEqual(ciede2000(one, two), expected, places=4)
+
+    def test_contrast(self):
+        self.assertAlmostEqual(contrast(rgb("#000000"), rgb("#FFFFFF")), 21)
+        self.assertAlmostEqual(contrast(rgb("#777777"), rgb("#FFFFFF")), 4.48, places=2)
+
+
+class File(unittest.TestCase):
+    def test_it_writes_only_in_the_kit(self):
+        ns, written = run_lua(SOURCE)
+        self.assertEqual(written, set())
+        self.assertEqual(list(ns.keys()), ["Kit"])
+        self.assertEqual(list(ns["Kit"].keys()), ["ThemeData"])
+
+    def test_it_is_only_data(self):
+        self.assertNotRegex(re.sub(r"--.*", "", SOURCE), r"\b(function|for|while|if|CreateFrame|_G)\b")
+        self.assertNotRegex(SOURCE, r"(?i)accord|threatwarden|unspoken|prestige|finland|chronicle")
+
+
+class Themes(unittest.TestCase):
+    def test_every_token_in_every_theme_and_palette(self):
+        self.assertEqual(missing_or_wrong(LOOK), [])
+        self.assertEqual(len(TOKENS), len(set(TOKENS)))
+        self.assertEqual([t["id"] for t in LOOK["themes"] if not t.get("extra")], ["nebula", "aurora", "comet"])
+        self.assertEqual(LOOK["palettes"], ["standard", "red-green", "blue-yellow"])
+
+    def fourth(self):
+        """A theme made up for the test: the colours of Nebula on plain greys."""
+        theme = copy.deepcopy(LOOK["themes"][0])
+        theme.update(id="slate", name="Slate")
+        theme["colours"].update({"bg": "#09090A", "surface-1": "#0D0D0F", "surface-2": "#131315", "surface-3": "#19191C",
+                                 "raised": "#222226", "text-1": "#F0F0F2"})
+        return theme
+
+    def test_a_fourth_theme_is_one_table(self):
+        look = copy.deepcopy(LOOK)
+        look["themes"].append(self.fourth())
+        self.assertEqual(missing_or_wrong(look) + unreadable(look, look["themes"][3:]) + too_close(look, look["themes"][3:]), [])
+
+    def test_a_missing_token_is_refused_by_name(self):
+        look = copy.deepcopy(LOOK)
+        look["themes"].append(self.fourth())
+        del look["themes"][3]["colours"]["text-2"]
+        del look["themes"][3]["palettes"]["red-green"]["graph-7"]
+        self.assertEqual(missing_or_wrong(look), ["slate: no value for the token text-2",
+                                                  "slate, red-green: no value for the token graph-7"])
+
+    def test_what_is_not_a_token_is_refused_by_name(self):
+        look = copy.deepcopy(LOOK)
+        theme = self.fourth()
+        theme["colours"].update({"state-safe": "#00FF00", "glitter": "#FFFFFF", "accent": "blue"})
+        look["themes"].append(theme)
+        self.assertEqual(missing_or_wrong(look), ["slate: accent is not a colour: blue", "slate: glitter is not a token here",
+                                                  "slate: state-safe is the same in every theme and cannot be changed"])
+
+    def test_a_bad_colour_is_found(self):
+        look = copy.deepcopy(LOOK)
+        theme = self.fourth()
+        theme["colours"]["text-3"] = "#5A5A5A"
+        theme["palettes"]["red-green"]["err"] = theme["palettes"]["red-green"]["ok"]
+        look["themes"].append(theme)
+        self.assertTrue(any("slate, standard: text-3 on bg" in m for m in unreadable(look)))
+        self.assertTrue(any("slate, red-green, normal eyes: ok and err 0.0" in m for m in too_close(look)))
+
+    def test_high_contrast_names_real_tokens(self):
+        for token, other in LOOK["highContrast"].items():
+            self.assertIn(token, TOKENS)
+            self.assertIn(other, TOKENS)
+
+
+class Colours(unittest.TestCase):
+    def test_every_permitted_pair_can_be_read(self):
+        self.assertEqual(unreadable(LOOK), [])
+
+    def test_colours_that_mean_something_are_far_apart(self):
+        self.assertEqual(too_close(LOOK), [])
+
+    def test_no_rule_goes_under_its_kind(self):
+        self.assertEqual(LOOK["leastContrast"], {"text": 4.5, "sign": 3, "disabled": 3, "fill": 1.3})
+        for rule in LOOK["contrast"]:
+            kind = rule.get("kind", "text")
+            self.assertGreaterEqual(rule["least"], LOOK["leastContrast"][kind], rule["text"])
+            self.assertEqual(kind == "disabled", "opacity" in rule, rule["text"])
+        self.assertEqual([r["text"] for r in LOOK["contrast"] if r.get("kind") == "fill"], [["secondary-container"]])
+
+    def test_an_exception_is_still_needed(self):
+        for rule in LOOK["distance"]:
+            for theme, palettes in rule.get("except", {}).items():
+                for palette, least in palettes.items():
+                    t = next(t for t in LOOK["themes"] if t["id"] == theme)
+                    d = closest(LOOK, t, palette, rule)[0]
+                    self.assertTrue(least <= d < min(rule["least"], least + 1), (rule["tokens"], theme, palette, d))
+
+    def test_the_decision_says_every_least_distance(self):
+        """A minimum lowered in the data file and not in the ADR is found here."""
+        page = read("docs", "adr", "0004-the-rules-of-the-look.md")
+        written = [(r[0], r[1], r[2]) for r in rows(page, "### The least distances")[1:]]
+        names = {t["id"]: t["name"] for t in LOOK["themes"]}
+        expected = []
+        for r in LOOK["distance"]:
+            who = f"`{r['tokens'][0]}`" + (f" to `{r['tokens'][-1]}`" if len(r["tokens"]) > 1 else "")
+            who += " from " + ", ".join(f"`{f}`" for f in r["from"]) if "from" in r else ""
+            who += ", normal eyes" if r.get("normal") else ""
+            ex = "; ".join(f"{names[t]} {p} {v}" for t, ps in sorted(r.get("except", {}).items()) for p, v in sorted(ps.items(), reverse=True))
+            expected.append((who, str(r["least"]), ex or "none"))
+        self.assertEqual(written, expected)
+
+    def test_on_is_not_the_colour_of_a_class(self):
+        classes = {"warrior": "#C69B6D", "paladin": "#F48CBA", "hunter": "#AAD372", "rogue": "#FFF468", "priest": "#FFFFFF",
+                   "shaman": "#0070DD", "mage": "#3FC7EB", "warlock": "#8788EE", "druid": "#FF7C0A"}
+        for theme in LOOK["themes"]:
+            for name, colour in classes.items():
+                self.assertGreaterEqual(distance(theme["colours"]["control-active"], colour), 15, (theme["id"], name))
+
+    def test_comet_is_greener_than_warden(self):
+        page = rows(read("docs", "look.md"), "### Comet beside Warden")
+        warden = {r[0].strip("`"): r[1].strip("`") for r in page[1:]}
+        comet = LOOK["themes"][2]["colours"]
+
+        def hue(colour):
+            _, a, b = lab(rgb(colour))
+            return math.degrees(math.atan2(b, a)) % 360   # 180 is green, 270 is blue
+        steps = ["bg", "surface-1", "surface-2", "surface-3", "raised"]
+        for s in steps:
+            self.assertLess(hue(comet[s]), hue(warden[s]) - 5, s)
+        for a, b in zip(steps, steps[1:]):
+            self.assertGreaterEqual(contrast(rgb(comet[a]), rgb(comet[b])), 1.115, (a, b))
+
+
+class Room(unittest.TestCase):
+    """What comes later enters as data: a group of colours, a component, an extra theme."""
+
+    def with_heat(self):
+        look = copy.deepcopy(LOOK)
+        like = {"heat-low": "level-2", "heat-mid": "level-3", "heat-high": "level-5"}
+        look["groups"].append({"id": "heat", "palette": True, "tokens": list(like)})
+        for theme in look["themes"]:
+            for values in (theme["colours"], *theme["palettes"].values()):
+                values.update({new: values[old] for new, old in like.items()})
+        look["contrast"].append({"text": list(like), "on": ["bg", "surface-1"], "kind": "sign", "least": 3})
+        look["distance"].append({"tokens": list(like), "least": 7})
+        return look
+
+    def test_a_new_group_enters_with_data_only(self):
+        look = self.with_heat()
+        self.assertEqual(missing_or_wrong(look) + unreadable(look) + too_close(look), [])
+        self.assertIn("| `heat-mid` |", value_tables(look))
+
+    def test_a_new_group_must_be_complete(self):
+        look = self.with_heat()
+        del look["themes"][2]["palettes"]["red-green"]["heat-mid"]
+        self.assertEqual(missing_or_wrong(look), ["comet, red-green: no value for the token heat-mid"])
+        look = self.with_heat()
+        look["distance"].pop()
+        self.assertEqual(missing_or_wrong(look), ["group heat: it changes for colour blindness and has no rule of distance"])
+        look = self.with_heat()
+        look["contrast"].pop()
+        self.assertEqual(len(missing_or_wrong(look)), 3)
+        self.assertIn("heat-low needs a rule of contrast", missing_or_wrong(look)[0])
+
+    def test_a_new_component_enters_with_data_only(self):
+        """It names states and sizes that are there, brings its own measures, and draws only permitted pairs."""
+        dial = {"name": "Dial", "states": ["normal", "hover", "disabled"], "sizes": {"sm": {"height": 48}, "md": {"height": 96}},
+                "draws": [("text-1", "surface-1"), ("control-active", "surface-2")]}
+        self.assertEqual(wrong_component(LOOK, dial), [])
+        dial.update(states=["melted"], sizes={"xxl": {}}, draws=[("accent", "level-1")])
+        self.assertEqual(wrong_component(LOOK, dial), ["Dial: melted is not a state", "Dial: xxl is not a size",
+                                                       "Dial: accent on level-1 is not allowed"])
+        look = copy.deepcopy(LOOK)
+        look["stateOrder"].insert(0, "melted")
+        look["states"]["melted"] = {"layer": 0.2}
+        look["sizeOrder"].append("xxl")
+        dial["draws"] = []
+        self.assertEqual(wrong_component(look, dial), [])
+
+    def test_a_token_is_not_named_after_a_component(self):
+        with open(os.path.join(ROOT, "docs", "catalogue.csv"), encoding="utf-8", newline="") as f:
+            components = {r["component"].lower() for r in csv.DictReader(f)}
+        for token in TOKENS:
+            words = set(token.split("-")) - {"text"}   # a text is also a role
+            self.assertEqual(words & components, set(), token)
+
+    def extra(self, **fields):
+        look = copy.deepcopy(LOOK)
+        theme = copy.deepcopy(look["themes"][0])
+        theme.update(id="plate", name="Plate", extra=True, **fields)
+        look["themes"].append(theme)
+        return look
+
+    def test_an_extra_theme_sets_shape_frame_and_font(self):
+        look = self.extra(shape={"button": 4, "window": 0}, font={"title": {"file": "Other-Bold", "game": "GameFontNormal"}},
+                          frame={"line": "accent", "inner": "border", "corner": {"file": "corner-a", "size": 24, "colour": "accent"},
+                                 "band": {"file": "band-a", "size": 64, "colour": "accent-2"}})
+        self.assertEqual(missing_or_wrong(look), [])
+
+    def test_an_extra_theme_sets_nothing_else(self):
+        look = self.extra(shape={"button": 5, "wheel": 4}, frame={"line": "gold", "corner": {"file": "corner-a"}}, sizes={"row": 10},
+                          font={"tilte": {"file": "a", "game": "b"}})
+        self.assertEqual(missing_or_wrong(look), ["plate: font has no tilte", "plate: frame: corner cannot be {'file': 'corner-a'}",
+                                                  "plate: frame: line cannot be gold", "plate: shape: button cannot be 5",
+                                                  "plate: shape has no wheel", "plate: a theme cannot set sizes"])
+
+    def test_extra_themes_come_after_the_family(self):
+        look = self.extra()
+        look["themes"].insert(0, look["themes"].pop())
+        self.assertEqual(missing_or_wrong(look), [f"{t}: a theme of the family comes before the extra ones"
+                                                  for t in ("nebula", "aurora", "comet")])
+
+    def test_the_family_has_the_values_of_the_defaults(self):
+        self.assertEqual([wrong_beside_colours(LOOK, f, LOOK[t]) for f, t in LOOK["themeMay"].items()], [[], [], []])
+        for theme in LOOK["themes"]:
+            if not theme.get("extra"):
+                self.assertEqual(set(theme) & set(LOOK["themeMay"]), set(), theme["id"])
+
+
+class Shapes(unittest.TestCase):
+    def test_sizes(self):
+        for kind, sizes in LOOK["sizes"].items():
+            self.assertLessEqual(set(sizes), set(LOOK["sizeOrder"]), kind)
+            self.assertLessEqual({"sm", "md"}, set(sizes), kind)
+            for size, m in sizes.items():
+                self.assertEqual(set(m) - set(sizes["md"]), set(), (kind, size))
+                self.assertGreaterEqual(m.get("height", 99), sizes["sm"].get("height", 0), (kind, size))
+                if "click" in m:
+                    least = 32 if size != "sm" else 20 if kind == "row" else 24
+                    self.assertGreaterEqual(m["click"], least, (kind, size))
+                    self.assertGreaterEqual(m["click"], m["height"], (kind, size))
+                if "font" in m:
+                    self.assertIn(m["font"], LOOK["type"])
+                for key in ("padding", "paddingIcon", "gap"):
+                    self.assertIn(m.get(key, 4), LOOK["space"].values(), (kind, size, key))
+
+    def test_texts(self):
+        least = LOOK["leastText"]
+        for name, t in LOOK["type"].items():
+            self.assertIn(t["font"], LOOK["fonts"], name)
+            self.assertGreaterEqual(t["size"], least["md"], name)
+            self.assertGreaterEqual(t.get("sm", t["size"]), least["sm"], name)
+
+    def test_states_and_radii(self):
+        self.assertEqual(sorted(LOOK["stateOrder"]), sorted(LOOK["states"]))
+        for name, state in LOOK["states"].items():
+            for key in ("ring", "fill", "text", "line"):
+                self.assertIn(state.get(key, "bg"), TOKENS, (name, key))
+        self.assertEqual(set(LOOK["radius"].values()) - set(LOOK["radii"]), set())
+        rules = {(r["veil"], r["at"]) for r in LOOK["contrast"] if "veil" in r}
+        for least in (("text-1", LOOK["states"]["hover"]["layer"]), ("self", LOOK["veils"]["badge"]),
+                      ("control-active", LOOK["veils"]["menuChosen"]), ("control-active", LOOK["veils"]["textSelected"]),
+                      ("text-1", LOOK["states"]["disabled"]["fillOpacity"])):
+            self.assertIn(least, rules)
+        self.assertIn(LOOK["states"]["disabled"]["textOpacity"], {r.get("opacity") for r in LOOK["contrast"]})
+
+    def test_choices(self):
+        choices = LOOK["choices"]
+        self.assertEqual(choices["theme"]["default"], LOOK["themes"][0]["id"])
+        self.assertEqual(choices["palette"]["default"], LOOK["palettes"][0])
+        for key, c in choices.items():
+            if isinstance(c.get("values"), list):
+                self.assertIn(c["default"], c["values"], key)
+        rows_ = {r[0].strip("`") for r in rows(read("docs", "look.md"), "### What the player chooses")[1:]}
+        self.assertEqual(rows_ - {"window.<id>"}, set(choices))
+
+
+class Page(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.page = read("docs", "look.md")
+
+    def test_the_values_are_those_of_the_data(self):
+        for table in (value_tables(LOOK), *size_tables(LOOK)):
+            self.assertIn(table, self.page, "make the tables again with --tables")
+
+    def test_every_group_is_explained(self):
+        groups = {r[0].strip("`") for r in rows(self.page, "### The groups")[1:]}
+        self.assertEqual(groups, {g["id"] for g in LOOK["groups"]})
+
+    def test_the_least_contrast_is_written(self):
+        self.assertIn(f"{sum(len(r['text']) * len(r['on']) for r in LOOK['contrast'])} pairs", self.page)
+
+    def test_an_icon_has_one_meaning(self):
+        icons = [r for r in rows(self.page, "## Icons") if r[0].startswith("`")]
+        for column in (0, 1):
+            values = [r[column].lower() for r in icons]
+            self.assertEqual([v for v in values if values.count(v) > 1], [])
+        names = {r[0].strip("`") for r in icons}
+        self.assertIn(f"{len(names)} icons", self.page)
+        used = set(LOOK["signs"].values()) | {s["icon"] for s in LOOK["states"].values() if "icon" in s}
+        self.assertEqual(used - names, set())
+
+
+def print_measures():
+    for t in LOOK["themes"]:
+        for p in LOOK["palettes"]:
+            for rule in LOOK["distance"]:
+                d, a, b, eyes = closest(LOOK, t, p, rule)
+                print(f"{t['id']:7} {p:12} {d:5.1f} of {least_of(rule, t, p):4}  {a} and {b}, {eyes or 'normal'} eyes")
+            for high in (False, True):
+                rest = min(contrasts(LOOK, t, p, high), key=lambda c: c[3] / c[4])
+                print(f"{t['id']:7} {p:12} {rest[3]:5.2f} of {rest[4]:4}  {rest[1]} on {rest[2]}{', high contrast' if high else ''}")
+
+
+if __name__ == "__main__":
+    if "--tables" in sys.argv:
+        print(*size_tables(LOOK), value_tables(LOOK), sep="\n\n")
+    elif "--measures" in sys.argv:
+        print_measures()
+    else:
+        unittest.main()

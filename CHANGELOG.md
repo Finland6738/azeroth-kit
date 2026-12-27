@@ -15,3 +15,6 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The entry point, `tools/kit.py` ([how it works](tools/README.md#kitpy-the-entry-point-of-an-addon)): `fetch`, `raise`, `use`, `check`, the
   other commands passed to the fetched copy, and `kit.toml`. Proved on an example addon with local archives; not yet with a download from GitHub,
   nor in a real addon.
+- The rules of the look ([page](docs/look.md), [ADR 0004](docs/adr/0004-the-rules-of-the-look.md)) and their data, `UI/ThemeData.lua`: three themes, three palettes and high contrast, states, sizes, shapes, fonts, icons and
+  the names of `ns.KitSettings`. Contrast and colour blindness are measured by a test; the blue-yellow colours checked with a wrong matrix are corrected. New groups of
+  colours, components and extra themes enter as data only, and a test proves it. Not seen in the game, and nothing draws it yet.
