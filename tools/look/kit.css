@@ -183,7 +183,7 @@
 .scroll{display:flex;gap:var(--s-xs);align-items:stretch}
 .scroll>:first-child{flex:1;min-width:0}
 .boxed{height:calc(var(--z-row-height)*3.5);overflow:hidden}
-.sbar{position:relative;width:var(--z-badge-dot);flex:none;background:var(--c-border-subtle);border-radius:var(--r-scrollbar);align-self:stretch}
+.sbar{position:relative;width:var(--m-scrollbarWidth);flex:none;background:var(--c-border-subtle);border-radius:var(--r-scrollbar);align-self:stretch}
 .thumb{position:absolute;left:0;right:0;border-radius:inherit;background:var(--c-text-3)}
 .thumb:is(.is-hover,.live:hover){background:var(--c-text-2)}
 .thumb.is-dragged{background:var(--c-control-active)}
@@ -316,6 +316,7 @@
 .status>i{display:block;height:100%}
 .status:not(.flat)>i{background:var(--of)}
 .status.flat{height:var(--z-statusBar-height)}
+.status.vital{background:var(--c-vital-back)}
 .st-health{--of:var(--c-ok)}.st-resource{--of:var(--c-series-1)}.st-experience{--of:var(--c-accent)}.st-shield{--of:var(--c-series-2)}.st-plain{--of:var(--c-control-active)}
 .on-bar{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;font:var(--z-statusBar-font);background:var(--c-surface-1);color:var(--c-text-1);padding:0 var(--s-xs)}
 .beside{display:none;font:var(--ty-number-small);color:var(--c-text-1)}

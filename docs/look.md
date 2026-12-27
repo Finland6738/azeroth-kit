@@ -4,7 +4,8 @@ The look of every addon of the family: what each colour is for, how big things a
 [UI/ThemeData.lua](../UI/ThemeData.lua); the page of K2.2 and the theme engine (K2.3) read that file. Why each thing is so is in
 [ADR 0004](adr/0004-the-rules-of-the-look.md). `Tests/test_look.py` checks the file, and that this page says the same.
 
-*State: measured on the computer, not seen in the game. The owner approved the look on the page of K2.2 on 2026-12-27.*
+*State: measured on the computer, not seen in the game. The owner approved the look on the page of K2.2 on 2026-12-27, and the values here are those. The colours of
+a player's bars are not here yet: they are [a proposal](adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars-proposed).*
 
 - [Colours](#colours): [groups](#the-groups), [palettes](#palettes-and-high-contrast), [contrast](#contrast), [Comet beside Warden](#comet-beside-warden)
 - [States](#states), [sizes](#sizes), [spaces and shapes](#spaces-and-shapes), [fonts](#fonts), [icons](#icons)
@@ -61,7 +62,7 @@ The colours of the classes and of the quality of an item are the game's: the kit
 
 ### Contrast
 
-`contrast` in the data file is the list of what may lie on what: 282 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+`contrast` in the data file is the list of what may lie on what: 283 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
 
 | | At least | With high contrast |
 |---|---|---|
@@ -72,6 +73,11 @@ The colours of the classes and of the quality of an item are the game's: the kit
 | A text that is disabled | 3 | 3 |
 
 Limits to know when a component is made: under the pointer, `ok`, `warn` and `err` are allowed on `bg` and `surface-1` only; levels go on every surface and on a chosen row; voices and the `near` colours go on `bg`, `surface-1` and `surface-2`.
+
+- **Nothing with an edge in `outline` lies on `raised`** (it would be 2.8 in Nebula): a dialog is on `surface-3`.
+- The line under the chosen tab is `control-active` beside `secondary-container`: a pair of the list, as an edge (3).
+- **No text lies on the colour of a bar.** A number is beside the bar, or on a ground of its own in `surface-1`.
+- **A toast says how something went with its icon and its words**, the icon in `alert-accent`. `ok`, `warn` and `err` are not read on `alert-surface`: in Aurora they would be dark on dark.
 
 How far apart the colours of a group are, and the exceptions, is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances). `python -X utf8 Tests/test_look.py --measures` prints what each one reaches.
 
@@ -127,6 +133,9 @@ and the edge of an error are added to any of them.
 | `readonly` | ground `surface-2`, edge `border`: it can be read and copied |
 | `normal` | nothing |
 
+The ground of `disabled` is for what is a box to press or to fill: a button, an icon button, a chip, a field, a slot of an icon, a switch. They take it also when they have none at rest, as a text button: what
+cannot be used is seen at once. A checkbox, a radio button, a row, a tab and a line of a menu only fade.
+
 Three veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %.
 
 ## Sizes
@@ -156,7 +165,7 @@ points of the interface. The table has the measures that components share, and t
 
 - `click` is the area that answers to the mouse, also when what is drawn is smaller: **32** in `md`, **24** in `sm`; only the rows of a compact list have 20, because they are one above the other and as wide as the window.
 - A row of a list is 36 high when it has a button in it and 44 when it has two lines. A tab of the second level is 36 high.
-- One value for each: toast 360 wide, side panel at most 400, tooltip at most 280 with 12 inside. A dialog is as wide as its text needs, from 280 to 560.
+- One value for each: toast 360 wide, side panel at most 400, tooltip at most 280 with 12 inside, a scroll bar 6 wide. A dialog is as wide as its text needs, from 280 to 560.
 - **A window made smaller by a small screen goes back to the size the player chose** as soon as there is room: the size it had to take is never saved.
 
 ## Spaces and shapes
@@ -521,11 +530,29 @@ None is made now. An extra theme has every token and passes the same tests. Besi
 | `shape` | the radius of any kind of thing, among the radii there are | `radius`: [spaces and shapes](#spaces-and-shapes) |
 | `frame` | the window: token and width of its `line`, a second line `inner`, the light on the top edge (`highlight`), the ornament of the corners (`corner`), the band at the top (`band`) | `frame`: a line in `border` and nothing else |
 | `font` | the file, and the font of the game that takes its place, for any of the six [fonts](#fonts) | `fonts` |
+| `ambient` | what moves slowly behind a window: its `layers` ([below](#what-moves-behind-a-window)) | `ambient`: nothing |
 
 - It writes only what differs. A key that does not exist is refused by name.
 - `corner` and `band` are drawings of the kit, white and painted with a token: file, size in points, colour. They lie under everything; a text never lies on them without a ground of its own, because a contrast on a drawing cannot be measured.
 - A compact window shows the lines only.
 - **Not** in a theme: sizes, spaces, states, signs, icons and sizes of the texts. A window keeps its measures when the theme changes, and a player finds things where they were.
+
+### What moves behind a window
+
+A theme may name drawings that move slowly behind a window ([K5.2](roadmap/K5-more.md)): data only, in `ambient.layers`, one table for each layer. The three themes of the family have none.
+
+| Key of a layer | What it says |
+|---|---|
+| `file` | which drawing of the kit, in `Media/Frames`, white and painted with a token |
+| `size` | how big, in points |
+| `colour` | the token it is painted with |
+| `opacity` | how strong, up to 1 |
+| `move` | `drift` from side to side and back, `rise` upwards and then again from below, `pulse` stronger and weaker where it is (`ambientMoves`) |
+| `seconds` | how slow: how long one movement takes |
+| `count` | how many of it |
+
+- **It does not move** with the setting *animations* off, in a fight, or when the window is closed. **A compact window has none.**
+- It lies behind everything, and a text never lies on it without a ground of its own.
 
 ## What an addon gives: KitSettings
 
@@ -602,7 +629,7 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `inverse-surface` | `#E9E2F0` | `#24303D` | `#EDE6D3` |
 | `inverse-on-surface` | `#251B30` | `#EEF3F7` | `#13241F` |
 | `control-active` | `#36B7AE` | `#00695F` | `#39B8AA` |
-| `ok` | `#46C28F` | `#176A46` | `#5CCB8D` |
+| `ok` | `#46C28F` | `#156A44` | `#5CCB8D` |
 | `warn` | `#F2B33D` | `#835300` | `#F2B33D` |
 | `err` | `#FF6369` | `#B02329` | `#FC7C6B` |
 | `on-error` | `#3D0509` | `#FFFFFF` | `#3D0702` |
@@ -618,12 +645,12 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `on-alert-accent` | `#1A0710` | `#1F0E00` | `#231000` |
 | `graph-1` | `#E0676B` | `#C9474C` | `#E0676B` |
 | `graph-2` | `#D4A857` | `#A97E22` | `#D4A857` |
-| `graph-3` | `#A6D46A` | `#6E9F2E` | `#A6D46A` |
-| `graph-4` | `#5CC45F` | `#2E9A35` | `#5CC45F` |
+| `graph-3` | `#A6D46A` | `#729D30` | `#A6D46A` |
+| `graph-4` | `#5CC45F` | `#159B36` | `#5CC45F` |
 | `graph-5` | `#55D0AE` | `#1E9C7D` | `#55D0AE` |
 | `graph-6` | `#5AAEDB` | `#2A7FB0` | `#5AAEDB` |
 | `graph-7` | `#7D74E6` | `#4A40C4` | `#7D74E6` |
-| `graph-8` | `#A55DE0` | `#8037C2` | `#A55DE0` |
+| `graph-8` | `#A55DE0` | `#8737C3` | `#A55DE0` |
 | `graph-9` | `#DB5DA7` | `#B83A84` | `#DB5DA7` |
 | `graph-bg` | `#1E1E1E` | `#FAFAFA` | `#1E1E1E` |
 | `graph-line` | `#FFFFFF` 13 % | `#000000` 16 % | `#FFFFFF` 13 % |
@@ -632,9 +659,9 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `graph-accent` | `#9B7BF7` | `#7A55E8` | `#9B7BF7` |
 | `series-1` | `#4CD7F6` | `#007EC7` | `#4CD7F6` |
 | `series-2` | `#B79CFF` | `#7C2BD9` | `#B79CFF` |
-| `series-3` | `#FF79C6` | `#B5127B` | `#FF79C6` |
+| `series-3` | `#FF79C6` | `#B61A7B` | `#FF79C6` |
 | `series-4` | `#D4E157` | `#5C6B00` | `#D4E157` |
-| `series-5` | `#4A6CFF` | `#1A2F8F` | `#4A6CFF` |
+| `series-5` | `#4A6CFF` | `#1B2F90` | `#4A6CFF` |
 | `series-6` | `#F1F1F1` | `#0F1720` | `#F1F1F1` |
 | `voice-narrator` | `#C4B0FF` | `#4B2BB3` | `#C4B0FF` |
 | `voice-inner` | `#7FD4FF` | `#005F8F` | `#7FD4FF` |
@@ -650,7 +677,7 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 
 | Token | Nebula, red-green | Nebula, blue-yellow | Aurora, red-green | Aurora, blue-yellow | Comet, red-green | Comet, blue-yellow |
 |---|---|---|---|---|---|---|
-| `ok` | `#268AF5` | `#19EBBF` | `#065BB5` | `#146350` | `#6DABDF` | `#45E7CE` |
+| `ok` | `#268AF5` | `#19EBBF` | `#065BB5` | `#0C4C38` | `#6DABDF` | `#45E7CE` |
 | `warn` | `#FBC837` | `#FAA7DE` | `#7D4D05` | `#9F0F80` | `#FFD404` | `#FDC9F5` |
 | `err` | `#CA765F` | `#FE431E` | `#845144` | `#B12307` | `#D58F89` | `#F87962` |
 | `level-1` | `#9D9C8E` | `#9D9C8E` | `#3F3E32` | `#423C31` | `#B8B9AA` | `#B8B9AA` |
@@ -759,6 +786,10 @@ What changed in Nebula and Aurora, and why:
 | Nebula, blue-yellow | `level-4`, `level-6` | `#FE6C8F`, `#D056F5` | `#FC809C`, `#D66DFF` | `level-4` was 4.1 from `level-5`; readable on a chosen row |
 | Nebula, blue-yellow | `graph-2`, `graph-6`, `graph-8`, `graph-9` | `#E87DA7`, `#39EA6C`, `#83CAFB`, `#E67A2A` | `#D78CB0`, `#38EB6E`, `#85C8F9`, `#EE7924` | the closest two were 7.5 apart, now 10.3 |
 | Aurora, blue-yellow | `graph-1`, `graph-2`, `graph-4`, `graph-9` | `#2A9887`, `#CF6BA1`, `#B48427`, `#3A95B9` | `#308877`, `#D769A2`, `#AF832B`, `#0B9CC8` | the closest two were 4.0 apart, now 10.3 |
+| Aurora | `ok` | `#176A46` | `#156A44` | K2.2: `control-active` was 9.6 from it, now 10.2 |
+| Aurora | `graph-3`, `graph-4`, `graph-8` | `#6E9F2E`, `#2E9A35`, `#8037C2` | `#729D30`, `#159B36`, `#8737C3` | K2.2: the closest two were 8.8 apart, now 10.3 |
+| Aurora | `series-3`, `series-5` | `#B5127B`, `#1A2F8F` | `#B61A7B`, `#1B2F90` | K2.2: with red-green they were 6.6 apart, now 7.3 |
+| Aurora, blue-yellow | `ok` | `#146350` | `#0C4C38` | K2.2: "on" and "it worked" were 2.6 apart, now 10.2 |
 
 ### The names of today
 

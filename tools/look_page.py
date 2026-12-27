@@ -1,8 +1,9 @@
 """Writes the page on which the owner approves the look (K2.2): build/look.html, one file that opens without a network.
 
 Everything the page draws comes from UI/ThemeData.lua: colours, sizes, radii, states, spaces and sizes of the texts become CSS variables here,
-and nothing else in this tool holds one (Tests/test_look_page.py). Two other sources give what is only compared: docs/look.md the
-values of the theme Comet starts from, ADR 0004 the corrections proposed for Aurora and the values of today.
+and nothing else in this tool holds one (Tests/test_look_page.py). Two other sources give what is only compared or proposed: docs/look.md the
+values of the theme Comet starts from and those Aurora had before its corrections, ADR 0004 the values of today and the colours proposed for
+a player's bars.
 
   look_page.py             data -> CSS variables, fonts, icons, the file
   look/draw.py             the pieces and the 46 components, each with its cases
@@ -169,17 +170,39 @@ def older_theme(look, rules):
     return theme
 
 
-def corrected_theme(look, decision):
-    """Aurora with the corrections ADR 0004 proposes, and which they are: {palette or "": {token: value}}."""
-    text = re.search(r"^The exceptions could go away.*?(?=^\S*#|^$)", decision, re.M | re.S)[0]
-    usual, _, tritan = text.partition("in blue-yellow")
-    found = {"": dict(re.findall(r"`([a-z]+(?:-\d)?)` `(#[0-9A-F]{6})`", usual)),
-             "blue-yellow": dict(re.findall(r"`([a-z]+(?:-\d)?)` `(#[0-9A-F]{6})`", tritan))}
+def theme_before(look, rules):
+    """Aurora as it was before the corrections of K2.2, from the table of what changed in docs/look.md, and the changes:
+    (theme, {palette or "": {token: (was, is)}})."""
     theme = copy.deepcopy(next(t for t in look["themes"] if t["id"] == "aurora"))
-    theme.update(id="aurora-corrected", name="Aurora")
-    theme["colours"].update(found[""])
-    theme["palettes"]["blue-yellow"].update(found["blue-yellow"])
-    return theme, found
+    theme.update(id="aurora-before", name="Aurora")
+    changes = {}
+    for who, tokens, was, now, why in (r for r in measures.rows(rules, "## Where the values come from") if len(r) == 5):
+        name, _, palette = who.partition(", ")
+        if name != "Aurora" or not why.startswith("K2.2"):
+            continue
+        values = theme["palettes"][palette] if palette else theme["colours"]
+        for token, old, new in zip(*(re.findall(r"`([^`]+)`", cell) for cell in (tokens, was, now))):
+            values[token] = old
+            changes.setdefault(palette, {})[token] = (old, new)
+    return theme, changes
+
+
+def with_vital(look, decision):
+    """The look with the group ADR 0004 proposes for a player's bars, as if it were in the data file: a copy."""
+    title = "### The colours of a player's bars (proposed)"
+    rows = measures.rows(decision, title)[1:]
+    tokens = [r[0].strip("`") for r in rows]
+    other = copy.deepcopy(look)
+    other["groups"].append({"id": "vital", "shared": True, "palette": True, "tokens": tokens})
+    for row in rows:
+        token, usual = row[0].strip("`"), row[1].strip("`")
+        other["shared"]["colours"][token] = usual
+        for palette, cell in zip(look["palettes"][1:], row[2:]):
+            other["shared"]["palettes"][palette][token] = usual if cell == "same" else cell.strip("`")
+    fills = [t for t in tokens if t != "vital-back"]
+    other["contrast"].append({"text": fills, "on": ["vital-back"], "kind": "sign", "least": look["leastContrast"]["sign"]})
+    other["distance"].append({"tokens": fills, "least": 10})
+    return other
 
 
 def as_today(look, decision):
@@ -279,18 +302,19 @@ def build(source, media=None):
     look = measures.plain(measures.run_lua(source)[0]["Kit"]["ThemeData"])
     rules, decision = read("docs", "look.md"), read("docs", "adr", "0004-the-rules-of-the-look.md")
     older = older_theme(look, rules)
-    corrected, corrections = corrected_theme(look, decision)
+    before, corrections = theme_before(look, rules)
+    proposed = with_vital(look, decision)
     today = as_today(look, decision)
     fonts = read_fonts(look, media)
     missing_fonts = sorted({f["file"] for f in look["fonts"].values()} - set(fonts))
-    page = samples.Page(look, older, corrected, corrections, today, measures, look_class)
+    page = samples.Page(look, older, before, corrections, today, measures, look_class)
     body = samples.body(page)
     symbols, missing_icons = sprite(body, media)
     body = body.replace(samples.MISSING, samples.missing_note(missing_fonts, missing_icons))
     today_state = f".alt-today{{--st-disabled-textOpacity:{today['states']['disabled']['textOpacity'] * 100:g}%}}"
     round_ = look["radius"]["tableHeader"]
     fields = ("field", "select", "menu", "choiceChip")
-    css = [css_fonts(look, fonts), css_constants(look), css_looks(look, [*look["themes"], older, corrected]), css_sizes(look),
+    css = [css_fonts(look, fonts), css_constants(proposed), css_looks(proposed, [*look["themes"], older, before]), css_sizes(look),
            css_state_colours(look), css_sizes(today, ".alt-today "), css_sizes(today, ".alt-today"), today_state,
            css_state_colours(today).replace(".look,.alt{", ".alt-today{"),
            ".alt-accent{--c-control-active:var(--c-accent);--on-text:var(--c-on-accent)}",

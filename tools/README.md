@@ -20,6 +20,8 @@ the addon ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)).
   which one. After a change in `UI/ThemeData.lua`, run it again.
 - **The pieces** are in `look/draw.py`, one function for each component with its cases: variant, state, long text. A component that enters the first
   version of the [catalogue](../docs/catalogue.md) is added there, and the test says when one is missing.
+- **What is only proposed** is not in the data file: its values are read from ADR 0004, and the page draws them as if they were, so the owner can choose before
+  anything is accepted.
 - **Fonts and icons** are not in the kit before K2.4. They are read, never written, from a git repository that has them: `--media <folder>`, or `media`
   in `local.ini`. Without them the page works and says what is missing.
 - **The font of the game** is Blizzard's: it is not in the page, and it is seen in the gallery (K2.7).

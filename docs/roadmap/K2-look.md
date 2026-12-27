@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
 
-*State (2026-12-27): K2.1 done. K2.2 done: the owner approved the page. The accepted corrections of Aurora are still to be written in the data, before K2.3.*
+*State (2026-12-27): K2.1 done. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. One choice is open: the colours of a player's bars ([proposal](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars-proposed), shown on the page).*
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md). It starts from the interface Accord has today; the new mockups of Accord stay out (the owner, 2026-12-27)
@@ -35,8 +35,8 @@
     the others in the gallery (K2.7).
   - [x] The owner approved it. What was approved is written, with the date. **No widget is written before.**
     On 2026-12-27 the owner approved the page as a whole, with its five recommended choices: fields, selects, choice chips and menus square, buttons round; `control-active` for all that is on; least text 12, and 10
-    in `sm`, with a disabled text at 55 %; a window goes back to the size of the player; the corrections of Aurora in [ADR 0004](../adr/0004-the-rules-of-the-look.md). The corrections
-    are still to be written in `UI/ThemeData.lua`, before K2.3.
+    in `sm`, with a disabled text at 55 %; a window goes back to the size of the player; the corrections of Aurora in [ADR 0004](../adr/0004-the-rules-of-the-look.md), now written
+    in `UI/ThemeData.lua`.
 
 ### K2.3 — The theme engine
 - Depends on: K2.2, K1.4

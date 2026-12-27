@@ -70,7 +70,8 @@ D.groups = {
 -- --- the themes ----------------------------------------------------------------------------------------------------------
 
 -- In the order the player sees them. The first is the default. Themes with `extra = true` come after the others, are listed apart and are
--- never the default. A theme has colours; it may also have `shape`, `frame` and `font` (see `themeMay`), and these three do not.
+-- never the default. A theme has colours; it may also have `shape`, `frame`, `font` and `ambient` (see `themeMay`), and these
+-- three do not.
 D.themes = {
 	{
 		id = "nebula", name = "Nebula", dark = true,
@@ -139,18 +140,18 @@ D.themes = {
 			["secondary-container"] = "#C8DAF0", ["on-secondary-container"] = "#0A2A4F",
 			["inverse-surface"] = "#24303D", ["inverse-on-surface"] = "#EEF3F7",
 			["control-active"] = "#00695F",
-			ok = "#176A46", warn = "#835300", err = "#B02329", ["on-error"] = "#FFFFFF",
+			ok = "#156A44", warn = "#835300", err = "#B02329", ["on-error"] = "#FFFFFF",
 			["level-1"] = "#4F5D6B", ["level-2"] = "#146440", ["level-3"] = "#665800", ["level-4"] = "#973B00",
 			["level-5"] = "#B01F26", ["level-6"] = "#8B0F9E",
 			["alert-surface"] = "#182636", ["alert-text"] = "#F2F7FB", ["alert-accent"] = "#FF9A3D",
 			["on-alert-accent"] = "#1F0E00",
-			["graph-1"] = "#C9474C", ["graph-2"] = "#A97E22", ["graph-3"] = "#6E9F2E", ["graph-4"] = "#2E9A35",
-			["graph-5"] = "#1E9C7D", ["graph-6"] = "#2A7FB0", ["graph-7"] = "#4A40C4", ["graph-8"] = "#8037C2",
+			["graph-1"] = "#C9474C", ["graph-2"] = "#A97E22", ["graph-3"] = "#729D30", ["graph-4"] = "#159B36",
+			["graph-5"] = "#1E9C7D", ["graph-6"] = "#2A7FB0", ["graph-7"] = "#4A40C4", ["graph-8"] = "#8737C3",
 			["graph-9"] = "#B83A84",
 			["graph-bg"] = "#FAFAFA", ["graph-line"] = { "#000000", .16 }, ["graph-text"] = "#5C5C5C",
 			["graph-text-hi"] = "#111111", ["graph-accent"] = "#7A55E8",
-			["series-1"] = "#007EC7", ["series-2"] = "#7C2BD9", ["series-3"] = "#B5127B", ["series-4"] = "#5C6B00",
-			["series-5"] = "#1A2F8F", ["series-6"] = "#0F1720",
+			["series-1"] = "#007EC7", ["series-2"] = "#7C2BD9", ["series-3"] = "#B61A7B", ["series-4"] = "#5C6B00",
+			["series-5"] = "#1B2F90", ["series-6"] = "#0F1720",
 			["voice-narrator"] = "#4B2BB3", ["voice-inner"] = "#005F8F", ["voice-character"] = "#935E00",
 			["voice-npc"] = "#0E5A28", ["voice-bard"] = "#9C1F5E", ["voice-romance"] = "#A3301F",
 			["near-careful"] = "#6B35C9", ["near-may"] = "#B0106F", ["near-ghost"] = "#0B6290",
@@ -166,7 +167,7 @@ D.themes = {
 				["near-careful"] = "#3D4FD0", ["near-may"] = "#8A0A5C", ["near-ghost"] = "#0B6290",
 			},
 			["blue-yellow"] = {
-				ok = "#146350", warn = "#9F0F80", err = "#B12307",
+				ok = "#0C4C38", warn = "#9F0F80", err = "#B12307",
 				["level-1"] = "#423C31", ["level-2"] = "#045B48", ["level-3"] = "#AB0C94", ["level-4"] = "#642D39",
 				["level-5"] = "#B9050E", ["level-6"] = "#591173",
 				["graph-1"] = "#308877", ["graph-2"] = "#D769A2", ["graph-3"] = "#DB173D", ["graph-4"] = "#AF832B",
@@ -316,6 +317,7 @@ D.contrast = {
 	{ text = { "on-alert-accent" }, on = { "alert-accent" }, least = 4.5 },
 	-- controls, edges, bars
 	{ text = { "control-active" }, on = SURFACES, least = 4.5 },
+	{ text = { "control-active" }, on = { "secondary-container" }, kind = "sign", least = 3 },   -- the line under the chosen tab
 	{ text = { "outline" }, on = { "bg", "surface-1", "surface-2", "surface-3" }, kind = "sign", least = 3, high = 6.5 },
 	{ text = { "accent" }, on = { "bg", "surface-1", "surface-2", "surface-3" }, kind = "sign", least = 3 },
 	{ text = { "neon" }, on = { "bg", "surface-1" }, kind = "sign", least = 3 },
@@ -345,20 +347,18 @@ D.contrast = {
 
 -- How far apart two colours have to be (CIEDE2000), seen with normal eyes and, in a palette for colour blindness, with the
 -- eyes that palette is for. 10 is "clearly different". Without `from`, every pair of `tokens`; with it, each of `tokens` from
--- each of `from`. `normal`: with normal eyes only. `except`: a value of its own for one theme and palette, with its reason in
--- docs/adr/0004-the-rules-of-the-look.md.
+-- each of `from`. `normal`: with normal eyes only. A rule may have `except`, a value of its own for one theme and palette, with its
+-- reason in docs/adr/0004-the-rules-of-the-look.md: none has one today.
 D.distance = {
 	{ tokens = { "ok", "warn", "err" }, least = 10 },
 	{ tokens = { "accent" }, from = { "warn", "err" }, least = 10 },
 	{ tokens = { "accent-text" }, from = { "warn" }, least = 9 },
-	{ tokens = { "control-active" }, from = { "ok" }, least = 10, except = { aurora = { standard = 9.5, ["blue-yellow"] = 2.5 } } },
+	{ tokens = { "control-active" }, from = { "ok" }, least = 10 },
 	{ tokens = { "control-active" }, from = { "state-safe" }, least = 10 },
 	{ tokens = LEVELS, least = 7 },
-	{ tokens = { "graph-1", "graph-2", "graph-3", "graph-4", "graph-5", "graph-6", "graph-7", "graph-8", "graph-9" }, least = 10,
-		except = { aurora = { standard = 8.5 } } },
+	{ tokens = { "graph-1", "graph-2", "graph-3", "graph-4", "graph-5", "graph-6", "graph-7", "graph-8", "graph-9" }, least = 10 },
 	{ tokens = { "series-1", "series-2", "series-3", "series-4", "series-5", "series-6" }, least = 10, normal = true },
-	{ tokens = { "series-1", "series-2", "series-3", "series-4", "series-5", "series-6" }, least = 7,
-		except = { aurora = { ["red-green"] = 6.5 } } },
+	{ tokens = { "series-1", "series-2", "series-3", "series-4", "series-5", "series-6" }, least = 7 },
 	{ tokens = { "voice-narrator", "voice-inner", "voice-character", "voice-npc", "voice-bard", "voice-romance" }, least = 10,
 		normal = true },
 	{ tokens = { "near-careful", "near-may", "near-ghost" }, least = 7 },
@@ -449,7 +449,8 @@ D.sizes = {
 }
 
 -- Measures with one value only.
-D.measures = { toastWidth = 360, panelWidth = 400, tooltipWidth = 280, tooltipPadding = 12, focusRing = 2, highContrastBar = 2 }
+D.measures = { toastWidth = 360, panelWidth = 400, tooltipWidth = 280, tooltipPadding = 12, focusRing = 2, highContrastBar = 2,
+	scrollbarWidth = 6 }
 
 -- --- spaces and shapes -----------------------------------------------------------------------------------------------------
 
@@ -469,6 +470,13 @@ D.radius = {
 -- the top edge. `corner` and `band` are drawings: false, or { file = name in Media/Frames, size = points, colour = token }. A compact
 -- window shows the lines only.
 D.frame = { line = "border", lineWidth = 1, inner = false, highlight = true, corner = false, band = false }
+
+-- What moves slowly behind a window: a list of layers, none here. A layer is { file = name in Media/Frames, size = points,
+-- colour = token, opacity = how strong, up to 1, move = one of `ambientMoves`, seconds = how long one movement takes, count = how
+-- many of it }. It does not move with `animations` off, in a fight or when the window is closed; a compact window has none.
+D.ambient = { layers = {} }
+-- `drift`: from side to side and back. `rise`: upwards, then again from below. `pulse`: stronger and weaker where it is.
+D.ambientMoves = { "drift", "rise", "pulse" }
 
 -- Widths of lines, in real pixels of the screen, but for the ring of the focus, which is in points.
 D.line = { edge = 1, error = 2, chosen = 2 }
@@ -512,9 +520,10 @@ D.type = {
 }
 
 -- What a theme may set besides its colours, and the table with the value it has when it does not. It sets only the keys that differ, and
--- no key that is not in that table: shape = { button = 4 }, frame = { line = "accent" }, font = { title = { file = , game = } }.
+-- no key that is not in that table: shape = { button = 4 }, frame = { line = "accent" }, font = { title = { file = , game = } },
+-- ambient = { layers = { ... } }.
 -- Everything else (sizes, spaces, states, signs, sizes of the texts) is the same in every theme.
-D.themeMay = { shape = "radius", frame = "frame", font = "fonts" }
+D.themeMay = { shape = "radius", frame = "frame", font = "fonts", ambient = "ambient" }
 
 -- --- signs -----------------------------------------------------------------------------------------------------------------
 

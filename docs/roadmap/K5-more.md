@@ -51,7 +51,7 @@
   - The game has no shaders: ribbons, aurora and flakes are a few textures moved by the animations of the client, from a pool. They stay behind the content, and a text never lies on them without a ground of its own.
   - **On at the beginning, never forced**: they stop with the setting *animations* off, in a fight, and when the window is closed. Compact windows have none. The other themes do not have them.
   - The ring that follows the mouse in the site is left out: it would work at every frame and hide the game's own pointer.
-- Needs from the steps before: a theme may name what moves behind a window, as data (K2.3, K2.5).
+- Needs from the steps before: a theme may name what moves behind a window, as data (K2.3, K2.5). The field is in the data: [`ambient`](../look.md#what-moves-behind-a-window).
 - Proposed: Opus, high effort. It is design, and the first theme that moves.
 - Done when:
   - [ ] It has every token in every palette, passes the same tests as the others, and changed no code of the engine or of a component.

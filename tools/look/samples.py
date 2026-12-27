@@ -4,7 +4,7 @@ from typing import NamedTuple
 
 from look.draw import (WORDS, appearance_form, badge, button, card, checkbox, chip, components, dialog, el, esc, field, ic, icon_button,
                        item_table, line_chart, menu, menu_row, navigation, notice, radio, segments, select, setting, slider, switch, t,
-                       tabs, title_bar, toast, toolbar, window, bar)
+                       tabs, title_bar, toast, toolbar, window, bar, status_bar)
 
 MISSING = "<!--missing-->"   # look_page.py writes here what it did not find
 
@@ -22,8 +22,8 @@ GROUPS = {
 class Page(NamedTuple):
     look: dict
     older: dict            # the theme Comet starts from
-    corrected: dict        # Aurora with the proposed corrections
-    corrections: dict
+    before: dict           # Aurora before its corrections
+    corrections: dict      # what changed: {palette or "": {token: (was, is)}}
     today: dict            # the look with the least texts and the disabled opacity of today
     measures: object       # Tests/test_look.py: distances and eyes
     look_class: object
@@ -68,13 +68,14 @@ def windows(page):
 
 # --- the decisions -----------------------------------------------------------------------------------------------------------------------------
 
-def choice(number, title, question, a, b, best, why):
-    """a, b: (words, drawing)."""
+def choice(number, title, question, a, b, best, why, taken=False):
+    """a, b: (words, drawing). `taken`: the owner has chosen the recommended one already."""
     def side(letter, words, drawing):
         return el("side" + (" best" if letter == best else ""), el("inline wrap", t(letter, "display-small", "accent-text"), t(words, "title-small", cls="wraps"),
-                                                                   badge("consigliata", "accent") if letter == best else ""), drawing)
-    answer = el("inline wrap", t("La tua scelta:", "label-large", "text-2"), el("segs", *(el("seg lay live", ic("check", cls="when-on"), f'<span class="t">{w}</span>', tag="span", tabindex="0", data_toggle="one",
-                                                                                              data_answer=f"{number}", data_value=letter) for w, letter in (("A", "A"), ("B", "B"), ("Ne parliamo", "da discutere")))))
+                                                                   badge("scelta" if taken else "consigliata", "accent") if letter == best else ""), drawing)
+    answer = el("inline wrap", t("La tua scelta:", "label-large", "text-2"), el("segs", *(el(f"seg lay live{' is-on' if taken and letter == best else ''}", ic("check", cls="when-on"), f'<span class="t">{w}</span>', tag="span",
+                                                                                              tabindex="0", data_toggle="one", data_answer=f"{number}", data_value=letter)
+                                                                                           for w, letter in (("A", "A"), ("B", "B"), ("Ne parliamo", "da discutere")))))
     return el("decision card outlined", t(f"{number}. {title}", "title-large", cls="wraps"), say(question), el("sides", side("A", *a), side("B", *b)), say(f"<b>Perché {best}.</b> {why}"), answer,
               tag="article", id=f"d{number}", data_decision=str(number))
 
@@ -105,15 +106,18 @@ def screens(back):
 
 
 def close_pairs(page):
-    """The exceptions of Aurora, from the rules of distance: before and after the corrections."""
+    """The pairs of Aurora that were under their least distance, before and after the corrections."""
     look, m = page.look, page.measures
     aurora = next(th for th in look["themes"] if th["id"] == "aurora")
     names = {"standard": "colori normali", "red-green": "colori per rosso-verde", "blue-yellow": "colori per blu-giallo"}
     says = {"control": "«Acceso» e «riuscito»", "graph": "Due punti di un grafo", "series": "Due linee di un grafico"}
     out = []
     for rule in look["distance"]:
-        for palette in rule.get("except", {}).get("aurora", {}):
-            _, a, b, eyes = m.closest(look, aurora, palette, rule)
+        for palette in look["palettes"]:
+            near_, a, b, eyes = m.closest(look, page.before, palette, rule)
+            # a palette that changes none of the two says the same thing again
+            if near_ >= rule["least"] or (palette != look["palettes"][0] and eyes is None):
+                continue
             kind = a.split("-")[0]
             seen = "come lo vede chi ha quel difetto" if eyes else "come lo vedono tutti"
 
@@ -125,34 +129,57 @@ def close_pairs(page):
                           else line_chart(6, False, 300, "Sofia"))
                 flat = "".join(el("sw", tag="i", style="background:rgb({} {} {})".format(*(round(c * 255) for c in m.seen_by(m.rgb(x), eyes)))) for x in (one, two))
                 return follow(page, theme["id"], sample, el("inline wrap", el("pair", flat, tag="span"), t(f"distanza {near:.1f}".replace(".", ","), "number"), t(seen, "body-small", "text-3")), palette=palette, cls="stack")
-            out.append((f"{says.get(kind, a)}, {names.get(palette, palette)}", f"{a} e {b}: ne servono {rule['least']}", side(aurora), side(page.corrected)))
+            out.append((f"{says.get(kind, a)}, {names.get(palette, palette)}", f"{a} e {b}: ne servono {rule['least']}", side(page.before), side(aurora)))
     return out
+
+
+def bars_sample(page, theirs):
+    """The bars of a player, in every theme and palette. `theirs`: the colours of the theme, as the page drew them; else the proposed ones."""
+    names = {"standard": "colori normali", "red-green": "per rosso-verde", "blue-yellow": "per blu-giallo"}
+    rows_ = (("health", "Salute", 72, "3.120"), ("mana", "Mana", 45, "1.840"), ("rage", "Rabbia", 30, "30"), ("energy", "Energia", 80, "80"),
+             ("experience", "Esperienza", 58, "58 %"), ("shield", "Scudo", 25, "820"))
+    borrowed = {"health": "ok", "mana": "series-1", "rage": "err", "energy": "warn", "experience": "accent", "shield": "series-2"}
+
+    def line(key, words, value, figure):
+        fill = borrowed[key] if theirs else f"vital-{key}"
+        return el("vline", t(words, "body-small", "text-2"), el("status flat" + ("" if theirs else " vital"), el(f"on-{fill}", tag="i", style=f"width:{value}%")), t(figure, "number", "text-1", "num"))
+
+    def panel(theme, palette):
+        return follow(page, theme["id"], el("stack gap-xs", t(f"{theme['name']}, {names.get(palette, palette)}", "label-large", "text-2", "wraps"),
+                                            el("card outlined gap-xs", *(line(*r) for r in rows_))), palette=palette)
+    return el("thirds bars", *(panel(th, p) for th in page.look["themes"] for p in page.look["palettes"]))
 
 
 def decisions(page):
     pairs = close_pairs(page)
     today = page.today
+    changed = len(page.corrections[""])
     old = el("stack", *(el("stack gap-xs", t(w, "label-large", cls="wraps"), t(n, "body-small", "text-3", "wraps"), one) for w, n, one, _ in pairs))
     new = el("stack", *(el("stack gap-xs", t(w, "label-large", cls="wraps"), t(n, "body-small", "text-3", "wraps"), two) for w, n, _, two in pairs))
     least = page.look["leastText"]
     off, off_today = (round(x["states"]["disabled"]["textOpacity"] * 100) for x in (page.look, today))
+    new_one = choice(6, "I colori delle barre del giocatore",
+                     "Salute, mana, rabbia, energia, esperienza e scudo non avevano un colore loro: la pagina ne prendeva in prestito. Quali vuoi? Sotto ci sono tutti i temi e i tre gruppi di colori.",
+                     ("I colori del gioco, uguali in ogni tema, su fondo scuro", bars_sample(page, False)), ("I colori del tema, sul fondo delle altre barre", bars_sample(page, True)), "A",
+                     "Si riconoscono subito, come nel gioco, e non cambiano da un tema all'altro. Per avere il giallo dell'energia e lo scudo chiaro il fondo della barra resta scuro anche in Aurora. Con B la salute cambia colore con il tema.")
     return "".join((
+        new_one,
         choice(1, "La forma: quadrato o tondo", "I campi, gli elenchi che si aprono, i menu e le scelte hanno gli angoli vivi oppure smussati? I pulsanti restano tondi in tutti e due i casi.",
                ("Quadrato quello che riempi o scegli, tondo quello che premi", shapes_sample()), ("Anche campi e menu con gli angoli smussati", el("alt-round", shapes_sample())), "A",
-               "Si capisce dalla forma che cosa si preme e che cosa si scrive. È già così in uno dei tuoi addon; negli altri i campi cambiano."),
+               "Si capisce dalla forma che cosa si preme e che cosa si scrive. È già così in uno dei tuoi addon; negli altri i campi cambiano.", taken=True),
         choice(2, "Il colore di quello che è acceso", "Interruttori, caselle, scelte e cursori accesi: verde acqua in ogni tema, oppure il colore del tema?",
                ("Sempre verde acqua", on_sample()), ("Il colore principale del tema", el("alt alt-accent", on_sample())), "A",
-               "Con B quello che è acceso sembra un pulsante da premere: guarda «Danno» accanto a «Invia». Con A la differenza si vede, ed è uguale in ogni addon."),
+               "Con B quello che è acceso sembra un pulsante da premere: guarda «Danno» accanto a «Invia». Con A la differenza si vede, ed è uguale in ogni addon.", taken=True),
         choice(3, "Il testo più piccolo e quello disattivato", f"Il testo più piccolo misura {least['md']} punti, {least['sm']} nelle finestre compatte, e quello disattivato si vede al {off} %. "
                f"Oggi in alcuni addon è {today['leastText']['md']} e {today['leastText']['sm']}, al {off_today} %.",
                (f"{least['md']} e {least['sm']} punti; disattivato al {off} %", small_text_sample()), (f"{today['leastText']['md']} e {today['leastText']['sm']} punti; disattivato al {off_today} %", el("alt-today", small_text_sample())), "A",
-               "Con B in Aurora il testo disattivato quasi non si legge: provalo con il tema chiaro. A occupa un po' più di spazio."),
+               "Con B in Aurora il testo disattivato quasi non si legge: provalo con il tema chiaro. A occupa un po' più di spazio.", taken=True),
         choice(4, "La finestra su uno schermo più piccolo", "Se lo schermo o la scala non bastano, la finestra si stringe. Quando torna il posto, che cosa succede?",
-               ("Torna alla misura che avevi scelto", screens(True)), ("Resta piccola, e la rifai a mano", screens(False)), "A", "Giocare una volta su un altro schermo non deve cambiare quello che avevi sistemato."),
-        choice(5, "Aurora: i colori troppo vicini", "Nel tema chiaro alcune coppie di colori si somigliano troppo. Le tieni come sono, o le correggo? "
-               "I riquadri qui sotto sono sempre in Aurora. La distanza dice quanto due colori si distinguono: 10 vuol dire «chiaramente diversi».", ("Come sono oggi", old), ("Con le correzioni", new), "B",
-               f"Sono {len(page.corrections[''])} ritocchi che quasi nessuno nota, e uno che si vede solo con i colori per blu-giallo: lì «riuscito» diventa più scuro, ma oggi per chi vede male il blu è uguale a «acceso». "
-               "Con le correzioni tutte le distanze tornano nella regola, senza eccezioni."),
+               ("Torna alla misura che avevi scelto", screens(True)), ("Resta piccola, e la rifai a mano", screens(False)), "A", "Giocare una volta su un altro schermo non deve cambiare quello che avevi sistemato.", taken=True),
+        choice(5, "Aurora: i colori troppo vicini", "Nel tema chiaro alcune coppie di colori si somigliavano troppo. Hai scelto di correggerle, e ora è fatto: a sinistra com'erano, a destra come sono. "
+               "I riquadri qui sotto sono sempre in Aurora. La distanza dice quanto due colori si distinguono: 10 vuol dire «chiaramente diversi».", ("Com'erano", old), ("Come sono ora", new), "B",
+               f"Sono {changed} ritocchi che quasi nessuno nota, e uno che si vede solo con i colori per blu-giallo: lì «riuscito» è più scuro, perché per chi vede male il blu era uguale a «acceso». "
+               "Ora tutte le distanze sono nella regola, senza eccezioni.", taken=True),
         el("card outlined decision", t("Le tue risposte", "title-large"), say("Scegli qui sopra, poi copia queste righe e mandamele."), el("area field is-readonly full answers", '<span class="t wraps grow" id="answers"></span>'),
            button("Copia le risposte", "primary", icon="content_copy", id="copy-answers"), tag="article")))
 
@@ -254,7 +281,7 @@ def body(page):
                "I pezzi rispondono al mouse e alla tastiera."), say("Quello che qui non si vede: il <b>carattere del gioco</b>, che è di Blizzard e si vede solo nella galleria in gioco, e com'è davvero la pagina sullo schermo del gioco. "
                "I nomi e i numeri sono inventati."), MISSING, tag="section")
     main = el("main", intro,
-              section("decisioni", "Cosa decidere", "Cinque scelte. In ognuna A e B sono gli stessi pezzi, disegnati nei due modi, nel tema che hai scelto in alto.", decisions(page)),
+              section("decisioni", "Cosa decidere", "Una scelta nuova, la 6, in cima. Le altre cinque le hai già fatte il 27 dicembre. In ognuna A e B sono gli stessi pezzi, disegnati nei due modi.", decisions(page)),
               section("finestre", "Due finestre intere", "Una finestra normale, e una compatta che sta sopra il gioco, con un avviso e una domanda.", el("seen", windows(page))),
               section("temi", "Tutti i temi", "Gli stessi pezzi nei tre temi, ognuno con i tre gruppi di colori.", el("seen", all_together(page))),
               section("comet", "Comet, prima e dopo", f"A sinistra {esc(page.older['name'])}, il tema da cui parte; a destra Comet. I fondi sono più verdi e si staccano meglio uno dall'altro.", el("seen", before_and_after(page))),

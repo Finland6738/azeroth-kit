@@ -24,6 +24,10 @@ p{margin:0;max-width:75ch;line-height:1.5}
 .side{display:flex;flex-direction:column;gap:var(--s-lg);min-width:0;padding:var(--s-lg);border:var(--l-edge) solid var(--c-border)}
 .side.best{border:var(--l-chosen) solid var(--c-control-active)}
 .thirds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:var(--s-lg)}
+.thirds.bars{grid-template-columns:repeat(3,minmax(0,1fr))}
+.decision:has(.bars) .sides{grid-template-columns:minmax(0,1fr)}
+.vline{display:grid;grid-template-columns:5.5em 1fr 3.4em;align-items:center;gap:var(--s-sm)}
+.vline .num{text-align:right}
 .component{display:flex;flex-direction:column;gap:var(--s-sm);padding-top:var(--s-lg);border-top:var(--l-edge) solid var(--c-border-subtle);min-width:0}
 .cases{display:flex;flex-direction:column;gap:var(--s-lg);padding-top:var(--s-sm);min-width:0}
 .run{display:flex;flex-wrap:wrap;gap:var(--s-lg);align-items:flex-start;min-width:0}
@@ -51,4 +55,4 @@ p{margin:0;max-width:75ch;line-height:1.5}
 .eyes-deutan :is(.seen,.sides){filter:url(#eyes-deutan)}
 .eyes-tritan :is(.seen,.sides){filter:url(#eyes-tritan)}
 @media (max-width:900px){html{scroll-padding-top:4rem}.frame{grid-template-columns:minmax(0,1fr)}.side-links{display:none}.main{padding:0 var(--s-md) 4rem}.decision{padding:var(--s-md)}.side{padding:var(--s-md)}
-  .controls .setting{flex-wrap:wrap}.named{grid-template-columns:minmax(0,1fr)}}
+  .controls .setting{flex-wrap:wrap}.named,.thirds.bars{grid-template-columns:minmax(0,1fr)}}

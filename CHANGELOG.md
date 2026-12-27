@@ -27,3 +27,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The page on which the owner approves the look, made by `tools/look_page.py` ([how](tools/README.md#look_pagepy-the-page-of-the-look)) from `UI/ThemeData.lua`: the 46 components of the
   first version in every variant and state, in every theme, palette, contrast and size, two whole windows, Comet beside *Warden*, and five decisions. The owner approved it on 2026-12-27. It is a drawing in a browser:
   nothing of it was seen in the game, and the font of the game is not in it.
+- The look data match what the owner approved, before the theme engine: the corrections of Aurora are in `UI/ThemeData.lua`, and no distance has an exception. A theme may also name what
+  [moves behind a window](docs/look.md#what-moves-behind-a-window) (`ambient`; the three themes of the family set none). From what the drawn page showed: the line under the chosen tab is a measured
+  pair, a scroll bar is 6 wide, and the rules say what lies on `raised`, on a bar, on a toast and on a disabled button. The colours of a player's bars are
+  [proposed](docs/adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars-proposed) and shown on the page, not accepted yet. Nothing was seen in the game.

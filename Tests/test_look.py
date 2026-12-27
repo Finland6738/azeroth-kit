@@ -185,12 +185,19 @@ def missing_or_wrong(look):
 
 
 def wrong_beside_colours(look, field, values):
-    """What is wrong in the shape, the frame or the font of a theme."""
+    """What is wrong in what a theme sets besides its colours."""
     if field not in look["themeMay"]:
         return [f"a theme cannot set {field}"]
     usual, tokens = look[look["themeMay"][field]], {t for g in look["groups"] for t in g["tokens"]}
 
+    def layer(v):
+        return (isinstance(v, dict) and set(v) == {"file", "size", "colour", "opacity", "move", "seconds", "count"}
+                and isinstance(v["file"], str) and v["colour"] in tokens and v["move"] in look["ambientMoves"] and 0 < v["opacity"] <= 1
+                and v["seconds"] > 0 and all(isinstance(v[k], int) and v[k] > 0 for k in ("size", "count")))
+
     def good(key, value):
+        if field == "ambient":   # a list of layers; an empty table of Lua is read as an empty dictionary
+            return value == {} or (isinstance(value, list) and all(layer(v) for v in value))
         if field == "shape":
             return value in look["radii"]
         if field == "font":
@@ -537,8 +544,11 @@ class Room(unittest.TestCase):
         look["themes"].append(theme)
         return look
 
-    def test_an_extra_theme_sets_shape_frame_and_font(self):
+    LAYER = {"file": "ribbon", "size": 256, "colour": "accent", "opacity": 0.2, "move": "drift", "seconds": 14, "count": 3}
+
+    def test_an_extra_theme_sets_shape_frame_font_and_what_moves(self):
         look = self.extra(shape={"button": 4, "window": 0}, font={"title": {"file": "Other-Bold", "game": "GameFontNormal"}},
+                          ambient={"layers": [self.LAYER, dict(self.LAYER, file="flake", colour="text-1", move="rise", size=8, count=24)]},
                           frame={"line": "accent", "inner": "border", "corner": {"file": "corner-a", "size": 24, "colour": "accent"},
                                  "band": {"file": "band-a", "size": 64, "colour": "accent-2"}})
         self.assertEqual(missing_or_wrong(look), [])
@@ -550,6 +560,12 @@ class Room(unittest.TestCase):
                                                   "plate: frame: line cannot be gold", "plate: shape: button cannot be 5",
                                                   "plate: shape has no wheel", "plate: a theme cannot set sizes"])
 
+    def test_what_moves_is_only_what_the_look_has(self):
+        for key, value in (("colour", "gold"), ("move", "spin"), ("opacity", 2), ("seconds", 0), ("count", 1.5), ("speed", 3)):
+            layers = [dict(self.LAYER, **{key: value})]
+            self.assertEqual(missing_or_wrong(self.extra(ambient={"layers": layers})), [f"plate: ambient: layers cannot be {layers}"], key)
+        self.assertEqual(missing_or_wrong(self.extra(ambient={"ribbons": True})), ["plate: ambient has no ribbons"])
+
     def test_extra_themes_come_after_the_family(self):
         look = self.extra()
         look["themes"].insert(0, look["themes"].pop())
@@ -557,7 +573,7 @@ class Room(unittest.TestCase):
                                                   for t in ("nebula", "aurora", "comet")])
 
     def test_the_family_has_the_values_of_the_defaults(self):
-        self.assertEqual([wrong_beside_colours(LOOK, f, LOOK[t]) for f, t in LOOK["themeMay"].items()], [[], [], []])
+        self.assertEqual([m for f, t in LOOK["themeMay"].items() for m in wrong_beside_colours(LOOK, f, LOOK[t])], [])
         for theme in LOOK["themes"]:
             if not theme.get("extra"):
                 self.assertEqual(set(theme) & set(LOOK["themeMay"]), set(), theme["id"])
@@ -619,6 +635,15 @@ class Page(unittest.TestCase):
     def test_the_values_are_those_of_the_data(self):
         for table in (value_tables(LOOK), *size_tables(LOOK)):
             self.assertIn(table, self.page, "make the tables again with --tables")
+
+    def test_what_changed_is_what_the_data_has(self):
+        themes = {t["name"]: t for t in LOOK["themes"]}
+        for row in rows(self.page, "## Where the values come from"):
+            if len(row) == 5 and row[0] != "Theme, palette":
+                name, _, palette = row[0].partition(", ")
+                values = themes[name]["palettes"][palette] if palette else themes[name]["colours"]
+                tokens, now = (re.findall(r"`([^`]+)`", cell) for cell in (row[1], row[3]))
+                self.assertEqual([values[t] for t in tokens], now, row[0])
 
     def test_every_group_is_explained(self):
         groups = {r[0].strip("`") for r in rows(self.page, "### The groups")[1:]}
