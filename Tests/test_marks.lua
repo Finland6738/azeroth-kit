@@ -602,9 +602,10 @@ describe("the marks the game places", function()
 			local frame = make(kind, ...)
 			if kind == "Frame" then
 				local all = frame.SetAllPoints
-				frame.SetAllPoints = function(self, to, ...)
+				frame.SetAllPoints = function(self, ...)   -- as many arguments as it got: a nil given is not one left out (G12)
+					local to = ...
 					if to and to.GetObjectType and to:GetObjectType() == "Texture" then error("not on a fill", 2) end
-					return all(self, to, ...)
+					return all(self, ...)
 				end
 			end
 			return frame

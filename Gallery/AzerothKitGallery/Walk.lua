@@ -167,6 +167,8 @@ function Walk.Go(n)
 	Settings.Set("highContrast", stop.contrast or false)
 	Settings.Set("textSize", stop.text or 100)
 	Settings.Set("animations", true)
+	ns.Backdrop.World(stop.say == "FIGHT")   -- there the player picks a creature and fights it
+	ns.Backdrop.Want("walk", true)
 	Look.Open(stop[1])
 	panel:Show()
 	paint()
@@ -196,6 +198,8 @@ end
 function Walk.Stop()
 	if not Walk.running then return end
 	Walk.running = false
+	ns.Backdrop.Want("walk", false)
+	ns.Backdrop.World(false)
 	panel:Hide()
 	ns.KeysSample.Close()
 	Kept.Back()

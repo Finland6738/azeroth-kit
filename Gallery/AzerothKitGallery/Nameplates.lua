@@ -160,6 +160,7 @@ function Plates.Off()
 	Plates.on = false
 	for unit in pairs(bars) do remove(unit) end
 	for frame in pairs(wanted) do giveBack(frame) end
+	ns.Backdrop.Refresh()
 end
 
 -- Puts a bar over each unit that has a nameplate, and over those that come. False when the client has no nameplates to ask.
@@ -169,5 +170,6 @@ function Plates.On(size)
 	listen()
 	Plates.on, Plates.size, refused = true, size or "md", false
 	for i = 1, 40 do add("nameplate" .. i) end
+	ns.Backdrop.Refresh()
 	return true
 end

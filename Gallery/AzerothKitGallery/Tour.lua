@@ -138,6 +138,8 @@ function Tour.Go(p, n, resumed)
 		if Settings.Get(key) ~= want then Settings.Set(key, want) end
 	end
 	lines, keys, Stage.resumed = {}, {}, resumed
+	ns.Backdrop.World(part.id == "fight")   -- there the player picks a creature and fights it
+	ns.Backdrop.Want("tour", true)
 	panel:Show()
 	paint()
 	sceneOf(stop)
@@ -195,6 +197,8 @@ function Tour.Stop()
 	Stage.Clear()
 	Tour.running = nil
 	store().running, store().place = nil, nil
+	ns.Backdrop.Want("tour", false)
+	ns.Backdrop.World(false)
 	panel:Hide()
 	Kept.Back()
 end

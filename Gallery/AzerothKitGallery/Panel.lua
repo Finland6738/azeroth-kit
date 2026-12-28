@@ -3,7 +3,8 @@
 -- of those hears the keyboard nor is closed by the kit: a check of the keys would be disturbed. The window of the look and its pages are
 -- in Look.lua.
 local _, ns = ...
-local Theme = ns.Kit.Theme
+local Kit = ns.Kit
+local Theme, Client, Backdrop = Kit.Theme, Kit.Client, ns.Backdrop
 
 local Panel = {}
 ns.Panel = Panel
@@ -66,10 +67,10 @@ local function buildBox()
 	local close = button(frame, "CLOSE", 90, function() frame:Hide() end)
 	close:SetPoint("TOPRIGHT", -10, -6)
 
-	local scroll = CreateFrame("ScrollFrame", "AzerothKitGalleryReportScroll", frame, "UIPanelScrollFrameTemplate")
-	scroll:SetPoint("TOPLEFT", 12, -40)
-	scroll:SetPoint("BOTTOMRIGHT", -32, 12)
-	local edit = CreateFrame("EditBox", nil, scroll)
+	-- the kit's own scrolling: the script of the game's template does sums with a range the client may hide
+	local pane = Kit.Scroll.New(frame)
+	local edit = CreateFrame("EditBox", nil, pane.content)
+	edit:SetPoint("TOPLEFT")
 	edit:SetMultiLine(true)
 	edit:SetAutoFocus(false)
 	edit:SetMaxLetters(0)
@@ -77,8 +78,11 @@ local function buildBox()
 	Theme.Text(edit, "text-1")
 	edit:SetWidth(590)
 	edit:SetScript("OnEscapePressed", function() frame:Hide() end)
-	scroll:SetScrollChild(edit)
-	frame.edit, frame.scroll = edit, scroll
+	edit:SetScript("OnSizeChanged", function(_, _, height) pane:Length(Client.Plain(height, 0)) end)
+	pane:Place(12, 40, 590 + Kit.Scroll.LANE, 428, true)
+	frame.edit, frame.pane = edit, pane
+	frame:SetScript("OnShow", function() Backdrop.Want("report", true) end)
+	frame:SetScript("OnHide", function() Backdrop.Want("report", false) end)
 	return frame
 end
 
@@ -87,7 +91,8 @@ local function showPlain(text)
 	box:Show()
 	box.edit:SetText(text)
 	box.edit:SetCursorPosition(0)
-	box.scroll:SetVerticalScroll(0)
+	box.pane:Length(Client.Plain(box.edit:GetHeight(), 0))
+	box.pane:To(0)
 	box.edit:SetFocus()
 	box.edit:HighlightText()
 end
@@ -101,6 +106,7 @@ local function closeKit()
 	kit = nil
 	if open.copy then open.copy:Release() end
 	open.window:Release()
+	Backdrop.Want("report", false)
 end
 
 local function showKit(text)
@@ -111,6 +117,7 @@ local function showKit(text)
 		form = kit.window:Form() })
 	kit.copy:SetPoint("TOPLEFT")
 	kit.copy:SetPoint("BOTTOMRIGHT")
+	Backdrop.Want("report", true)
 end
 
 local shown   -- the text in the box now

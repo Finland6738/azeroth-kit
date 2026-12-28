@@ -175,6 +175,34 @@ for _, name in ipairs(names) do
 			deepEq(Mock.errors, {})
 		end)
 
+		-- G12: a part anchored to a nil would be as large as the screen. A shadow and the ring of the keyboard have their own measure.
+		it("draws no ground, layer or edge larger than what it is of, in every case", function()
+			local parent, wrong = window(), {}
+			local function inside(part, of, note)
+				local left, bottom, width, height = part:GetRect()
+				local l, b, w, h = of:GetRect()
+				if not (left and l) then return end
+				if left < l - .5 or bottom < b - .5 or left + width > l + w + .5 or bottom + height > b + h + .5 then
+					wrong[#wrong + 1] = ("%s: %.0f x %.0f on a thing of %.0f x %.0f"):format(note, width, height, w, h)
+				end
+			end
+			local function visit(frame, note)
+				local parts = frame.kit and frame.kit.parts
+				if parts then
+					for _, key in ipairs({ "ground", "layer", "edge" }) do
+						if parts[key] then inside(parts[key], frame, note .. ", " .. key) end
+					end
+				end
+				for _, child in ipairs({ frame:GetChildren() }) do visit(child, note) end
+			end
+			for _, case in ipairs(ns.Cases.Of(component, WORDS)) do
+				local widget = made(component, case, parent)
+				visit(widget, case.label)
+				widget:Release()
+			end
+			eq(wrong[1], nil)
+		end)
+
 		it("takes each option, gives it back, and has the usual one again without it", function()
 			local parent = window()
 			local widget = made(component, first(component), parent)

@@ -39,7 +39,6 @@ local function command(text) SlashCmdList.AZEROTHKITGALLERY(text) end
 -- The lines the mock client cannot answer, why, and what is seen instead: they are asked to the game.
 local CANNOT = {
 	[10] = { "DIFFERENT", "time does not pass inside a frame of the mock client: C3 and C2 stay 0" },
-	[63] = { "DIFFERENT", "the mock client learns G12 with the fix of the grounds: take this out there" },
 }
 -- The facts nobody knows: what the mock client does with them is to refuse.
 local REFUSED = { [8] = "E12" }

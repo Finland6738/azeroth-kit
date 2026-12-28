@@ -2,7 +2,7 @@
 --
 -- Imitates: SetPoint, SetAllPoints, ClearAllPoints, GetPoint, GetNumPoints, SetSize, SetWidth, SetHeight, GetWidth, GetHeight,
 -- GetSize, GetLeft, GetRight, GetTop, GetBottom, GetCenter, GetRect, GetScreenWidth, GetScreenHeight, GetPhysicalScreenSize,
--- GetCursorPosition. Facts G1 to G7 and W14 of docs/client-facts.md.
+-- GetCursorPosition. Facts G1 to G7, G12 and W14 of docs/client-facts.md.
 --
 -- The rectangle is worked out from the anchors each time it is asked. Screen units are those of the game: the screen is 768
 -- high, and a region's own units are those times its effective scale. OnSizeChanged runs at the next frame (W14).
@@ -198,7 +198,10 @@ local function place(record, point, to, toPoint, x, y)
 	record.points[#record.points + 1] = { point = point, to = to, toPoint = toPoint, x = x, y = y }
 end
 
-function m.SetPoint(self, point, a, b, c, d)
+-- G12: a region given as nil is the screen, which `to` nil is; with no argument for it, it is the parent. Seen in the game for
+-- SetAllPoints; for SetPoint it is our reading.
+function m.SetPoint(self, point, ...)
+	local given, a, b, c, d = lua.select("#", ...), ...
 	local record = ui.rec(self, "SetPoint")
 	if ui.blocked(record, "SetPoint") then return end
 	checkPoint(point)
@@ -206,7 +209,7 @@ function m.SetPoint(self, point, a, b, c, d)
 	if type(a) == "number" then
 		x, y = a, ui.number(b, "SetPoint(offsetY)")
 	else
-		if a ~= nil then to = relative(record, a) end
+		if a ~= nil then to = relative(record, a) elseif given > 0 then to = nil end
 		if type(b) == "string" then
 			toPoint, b, c = checkPoint(b), c, d
 		end
@@ -215,11 +218,12 @@ function m.SetPoint(self, point, a, b, c, d)
 	place(record, point, to, toPoint, x, y)
 end
 
-function m.SetAllPoints(self, other)
+function m.SetAllPoints(self, ...)
+	local given, other = lua.select("#", ...), ...
 	local record = ui.rec(self, "SetAllPoints")
 	if ui.blocked(record, "SetAllPoints") then return end
 	local to = record.parent
-	if other ~= nil then to = relative(record, other) end
+	if other ~= nil then to = relative(record, other) elseif given > 0 then to = nil end   -- G12
 	record.points = {}
 	place(record, "TOPLEFT", to, "TOPLEFT", 0, 0)
 	place(record, "BOTTOMRIGHT", to, "BOTTOMRIGHT", 0, 0)

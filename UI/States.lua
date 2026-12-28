@@ -60,7 +60,7 @@ function States.Box(widget, shape, height, area)
 	parts.ground = widget:CreateTexture(nil, "BACKGROUND")
 	parts.layer = widget:CreateTexture(nil, "BORDER")
 	for _, texture in ipairs({ parts.ground, parts.layer }) do
-		texture:SetAllPoints(area)
+		texture:SetAllPoints(area or widget)   -- never a nil: that is the screen (G12)
 		Theme.Shape(texture, "fill", shape, height)
 	end
 	Theme.Ink(parts.layer, "text-1")

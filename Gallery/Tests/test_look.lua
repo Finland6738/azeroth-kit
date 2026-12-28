@@ -1238,3 +1238,109 @@ describe("the page of the components", function()
 		deepEq(Mock.blocked, {})
 	end)
 end)
+
+describe("the ground behind the gallery", function()
+	before_boot(function() load() end)
+
+	local function ground() return rawget(_G, "AzerothKitGalleryBackdrop") end
+	local function up() return ground() ~= nil and ground():IsVisible() end
+
+	-- The theme's `bg`, opaque, as large as the screen, under every window and deaf to the mouse.
+	local function covers(what)
+		truthy(up(), what .. ": no ground")
+		painted(ground().ground, "bg")
+		eq(ground().ground:GetAlpha(), 1, what)
+		deepEq({ ground():GetRect() }, { UIParent:GetRect() }, what)
+		deepEq({ ground().ground:GetRect() }, { UIParent:GetRect() }, what)
+		eq(ground():GetFrameStrata(), "BACKGROUND", what)
+		falsy(Mock.Look(ground()).mouse, what)
+	end
+
+	it("is under the window of the look and goes with it, in every theme", function()
+		falsy(up())
+		command("look colours")
+		looks(function(theme) covers("look " .. theme) end)
+		window():Hide()
+		falsy(up(), "the window is closed")
+	end)
+
+	it("is under the window of the components, the walk and each stop of the parts but those of a fight", function()
+		command("components")
+		covers("components")
+		ns.Components.Close()
+		falsy(up())
+		command("walk")
+		covers("walk")
+		ns.Walk.Go(#ns.Walk.Stops)
+		falsy(up(), "the player has to see whom to fight")
+		ns.Walk.Go(1)
+		covers("walk, again")
+		ns.Walk.Stop()
+		ns.Look.Close()
+		falsy(up())
+		for p, part in ipairs(ns.Stops) do
+			for n, stop in ipairs(part.stops) do
+				command("part " .. p)
+				ns.Tour.Go(p, n)
+				if part.id == "fight" then falsy(up(), part.id .. " " .. stop.id) else covers(part.id .. " " .. stop.id) end
+			end
+		end
+		ns.Tour.Stop()
+		falsy(up(), "after the parts")
+	end)
+
+	it("is under the box of the report, of the kit and plain", function()
+		for _, one in ipairs({ "report", "report plain" }) do
+			command(one)
+			covers(one)
+			ns.Panel.Close()
+			falsy(up(), one)
+		end
+	end)
+
+	it("is away in a fight and comes back after it", function()
+		command("look colours")
+		Mock.EnterCombat()
+		falsy(up())
+		Mock.LeaveCombat()
+		covers("after the fight")
+	end)
+
+	it("is away while the bars are over the real units", function()
+		command("look bars")
+		ns.Plates.on = true
+		ns.Backdrop.Refresh()
+		falsy(up())
+		ns.Plates.Off()
+		covers("plates off")
+	end)
+
+	it("is under windows whose own ground is opaque", function()
+		command("look colours")
+		eq(window().back:GetAlpha(), 1)
+		command("components")
+		local own = ns.Components.window.kit.ground
+		painted(own, "surface-1")
+		eq(own:GetAlpha(), 1)
+	end)
+
+	it("lets no script of the game scroll a page or the box of the report", function()
+		local make, templates = CreateFrame, {}
+		CreateFrame = function(kind, name, parent, template, ...)
+			if kind == "ScrollFrame" and template then templates[#templates + 1] = template end
+			return make(kind, name, parent, template, ...)
+		end
+		for _, id in ipairs(ns.Look.order) do command("look " .. id) end
+		command("report plain")
+		CreateFrame = make
+		deepEq(templates, {})
+		local page = ns.Look.pages.colours
+		command("look colours")
+		truthy(page.content:GetHeight() > page.scroll:GetHeight(), "a page longer than its room")
+		page.pane:By(100)
+		eq(page.pane:Offset(), 100)
+		command("look texts")
+		command("look colours")
+		eq(page.pane:Offset(), 0, "a page is opened at its top")
+	end)
+end)

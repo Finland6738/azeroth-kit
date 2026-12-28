@@ -194,6 +194,8 @@ Each in a step of its own, before the release.
 - [x] Line 51 raised in a fight and the error window of the client appeared (2026-12-28): it asks for the auras with `pcall`, and the runner keeps the errors of what runs after a time. Its answer in the game is still to be read.
 - [x] The box of `/kitg paste` held more than line 7, and pasted whole it was a syntax error (2026-12-28): it holds the command alone.
 - [x] The game answered otherwise than the mock client on 2026-12-28: a field with a hidden value the client refuses shows nothing and raises nothing, and `IconSlot` draws its sign for a file the client does not have ([facts](../client-facts.md), I17, G11). Tested on the mock client.
+- [x] The owner's first walk through the components (2026-12-28): the grounds of 19 components covered the whole screen, because of a written `nil` given to `SetAllPoints` ([facts](../client-facts.md), G12, seen in the game). The gallery has the theme's ground behind what it shows. Tested on the mock client.
+- [ ] The corners of the Switch and of the segments of a ButtonGroup looked square in the game: the code and the files of the shapes are round. To be looked at in the game.
 
 ### K3.R — Release
 - Depends on: K3.10 to K3.16, and the corrections above

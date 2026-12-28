@@ -203,6 +203,11 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   the chat joined the lines and the client answered with a syntax error.
 - The mock client agrees with what the game answered on 2026-12-28. A field with a hidden value the client refuses shows nothing and
   raises nothing, and `IconSlot` draws its sign for a file the client does not have. Not checked in the game.
+- Fixed: in the game the grounds of 19 components, a button among them, covered the whole screen. A region given to `SetAllPoints` as a written `nil` takes
+  the whole screen, and the kit gave one. It was seen in the game, and the mock client now does the same ([G12](docs/client-facts.md)). That the grounds are
+  as large as their components was not seen in the game yet.
+- Gallery: the ground of the theme is behind everything that is to be judged, and away in a fight and where the world is needed. The pages of the look and
+  the plain box of the report scroll with the kit's own scrolling: the game's template raised an error on a hidden number in a fight. Not seen in the game.
 
 **What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
 [this order](UI/README.md#the-families-in-an-addon). `tools/kit.py check-addon` prints the lines that are missing. In its tests, a file loaded twice for one namespace is an error: `Mock.LoadFamily` loads a family with what it needs.

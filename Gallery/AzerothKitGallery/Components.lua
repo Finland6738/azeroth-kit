@@ -26,6 +26,7 @@ end
 local function shut()
 	Showcase.Close(page)
 	closeLook()
+	ns.Backdrop.Want("components", false)
 end
 
 -- The window where theme, palette, contrast, text, font, animations and scale are changed: apart and with no backdrop, so that the page under it
@@ -107,6 +108,7 @@ end
 function Components.Open(name)
 	if not window then build() end
 	window:Open()
+	ns.Backdrop.Want("components", true)
 	if name or not page.current then
 		Components.Show(name or Registry.Names()[1])
 	end

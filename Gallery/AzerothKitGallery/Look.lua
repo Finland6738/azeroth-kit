@@ -2,12 +2,14 @@
 -- animations). A page is a file: it says Look.Add(id, build). build(content) makes the things once and gives layout(), which places them
 -- and gives the height they take; it is called again at each change of the look.
 local _, ns = ...
-local Theme, Keys, Client, Settings = ns.Kit.Theme, ns.Kit.Keys, ns.Kit.Client, ns.Kit.Settings
-local Parts, L = ns.Parts, ns.L
+local Kit = ns.Kit
+local Theme, Keys, Client, Settings = Kit.Theme, Kit.Keys, Kit.Client, Kit.Settings
+local Parts, L, Backdrop = ns.Parts, ns.L, ns.Backdrop
 
 local Look = { order = {}, builders = {}, pages = {}, WIDTH = 768 }
 ns.Look = Look
 
+local TOP, BOTTOM = 152, 36   -- what is over and under the page
 local window
 
 function Look.Add(id, build)
@@ -21,7 +23,7 @@ function Look.Say(text)
 end
 
 local function place(page)
-	page.content:SetHeight(page.layout())
+	page.pane:Length(page.layout())
 end
 
 -- Every choice chip and every page that was built, again in the look of now.
@@ -101,18 +103,20 @@ local function build()
 	window.status = Parts.label(window, "label-medium", "text-2", 760)
 	window.status:SetPoint("BOTTOMLEFT", 16, 14)
 
+	window:SetScript("OnShow", function() Backdrop.Want("look", true) end)
+	window:SetScript("OnHide", function() Backdrop.Want("look", false) end)
+
 	Theme.Changed:Listen(window, Look.Refresh)
 	Client.Listen("UI_SCALE_CHANGED", Look, Look.Refresh)
 end
 
+-- The page scrolls with the kit's own scrolling: the script of the game's template does sums with the range of its frame, which the client
+-- hides when a text in it is hidden.
 local function makePage(id)
-	local scroll = CreateFrame("ScrollFrame", "AzerothKitGalleryPage_" .. id, window, "UIPanelScrollFrameTemplate")
-	scroll:SetPoint("TOPLEFT", 16, -152)
-	scroll:SetPoint("BOTTOMRIGHT", -36, 36)
-	local content = CreateFrame("Frame", nil, scroll)
-	content:SetSize(Look.WIDTH, 1)
-	scroll:SetScrollChild(content)
-	local page = { scroll = scroll, content = content, layout = Look.builders[id](content) }
+	local pane = Kit.Scroll.New(window)
+	-- the bar is beside the page, which keeps its width
+	pane:Place(16, TOP, Look.WIDTH + Kit.Scroll.LANE, window:GetHeight() - TOP - BOTTOM, true)
+	local page = { scroll = pane.frame, pane = pane, content = pane.content, layout = Look.builders[id](pane.content) }
 	Look.pages[id] = page
 	place(page)
 	return page
@@ -130,7 +134,7 @@ function Look.Open(id)
 	local changed = id ~= Look.current
 	Look.current = id
 	for other, one in pairs(Look.pages) do one.scroll:SetShown(other == id) end
-	if changed then page.scroll:SetVerticalScroll(0) end
+	if changed then page.pane:To(0) end
 	Look.Say("")
 	Look.Refresh()
 	return window

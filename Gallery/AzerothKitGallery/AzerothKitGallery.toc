@@ -16,6 +16,8 @@ Libs\AzerothKit\Kit.xml
 Checks.lua
 Runner.lua
 Report.lua
+# The ground of the theme behind everything that is shown to be judged
+Backdrop.lua
 Panel.lua
 Parts.lua
 Look.lua
