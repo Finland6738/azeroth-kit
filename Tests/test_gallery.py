@@ -65,9 +65,11 @@ class Copy(unittest.TestCase):
 
 
 class ThreeCommands(repos.Case):
-    def run_in(self, folder, *command):
+    PART = 300   # seconds for each file of the gallery's tests, which has a process of its own; alone the longest takes about 50
+
+    def run_in(self, folder, *command, limit=300):
         done = subprocess.run([sys.executable, *command], cwd=folder, capture_output=True, encoding="utf-8",
-                              errors="replace", timeout=300)
+                              errors="replace", timeout=limit)
         self.assertEqual(done.returncode, 0, f"{command}\n{done.stdout}{done.stderr}")
         return done.stdout
 
@@ -76,8 +78,9 @@ class ThreeCommands(repos.Case):
         os.makedirs(folder)
         said = self.run_in(folder, "-I", "-X", "utf8", os.path.join(KIT, "tools", "gallery_addon.py"), ".")
         self.assertIn("with the local kit", said)
-        said = self.run_in(folder, "-I", "-X", "utf8", "tools/kit.py", "test")
-        self.assertRegex(said, r"\d+ passed, 0 failed, in 4 files")
+        said = self.run_in(folder, "-I", "-X", "utf8", "tools/kit.py", "test", "--stall", str(self.PART),
+                           limit=3 * self.PART)   # six files, four at a time: each is stopped by its own limit before this one
+        self.assertRegex(said, r"\d+ passed, 0 failed, in 6 files")
         self.run_in(folder, "-I", "-X", "utf8", "tools/kit.py", "build-package")
 
         out = os.path.join(folder, "build", "AzerothKitGallery.zip")

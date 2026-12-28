@@ -11,6 +11,7 @@
 --   accept(widget, text)  false: what the player typed is put back
 --   after(widget)         the text changed: what follows it (a counter is followed here already)
 --   lost(widget)          the player left the field
+--   reached(widget)       the keyboard, not the mouse, brought the player into the field: the cursor is at its end
 --
 -- A field inside another component (the search of a menu) keeps the letters, and gives that one the keys it has no use for:
 --   Kit.Field.Within(field, { ESCAPE = fn, UP = fn, DOWN = fn })   fn(field), after Escape left the field
@@ -178,7 +179,10 @@ local function gained(edit)
 	-- the keyboard, not the pointer, brought the player here: he goes on from the end
 	local text = edit:GetText()
 	local byMouse = kit.over.edit or Client.MouseHeld("LeftButton") and Client.Plain(edit:IsMouseOver(), false)
-	if not byMouse and not Client.IsSecret(text) then edit:SetCursorPosition(#text) end
+	if not byMouse and not Client.IsSecret(text) then
+		edit:SetCursorPosition(#text)
+		if kit.hooks.reached then kit.hooks.reached(self) end
+	end
 	if kit.flags.readonly then edit:HighlightText() end
 	Field.Hint(self)
 	States.Draw(self)

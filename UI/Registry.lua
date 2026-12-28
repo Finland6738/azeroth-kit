@@ -327,6 +327,17 @@ local function make(component, parent)
 	return widget
 end
 
+-- The client tells a frame its size only when it is another one than the last it told. One that is used again between the same edges as in its
+-- life before is told nothing, and would keep the size it took before it had edges: it looks by itself, once.
+local function measure(widget)
+	local kit = widget.kit
+	local sized, life = kit.component.scripts.OnSizeChanged, kit.options
+	if not sized then return end
+	Client.NextFrame(function()
+		if kit.options == life and not kit.released then sized(widget) end
+	end)
+end
+
 local function factory(component)
 	local how = component.how
 	return function(parent, options)
@@ -342,6 +353,7 @@ local function factory(component)
 		for name, value in pairs(options or {}) do put(widget, name, value, {}, 2) end
 		update(widget, ALL)
 		if how.look then Theme.Changed:Listen(widget, how.look) end
+		if not new then measure(widget) end
 		return widget
 	end
 end

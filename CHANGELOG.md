@@ -216,6 +216,13 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   What an addon must do: in its tests, let some frames pass before it counts the timers left, as the kit may have one for the next frame.
 - The owner's check of the gallery of 2026-12-28 is [written](docs/roadmap/K3-widgets.md#k310--the-complete-gallery). In a fight your own armour is
   hidden, as that of a creature is, and the resistance of a creature is not ([V6](docs/client-facts.md)).
+- In the game, with that correction, a TextArea still did not select words and did not scroll with the wheel. It now follows the cursor only when the cursor
+  is at another place of the text or the text changed, never after the wheel, the bar or a change of the look. This is not proved to be the cause. The steps `area`,
+  `copy` and `wheel` of the gallery write in the report what the pointer did in each box and bar, without what was written, and say better which bar to
+  hold and where to paste. The mock client can tell the cursor again after a scroll (`Mock.CursorAgain`). Not checked in the game.
+- Fixed: a component used again between the same edges as in its life before kept the size it took before it had edges, because the client tells a size only
+  when it is another one. A ScrollArea in a window opened again stayed 96 points high on the mock client. It now looks at its room once, at the next frame.
+  Not seen in the game.
 
 **What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
 [this order](UI/README.md#the-families-in-an-addon). `tools/kit.py check-addon` prints the lines that are missing. In its tests, a file loaded twice for one namespace is an error: `Mock.LoadFamily` loads a family with what it needs.

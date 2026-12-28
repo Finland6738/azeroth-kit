@@ -12,7 +12,7 @@ It is built and installed on the owner's computer only, **never published**. One
 |---|---|
 | `.pkgmeta`, `kit.toml`, `tools/kit.py` | what every addon has ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)). `tools/kit.py` is a copy of the one of the kit |
 | `AzerothKitGallery/` | the addon: its `.toc`, the languages (enUS, itIT), `KitSettings.lua`, the checks, the pages of the look, the window of the components and the walk through them. `gallery_addon.py` writes in the `.toc` one line for each family of components |
-| `Tests/test_checks.lua`, `Tests/test_look.lua`, `Tests/test_parts.lua`, `Tests/test_measures.lua` | its tests, on the mock client of the kit it fetched |
+| `Tests/test_*.lua` | its tests, on the mock client of the kit it fetched: the checks, the look, the walk through the components, the measures. The two that make every component, `test_look_components.lua` and `test_components_window.lua`, are files of their own, so that they run beside the others |
 
 `.pkgmeta` takes the kit and, as a second library, the fonts of the other alphabets (`Media/Alphabets`): the gallery shows a line in each.
 
@@ -68,6 +68,9 @@ theme, palette, contrast, text, font, animations, glows and scale return to what
 
 Each step opens by itself what is to be looked at, at the right theme and scale, says what to do and what should be seen, and takes **as it should
 be**, **not as it should be** or **skip**, with a note. `/kitg walk components` is the same as `/kitg part`.
+
+At the steps of part 4 on writing, copying and scrolling the gallery also writes in the report what the mouse and the wheel did in each box, list and
+bar ([Pointer.lua](AzerothKitGallery/Pointer.lua)): counts and places, never what is written there.
 
 If the window of the report does not open or does not copy, `/kitg report plain` shows it in a plain box of the gallery.
 

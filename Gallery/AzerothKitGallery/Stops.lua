@@ -1,7 +1,8 @@
 -- The parts of the walk through the components (Tour.lua), in the order they are best done: what is most likely to be wrong, and what the
 -- rest stands on, first. A stop has an `id`, a `scene(stage)` that opens what is to be looked at, and what of its look is not the usual one
 -- (Tour.lua): `theme`, `palette`, `highContrast`, `textSize`, `scale`, `effects`, `animations`, `font`. `reload`: it asks a /reload.
--- `check(stage, note)`: what the gallery sees by itself when the stop is answered. Its words are L["TOUR_<part>_<stop>"].
+-- `check(stage, note)`: what the gallery sees by itself when the stop is answered. `watch`: what the pointer does there goes in the report
+-- (Pointer.lua), with "note" that of the note of the panel too. Its words are L["TOUR_<part>_<stop>"].
 local _, ns = ...
 local Kit = ns.Kit
 local Client, Widgets = Kit.Client, Kit.Widgets
@@ -306,10 +307,10 @@ local PARTS = {
 					Widgets.TextBox(content, { variant = "with-prefix-or-suffix", prefix = "+", suffix = "%", value = "5", form = form }) }
 			end)
 		end },
-		{ id = "area", scene = function(stage)
+		{ id = "area", watch = true, scene = function(stage)
 			window(stage, function(content) return { Widgets.TextArea(content, { value = long(30), width = 460, height = 220 }) } end)
 		end },
-		{ id = "copy", scene = function(stage)
+		{ id = "copy", watch = "note", scene = function(stage)
 			window(stage, function(content)
 				return { Widgets.CopyBox(content, { value = CODE, text = L["DATA_COPY"], width = 320 }),
 					Widgets.CopyBox(content, { variant = "text", value = long(40), width = 460, height = 180 }) }
@@ -317,7 +318,7 @@ local PARTS = {
 		end, check = function(stage, note)
 			stage.Note("pasted", L[note:find(CODE, 1, true) and "TOUR_PASTED" or "TOUR_NOT_PASTED"])
 		end },
-		{ id = "wheel", scene = function(stage)
+		{ id = "wheel", watch = true, scene = function(stage)
 			local rows = {}
 			for i = 1, 100 do rows[i] = { id = i, text = i .. ". " .. L["SAMPLE_WORD"] } end
 			window(stage, function(content)

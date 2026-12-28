@@ -31,16 +31,23 @@ local function fit(self)
 	end
 	edit:SetHeight(math.max(high, pane.high, 1))
 	pane:Length(high)
+	if Client.IsSecret(text) or text == kit.fitted then return end   -- another size or look: the player stays where he scrolled
+	kit.fitted = text
 	show(self)
 end
 
-local hooks = { after = fit }
+local hooks = { after = fit, reached = show }
 
--- While the player selects with the mouse the client moves the cursor by itself: the box follows at the next frame, not inside its work.
+-- The box follows the cursor when it is at another place of the text, and only then: a client that tells it again after the wheel or the bar
+-- (not known, docs/client-facts.md, I22) would undo what the player scrolled. While he selects with the mouse the client moves the cursor by
+-- itself: the box follows at the next frame, not inside its work.
 local function cursor(edit, _, y, _, height)
 	local self = edit.kitOwner
 	local kit = self.kit
 	kit.top, kit.bottom = -y, -y + height
+	local at = Client.Plain(edit:GetCursorPosition())
+	if at == kit.at then return end
+	kit.at = at
 	if not Client.MouseHeld("LeftButton") then return show(self) end
 	if kit.follows then return end
 	kit.follows = true
@@ -142,6 +149,6 @@ Registry.Add({
 		Field.Clear(self)
 		kit.pane:Rest()
 		kit.measure:SetText("")
-		kit.top, kit.bottom, kit.busy = nil, nil, nil
+		kit.top, kit.bottom, kit.at, kit.fitted, kit.busy = nil, nil, nil, nil, nil
 	end,
 })

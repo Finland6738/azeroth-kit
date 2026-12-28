@@ -478,6 +478,38 @@ describe("a layout", function()
 	end)
 end)
 
+describe("a component used again", function()
+	before_boot(function() load() end)
+
+	-- One goes and another is made in its frame, between the same edges, before the client looks at the sizes: the size it told last is the
+	-- one of now, so it tells nothing.
+	it("takes the room between its edges also when that is the one it had in its life before", function()
+		local room = CreateFrame("Frame", nil, UIParent)
+		room:SetSize(300, 240)
+		room:SetPoint("CENTER")
+		local function make()
+			local area = W.ScrollArea(room, { children = { W.Text(room, { text = LONG }) } })
+			area:SetPoint("TOPLEFT")
+			area:SetPoint("BOTTOMRIGHT")
+			return area
+		end
+		local one = make()
+		Mock.NextFrame()
+		Mock.NextFrame()
+		eq(one.kit.pane.high, 240)
+		one:Release()
+		local again = make()
+		eq(again, one)
+		Mock.NextFrame()
+		Mock.NextFrame()
+		eq(again.kit.pane.high, 240)
+		eq(again.kit.pane.view:GetHeight(), 240)
+		again:Release()
+		Mock.NextFrame()
+		deepEq(Mock.errors, {}, "and one that went away meanwhile is left alone")
+	end)
+end)
+
 describe("a scroll area", function()
 	before_boot(function() load(nil, "UI/Actions/Actions.xml") end)
 

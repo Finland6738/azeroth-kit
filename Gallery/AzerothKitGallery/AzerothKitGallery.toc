@@ -39,6 +39,7 @@ Showcase.lua
 PageComponents.lua
 Components.lua
 Walk.lua
+Pointer.lua
 Stops.lua
 Tour.lua
 Measures.lua

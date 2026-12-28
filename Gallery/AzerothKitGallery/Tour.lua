@@ -6,7 +6,7 @@
 local _, ns = ...
 local Kit = ns.Kit
 local Client, Settings, Widgets = Kit.Client, Kit.Settings, Kit.Widgets
-local Walk, Kept, Showcase, Panel, L = ns.Walk, ns.Kept, ns.Showcase, ns.Panel, ns.L
+local Walk, Kept, Showcase, Panel, Pointer, L = ns.Walk, ns.Kept, ns.Showcase, ns.Panel, ns.Pointer, ns.L
 
 local Tour = {}
 ns.Tour = Tour
@@ -143,6 +143,10 @@ function Tour.Go(p, n, resumed)
 	panel:Show()
 	paint()
 	sceneOf(stop)
+	if stop.watch then
+		Pointer.Watch(Stage.main, stop.watch == "note" and panel.note or nil)
+		Stage.Later(Pointer.Stop)
+	end
 	local done = Tour.Result(part, stop)
 	panel.note:SetText(done and done.note or "")
 	paint()
@@ -211,7 +215,11 @@ function Tour.Answer(mark)
 	if stop.check then stop.check(Stage, note) end
 	local answers = store().answers
 	answers[part.id] = answers[part.id] or {}
-	answers[part.id][stop.id] = { mark = mark, note = note, got = heard(), day = date("%Y-%m-%d"), version = ns.Version() }
+	local got = heard()
+	if stop.watch then
+		for _, line in ipairs(Pointer.Lines()) do got[#got + 1] = line end
+	end
+	answers[part.id][stop.id] = { mark = mark, note = note, got = got, day = date("%Y-%m-%d"), version = ns.Version() }
 	panel.note:ClearFocus()
 	if run.stop < #part.stops then
 		ns.Report.Text()

@@ -1,7 +1,7 @@
 -- Part 13: the types of frame that do something: buttons, edit box, slider, status bar, scroll frame.
 --
 -- Imitates: Button, CheckButton, EditBox, Slider, StatusBar, ScrollFrame and the template UIPanelScrollFrameTemplate (as a
--- plain scroll frame: what the template adds in the game is not here). Facts I1 to I5, I10 and W15 of docs/client-facts.md.
+-- plain scroll frame: what the template adds in the game is not here). Facts I1 to I5, I10, I22 and W15 of docs/client-facts.md.
 --
 -- Gives the parts after it: ui.click(record, button, down) and ui.insert(record, text) for what the player does,
 -- ui.selectTo(record, from, to) and ui.disturb(record) for a selection with the mouse.
@@ -300,6 +300,17 @@ local scroll, sf = type_("ScrollFrame", nil, function(record) record.vscroll = 0
 ui.scripts(scroll, "", "OnVerticalScroll OnHorizontalScroll OnScrollRangeChanged")
 ui.templates.UIPanelScrollFrameTemplate = { type = "ScrollFrame" }
 
+-- Mock.CursorAgain(true): the harsh client, which runs OnCursorChanged again, with the cursor where it was, for the box with the keyboard
+-- when what holds it scrolls. Whether the client does is not known (I22), and without it the mock client does not.
+local tellsAgain = false
+function Mock.CursorAgain(on) tellsAgain = on and true or false end
+local function again(scrolled)
+	local box = ui.focus
+	local up = box and box.parent
+	while up and up ~= scrolled do up = records[up].parent end
+	if up then cursorMoved(box) end
+end
+
 function sf.SetScrollChild(self, child)
 	local record = ui.rec(self, "SetScrollChild")
 	if ui.blocked(record, "SetScrollChild") then return end
@@ -311,6 +322,7 @@ end
 function sf.SetVerticalScroll(self, offset)
 	local record = ui.rec(self, "SetVerticalScroll")
 	if ui.blocked(record, "SetVerticalScroll") then return end
+	local before = record.vscroll
 	record.vscroll = ui.number(offset, "SetVerticalScroll")
 	local busy = ui.selecting
 	local up = busy and busy.telling and busy.parent
@@ -318,6 +330,7 @@ function sf.SetVerticalScroll(self, offset)
 		if up == self then ui.disturb(busy) end
 		up = records[up].parent
 	end
+	if tellsAgain and record.vscroll ~= before then again(self) end
 end
 function sf.GetVerticalScroll(self) return ui.rec(self, "GetVerticalScroll").vscroll end
 function sf.GetVerticalScrollRange(self)

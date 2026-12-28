@@ -1,6 +1,6 @@
--- The window of the components and the walk through them (K3.10), on the mock client: every component in every theme, one that raises,
--- each stop of each part, a walk broken off, started twice and cut by a /reload, a fight and the report. What is seen is for the game:
--- here is what opens, what comes back and what is written. The measures are in test_measures.lua.
+-- The walk through the components (K3.10), on the mock client: each stop of each part, a walk broken off, started twice and cut by a
+-- /reload, a fight and the report. What is seen is for the game: here is what opens, what comes back and what is written. The window of the
+-- components is in test_components_window.lua, the measures are in test_measures.lua.
 
 local ADDON = "AzerothKitGallery"
 local ns, Kit
@@ -93,169 +93,6 @@ local function goTo(part, id)
 end
 
 local function heard(key) return panel().heard:GetText():find(ns.L[key], 1, true) ~= nil end
-
-describe("the window of the components", function()
-	before_boot(function() load() end)
-
-	it("reaches every component of the registry, in every case, and in every theme, without an error", function()
-		command("components")
-		local window, page = ns.Components.window, ns.Components.page
-		truthy(window:IsShown())
-		eq(window.kit.component.name, "Window")
-		for _, name in ipairs(Kit.Registry.Names()) do
-			ns.Components.Show(name)
-			ns.Components.Finish()
-			eq(page.current, name)
-			eq(ns.Components.list:Get("value"), name)
-			contains(ns.Components.head:Get("text"), name)
-			eq(#page.made, #page.plan, name)
-			eq(#page.flow:Get("children"), #page.plan, name)
-			local Component = Kit.Registry.Get(name)
-			truthy(#page.cases >= #Component.variants, name)
-			truthy(page.flow:GetHeight() > 0, name)
-			for _, theme in ipairs(Kit.ThemeData.themes) do Kit.Settings.Set("theme", theme.id) end
-			clean()
-		end
-	end)
-
-	it("makes a large page a few cells at a frame", function()
-		command("components Button")
-		local page = ns.Components.page
-		truthy(ns.Components.Busy())
-		truthy(page.at <= 12, "more than twelve cells in the first frame: " .. page.at)
-		local before = page.at
-		Mock.NextFrame()
-		truthy(page.at > before and page.at - before <= 12)
-		Mock.Advance(3)
-		falsy(ns.Components.Busy())
-		eq(page.at, #page.plan)
-		truthy(page.stats.frames >= math.ceil(#page.plan / 12))
-		clean()
-	end)
-
-	it("makes fewer cells at a frame when they take long", function()
-		local build = ns.Showcase.Build
-		ns.Showcase.Build = function(...)
-			Mock.Work(5)
-			return build(...)
-		end
-		command("components Button")
-		eq(ns.Components.page.at, 2)
-		ns.Showcase.Build = build
-		clean()
-	end)
-
-	it("shows a component that raises with its name, the others still work, and the report has the error", function()
-		local real = rawget(Kit.Widgets, "Switch")
-		rawset(Kit.Widgets, "Switch", function() error("boom in the switch") end)
-		command("components switch")
-		ns.Components.Finish()
-		rawset(Kit.Widgets, "Switch", real)
-		local words = {}
-		for _, one in ipairs(found(ns.Components.window, "Text")) do words[#words + 1] = one:Get("text") or "" end
-		contains(table.concat(words, "\n"), "Switch with-words sm: broken")
-		truthy(#ns.Showcase.failed > 0)
-		contains(ns.Showcase.failed[1], "boom in the switch")
-		deepEq(Mock.errors, {})
-		ns.Components.Show("Checkbox")
-		ns.Components.Finish()
-		truthy(#onScreen("Checkbox") > 3)
-		local text = report()
-		contains(text, "components that raised an error: ")
-		contains(text, "boom in the switch")
-	end)
-
-	it("hides what a case that raises left half made", function()
-		local make = ns.Cases.Make
-		local half
-		ns.Cases.Make = function(component, case, parent, words)
-			if case.label ~= "with-words sm" then return make(component, case, parent, words) end
-			half = CreateFrame("Frame", nil, parent)
-			half:SetSize(10, 10)
-			error("half way")
-		end
-		command("components Switch")
-		ns.Components.Finish()
-		ns.Cases.Make = make
-		truthy(half)
-		falsy(half:IsShown())
-		contains(ns.Showcase.failed[1], "Switch with-words sm: ")
-		deepEq(Mock.errors, {})
-	end)
-
-	it("does not open a menu or a list over the page: its button does", function()
-		for _, name in ipairs({ "Menu", "Select" }) do
-			command("components " .. name)
-			ns.Components.Finish()
-			local opened = 0
-			for _, one in ipairs(found(ns.Components.window, name, {}, true)) do
-				if one:Get("open") then opened = opened + 1 end
-			end
-			eq(opened, 0, name)
-			local button
-			for _, one in ipairs(found(ns.Components.window, "Button")) do
-				if one:Get("text") == ns.L["SHOW_OVER"] and one:Get("variant") == "outline" then button = one end
-			end
-			truthy(button, name)
-			-- what is scrolled out of sight does not open: the player has the button in sight when he presses it
-			ns.Components.area:Reveal(button)
-			Mock.Click(button)
-			Mock.Advance(1)
-			for _, one in ipairs(found(ns.Components.window, name, {}, true)) do
-				if one:Get("open") then opened = opened + 1 end
-			end
-			eq(opened, 1, name)
-			Mock.Key("ESCAPE")
-		end
-		clean()
-	end)
-
-	it("is changed from inside, is closed with Escape with what it opened, and opens again where it was", function()
-		command("components Dialog")
-		ns.Components.Finish()
-		local window = ns.Components.window
-		Mock.Click(ns.Components.lookButton)
-		local look = ns.Components.page.look
-		truthy(look:IsShown())
-		eq(#found(look, "AppearanceForm"), 1)
-		Kit.Settings.Set("scale", 120)
-		near(window:GetScale(), 1.2, 1e-6)
-		Kit.Settings.Set("scale", 100)
-		Mock.Click(ns.Components.lookButton)
-		eq(ns.Components.page.look, nil)
-		Mock.Click(ns.Components.lookButton)
-		Mock.Key("ESCAPE")
-		eq(ns.Components.page.look, nil)
-		truthy(window:IsShown())
-		Mock.Click(ns.Components.lookButton)
-		Mock.Click(window.kit.cross)
-		falsy(window:IsShown())
-		eq(ns.Components.page.look, nil)
-		command("components")
-		truthy(window:IsShown())
-		eq(ns.Components.page.current, "Dialog")
-		command("stop")
-		falsy(window:IsShown())
-		clean()
-	end)
-
-	it("opens in a fight and changes component there", function()
-		Mock.EnterCombat()
-		command("components")
-		for _, name in ipairs(Kit.Registry.Names()) do
-			ns.Components.Show(name)
-			ns.Components.Finish()
-		end
-		Mock.LeaveCombat()
-		clean()
-	end)
-
-	it("says it when there is no component of a name", function()
-		command("components nothing")
-		contains(said(), "no component of this name: nothing")
-		eq(ns.Components.window, nil)
-	end)
-end)
 
 -- What must be there at a stop, beside its window.
 local THERE = {
@@ -442,6 +279,87 @@ describe("the walk through the components", function()
 		local text = report()
 		contains(text, "seen: " .. ns.L["TOUR_PASTED"])
 		contains(text, "seen: The game said the scale changed, now 0.90.")
+		clean()
+	end)
+
+	it("writes in the report what the pointer did in each box, pane and bar, and nothing of what was written", function()
+		Mock.CursorAgain(true)
+		_G.GetMouseFoci = function() return { Mock.Under(select(1, GetCursorPosition()), select(2, GetCursorPosition()), "mouse") } end
+		goTo("typing", "area")
+		local area = onScreen("TextArea")[1]
+		local edit, pane = area.kit.edit, area.kit.pane
+		Mock.Hover(edit)
+		Mock.NextFrame()
+		Mock.Click(edit)
+		Mock.NextFrame()
+		Mock.Select(edit, 3, 40)
+		Mock.Type("Secretword")
+		Mock.NextFrame()
+		Mock.Wheel(pane.content, -1)
+		Mock.NextFrame()
+		Mock.NextFrame()
+		local went = pane:Offset()
+		truthy(went > 0)
+		press("no")
+		goTo("typing", "wheel")
+		-- the bar of the list, pressed where it is on the screen, and a row
+		local list = onScreen("List")[1]
+		local bar = list.kit.pane.bar
+		local scale = bar:GetEffectiveScale()
+		local x, y = (bar:GetLeft() + 7) * scale, (bar:GetTop() - 5) * scale
+		eq(Mock.PressAt(x, y), bar)
+		Mock.NextFrame()
+		Mock.MoveMouse(x, y - 40 * scale)
+		Mock.NextFrame()
+		Mock.MouseUp(bar)
+		Mock.NextFrame()
+		Mock.NextFrame()
+		local at = list.kit.pane:Offset()
+		truthy(at > 0)
+		Mock.MouseUp(Mock.PressAt((list:GetLeft() + 30) * scale, (list:GetTop() - 40) * scale))
+		press("yes")
+		command("stop")
+		-- what is done after the stop is not counted, and raises nothing
+		goTo("typing", "boxes")
+		Mock.Click(onScreen("TextBox")[1].kit.edit)
+		command("stop")
+		local text = report()
+		contains(text, "seen: box TextArea: pointer came 3, presses 2 (")
+		contains(text, "releases 2; keyboard taken 1, lost 0, there now yes; written 10; cursor told ")
+		contains(text, "within a frame of a wheel 1; held: cursor went 37 bytes at most, 37 at the end")
+		contains(text, ("wheel 1 (moved 1, undone 0, at its end 0, still 0; last at "))
+		contains(text, "seen: bar List: pointer came 0, presses 1 (1 made over it, last at 7,5 of ")
+		contains(text, ("thumb taken 1, grab 5, hand 40, offset 0 > %.0f, a frame later %.0f"):format(at, at))
+		contains(text, "seen: pane ScrollArea: ")
+		contains(text:match("4%.4 wheel.*"), " 336 seen", "the page is as high as its window, also when it is used again")
+		truthy(text:find("pane List: [^\n]* presses on what it holds 1\n"))
+		contains(text, "GetMouseFoci at a press: Button of List 2; a frame later, held: Button of List 1")
+		falsy(text:match("4%.4 wheel.*"):find("TextArea", 1, true), "what an earlier stop left is not counted")
+		falsy(text:find("Secretword", 1, true))
+		noNames(text)
+		clean()
+	end)
+
+	it("says when the wheel is undone, when it reaches the window alone, and when the client does not say what is under the pointer", function()
+		goTo("typing", "area")
+		local pane = onScreen("TextArea")[1].kit.pane
+		Mock.Wheel(pane.content, -1)
+		pane:To(0)
+		Mock.NextFrame()
+		Mock.NextFrame()
+		Mock.Wheel(onScreen("Window")[1], 1)
+		Mock.Click(onScreen("TextArea")[1].kit.edit)
+		press("skip")
+		goTo("typing", "copy")
+		Mock.Click(panel().note)
+		Mock.Type("KIT-COPY-1234")
+		press("yes")
+		local text = report()
+		contains(text, "moved 1, undone 1, at its end 0")
+		contains(text, "wheel that nothing took but the window: 1")
+		contains(text, "GetMouseFoci at a press: the client does not say 1")
+		contains(text, "seen: box TextBox: ")
+		contains(text, "box the note of the panel: ")
 		clean()
 	end)
 
