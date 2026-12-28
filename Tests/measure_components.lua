@@ -15,17 +15,18 @@ local function load()
 	return ns
 end
 
--- The milliseconds, and the KB that stay, of doing `fn` MANY times.
-local function cost(fn)
+-- The milliseconds, and the KB that stay, of doing `fn` MANY times, or `count` times and said as for MANY.
+local function cost(fn, count)
+	count = count or MANY
 	collectgarbage()
 	collectgarbage()
 	local start, before = clock()
-	for i = 1, MANY do fn(i) end
+	for i = 1, count do fn(i) end
 	local stop = clock()
 	collectgarbage()
 	collectgarbage()
 	local _, after = clock()
-	return (stop - start) * 1000, after - before
+	return (stop - start) * 1000 * MANY / count, (after - before) * MANY / count
 end
 
 local ns = load()
@@ -37,6 +38,18 @@ describe("cost", function()
 		local put, more = cost(function(i) ns.Kit.Class.Put(all[i], class) end)
 		skip(("%.1f %.1f 0 0 %.1f %.1f"):format(frame, kb, put, more))
 	end)
+	-- a row of chips costs by its choices: one of 20, made a tenth as often
+	it("ChipGroup, 20 choices", function()
+		local ns, all, choices = load(), {}, {}
+		for i = 1, 20 do choices[i] = { id = i, text = WORDS.text .. " " .. i } end
+		local function make(i) all[i] = ns.Kit.Widgets.ChipGroup(UIParent, { choices = choices, value = 1, width = 300 }) end
+		local some = MANY / 10
+		local first, kb = cost(make, some)
+		local theme = cost(function(i) if i == 1 then ns.Kit.Settings.Set("theme", "aurora") end end, some)
+		local release = cost(function(i) all[i]:Release() end, some)
+		local again, more = cost(make, some)
+		skip(("%.1f %.1f %.1f %.1f %.1f %.1f"):format(first, kb, again, more, release, theme))
+	end)
 	for _, name in ipairs(ns.Kit.Registry.Names()) do
 		it(name, function()
 			local ns, all = load(), {}
@@ -46,7 +59,8 @@ describe("cost", function()
 			end
 			local first, kb = cost(make)
 			local theme = cost(function(i) if i == 1 then ns.Kit.Settings.Set("theme", "aurora") end end)
-			local release = cost(function(i) all[i]:Release() end)
+			-- a short message that had to wait for room, or has gone by itself, is released already
+			local release = cost(function(i) if not all[i].kit.released then all[i]:Release() end end)
 			local again, more = cost(make)
 			skip(("%.1f %.1f %.1f %.1f %.1f %.1f"):format(first, kb, again, more, release, theme))
 		end)

@@ -10,15 +10,21 @@
 -- have the state in it (their lines turn red), and takes it back when it goes. A press on the label goes to the first control: the player
 -- writes in a box, turns a checkbox or a switch, and for the others the keyboard goes on it when it is in a form.
 --
+-- `horizontal` has the label at the left of the control, in a column, and the hint and the error under the control. Where there is no room for
+-- both, the label goes over, as in `plain`. The column is as wide as the label, or as what AlignLabel says: a Form gives the same one to its
+-- horizontal fields, so that their controls are one under the other.
+--
 -- The keyboard passes through it: `form` goes to the controls that have none of their own. The controls are released with the field, as with a
 -- Layout. It is as wide as `width` says or its anchors, else DEFAULT, and as high as what is in it, more lines for long words and larger texts.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Behaviours, Client, Field, Registry = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Field, Kit.Registry
-local Settings, States, Widgets = Kit.Settings, Kit.States, Kit.Widgets
+local Settings, States, Theme, Widgets = Kit.Settings, Kit.States, Kit.Theme, Kit.Widgets
 
 local DEFAULT, HIDDEN = 240, 16
 local GAP = D.space.xs
+local BESIDE = D.space.md              -- between the column of the label and the control
+local LEAST = D.space.xxl * 4          -- the least a control beside its label has
 
 -- Those of `list` that are still in the field: a released one is left, and one used again elsewhere has another parent.
 local function held(self, list, out)
@@ -82,12 +88,12 @@ end
 
 local function high(part) return select(2, Registry.Size(part)) end
 
--- The label and the word of a required field: beside it while both have room, else under it. Gives how high they are.
-local function head(self, width)
+-- The label and the word of a required field, `top` points under the top, in at most `width`: the word beside it while both have room, else
+-- under it. `together` when the column was made for the two of them. Gives how high they are.
+local function head(self, width, words, top, together)
 	local kit = self.kit
 	local options = kit.options
 	local label, mark = kit.label, kit.mark
-	local words = options.required and (Settings.Text("KIT_REQUIRED") or "*") or nil
 	mark:SetShown(words ~= nil)
 	mark:Set("width", nil)   -- apart: a table carries no nil
 	mark:Set("text", words)
@@ -103,25 +109,53 @@ local function head(self, width)
 	local said, beside = 0, false
 	if options.text ~= nil then
 		said = Client.IsSecret(options.text) and width or (Registry.Size(label))
-		beside = words ~= nil and wide <= width / 2
+		beside = words ~= nil and (wide <= width / 2 or together and said + GAP + wide <= width)
 		local room = beside and width - wide - GAP or width
 		if said > room then
 			said = math.max(room, 1)
 			label:Set("width", said)
 		end
-		place(label, self, 0, 0)
+		place(label, self, 0, top)
 	end
 	local y = options.text ~= nil and high(label) or 0
 	if words then
 		if beside then
-			place(mark, self, said + GAP, math.max((y - high(mark)) / 2, 0))
+			place(mark, self, said + GAP, top + math.max((y - high(mark)) / 2, 0))
 			y = math.max(y, high(mark))
 		else
-			place(mark, self, 0, y)
+			place(mark, self, 0, top + y)
 			y = y + high(mark)
 		end
 	end
 	return y
+end
+
+-- What the label needs on one line, with the word of a required field beside it: nothing without them, or when the game hides it.
+local function need(self, words)
+	local kit, text = self.kit, self.kit.options.text
+	if Client.IsSecret(text) then return 0 end
+	local out = 0
+	if text ~= nil then
+		kit.label:Set("width", nil)
+		kit.label:Set("text", text)
+		out = (Registry.Size(kit.label))
+	end
+	if words then
+		kit.mark:Set("width", nil)
+		kit.mark:Set("text", words)
+		out = out + (out > 0 and GAP or 0) + (Registry.Size(kit.mark))
+	end
+	return out
+end
+
+-- The least the controls need beside the label: a button or a checkbox keeps its own width.
+local function least(self)
+	local out = LEAST
+	for _, one in ipairs(controls(self)) do
+		local component = one.kit and one.kit.component
+		if not (component and component.options.width) or component.widthIsLeast then out = math.max(out, (Registry.Size(one))) end
+	end
+	return out
 end
 
 local function layout(self)
@@ -133,36 +167,66 @@ local function layout(self)
 	local room = (Registry.Room(self))
 	kit.room = room
 	local width = options.width or room or DEFAULT
+	local words = options.required and (Settings.Text("KIT_REQUIRED") or "*") or nil
 
-	local y = head(self, width)
-	kit.press:ClearAllPoints()
-	kit.press:SetPoint("TOPLEFT")
-	kit.press:SetSize(width, math.max(y, 1))
-	kit.press:SetShown(y > 0)
+	-- where the control begins: at the left, under the label, or after the column of the label
+	local column, left = 0, 0
+	local horizontal = kit.variant.id == "horizontal"
+	kit.need = horizontal and need(self, words) or 0
+	if horizontal then
+		column = math.max(kit.need, kit.column or 0)
+		if column > 0 and column + BESIDE + least(self) <= width then left = column + BESIDE end
+	end
+
+	local y = 0
+	if left == 0 then y = head(self, width, words, 0) end
+	local over = y
 
 	if kit.body then
-		kit.body:Set("width", width)
+		kit.body:Set("width", width - left)
 		local tall = high(kit.body)
 		if y > 0 and tall > 0 then y = y + GAP end
-		place(kit.body, self, 0, y)
+		place(kit.body, self, left, y)
 		y = y + tall
 	end
+
+	-- beside: the label in the middle of the first line of the control
+	local bottom = 0
+	if left > 0 then
+		local line = Theme.Size("control", "md").height
+		if kit.body and high(kit.body) > 0 then line = math.min(line, high(kit.body)) end
+		local tall = head(self, column, words, 0, true)
+		local top = math.max((line - tall) / 2, 0)
+		if top > 0 then head(self, column, words, top, true) end
+		over, bottom = math.max(line, tall), top + tall
+	end
+	kit.press:ClearAllPoints()
+	kit.press:SetPoint("TOPLEFT")
+	kit.press:SetSize(left > 0 and column or width, math.max(over, 1))
+	kit.press:SetShown(over > 0)
 
 	local wrong = type(options.error) == "string" and options.error ~= "" and options.error or nil
 	local hint = not wrong and options.hint or nil
 	kit.hint:SetShown(hint ~= nil)
 	if hint ~= nil then
-		kit.hint:Set({ text = hint, width = width })
+		kit.hint:Set({ text = hint, width = width - left })
 		if y > 0 then y = y + GAP end
-		place(kit.hint, self, 0, y)
+		place(kit.hint, self, left, y)
 		y = y + high(kit.hint)
 	else
 		kit.hint:Set("text", nil)
 	end
-	local _, under = States.Under(self, wrong, y > 0 and y + GAP or 0, width)
+	local _, under = States.Under(self, wrong, y > 0 and y + GAP or 0, width - left, left)
 	if under > 0 then y = y + (y > 0 and GAP or 0) + under end
-	Registry.Resize(self, width, y > 0 and y or HIDDEN)
+	y = math.max(y, bottom)
+
+	-- not busy any more: who holds it may lay it again, with another column
 	kit.busy = nil
+	Registry.Resize(self, width, y > 0 and y or HIDDEN)
+	if kit.need ~= (kit.told or 0) then
+		kit.told = kit.need
+		Registry.Retell(self)
+	end
 end
 
 -- --- what is in it --------------------------------------------------------------------------------------------------------
@@ -218,9 +282,24 @@ local function release(self)
 	end
 end
 
+-- What the label of a `horizontal` field needs of the column, nothing in `plain`: who aligns more than one asks it.
+local Methods = {}
+
+function Methods:LabelWidth()
+	return self.kit.need or 0
+end
+
+-- The column of the label, at least this wide, also when the label needs less; nothing for its own.
+function Methods:AlignLabel(width)
+	if Registry.Gone(self) then return end
+	if width == self.kit.column then return end
+	self.kit.column = width
+	layout(self)
+end
+
 Registry.Add({
 	name = "Field", family = "Inputs",
-	variants = { { id = "plain" } },
+	variants = { { id = "plain" }, { id = "horizontal" } },
 	states = { "error" },
 	options = {
 		text = { kind = "text" },
@@ -230,7 +309,7 @@ Registry.Add({
 		width = { kind = "number", least = 0 },
 		form = { kind = "form" },
 	},
-}, {}, {
+}, Methods, {
 	build = function(self)
 		local kit = self.kit
 		kit.given, kit.flagged = {}, {}
@@ -273,6 +352,6 @@ Registry.Add({
 		kit.form = nil
 		release(self)
 		States.Under(self, nil)
-		kit.busy = nil
+		kit.busy, kit.column, kit.need, kit.told = nil, nil, nil, nil
 	end,
 })

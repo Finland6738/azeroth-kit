@@ -113,5 +113,33 @@ function Options.Choices(list, name, headers)
 	return out
 end
 
+-- Whether `value`, the id of a choice or a list of them, has the choice `id`. A hidden value has none.
+function Options.IsChosen(value, id)
+	if Client.IsSecret(value) then return false end
+	if type(value) ~= "table" then return value == id end
+	for _, one in ipairs(value) do
+		if one == id then return true end
+	end
+	return false
+end
+
+-- What `value` becomes when the player takes the choice `id` of `choices`: with `multiple` the list of the chosen ones, in the order of the
+-- choices, with that one turned; without it the id. Nothing when nothing changes: the only one chosen is not let go.
+function Options.Picked(choices, value, id, multiple)
+	if not multiple then
+		if Options.IsChosen(value, id) then return end
+		return id
+	end
+	local was, out = Options.IsChosen(value, id), {}
+	for _, one in ipairs(choices) do
+		if one.id == id then
+			if not was then out[#out + 1] = one.id end
+		elseif Options.IsChosen(value, one.id) then
+			out[#out + 1] = one.id
+		end
+	end
+	return out
+end
+
 -- The points of a "space".
 function Options.Space(value) return D.space[value] or value end

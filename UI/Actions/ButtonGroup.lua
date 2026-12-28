@@ -18,14 +18,7 @@ local HIDDEN = 60
 
 local LOOK = { text = "text-2", look = { on = { fill = false, text = "surface-1" }, disabled = { fill = false } } }
 
-local function isChosen(value, id)
-	if Client.IsSecret(value) then return false end
-	if type(value) ~= "table" then return value == id end
-	for _, one in ipairs(value) do
-		if one == id then return true end
-	end
-	return false
-end
+local isChosen = Options.IsChosen
 
 local function canChoose(group, choice) return States.CanClick(group) and not choice.disabled end
 
@@ -48,21 +41,8 @@ local function take(self, i)
 	local options, choice = self.kit.options, self.kit.choices[i]
 	if not (choice and canChoose(self, choice)) then return end
 	self.kit.at = i
-	local value
-	if not options.multiple then
-		if isChosen(options.value, choice.id) then return end
-		value = choice.id
-	else
-		local was = isChosen(options.value, choice.id)
-		value = {}
-		for _, one in ipairs(self.kit.choices) do
-			if one.id == choice.id then
-				if not was then value[#value + 1] = one.id end
-			elseif isChosen(options.value, one.id) then
-				value[#value + 1] = one.id
-			end
-		end
-	end
+	local value = Options.Picked(self.kit.choices, options.value, choice.id, options.multiple)
+	if value == nil then return end
 	self:Set("value", value)
 	if options.onChange then options.onChange(self, value) end
 end

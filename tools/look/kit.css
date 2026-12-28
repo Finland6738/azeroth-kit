@@ -104,6 +104,8 @@
 .chip-filter,.chip-filter.is-disabled{border-color:transparent;background:none}
 .chip-filter.is-on{color:var(--c-control-active)}
 .chip-label{border-color:var(--c-border-strong);color:var(--c-text-1)}
+.chip.is-error{border:var(--st-error-lineWidth) solid var(--error-line)}
+.chip-filter.is-error{border:var(--l-edge) solid transparent}
 
 /* --- choices --- */
 .tick{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--z-checkbox-height);height:var(--z-checkbox-height);border:var(--l-edge) solid var(--c-outline);
@@ -159,6 +161,8 @@
 .field.is-open{outline:var(--l-chosen) solid var(--c-control-active);outline-offset:calc(var(--l-chosen)*-1)}
 .field.is-open>.ic:last-child{transform:rotate(180deg)}
 .field.is-error{border:var(--st-error-lineWidth) solid var(--error-line)}
+.sided{display:flex;align-items:flex-start;gap:var(--s-md);min-width:0}
+.sided-label{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--s-xs);min-height:var(--z-control-height);flex:none}
 .field.is-readonly{background:var(--ro-fill);border-color:var(--ro-line)}
 .field.is-disabled .hint,.field.is-disabled .ic{color:var(--off-text)}
 .field mark{background:var(--text-chosen);color:inherit}

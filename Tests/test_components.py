@@ -33,8 +33,8 @@ def first_version():
             for name in re.findall(r"\*\*(\w+)\*\*", cells[0]):
                 sizes = ["sm", "md"] if cells[3] == "by role" else [s for s in re.split(r"[,\s]+", cells[3]) if s not in ("", "—")]
                 # a variant of more than one word is written with hyphens in the code, without its article: "with a number" is with-number;
-                # "—" is one variant, "plain"; the cell of Field says what it holds, not variants of it
-                said = "plain" if cells[1] == "—" or "**Field**" in cells[0] else cells[1]
+                # "—" is one variant, "plain"
+                said = "plain" if cells[1] == "—" else cells[1]
                 out[name] = ([v.replace(" a ", " ").replace(" ", "-") for v in re.split(r"[,;]\s*", said)], sizes)
     return out
 
@@ -51,7 +51,7 @@ class ThePage(unittest.TestCase):
     def test_every_component_of_the_first_version_is_in_it(self):
         names = components_page.names(self.page)
         first = set(first_version()) - BEHAVIOUR_ONLY
-        self.assertEqual(len(first), 45)
+        self.assertEqual(len(first), 46)
         said = {name for _, who in names.values() for name in who.split(", ")}
         self.assertEqual(first - said - set(self.components), set())
         self.assertEqual({name for name in said if not name.startswith("all")} - first, set(), "a name that is no component")

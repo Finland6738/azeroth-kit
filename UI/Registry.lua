@@ -215,6 +215,9 @@ function Registry.Let(widget)
 	if drop then drop(holder, widget) end
 end
 
+-- Who holds it hears of it though its size is the same: something else it needs of its holder changed (the label of a Field).
+function Registry.Retell(widget) tell(widget) end
+
 -- The size of a component by its own content. Who holds it is told when it is another one.
 function Registry.Resize(widget, width, height)
 	local kit = widget.kit

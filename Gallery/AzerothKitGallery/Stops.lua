@@ -340,7 +340,8 @@ local PARTS = {
 					Widgets.Switch(content, { text = L["DATA_SOUND"] }),
 					Widgets.ButtonGroup(content, { choices = choices("DATA_OFTEN_CHOICES"), value = 1 }),
 					Widgets.Checkbox(content, { text = L["DATA_NOTICES"] }),
-					Widgets.RadioGroup(content, { choices = choices("DATA_WHO_CHOICES"), value = 1 }) }
+					Widgets.RadioGroup(content, { choices = choices("DATA_WHO_CHOICES"), value = 1 }),
+					Widgets.ChipGroup(content, { variant = "filter", multiple = true, choices = choices("DATA_KINDS"), value = { 1 }, width = 300 }) }
 			end)
 		end },
 	} },

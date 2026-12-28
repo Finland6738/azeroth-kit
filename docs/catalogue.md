@@ -5,7 +5,7 @@ things of [ADR 0003](adr/0003-how-a-component-is-described.md). The whole list i
 
 | When | Names | Components |
 |---|---|---|
-| First version | 339 | **46 components**, built in [K3](roadmap/K3-widgets.md) |
+| First version | 339 | **47 components**, built in [K3](roadmap/K3-widgets.md) |
 | Later | 155 | **26 more components**, and additions to the first ones, when an addon asks |
 | Future | 461 | **64 more components**, and more uses of the others |
 
@@ -27,7 +27,7 @@ A family is a folder of the kit, and an addon loads only the families it uses. A
 |---|---|---|---|
 | **Base** | Text, Icon, Divider, Layout, Placeholder, Spinner, ScrollArea, Keyboard | — | Image, Announcer |
 | **Actions** | Button, IconButton, ButtonGroup, Toolbar | — | MinimapButton, ActionPrompt |
-| **Choices** | Checkbox, RadioGroup, Switch, Select, Range | RangeSlider, NumberStepper, Rating, TransferList, IconGrid | Knob, XYPad, ColorPicker |
+| **Choices** | Checkbox, RadioGroup, ChipGroup, Switch, Select, Range | RangeSlider, NumberStepper, Rating, TransferList, IconGrid | Knob, XYPad, ColorPicker |
 | **Inputs** | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm | TagInput | CodeInput, RichEditor, CommandLine, QueryBuilder |
 | **Navigation** | Nav, Menu, Tabs | Breadcrumb, Stepper, Wizard, Pagination, CommandPalette, Tree | MenuBar, Dock |
 | **Feedback** | Badge, Chip, Message, Toast, Alert, EmptyState, Progress, Tooltip | ProgressRing, Popover, CoachMark, Guide | NotificationCenter |
@@ -56,13 +56,14 @@ clicked and are not repeated.
 | **Button** | primary, secondary, outline, text, danger | loading, chosen; click twice to confirm; opens a menu | sm, md, lg | K3.2 |
 | **IconButton** | plain, filled, close | chosen | sm, md | K3.2 |
 | **Badge** | neutral, accent, success, warning, danger, number, dot | — | sm, md | K3.2 |
-| **Chip** | filter, choice, label | chosen, removable | sm, md | K3.2 |
+| **Chip** | filter, choice, label | chosen, removable, error | sm, md | K3.2 |
 | **Card** | plain, outlined, with title, with a number | clickable | — | K3.2 |
 | **Accordion** | one, accordion | open, closed | — | K3.2 |
 | **Progress** | accent, success, warning, danger | value | sm, md | K3.2 |
 | **Checkbox**, **RadioGroup** | with text, group | chosen, half chosen, error | sm, md | K3.3 |
 | **Switch** | with words | on, off | sm, md | K3.3 |
 | **ButtonGroup** | text, icon | chosen; more rows | sm, md | K3.3 |
+| **ChipGroup** | choice, filter | chosen, more than one, error | sm, md | K3.13 |
 | **Range** | free, with steps | value shown | sm, md | K3.3 |
 | **Tabs** | text, icon, second level | chosen, new; a menu for those that do not fit | sm, md | K3.4 |
 | **Menu** | from a button, from a right click, for sorting | chosen, disabled with its reason; scroll, keys | sm, md | K3.4 |
@@ -83,13 +84,13 @@ clicked and are not repeated.
 | **Sheet** | text, list, name and value | long lines go to a new line | md | K3.8 |
 | **CopyBox** | one line, text | — | md | K3.8 |
 | **LineChart** | one or more lines | tooltip on a point | md | K3.8 |
-| **Field** | any control with label, hint, error | required, error | — | K3.9 |
+| **Field** | plain, horizontal | any control with label; required, hint, error | — | K3.9 |
 | **Form**, **Toolbar** | — | rows that depend on another one | — | K3.9 |
 | **AppearanceForm** | — | theme, palette, contrast, size of the text, animations, font: the same page of settings in every addon | md | K3.9 |
 | **StatusBar** | health, resource, experience, shield, plain | takes values the game keeps secret | sm, md | K3.9 |
 | **IconSlot** | item, ability, buff, debuff | with a count | sm, md | K3.9 |
 
-A component with — under *Variants*, and Field, whose cell says what it holds, have one variant, called `plain` in the code.
+A component with — under *Variants* has one variant, called `plain` in the code.
 
 **Keyboard** is behaviour of all of them, not a component: focus that is seen, Tab, Enter, Escape for one layer (K2.6).
 

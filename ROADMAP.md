@@ -20,17 +20,18 @@ each milestone.
   tooltips, dialogs, side panels, messages, toasts, notices and empty states (K3.6, not seen in the game);
   windows with their title bar, and the pages at their side (K3.7, not seen in the game);
   tables, sheets of text, copy boxes and line charts (K3.8, not seen in the game);
-  form fields, forms, toolbars, the page of the look, status bars and icon slots (K3.9, not seen in the game): the last of the 46;
+  form fields, forms, toolbars, the page of the look, status bars and icon slots (K3.9, not seen in the game): the last of the first 46;
   [the complete gallery](Gallery/README.md#the-check-of-the-components-in-order) (K3.10, not seen in the game): the window of the components, a walk
   through them in six parts and one report. Its two boxes stay open until the owner ran the list;
   titles in menus and pages, and the other answers of the owner (K3.11, not seen in the game); the names of Bootstrap (K3.12, not seen in the game);
   [the page to choose more icons and fonts](docs/media-choices.html) and the owner's choice (K3.15);
-  the icons and fonts the owner chose, with a font that is easier to read (K3.16, not seen in the game).
+  the icons and fonts the owner chose, with a font that is easier to read (K3.16, not seen in the game);
+  a row of chips, the 47th component, and a field with its words at the left (K3.13, not seen in the game).
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved, with the colours of a player's bars. The page of the bars and their signs was approved the same day (K2.8).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
-  Of the owner's 955 names, [46 components](docs/catalogue.md) make the first version, and
-  the structure has a place for all of them: 136 components in 15 families.
+  Of the owner's 955 names, [47 components](docs/catalogue.md) make the first version, and
+  the structure has a place for all of them: 137 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
 - **Next:** for the owner, in the game, about 50 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
@@ -44,7 +45,7 @@ each milestone.
 |---|---|---|---|
 | **[K1 – Tools](docs/roadmap/K1-tools.md)** | entry point, mock client, checks, package, workflows | the gallery addon is tested, checked and packaged by the kit at a tag, as an addon would do it | `v0.1.0` |
 | **[K2 – Look](docs/roadmap/K2-look.md)** | rules of the look, **a page the owner approves**, themes, media, motion, Escape and keyboard | the gallery shows every theme and palette in the game, and every text can be read on every surface | `v0.2.0` |
-| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 46 components of the first version | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
+| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 47 components of the first version | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
 | **[K4 – The addons](docs/roadmap/K4-addons.md)** | the gate, then one addon after the other | no copy of the kit's files is left in the addons | `v1.0.0` |
 | **[K5 – More](docs/roadmap/K5-more.md)** | three extra themes, the next components | they enter as new files only | `v1.1.0` |
 

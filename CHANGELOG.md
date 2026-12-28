@@ -10,7 +10,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - Comparison of the five copies of the interface the addons have today: where each piece starts from, what to correct, what stays different.
 - One look for the whole family ([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md)) and how a component is described ([ADR 0003](docs/adr/0003-how-a-component-is-described.md)).
 - The third theme of the family is **Comet**, green, from the values of Threatwarden's *Warden*, measured against *Accord* ([measures](docs/comparison/theme-and-media.md#the-third-theme-accord-against-warden)).
-- The owner's catalogue of 955 names, each with its place: 136 components in 15 families, 46 of them in the first version ([catalogue](docs/catalogue.md)).
+- The owner's catalogue of 955 names, each with its place: 137 components in 15 families, 47 of them in the first version ([catalogue](docs/catalogue.md)).
 - Planned for the future: three extra themes, two in the look of other interfaces and *Finland*, dark and animated like the owner's site ([K5](docs/roadmap/K5-more.md)).
 - The entry point, `tools/kit.py` ([how it works](tools/README.md#kitpy-the-entry-point-of-an-addon)): `fetch`, `raise`, `use`, `check`, the
   other commands passed to the fetched copy, and `kit.toml`. Proved on an example addon with local archives; not yet with a download from GitHub,
@@ -29,7 +29,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   [22 more checks](docs/client-facts.md#checks-for-the-game) ask the game.
 - The runner of the tests, `tools/run_tests.py` ([how it works](tools/README.md#run_testspy-the-tests)), for the kit and for an addon through
   `tools/kit.py test`. One process for each file, or for each class of a long one, and every failure with its file and line.
-- The page on which the owner approves the look, made by `tools/look_page.py` ([how](tools/README.md#look_pagepy-the-page-of-the-look)) from `UI/ThemeData.lua`: the 46 components of the
+- The page on which the owner approves the look, made by `tools/look_page.py` ([how](tools/README.md#look_pagepy-the-page-of-the-look)) from `UI/ThemeData.lua`: the 47 components of the
   first version in every variant and state, in every theme, palette, contrast and size, two whole windows, Comet beside *Warden*, and five decisions. The owner approved it on 2026-12-27. It is a drawing in a browser:
   nothing of it was seen in the game, and the font of the game is not in it.
 - The look data match what the owner approved, before the theme engine: the corrections of Aurora are in `UI/ThemeData.lua`, and no distance has an exception. A theme may also name what
@@ -184,6 +184,9 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   value of the player's `font`, `readable`, in Atkinson Hyperlegible Next, and Roboto Condensed in the tables of the size `sm` ([fonts](docs/look.md#fonts)).
   A text with a letter its font lacks is written whole in the usual font. The [media](Media/README.md) are about 20.5 MB in each addon, 11.4
   without the other alphabets (5.7 MB and 0.7 MB zipped). Not seen in the game.
+- A row of chips, and a field with its words at the left (K3.13): the component [`ChipGroup`](docs/components.md#chipgroup) in `Choices`, one Chip for each of its `choices`, one chosen or with `multiple`
+  more, on more lines where there is no room; and the variant `horizontal` of a Field, whose labels have one column in a Form. A Chip takes `badge` and `error`, proposed. The AppearanceForm keeps its
+  own layout. `Choices` now includes the Chip and the Badge. The common tests and those of the two pass on the mock client, and the gallery shows them. Not seen in the game.
 
 **What an addon must do** (when it uses AppearanceForm): give `KIT_FONT_READABLE` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks). Without it
 the third font shows as `readable`.

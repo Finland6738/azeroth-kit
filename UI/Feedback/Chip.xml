@@ -1,0 +1,7 @@
+<!-- The Chip alone, with the Badge it draws, for a family that needs it and not the whole Feedback: Choices, for its ChipGroup. Feedback lists
+     the same files, and a component that registers twice is one (ADR 0003, point 14). -->
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- components -->
+	<Script file="Badge.lua"/>
+	<Script file="Chip.lua"/>
+</Ui>

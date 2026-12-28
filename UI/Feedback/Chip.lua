@@ -3,11 +3,13 @@
 --
 -- `choice` has a line and is full when chosen, `filter` has a box like a checkbox and no line, `label` says a word. The addon says which one is
 -- chosen (`chosen`): a click only tells (onClick). With `closable` it has a cross: a click on it, or Delete or Backspace with the keyboard,
--- hides the chip and calls onClose. Held by its anchors from two sides it is as wide as they say, and the words are cut.
+-- hides the chip and calls onClose. `badge` is a number or a word on it, after its words, as on a choice of Tabs. With `error` its line is red:
+-- that of its box for a filter. Held by its anchors from two sides it is as wide as they say, and the words are cut; Arrange(width) says a
+-- width too, for who cannot wait for the anchors to be there. A badge that does not fit in it is not shown.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Behaviours, Client, Registry, States, Theme = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Registry, Kit.States, Kit.Theme
-local Tip = Kit.Tip
+local Tip, Widgets = Kit.Tip, Kit.Widgets
 
 local HIDDEN = 80
 
@@ -20,6 +22,33 @@ end
 
 local function press(chip) Behaviours.Click(chip, "LeftButton") end
 
+-- The badge is a component of its own: made when a chip has one, and given back with it, for any other that needs one.
+local function dropBadge(kit)
+	local badge = kit.badge
+	kit.badge = nil
+	if badge and not badge.kit.released then badge:Release() end
+end
+
+-- The badge of the chip, after its words, as wide as it is: not shown when it does not fit in `free`. Gives how wide it is, 0 without one.
+local function badgeOf(self, free)
+	local kit = self.kit
+	local value = kit.options.badge
+	if value == nil then
+		dropBadge(kit)
+		return 0
+	end
+	kit.badge = kit.badge or Widgets.Badge(self, { variant = "number" })
+	local badge = kit.badge
+	local count = type(value) == "number" and not Client.IsSecret(value) and value >= 0 and value or nil
+	badge:Set("size", kit.options.size)
+	badge:Set("count", count)
+	badge:Set("text", not count and value or nil)
+	local wide = (Registry.Size(badge))
+	local shown = not free or wide <= free
+	badge:SetShown(shown)
+	return shown and wide or 0
+end
+
 local function layout(self)
 	local kit = self.kit
 	local options, label = kit.options, kit.label
@@ -29,8 +58,8 @@ local function layout(self)
 	local chosen = options.chosen
 	local check = chosen and not filter and not options.icon
 	local pad, gap = measures.paddingIcon, measures.gap
-	local room = (Registry.Room(self))
-	kit.room = room
+	kit.room = (Registry.Room(self))
+	local room = kit.fit or kit.room
 
 	local x = pad
 	kit.tick:SetShown(filter)
@@ -58,12 +87,18 @@ local function layout(self)
 		Theme.SetText(label, options.text)
 		said = math.ceil(Client.Plain(label:GetStringWidth(), HIDDEN))
 	end
-	local width = room or x + said + after + pad
-	local free = math.max(width - x - after - pad, 1)
+	local badged = badgeOf(self, room and room - x - gap - after - pad)
+	local extra = badged > 0 and gap + badged or 0
+	local width = room or x + said + extra + after + pad
+	local free = math.max(width - x - extra - after - pad, 1)
 	if Client.IsSecret(options.text) or said > free then label:SetWidth(free) end
 	Theme.SetText(label, options.text)
 	label:ClearAllPoints()
 	label:SetPoint("LEFT", x, 0)
+	if badged > 0 then
+		kit.badge:ClearAllPoints()
+		kit.badge:SetPoint("LEFT", self, "LEFT", x + math.min(said, free) + gap, 0)
+	end
 
 	kit.cross:SetShown(options.closable and true or false)
 	kit.close:SetShown(options.closable and true or false)
@@ -83,42 +118,59 @@ local function layout(self)
 	Registry.Resize(self, width, measures.height)
 end
 
--- The box of a filter: outline when not chosen, stronger under the pointer, full with its tick when chosen, faded when disabled.
-local function paintTick(self)
+-- The box of a filter: outline when not chosen, stronger under the pointer, full with its tick when chosen, faded when disabled, red with an
+-- error. And the badge of any chip is faded with it.
+local function paint(self)
 	local kit = self.kit
-	if kit.variant.id ~= "filter" then return end
 	local on, off = kit.flags.on, not States.CanClick(self)
 	local faded = off and D.states.disabled.textOpacity or 1
+	if kit.badge then kit.badge:SetAlpha(faded) end
+	if kit.variant.id ~= "filter" then return end
 	local fill = off and "text-1" or "control-active"
+	local wrong = kit.flags.error and D.states.error
 	kit.box:SetShown(on and true or false)
 	kit.mark:SetShown(on and true or false)
-	kit.edge:SetShown(not on)
+	kit.edge:SetShown(not on or wrong and true or false)
+	kit.edge:SetPixels(wrong and wrong.lineWidth or D.line.edge)
 	Theme.Tint(kit.box, fill, faded)
 	Theme.Tint(kit.mark, "surface-1")
-	if off then
+	if wrong then
+		Theme.Tint(kit.edge, wrong.line)
+	elseif off then
 		Theme.Tint(kit.edge, "text-1", faded)
 	else
 		Theme.Tint(kit.edge, kit.flags.hover and "text-2" or "outline")
 	end
 end
 
+-- Lays it again, after its anchors changed; with `width`, as that wide, whatever they say.
+local Chip = {}
+function Chip:Arrange(width)
+	if Registry.Gone(self) then return end
+	self.kit.fit = width
+	layout(self)
+end
+
 Registry.Add({
 	name = "Chip", family = "Feedback", kind = "Button",
 	variants = {
 		{ id = "choice", line = "outline", text = "text-2", look = { on = { noLine = true } } },
-		{ id = "filter", text = "text-2", look = { on = { fill = false, text = "control-active" }, disabled = { fill = false } } },
+		{ id = "filter", text = "text-2", look = { on = { fill = false, text = "control-active" }, disabled = { fill = false },
+			error = { line = false } } },
 		{ id = "label", line = "border-strong", text = "text-1", look = { on = { noLine = true } } },
 	},
 	sizes = { "sm", "md" },
+	states = { "error" },
 	behaviours = { "pressable", "focusable", "selectable", "tooltip" },
 	chosenAs = "on",
 	options = {
 		text = { kind = "text", needed = true },
 		icon = { kind = "icon" },
+		badge = { kind = "text" },
 		closable = { kind = "flag", usual = false },
 		onClose = { kind = "call" },
 	},
-}, {}, {
+}, Chip, {
 	build = function(self)
 		local kit = self.kit
 		States.Box(self, "choiceChip", Theme.Size("control", "md").height)
@@ -153,7 +205,7 @@ Registry.Add({
 		if changed.size or changed.variant then Theme.Font(self.kit.label, Theme.Size("control", options.size).font, options.size) end
 		layout(self)
 	end,
-	paint = paintTick,
+	paint = paint,
 	look = layout,
 	keys = { SPACE = press, ENTER = press, DELETE = close, BACKSPACE = close },
 	scripts = {
@@ -164,6 +216,8 @@ Registry.Add({
 	clear = function(self)
 		local kit = self.kit
 		kit.over:SetAlpha(0)
+		kit.fit = nil
+		dropBadge(kit)
 		Theme.SetText(kit.label, nil)
 	end,
 })

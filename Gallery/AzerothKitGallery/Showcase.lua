@@ -120,7 +120,21 @@ function SHOWCASE.Field(parent)
 			Widgets.TextBox(parent, { variant = "number", value = "20" })),
 		field({ text = L["DATA_HOW_MANY"], hint = L["DATA_HOW_MANY_HINT"], error = L["DATA_HOW_MANY_ERROR"], required = true },
 			Widgets.TextBox(parent, { variant = "number", value = "60" })),
-		field({ text = L["DATA_NOTE"] }, Widgets.TextArea(parent, { placeholder = L["DATA_HOW_TEXT"] })) })
+		field({ text = L["DATA_NOTE"] }, Widgets.TextArea(parent, { placeholder = L["DATA_HOW_TEXT"] })),
+		-- the words at the left: a form gives them one column
+		Widgets.Form(parent, { width = 360, children = {
+			Widgets.Field(parent, { variant = "horizontal", text = L["DATA_WHO"],
+				children = { Widgets.Select(parent, { choices = choicesOf(L["DATA_WHO_CHOICES"]), value = 1 }) } }),
+			Widgets.Field(parent, { variant = "horizontal", text = L["DATA_HOW_MANY"], hint = L["DATA_HOW_MANY_HINT"],
+				children = { Widgets.TextBox(parent, { variant = "number", value = "20" }) } }) } }) })
+end
+
+-- Filters as an addon has them: one of a few, and more than one in a row that goes to a second line.
+function SHOWCASE.ChipGroup(parent)
+	local kinds = choicesOf(L["DATA_KINDS"])
+	kinds[1].badge = "3"
+	return column(parent, "lg", { Widgets.ChipGroup(parent, { choices = choicesOf(L["DATA_FILTER_CHOICES"]), value = 1 }),
+		Widgets.ChipGroup(parent, { variant = "filter", multiple = true, choices = kinds, value = { 1, 3 }, width = 300 }) })
 end
 
 -- A form as an addon has one: two rows that are off while the notices are, a name asked only for one person, and the buttons at its end.
@@ -137,8 +151,8 @@ function SHOWCASE.Form(parent)
 	local buttons = Widgets.Layout(parent, { variant = "row", gap = "sm", justify = "end", children = {
 		Widgets.Button(parent, { variant = "outline", text = L["DATA_CANCEL"] }), Widgets.Button(parent, { variant = "primary", text = L["DATA_SEND"] }) } })
 	return Widgets.Form(parent, { width = 360, children = { notices, { field(L["DATA_OFTEN"], often), needs = notices },
-		{ sound, needs = notices }, field(L["DATA_WHO"], who),
-		{ field(L["DATA_WHO_NAME"], Widgets.TextBox(parent, {}), { required = true }), needs = who, is = 3, hide = true }, buttons } })
+		{ sound, needs = notices }, field(L["DATA_WHO"], who, { variant = "horizontal" }),
+		{ field(L["DATA_WHO_NAME"], Widgets.TextBox(parent, {}), { variant = "horizontal", required = true }), needs = who, is = 3, hide = true }, buttons } })
 end
 
 function SHOWCASE.Toolbar(parent)

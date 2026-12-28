@@ -4,11 +4,11 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11, K3.12, K3.15 and K3.16 are written too (K3.15 is a page and the owner's choice); K3.13 and K3.14 are not written. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11, K3.12, K3.13, K3.15 and K3.16 are written too (K3.15 is a page and the owner's choice); K3.14 is not written. K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
 boxes stay open until the owner ran the list in the game: nothing of it was seen there.*
 
-The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
+The 47 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
 **Every component, in every step below, has tests for:** the mouse, the keyboard where it applies, the disabled state (nothing happens on a click), a long text, a
 change of theme while it is visible, a secret value where a text can come from the client, use again in a list, and no error when a fight starts.
@@ -148,7 +148,7 @@ change of theme while it is visible, a secret value where a text can come from t
 - Scope: the component `ChipGroup`, with `choices` and `multiple`, and the variant `horizontal` of a Field.
 - Proposed: Sonnet, high effort. The names and the look of their parts are known.
 - Done when:
-  - [ ] The common tests pass, and the gallery shows them.
+  - [x] The common tests pass, and the gallery shows them. On the mock client, not seen in the game.
 
 ### K3.14 — The marks along the health in the status bar
 - Depends on: K3.12

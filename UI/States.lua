@@ -96,10 +96,10 @@ local function drawGround(widget, parts)
 	return state
 end
 
--- A disabled box has a ground and no line, but for the one of an error.
+-- A disabled box has a ground and no line, and a variant may have none in a state (a chosen chip): but the one of an error is always there.
 local function drawEdge(widget, parts, ground)
 	local line, state = States.Pick(widget, "line")
-	if ground == "disabled" and state ~= "error" or States.Pick(widget, "noLine") then line = nil end
+	if state ~= "error" and (ground == "disabled" or States.Pick(widget, "noLine")) then line = nil end
 	if not line then
 		if parts.edge then parts.edge:Hide() end
 		return
@@ -165,9 +165,9 @@ function States.Draw(widget)
 end
 
 -- The words under a component that say what is wrong (docs/look.md, "States"): the icon of the state and a line in its colour. Made at the
--- first words. `top` points under the top of the component, in at most `room` when it is known, on more lines there. Gives how wide and how
--- high they are: 0 and 0 without words.
-function States.Under(widget, words, top, room)
+-- first words. `top` points under the top of the component and `left` from its left, in at most `room` when it is known, on more lines there.
+-- Gives how wide and how high they are: 0 and 0 without words.
+function States.Under(widget, words, top, room, left)
 	local parts = widget.kit.parts
 	local under = parts.under
 	if words == nil or words == "" then
@@ -203,9 +203,9 @@ function States.Under(widget, words, top, room)
 		wide = free
 	end
 	under.icon:ClearAllPoints()
-	under.icon:SetPoint("TOPLEFT", 0, -top)
+	under.icon:SetPoint("TOPLEFT", left or 0, -top)
 	under.text:ClearAllPoints()
-	under.text:SetPoint("TOPLEFT", side + gap, -top)
+	under.text:SetPoint("TOPLEFT", (left or 0) + side + gap, -top)
 	local high = math.ceil(Client.Plain(under.text:GetStringHeight(), side))
 	return side + gap + wide, math.max(side, high)
 end

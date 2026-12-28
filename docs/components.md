@@ -1,6 +1,6 @@
 # The components and their options
 
-*State (2026-12-28): the names below were fixed in K3.1 for the 46 components of the first version, and **the owner approved them on 2026-12-28**. The components under [What is built](#what-is-built) are
+*State (2026-12-28): the names below were fixed in K3.1 for the components of the first version (47, with `ChipGroup` of K3.13), and **the owner approved them on 2026-12-28**. The components under [What is built](#what-is-built) are
 in the code; of the others only the names are here. Nothing was seen in the game.*
 
 One thing has one name, the same in every component. What a component is, its variants and its sizes are in [the catalogue](catalogue.md); how it is described in
@@ -36,7 +36,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 |---|---|---|---|---|
 | `variant` | choice | which kind it is | all | A T P F `style`; U `kind`; `outlined`, `filled` (A U P), `secondary` (P), `flat` (U), `search` (A U); the tone of a badge, by place |
 | `size` | choice | `sm`, `md`, `lg`; without it the one of the addon's windows | all those with a size | A `dense`, `compact`, `size`; T `compact`, `small`, `large`; U `compact`, `size`; P `dense`, `size` |
-| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, Progress, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, Field, Form, Toolbar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
+| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, Field, Form, Toolbar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
 | `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar | `height` in all; T `h` |
 | `align` | choice | `start`, `center`, `end` across the line, and `stretch` in a Layout; for a text, where its letters are | Text, Layout, Table | `justify`, by place; `align` of a column (A U P F) |
 | `justify` | choice | `start`, `center`, `end`, `between`: where the room that is left goes | Layout | none |
@@ -57,6 +57,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `placeholder` | text | what an empty field shows | TextBox, TextArea, Select | A T P F `placeholder`; U `hint`; A `filterHint` |
 | `icon` | icon | the icon beside or over the words | Icon, Button, IconButton, Badge, Chip, Card, EmptyState, TitleBar, Window, TextBox | A U P `icon`; A U `emptyIcon` |
 | `texture` | text | a picture of the game | IconSlot, Card | by place |
+| `badge` | text | a word or a number after the words | Chip | the `badge` of a choice (A T U) |
 | `count` | number | how many | Badge, IconSlot | A F `count`; `SetBadge` (all), by place |
 | `prefix` | text | before what is written | TextBox | none |
 | `suffix` | text | after it: a unit | TextBox, Range | A `unit` |
@@ -69,9 +70,9 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Nav, Progress, StatusBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
-| `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, ButtonGroup, Tabs, Menu, Select, List, Nav | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
-| `multiple` | flag | more than one can be chosen | Select, List, ButtonGroup | none |
+| `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Nav, Progress, StatusBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
+| `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, ChipGroup, ButtonGroup, Tabs, Menu, Select, List, Nav | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
+| `multiple` | flag | more than one can be chosen | Select, List, ButtonGroup, ChipGroup | none |
 | `min` | number | the least value | Range, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
 | `max` | number | the greatest | Range, TextBox, Progress, StatusBar, LineChart | A T P F `max`; U `most`, by place |
 | `step` | number | from one value to the next | Range, TextBox | A T U P F `step` |
@@ -82,7 +83,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `confirm` | text | asks for a second click, with these words | Button | A `confirm`; U `ask`; F `confirm` |
 | `menu` | list | what a button opens | Button, IconButton, Table | A U P `menu` |
 
-Of a choice, a RadioGroup draws `text` and ButtonGroup `text` or `icon`; both pass over one with `disabled`. `note`, `badge` and `new` are kept and not drawn by these two.
+Of a choice, a RadioGroup draws `text`, ButtonGroup `text` or `icon`, and ChipGroup `text`, `icon` and `badge`; all three pass over one with `disabled`. The other words are kept and not drawn by them.
 A Menu, a Select and the `menu` of a button draw all of it: `note` is a second line, and for one with `disabled` it says why. Tabs draw `text`, `icon`, `badge` and `new`, and all of it for those in the menu at the end.
 
 **Three more words of a choice** (K3.4, approved by the owner, 2026-12-28), only where it is in a menu. A menu has no `value` and no `onChange`, because its choices are things to do, so each says these by itself:
@@ -107,7 +108,7 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `chosen` | flag | the addon says it is the chosen one | Button, IconButton, Chip, Card | A P `isSelected`; U F `selected`; T `state` |
 | `disabled` | flag | it answers to nothing | all those that are pressed or written in | `SetEnabled` (all), the other way round; F `enabled` |
 | `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState | none |
-| `error` | error | something is wrong; the words that say what, where there is a place for them | Checkbox, RadioGroup, Select, TextBox, TextArea, Field | none |
+| `error` | error | something is wrong; the words that say what, where there is a place for them | Checkbox, RadioGroup, ChipGroup, Chip, Select, TextBox, TextArea, Field | none |
 | `readonly` | flag | it can be read and copied, not changed | TextBox, TextArea | T U `readOnly` |
 | `indeterminate` | flag | some yes and some no | Checkbox | none |
 | `required` | flag | a mark: it cannot stay empty | Field | none |
@@ -154,7 +155,7 @@ The first thing they receive is the component, then what is new.
 | Option | Takes | When | Components | Today |
 |---|---|---|---|---|
 | `onClick` | call | it was pressed, with the mouse or a key: `(widget, button)` | Button, IconButton, Chip, Card, IconSlot | A T U P F `onClick`; A P `press` |
-| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, List, Table, Nav | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
+| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, List, Table, Nav | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
 | `onCommit` | call | the player ended: let go of the slider, pressed Enter | Range, TextBox | A T U P `onEnter`; T `commit` |
 | `onOpen` | call | it was opened | Accordion, Select | none |
 | `onClose` | call | it was closed | Accordion, Dialog, Drawer, Select, Menu, Window, Toast, Alert, Chip | A T U P F `onClose`; U `onHide` |
@@ -241,11 +242,15 @@ them as any option it does not have; the step that brings them takes its line aw
 
 **A menu has no separators**: the approved page has none, and [a title](#what-the-player-chooses-or-writes) parts its choices.
 
-**A Field has no words at its left** yet: they are over it. It will be its variant `horizontal`: approved 2026-12-28, not written yet (K3.13).
-
 **A StatusBar has no marks of the health** along it yet. They will be its option `marks`: approved 2026-12-28, not written yet (K3.14).
 
-**A Chip has no choices**: a row of chips is not one chip, whose own words, `chosen`, `closable` and `onClick` would say nothing of it. It will be a component of its own, `ChipGroup`, with `choices` and `multiple`: approved 2026-12-28, not written yet (K3.13).
+**A row of chips, and the words of a field at its left (K3.13).** The component `ChipGroup` and the variant `horizontal` of a Field were approved by the owner on 2026-12-28. The rest here is proposed, for the owner's answer.
+
+- **A ChipGroup** is one [Chip](#chip) for each choice, `choice` or `filter`, in a row that goes to a new line where it has no room. It is as wide as `width` says or its anchors, else all on one line; a chip wider than that is cut, and a `badge` that does not fit in it is not shown. Without `multiple` a click on the chosen one leaves it chosen, as in a RadioGroup. It is one stop of Tab, as a ButtonGroup.
+- **A choice cannot be taken away** from a ChipGroup: that would need a new option. A chip of its own with `closable` does it.
+- **Proposed: `badge` and `error` of a Chip**, which the group needs: the number of a choice after its words, and the red line of a group with `error` (a `filter` chip has no line: its square turns red).
+- **A `horizontal` Field** has its label at the left, and the control with the hint and the error at the right; where there is no room for both, the label goes over. In a Form the labels of the `horizontal` fields have one column, as wide as the widest of them, also of a row that is hidden now. A word of a required field goes under the label when the column has no room for both.
+- **The AppearanceForm keeps its own layout**: its controls are at the right edge of the page, each with its words and its note at the left of it and in the middle. A Field would put them after the column of the labels, with the note under the control: another look.
 
 The owner's rule for a name (2026-12-28): **Bootstrap's when Bootstrap has one for the same thing, else the one we propose.** A name is Bootstrap's as [its documentation](https://getbootstrap.com/docs/6.0/) writes it, and a new one enters with the owner's yes. Names only: structure and behaviour are ours. The names that changed for it ([K3.12](roadmap/K3-widgets.md#k312--the-names-of-bootstrap)), for who reads older notes:
 
@@ -532,11 +537,11 @@ Family Inputs; variants `one-line`, `text`; sizes `md`; no state.
 
 ### Field
 
-Family Inputs; variants `plain`; states `error`.
+Family Inputs; variants `plain`, `horizontal`; states `error`.
 
 | Option | Takes | Usual |
 |---|---|---|
-| `variant` | `plain` | `plain` |
+| `variant` | `plain`, `horizontal` | `plain` |
 | `children` | children | needed |
 | `error` | error | `false` |
 | `form` | form | — |
@@ -566,6 +571,38 @@ Family Inputs; variants `plain`; sizes `md`; no state.
 | `size` | `md` | `md` |
 | `form` | form | — |
 | `width` | number from 0 | — |
+
+### Badge
+
+Family Feedback; variants `neutral`, `accent`, `success`, `warning`, `danger`, `number`, `dot`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `neutral`, `accent`, `success`, `warning`, `danger`, `number`, `dot` | `neutral` |
+| `size` | `sm`, `md` | `md` |
+| `count` | number from 0 | — |
+| `icon` | icon | — |
+| `text` | text | — |
+
+### Chip
+
+Family Feedback; variants `choice`, `filter`, `label`; sizes `sm`, `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `on`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `choice`, `filter`, `label` | `choice` |
+| `size` | `sm`, `md` | `md` |
+| `badge` | text | — |
+| `chosen` | flag | `false` |
+| `closable` | flag | `false` |
+| `disabled` | flag | `false` |
+| `error` | error | `false` |
+| `form` | form | — |
+| `icon` | icon | — |
+| `onClick` | call | — |
+| `onClose` | call | — |
+| `text` | text | needed |
+| `tooltip` | tip | — |
 
 ### Checkbox
 
@@ -598,6 +635,23 @@ Family Choices; variants `group`; sizes `sm`, `md`; states `disabled`, `error`, 
 | `form` | form | — |
 | `onChange` | call | — |
 | `value` | text | — |
+
+### ChipGroup
+
+Family Choices; variants `choice`, `filter`; sizes `sm`, `md`; states `disabled`, `error`, `focus`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `choice`, `filter` | `choice` |
+| `size` | `sm`, `md` | `md` |
+| `choices` | list | needed |
+| `disabled` | flag | `false` |
+| `error` | error | `false` |
+| `form` | form | — |
+| `multiple` | flag | `false` |
+| `onChange` | call | — |
+| `value` | ids | — |
+| `width` | number from 0 | — |
 
 ### Switch
 
@@ -742,36 +796,6 @@ Family Data; variants `plain`, `tree`; sizes `sm`, `md`; states `disabled`, `loa
 | `value` | ids | — |
 | `visibleRows` | number from 1 | — |
 | `width` | number from 0 | — |
-
-### Badge
-
-Family Feedback; variants `neutral`, `accent`, `success`, `warning`, `danger`, `number`, `dot`; sizes `sm`, `md`; no state.
-
-| Option | Takes | Usual |
-|---|---|---|
-| `variant` | `neutral`, `accent`, `success`, `warning`, `danger`, `number`, `dot` | `neutral` |
-| `size` | `sm`, `md` | `md` |
-| `count` | number from 0 | — |
-| `icon` | icon | — |
-| `text` | text | — |
-
-### Chip
-
-Family Feedback; variants `choice`, `filter`, `label`; sizes `sm`, `md`; states `disabled`, `focus`, `pressed`, `hover`, `on`.
-
-| Option | Takes | Usual |
-|---|---|---|
-| `variant` | `choice`, `filter`, `label` | `choice` |
-| `size` | `sm`, `md` | `md` |
-| `chosen` | flag | `false` |
-| `closable` | flag | `false` |
-| `disabled` | flag | `false` |
-| `form` | form | — |
-| `icon` | icon | — |
-| `onClick` | call | — |
-| `onClose` | call | — |
-| `text` | text | needed |
-| `tooltip` | tip | — |
 
 ### Progress
 

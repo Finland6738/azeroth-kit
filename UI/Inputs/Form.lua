@@ -12,6 +12,9 @@
 -- it, the player or the addon, at the next frame; it never changes a value and calls no `onChange`, and the values of a hidden row stay. What
 -- the addon sets on `disabled` of a control of a row while it is off is not kept: it is enabled when the row is on again.
 --
+-- The labels of the rows that are a Field with `variant = "horizontal"` are in one column, as wide as the widest, counted from the left of the
+-- form: the controls of the rows that depend on another one are under those of the others.
+--
 -- The keyboard passes through it: `form` goes to the rows that have none, in their order. The components in it are released with it, as with a
 -- Layout. It is as wide as `width` says or its anchors, else DEFAULT; each row that takes a width is as wide, but for a button.
 local _, ns = ...
@@ -169,6 +172,27 @@ end
 
 -- --- placed -----------------------------------------------------------------------------------------------------------------
 
+local function isField(one)
+	local component = one.kit and one.kit.component
+	return component and component.name == "Field" or false
+end
+
+-- One column for the labels of the fields that have them at the left.
+local function align(self)
+	local column = 0
+	for _, row in ipairs(self.kit.rows) do
+		if held(self, row) and isField(row.row) then
+			local need = row.row:LabelWidth()
+			if need > 0 then column = math.max(column, (row.needs and INDENT or 0) + need) end
+		end
+	end
+	for _, row in ipairs(self.kit.rows) do
+		if held(self, row) and isField(row.row) then
+			row.row:AlignLabel(column > 0 and column - (row.needs and INDENT or 0) or nil)
+		end
+	end
+end
+
 local function layout(self)
 	local kit = self.kit
 	if kit.busy or kit.released then return end
@@ -177,6 +201,7 @@ local function layout(self)
 	local room = (Registry.Room(self))
 	kit.room = room
 	local width = kit.options.width or room or DEFAULT
+	align(self)
 	local y = 0
 	for _, row in ipairs(kit.rows) do
 		local one = row.row
@@ -210,6 +235,7 @@ local function giveBack(self, row)
 	if not held(self, row) then return end
 	if row.hid then one:Show() end
 	if row.width then one:Set("width", row.width[1]) end
+	if isField(one) then one:AlignLabel(nil) end
 	Registry.Let(one)
 	one:ClearAllPoints()
 end

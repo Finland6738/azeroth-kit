@@ -1,4 +1,5 @@
--- The family Choices: Checkbox, RadioGroup, Switch, Range and Select, what each does beside what every component does (test_components.lua).
+-- The family Choices: Checkbox, RadioGroup, ChipGroup, Switch, Range and Select, what each does beside what every component does
+-- (test_components.lua).
 local ns, Kit, W, choose, prefixes, words = nil, nil, nil, nil, 0, {}
 
 local function load(style)
@@ -290,6 +291,435 @@ describe("a group of radio buttons", function()
 		eq(one:GetWidth(), 100)
 		eq(one.kit.choiceParts[1]:GetWidth(), 100)
 		truthy(one.kit.choiceParts[1].kit.label:GetWidth() < 100)
+	end)
+end)
+
+describe("a group of chips", function()
+	before_boot(function() load() end)
+
+	local CHOICES = { { id = "tank", text = "Tank" }, { id = "heal", text = "Healers", disabled = true }, { id = "ranged", text = "Ranged" },
+		{ id = "melee", text = "Melee" } }
+
+	local function group(more, parent)
+		local options = { choices = CHOICES }
+		for k, v in pairs(more or {}) do options[k] = v end
+		return put(W.ChipGroup(parent or UIParent, options))
+	end
+
+	local function chosen(one)
+		local out = {}
+		for i, chip in ipairs(one.kit.chips) do
+			if chip:IsShown() and chip:Get("chosen") then out[#out + 1] = i end
+		end
+		return out
+	end
+
+	-- the lines the chips are on, counted from the tops
+	local function rows(one)
+		local out, last, line = {}, nil, 0
+		for i, chip in ipairs(one.kit.chips) do
+			local y = math.floor(one:GetTop() - chip:GetTop() + .5)
+			if y ~= last then last, line = y, line + 1 end
+			out[i] = line
+		end
+		return out
+	end
+
+	local function inside(one, width, note)
+		for i, chip in ipairs(one.kit.chips) do
+			truthy(chip:GetLeft() >= one:GetLeft() - .01, note .. ": chip " .. i .. " begins before it")
+			truthy(chip:GetRight() <= one:GetLeft() + width + .01, note .. ": chip " .. i .. " goes past it: " .. chip:GetRight() - one:GetLeft())
+		end
+	end
+
+	-- two that are next to each other do not lie over one another
+	local function apart(one, note)
+		local chips = one.kit.chips
+		for i = 2, #chips do
+			truthy(chips[i]:GetTop() < chips[i - 1]:GetBottom() + .01 or chips[i]:GetLeft() >= chips[i - 1]:GetRight() + 7.99,
+				note .. ": chip " .. i .. " lies over the one before")
+		end
+	end
+
+	it("is a row of chips of the kit, each with the words and the icon of its choice", function()
+		local one = group({ choices = { { id = 1, text = "Ore", icon = "star" }, { id = 2, text = "Cloth" } } })
+		eq(#one.kit.chips, 2)
+		for i, chip in ipairs(one.kit.chips) do
+			eq(chip.kit.component.name, "Chip")
+			eq(chip:Get("variant"), "choice")
+			eq(chip:GetParent(), one, "chip " .. i)
+		end
+		eq(one.kit.chips[1]:Get("text"), "Ore")
+		truthy(one.kit.chips[1].kit.icon:IsShown())
+		falsy(one.kit.chips[2].kit.icon:IsShown())
+		eq(one:GetHeight(), 32)
+		one:Set("variant", "filter")
+		eq(one.kit.chips[1]:Get("variant"), "filter")
+		truthy(one.kit.chips[2].kit.tick:IsShown())
+		one:Set("size", "sm")
+		eq(one:GetHeight(), 24)
+		eq(one.kit.chips[2]:Get("size"), "sm")
+	end)
+
+	it("has one choice, taken by a click and kept by a second one, and tells only the player's", function()
+		local heard, onChange = hearing()
+		local one = group({ onChange = onChange })
+		deepEq(chosen(one), {})
+		Mock.Click(one.kit.chips[1])
+		Mock.Click(one.kit.chips[1])
+		deepEq(chosen(one), { 1 }, "kept")
+		Mock.Click(one.kit.chips[3])
+		deepEq(heard, { "tank", "ranged" })
+		deepEq(chosen(one), { 3 })
+		Mock.Click(one.kit.chips[2])
+		eq(one:Get("value"), "ranged", "a disabled choice")
+		one:Set("value", "melee")
+		deepEq(chosen(one), { 4 })
+		deepEq(heard, { "tank", "ranged" }, "a Set")
+	end)
+
+	it("moves from the chosen one when the addon chose another after the player", function()
+		local form = Kit.Keys.Form(UIParent)
+		local one = group({ form = form })
+		form:Focus(one)
+		Mock.Key("RIGHT")
+		eq(one:Get("value"), "ranged")
+		one:Set("value", "melee")
+		Mock.Key("RIGHT")
+		eq(one:Get("value"), "tank")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("is as wide as the words of its error when they are longer than its chips and nothing holds it", function()
+		local one = group({ choices = { { id = 1, text = "No" } } })
+		local narrow = one:GetWidth()
+		one:Set("error", "Choose one of the answers before sending")
+		truthy(one:GetWidth() > narrow)
+		truthy(one.kit.parts.under.text:GetRight() <= one:GetRight() + .01)
+		one:Set("error", false)
+		eq(one:GetWidth(), narrow)
+	end)
+
+	it("turns each choice with multiple, and keeps the list in the order of the choices", function()
+		local heard, onChange = hearing()
+		local mine = { "melee" }
+		local one = group({ multiple = true, value = mine, onChange = onChange })
+		mine[1] = "tank"
+		deepEq(chosen(one), { 4 }, "the list that was given is not kept")
+		Mock.Click(one.kit.chips[1])
+		deepEq(heard[1], { "tank", "melee" })
+		Mock.Click(one.kit.chips[4])
+		deepEq(heard[2], { "tank" })
+		Mock.Click(one.kit.chips[1])
+		deepEq(heard[3], {}, "the last one is let go")
+		deepEq(chosen(one), {})
+		one:Set("value", "ranged")
+		deepEq(chosen(one), { 3 }, "one id too")
+		Mock.Click(one.kit.chips[1])
+		deepEq(one:Get("value"), { "tank", "ranged" })
+	end)
+
+	it("does not come back to who sets it from inside onChange", function()
+		local told = 0
+		local one = group()
+		one:Set("onChange", function(self)
+			told = told + 1
+			self:Set("value", "tank")
+		end)
+		Mock.Click(one.kit.chips[3])
+		eq(told, 1)
+		deepEq(chosen(one), { 1 })
+	end)
+
+	local MANY = {}
+	for i, words_ in ipairs({ "Healing potion", "Linen", "Iron ore", "Mageweave", "Stonescale oil", "Leather", "Copper bar", "Peacebloom" }) do
+		MANY[i] = { id = i, text = words_ }
+	end
+
+	it("goes to more lines where there is no room, and never past its width or its anchors", function()
+		local free = put(W.ChipGroup(UIParent, { choices = MANY }))
+		eq(free.kit.chips[8]:GetTop(), free.kit.chips[1]:GetTop(), "all on one line without a width")
+		local wide = free:GetWidth()
+		inside(free, wide, "free")
+		local one = group({ choices = MANY, width = 240 })
+		eq(one:GetWidth(), 240)
+		truthy(one:GetHeight() > 32 * 2, "more lines")
+		inside(one, 240, "width 240")
+		apart(one, "width 240")
+		one:Set("width", 400)
+		truthy(one:GetHeight() < free:GetHeight() * 5)
+		inside(one, 400, "width 400")
+		-- held by its anchors
+		local window = box(180)
+		local held = W.ChipGroup(window, { choices = MANY })
+		held:SetPoint("TOPLEFT")
+		held:SetPoint("TOPRIGHT")
+		Mock.NextFrame()
+		eq(held:GetWidth(), 180)
+		inside(held, 180, "anchored")
+		local height = held:GetHeight()
+		window:SetWidth(320)
+		Mock.NextFrame()
+		truthy(held:GetHeight() < height, "fewer lines when it is wider")
+		inside(held, 320, "anchored, wider")
+		window:SetWidth(180)
+		Mock.NextFrame()
+		eq(held:GetHeight(), height)
+		inside(held, 180, "anchored, narrow again")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("breaks its lines in the same places whatever is chosen", function()
+		for _, multiple in ipairs({ false, true }) do
+			for width = 120, 620, 7 do
+				local one = group({ choices = MANY, width = width, multiple = multiple })
+				local expected, height = rows(one), one:GetHeight()
+				for i = 1, #MANY do
+					one:Set("value", multiple and { i, i % #MANY + 1 } or i)
+					deepEq(rows(one), expected, width .. ", chosen " .. i .. (multiple and ", multiple" or ""))
+					eq(one:GetHeight(), height)
+					inside(one, width, width .. ", chosen " .. i)
+					apart(one, width .. ", chosen " .. i)
+				end
+				one:Release()
+			end
+		end
+	end)
+
+	it("stays inside its width when the addon marks more than one where one can be chosen", function()
+		for width = 120, 620, 3 do
+			local one = group({ choices = MANY, width = width, value = { 1, 2, 3, 4, 5, 6, 7, 8 } })
+			inside(one, width, "all chosen, " .. width)
+			apart(one, "all chosen, " .. width)
+			local last = one.kit.chips[#MANY]
+			truthy(one:GetTop() - last:GetBottom() <= one:GetHeight() + .01, "the last line is in its height, " .. width)
+			one:Release()
+		end
+	end)
+
+	it("cuts a chip that is wider than its width, alone on its line", function()
+		local one = group({ width = 100, choices = { { id = 1, text = LONG }, { id = 2, text = "Ore" } } })
+		local chip = one.kit.chips[1]
+		eq(chip:GetWidth(), 100)
+		truthy(chip.kit.label:GetWidth() < 100)
+		eq(chip.kit.label:GetText(), LONG)
+		truthy(one.kit.chips[2]:GetTop() < chip:GetBottom() + .01)
+		one:Set("value", 1)
+		eq(chip:GetWidth(), 100)
+		one:Set("width", 600)
+		truthy(chip:GetWidth() > 100, "whole again")
+		truthy(chip.kit.label:GetWidth() > 100 or chip.kit.label:GetWidth() == 0)
+		one:Set({ width = 100, choices = { { id = 1, text = Mock.Secret(LONG) } } })
+		eq(one.kit.chips[1]:GetWidth() <= 100.01, true)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("draws the badge of a choice on its chip, and keeps note and new", function()
+		local one = group({ choices = { { id = 1, text = "Ore", badge = 3, note = "n", new = true }, { id = 2, text = "Ore", badge = 120 },
+			{ id = 3, text = "Ore" }, { id = 4, text = "Ore", badge = "new" } } })
+		local first, many, none, word = unpack(one.kit.chips)
+		eq(first.kit.badge:Get("count"), 3)
+		eq(many.kit.badge.kit.label:GetText(), "99+")
+		eq(word.kit.badge.kit.label:GetText(), "new")
+		truthy(not none.kit.badge or not none.kit.badge:IsShown())
+		truthy(first:GetWidth() > none:GetWidth())
+		truthy(first.kit.badge:GetLeft() > first.kit.label:GetLeft() + first.kit.label:GetStringWidth() - 1, "after the words")
+		truthy(first.kit.badge:GetRight() <= first:GetRight() + .01, "inside")
+		one:Set("width", 80)
+		for i, chip in ipairs(one.kit.chips) do
+			truthy(chip:GetWidth() <= 80.01, i)
+			if chip.kit.badge and chip.kit.badge:IsShown() then truthy(chip.kit.badge:GetRight() <= chip:GetRight() + .01, "badge " .. i) end
+		end
+		one:Set("choices", { { id = 1, text = "Ore" } })
+		truthy(not one.kit.chips[1].kit.badge or not one.kit.chips[1].kit.badge:IsShown(), "gone with its choice")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("lays its chips again with larger texts and with the readable font", function()
+		local one = group({ choices = MANY, width = 300 })
+		local height, wide = one:GetHeight(), one.kit.chips[1]:GetWidth()
+		choose("textSize", 130)
+		Mock.NextFrame()
+		truthy(one.kit.chips[1]:GetWidth() > wide)
+		truthy(one:GetHeight() >= height)
+		inside(one, 300, "130 %")
+		apart(one, "130 %")
+		local made = group({ choices = MANY, width = 300 })
+		eq(one:GetHeight(), made:GetHeight(), "as one made now")
+		choose("font", "readable")
+		Mock.NextFrame()
+		inside(one, 300, "readable")
+		apart(one, "readable")
+		choose("font", "kit")
+		choose("textSize", 100)
+		Mock.NextFrame()
+		eq(one:GetHeight(), height)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("takes other choices while it is seen, more and fewer, and lets the others go", function()
+		local one = group({ value = "ranged", width = 200 })
+		local first = one.kit.chips[4]
+		one:Set("choices", { { id = "ranged", text = "Ranged" }, { id = "other", text = "Other" } })
+		eq(#one.kit.chips, 2)
+		truthy(first.kit.released)
+		falsy(first:IsShown())
+		deepEq(chosen(one), { 1 })
+		eq(one:GetHeight(), 32)
+		one:Set("choices", MANY)
+		eq(#one.kit.chips, 8)
+		inside(one, 200, "more")
+		one:Set("choices", {})
+		eq(#one.kit.chips, 0)
+		eq(one:GetHeight(), 32)
+		raises(function() one:Set("choices", { { text = "no id" } }) end, "no id")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("is released with its chips, also from inside onChange", function()
+		local one
+		one = group({ onChange = function() one:Release() end })
+		local chip = one.kit.chips[3]
+		Mock.Click(chip)
+		truthy(one.kit.released)
+		truthy(chip.kit.released)
+		local again = group({ onChange = nil })
+		eq(again, one)
+		eq(#again.kit.chips, 4)
+		deepEq(chosen(again), {})
+		deepEq(Mock.errors, {})
+	end)
+
+	it("takes its choices and its value in a fight", function()
+		local one = group()
+		Mock.EnterCombat()
+		one:Set({ choices = MANY, width = 200, value = 2 })
+		Mock.Click(one.kit.chips[3])
+		eq(one:Get("value"), 3)
+		Mock.LeaveCombat()
+		deepEq(Mock.errors, {})
+		deepEq(Mock.blocked, {})
+	end)
+
+	it("is one stop of Tab: the arrows move and choose, over what cannot be chosen and round the end", function()
+		local heard, onChange = hearing()
+		local window, confirmed = box(600), 0
+		local form = Kit.Keys.Form(window, function() confirmed = confirmed + 1 end)
+		local before = W.Checkbox(window, { text = "Before", form = form })
+		before:SetPoint("TOPLEFT")
+		local one = group({ form = form, onChange = onChange }, window)
+		local after = W.Checkbox(window, { text = "After", form = form })
+		after:SetPoint("BOTTOMLEFT")
+		form:Focus()
+		key("TAB")
+		truthy(one.kit.flags.focus)
+		truthy(one.kit.chips[1].kit.parts.ring:IsShown(), "the ring is on the first")
+		key("DOWN")
+		eq(one:Get("value"), "ranged", "the disabled one is passed over")
+		truthy(one.kit.chips[3].kit.parts.ring:IsShown())
+		falsy(one.kit.chips[1].kit.parts.ring:IsShown())
+		key("RIGHT")
+		key("RIGHT")
+		key("LEFT")
+		key("UP")
+		deepEq(heard, { "ranged", "melee", "tank", "melee", "ranged" })
+		key("ENTER")
+		eq(confirmed, 1, "Enter is left to the window")
+		key("TAB")
+		truthy(after.kit.flags.focus, "one stop only")
+		falsy(one.kit.chips[3].kit.parts.ring:IsShown())
+	end)
+
+	it("moves with the arrows and turns with Space when more than one can be chosen", function()
+		local heard, onChange = hearing()
+		local window = box(600)
+		local form = Kit.Keys.Form(window)
+		local one = group({ multiple = true, form = form, onChange = onChange }, window)
+		form:Focus()
+		key("RIGHT")
+		truthy(one.kit.chips[3].kit.parts.ring:IsShown())
+		deepEq(heard, {}, "moving takes nothing")
+		key("SPACE")
+		key("RIGHT")
+		key("SPACE")
+		key("LEFT")
+		key("SPACE")
+		deepEq(heard, { { "ranged" }, { "ranged", "melee" }, { "melee" } })
+		one:Set("choices", CHOICES)
+		truthy(one.kit.chips[4].kit.parts.ring:IsShown(), "on the first chosen after the choices change")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("begins the keyboard on the chosen one, and leaves Enter and Space to nothing when nothing can be chosen", function()
+		local window = box(600)
+		local form = Kit.Keys.Form(window)
+		local one = group({ form = form, value = "melee" }, window)
+		form:Focus()
+		truthy(one.kit.chips[4].kit.parts.ring:IsShown())
+		one:Set("disabled", true)
+		falsy(form:Focus(one))
+		for i, chip in ipairs(one.kit.chips) do
+			eq(chip:Get("disabled"), true, i)
+			truthy(not chip.kit.parts.ring or not chip.kit.parts.ring:IsShown(), i)
+		end
+		local heard, onChange = hearing()
+		one:Set("onChange", onChange)
+		Mock.Click(one.kit.chips[3])
+		deepEq(heard, {})
+		one:Set("disabled", false)
+		eq(one.kit.chips[2]:Get("disabled"), true, "that of the choice stays")
+		eq(one.kit.chips[1]:Get("disabled"), false)
+		one:Set("choices", { { id = 1, text = "One", disabled = true } })
+		falsy(form:Focus(one))
+		eq(one:Get("disabled"), false, "nobody disabled it")
+		one:Set("choices", CHOICES)
+		truthy(form:Focus(one))
+		one:Disable()
+		eq(one:Get("disabled"), true)
+		one:Enable()
+		eq(one:Get("disabled"), false)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("has the lines of its chips red with an error, and the words under them", function()
+		local one = group({ value = "tank", width = 200 })
+		local height = one:GetHeight()
+		one:Set("error", "Choose one")
+		truthy(one:GetHeight() > height + 10)
+		eq(one.kit.parts.under.text:GetText(), "Choose one")
+		for i, chip in ipairs(one.kit.chips) do
+			truthy(chip.kit.flags.error, i)
+			truthy(chip.kit.parts.edge:IsShown(), i .. ": also the chosen one")
+			eq(chip.kit.parts.edge.kit.pixels, 2, i)
+		end
+		one:Set("error", true)
+		eq(one:GetHeight(), height)
+		truthy(one.kit.chips[1].kit.flags.error)
+		one:Set("error", nil)
+		falsy(one.kit.chips[1].kit.flags.error)
+		falsy(one.kit.chips[1].kit.parts.edge:IsShown(), "a chosen chip has no line")
+		-- words wider than it, without a width: it is as wide as them
+		one:Set({ width = nil, error = LONG })
+		truthy(one:GetWidth() >= one.kit.parts.under.text:GetStringWidth())
+		one:Set({ width = 120 })
+		truthy(one.kit.parts.under.text:GetWidth() <= 120)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("has its error given by a field, which writes the words", function()
+		local one = group()
+		local field = put(W.Field(UIParent, { text = "Who", children = { one }, width = 200 }))
+		eq(one:GetWidth(), 200, "as wide as the field")
+		truthy(one:GetHeight() > 32, "so its chips go to more lines")
+		field:Set("error", "Choose one")
+		eq(one:Get("error"), true)
+		truthy(one.kit.chips[1].kit.flags.error)
+		eq(field.kit.parts.under.text:GetText(), "Choose one")
+		field:Set("error", nil)
+		falsy(one.kit.chips[1].kit.flags.error)
+		field:Release()
+		truthy(one.kit.released)
+		deepEq(Mock.errors, {})
 	end)
 end)
 

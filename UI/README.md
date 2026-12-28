@@ -33,7 +33,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
 | 4, components | `Base/` | Text, Icon, Divider, Layout, Placeholder, Spinner, ScrollArea. One folder for each family, with one list, `<Family>/<Family>.xml` |
 | | `Actions/` | Button, IconButton, ButtonGroup, Toolbar |
-| | `Choices/` | Checkbox, RadioGroup, Switch, Range, Select |
+| | `Choices/` | Checkbox, RadioGroup, ChipGroup, Switch, Range, Select; it includes `Feedback/Chip.xml`, the Chip and its Badge alone |
 | | `Feedback/` | Badge, Chip, Progress, Tooltip, Message, Toast, Alert, EmptyState; under them `Passing.lua`, what goes away by itself |
 | | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm; it includes `Choices/Range.xml`, the Range alone ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 40) |
@@ -58,7 +58,7 @@ How one is used, and the name of every option, is in [the page of the components
 | have a ground, a line, the layer of the pointer and the ring | `States.Box(self, "button", height)` in `build`; the colours are in the variant (`fill`, `text`, `ink`, `line`) |
 | have texts and icons that take the colour of the state | put them in `self.kit.parts.texts` and `self.kit.parts.icons` |
 | draw the ring around one part of it | `States.Box(self, "row", height, region)`; without a ground, set `parts.shape`, `parts.height` and `parts.area` |
-| say under it what is wrong | `local width, height = States.Under(self, words, top, room)` |
+| say under it what is wrong | `local width, height = States.Under(self, words, top, room, left)`; `left` when they do not begin at the edge |
 | be one of several things that are pressed by themselves | `Behaviours.Part(self, look, paint, onClick)`: it is drawn by `States`, and is no component. `Behaviours.Rest` puts one away |
 | answer to nothing when disabled, without being pressed as a whole | the kind `"Button"`, the behaviour `disableable`, and `Behaviours.Enable(self, can)` in `fill` |
 | pass its form of the keyboard to what it holds | `Registry.GiveForm(list, form, given)`, and `Registry.TakeForm(given, form)` before another one and in `clear` |
@@ -66,8 +66,10 @@ How one is used, and the name of every option, is in [the page of the components
 | draw a state in another way here | `look = { disabled = { fill = false } }` in the description, or in one variant |
 | give its options to a component inside it | `Registry.Pass(options, self.kit.label, "text", "width")`. **Not `label:Set({ width = options.width })`**: when it is `nil` the table is empty, and the old width stays |
 | be as large as its content | `Registry.Resize(self, width, height)`: who holds it hears of it |
+| have its holder lay it again when its size is the same | `Registry.Retell(self)` |
 | know how large a thing is | `Registry.Size(thing)`, `Registry.Room(self)`: never `GetWidth` alone, which is hidden for what hangs on a hidden value ([V13](../docs/client-facts.md)) |
 | hold other components | `Registry.Hold(self, child)`, and `how.arrange`, `how.drop`; `Registry.Walk(list, fn)` visits them, through what they hold |
+| be made of other components, each a part of it | make them with `Kit.Widgets`, without a form; say their width with a method of theirs (`Chip:Arrange(width)`), draw their ring with `States.Put(part, "focus", on)`, release them in `clear` |
 | scroll a part of it | `Kit.Scroll.New(self)` in `build`, then `pane:Place` and `pane:Length`: what is scrolled goes on `pane.content`. `pane:Rest` in `clear` |
 | show many rows | `Kit.Rows.New(self, pane, make, fill)`, `rows:Set(count, height)`, with a list of heights when they differ; `Kit.Rows.Next` for the keyboard |
 | open a menu | `Kit.Popup.Show(self, spec)`, `Popup.Shut(self, told)`, `Popup.Of(self)`: it closes by itself, and `spec.turned(self, on)` says when. For a button, the behaviour `opensMenu` |

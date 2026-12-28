@@ -20,7 +20,7 @@ The look a player sees is **a theme × a palette × high contrast**. A component
 There are three themes, in this order: **Nebula** (dark, violet and orange, the default), **Aurora** (light, blue and teal), **Comet** (dark green, gold and mint). A theme is one table
 in `themes` with a value for every token. A fourth one is one more table, and nothing else changes. It cannot leave a token out, add one, or change a shared one.
 
-**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 136 components of the [catalogue](catalogue.md) find their colours here, and not only the 46 of the first version.
+**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 137 components of the [catalogue](catalogue.md) find their colours here, and not only the 47 of the first version.
 
 ### The groups
 

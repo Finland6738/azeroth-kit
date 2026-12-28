@@ -8,7 +8,7 @@
 ## Context
 
 The owner asked that the project follows design patterns and handles its classes well. Part of it is already decided (settings given by the addon, themes as data, components that register themselves), but
-nothing says how an object is made in the kit, and 136 components will be written by many sessions.
+nothing says how an object is made in the kit, and 137 components will be written by many sessions.
 
 The code of today shows what happens without a rule. In Accord a button makes its own copy of each of its functions, one file has more than ten components in 1,200 lines, a button replaces the client's own
 `SetEnabled`, and the code of hover and press is written again in several components. Two defects of the [comparison](../comparison.md#defects-of-today) come from there: a script set over another one (7), and a panel that
@@ -159,6 +159,18 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
     row needs one. Point 21 still holds for sizes.
 42. **What a component changes on another one (the form of the keyboard, `error`, `disabled`, a width) it remembers with the table of options of that life** (point 35), and takes back only from the same life,
     and only what is still as it left it. What holds others gives the form through them with `Registry.GiveForm` and `Registry.TakeForm`.
+
+### What K3.13 taught
+
+43. **A component can be made of others that are seen.** A ChipGroup holds a Chip for each choice, so there is one drawing of a chip. They are in no form and take no key: the group is the one stop of
+    Tab and puts the ring on a chip itself. A family that needs one component of another includes a list of it alone (point 40): `Feedback/Chip.xml`. It costs by its parts: with 20 choices about 15 ms to
+    make and 7 ms used again on the mock client (`Tests/measure_components.py`, one run, other programs running; not the times of the game).
+44. **A width for a part is said, not anchored.** A frame anchored by two points to one that has no place yet answers the size it was given, so nothing in it can be cut at once. `Chip:Arrange(width)`
+    says it.
+45. **A holder may read more than the size.** A Form gives one column to the labels of its `horizontal` fields: a Field says what its label needs (`LabelWidth`), takes the column (`AlignLabel`) and, when
+    what it needs changes and its size does not, has its holder lay it again (`Registry.Retell`).
+46. **A part that is a component goes back with its owner.** A chip that kept its badge when released made the pool depend on the order: the same page made new frames at a third visit. The test of
+    the gallery found it.
 
 ## Alternatives considered
 

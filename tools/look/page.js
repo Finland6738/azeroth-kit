@@ -42,6 +42,8 @@ const act = {
   self: (e) => {
     const on = e.classList.toggle("is-on"), words = e.nextElementSibling;
     if (e.dataset.words && words) words.textContent = e.dataset.words.split("|")[on ? 0 : 1];
+    const box = e.querySelector(".tick");
+    if (box) box.classList.toggle("is-on", on);
   },
   tick: (e) => { const box = e.querySelector(".tick"); if (box) box.classList.toggle("is-on"); },
   next: (e) => {
@@ -51,7 +53,7 @@ const act = {
   },
   one: (e) => {
     const group = e.closest("[data-group]") || e.parentElement;
-    const name = e.matches(".seg") ? "is-on" : e.matches(".radio") ? "is-picked" : "is-selected";
+    const name = e.matches(".seg, .chip") ? "is-on" : e.matches(".radio") ? "is-picked" : "is-selected";
     for (const other of group.querySelectorAll("." + name)) other.classList.remove(name);
     e.classList.add(name);
   },

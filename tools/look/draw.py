@@ -1,4 +1,4 @@
-"""The pieces of the page and the 46 components of the first version, each with its cases. Used by tools/look_page.py.
+"""The pieces of the page and the 47 components of the first version, each with its cases. Used by tools/look_page.py.
 
 A piece is a small function that gives HTML; the look is all in kit.css, with the variables made from UI/ThemeData.lua. A case is one drawing of a
 component: its variant, its state, and the words of docs/catalogue.md it shows (`shows`). Tests/test_look_page.py reads them from the page and
@@ -116,14 +116,24 @@ def badge(text, tone="neutral"):
     return el(f"badge badge-{tone}", ic(signs[tone], True) if tone in signs else "", raw(text), tag="span")
 
 
-def chip(text, variant="choice", at="normal", icon=None, removable=False, on=False):
+def chip(text, variant="choice", at="normal", icon=None, removable=False, on=False, count=None, toggle="self"):
     chosen = at == "on" or on
+    after = badge(count, "number") if count else ""
     if variant == "filter":
-        inner = tick(chosen) + (ic(icon, chosen) if icon else "") + raw(text)
+        inner = tick(chosen, at) + (ic(icon, chosen) if icon else "") + raw(text) + after
     else:
-        inner = (ic("check") if chosen and not icon else "") + (ic(icon, chosen) if icon else "") + raw(text) + (ic("close") if removable else "")
+        inner = (ic("check") if chosen and not icon else "") + (ic(icon, chosen) if icon else "") + raw(text) + after + (ic("close") if removable else "")
     cls = f"chip chip-{variant} lay shrinks{state(at)}{' is-on' if on else ''}"
-    return el(cls, inner, tag="span", **live(at, "self" if variant != "label" else None))
+    return el(cls, inner, tag="span", **live(at, toggle if variant != "label" else None))
+
+
+def chip_group(words, variant="choice", chosen=(), at="normal", state_of=None, many=False, counts=None, w=None):
+    """A row of chips. The state is of the chip `state_of`, or of all when the group is disabled or has an error."""
+    kids = []
+    for i, word in enumerate(words):
+        this = at if state_of == i or at in ("disabled", "error") else "normal"
+        kids.append(chip(word, variant, this, on=i in chosen, count=(counts or {}).get(i), toggle="self" if many else "one"))
+    return el("inline wrap", *kids, **({"w": w} if w else {}))
 
 
 def tick(on, at="normal"):
@@ -359,7 +369,8 @@ def badge_cases():
 def chip_cases():
     states = (*CLICK, "on")
     out = [Case(chip("Solo in linea" if v == "filter" else "Prelievo", v, s), v, s, ("chosen",) if s == "on" else ()) for v in ("filter", "choice") for s in states]
-    out += [Case(chip("Incantatori", "label"), "label"), Case(chip("Livello 40", "label", removable=True), "label", shows=("removable",), note="si può togliere"),
+    out += [Case(el("inline wrap", chip("Prelievo", "choice", "error"), chip("Solo in linea", "filter", "error")), "choice", "error", ("error",), "errore, detto dal gruppo"),
+            Case(chip("Incantatori", "label"), "label"), Case(chip("Livello 40", "label", removable=True), "label", shows=("removable",), note="si può togliere"),
             Case(el("inline wrap", chip("Danno", icon="swords", on=True), chip("Cura", icon="medical_services"), chip("Protezione", icon="shield")), "choice", note="con icona"),
             Case(el("", chip(LONG, "choice"), w=220), "choice", long=True, note="lungo, tagliato")]
     return out
@@ -407,6 +418,17 @@ def radio_cases():
     return out + [Case(el("stack", radio("Tutta la gilda", True), radio("Solo ufficiali"), radio("Nessuno")), "group", shows=("chosen",)),
                   Case(el("stack", radio("Sì", at="error"), radio("No", at="error"), under("Scegli una risposta")), "group", "error", ("error",)),
                   Case(el("", radio(LONG), w=240), "with text", long=True, note="lungo")]
+
+
+def chip_group_cases():
+    roles = ("Danno", "Cura", "Protezione")
+    second = ("hover", "focus", "pressed")
+    out = [Case(chip_group(roles, v, (0,), s, 1), v, s, ("chosen",), WORDS[s] + (" (il secondo)" if s in second else "")) for v in ("choice", "filter") for s in CLICK]
+    return out + [Case(chip_group(roles, "filter", (0, 2), many=True), "filter", "on", ("chosen", "more than one"), "più di uno"),
+                  Case(el("stack gap-xs", chip_group(("Sì", "No", "Forse"), at="error"), under("Scegli una risposta"), w=240), "choice", "error", ("error",)),
+                  Case(chip_group(("Guerriero", "Paladino", "Cacciatore", "Ladro", "Sacerdote", "Mago"), chosen=(1,), counts={0: "3"}, w=240), "choice",
+                       note="va su più righe; un numero quando la scelta lo ha"),
+                  Case(chip_group((LONG, "Corto"), "filter", w=220), "filter", long=True, note="lungo, tagliato")]
 
 
 def switch_cases():
@@ -655,14 +677,23 @@ def chart_cases():
             Case(line_chart(6, False), "one or more lines", long=True, note="sei linee, un nome lungo")]
 
 
-def form_field(label, control, hint="", error="", required=False, w=240):
-    return el("stack gap-xs", el("inline", t(label, "label-medium", "text-2", "wraps"), t("obbligatorio", "label-small", "text-3") if required else "", tag="span"), control,
-              under(error) if error else under(hint, "hint") if hint else "", w=w)
+def form_field(label, control, hint="", error="", required=False, w=240, beside=None):
+    """`beside`: the width of the column of the label, when the label is at the left of the control."""
+    said = (t(label, "label-medium", "text-2", "wraps"), t("obbligatorio", "label-small", "text-3") if required else "")
+    below = under(error) if error else under(hint, "hint") if hint else ""
+    if beside:
+        return el("sided", el("sided-label", *said, w=beside), el("stack gap-xs grow", control, below), w=w)
+    return el("stack gap-xs", el("inline", *said, tag="span"), control, below, w=w)
 
 
 def form_field_cases():
-    v = "any control with label"
-    return [Case(form_field("Nome", field("Valcor", cls="full")), v), Case(form_field("Quanti", field("20", number=True, cls="full"), "Ne restano 44"), v, shows=("hint",), note="con un aiuto"),
+    v, h = "plain", "horizontal"
+    two = el("stack", form_field("Nome", field("Valcor", cls="full"), w=340, beside=110), form_field("Motivo", field(hint="Perché ti serve", cls="full"), required=True, w=340, beside=110), w=340)
+    across = [Case(form_field("Quanti", field("20", number=True, cls="full"), "Ne restano 44", w=340, beside=110), h, shows=("hint",), note="l'etichetta a sinistra"),
+              Case(form_field("Quanti", field("200", at="error", number=True, cls="full"), error="Il massimo è 44", w=340, beside=110), h, "error", ("error",)),
+              Case(two, h, shows=("required",), note="in un Form le etichette hanno una colonna sola"),
+              Case(form_field("Nome", field("Valcor", cls="full"), w=180), h, note="stretta: l'etichetta va sopra")]
+    return across + [Case(form_field("Nome", field("Valcor", cls="full")), v, shows=("any control with label",)), Case(form_field("Quanti", field("20", number=True, cls="full"), "Ne restano 44"), v, shows=("hint",), note="con un aiuto"),
             Case(form_field("Motivo", field(hint="Perché ti serve", cls="full"), required=True), v, shows=("required",), note="obbligatorio"),
             Case(form_field("Quanti", field("200", at="error", number=True, cls="full"), error="Il massimo è 44"), v, "error", ("error",)),
             Case(form_field("Grado", el("wide", select("Ufficiale"))), v, note="con una scelta"),
@@ -738,7 +769,7 @@ def keyboard_cases():
 
 
 def components(look):
-    """The 46 of the first version, in the order of the catalogue's families."""
+    """The 47 of the first version, in the order of the catalogue's families."""
     C = Component
     return [
         C("Text", "Base", "I testi, ognuno con il suo carattere e la sua misura.", SMALL, text_cases),
@@ -756,6 +787,7 @@ def components(look):
         C("Toolbar", "Actions", "Ricerca, filtri e azioni sopra un elenco.", (), toolbar_cases),
         C("Checkbox", "Choices", "Sì o no, anche più di uno.", SMALL, checkbox_cases),
         C("RadioGroup", "Choices", "Uno solo fra alcuni.", SMALL, radio_cases),
+        C("ChipGroup", "Choices", "Chip in fila da scegliere, uno o più; va su più righe.", SMALL, chip_group_cases),
         C("Switch", "Choices", "Accende e spegne, subito.", SMALL, switch_cases),
         C("Select", "Choices", "Una scelta in un elenco che si apre.", SMALL, select_cases),
         C("Range", "Choices", "Un valore fra due estremi.", SMALL, slider_cases),

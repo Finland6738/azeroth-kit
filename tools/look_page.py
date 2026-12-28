@@ -5,7 +5,7 @@ and nothing else in this tool holds one (Tests/test_look_page.py). Two other sou
 values of the theme Comet starts from and those Aurora had before its corrections, ADR 0004 the values of today.
 
   look_page.py             data -> CSS variables, fonts, icons, the file
-  look/draw.py             the pieces and the 46 components, each with its cases
+  look/draw.py             the pieces and the 47 components, each with its cases
   look/samples.py          the windows, the decisions, the comparisons
   look/*.css, look/*.js    how a piece uses the variables, the frame of the page, the switches
 
