@@ -238,7 +238,7 @@ Behaviours.opensMenu = {
 	options = { menu = { kind = "list" } },
 	fill = function(widget, options, changed)
 		local kit = widget.kit
-		if changed.menu then kit.menu = options.menu and Options.Choices(options.menu, kit.component.name) end
+		if changed.menu then kit.menu = options.menu and Options.Choices(options.menu, kit.component.name, true) end
 		if not Popup.Of(widget) then return end
 		if not (kit.menu and States.CanClick(widget)) then
 			Popup.Shut(widget)

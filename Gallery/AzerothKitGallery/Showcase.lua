@@ -223,6 +223,9 @@ local function openWindow(page, variant, words)
 		choices[i] = { id = i, text = words.text .. " " .. i, icon = icon, badge = i == 3 and 3 or nil, new = i == 5, disabled = i == 8,
 			note = i == 8 and words.long or nil }
 	end
+	-- titles over two groups of pages: words, and a line in the narrow form
+	table.insert(choices, 5, { header = true, text = words.text })
+	table.insert(choices, 1, { header = true, text = words.text })
 	local pages = Widgets.Navigation(content, { variant = narrow and "icons-only" or "side-menu", choices = choices, value = 2, form = form,
 		width = narrow and 44 or 200 })
 	pages:SetPoint("TOPLEFT")

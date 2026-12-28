@@ -85,16 +85,25 @@ end
 
 -- The choices of a list as the kit keeps them: a copy of each, with an `id` that can be read. One without it is left out, and said; so is an
 -- icon that does not exist.
-function Options.Choices(list, name)
-	local out = {}
+-- With `headers` (a menu, a Navigation) a choice with `header = true` is a title over the choices after it: of it only the words are kept, so
+-- that nothing can press or choose it, and it is kept only when a choice comes under it. Without `headers` the word says nothing.
+function Options.Choices(list, name, headers)
+	local out, title = {}, nil
 	for i, one in ipairs(list or {}) do
-		if type(one) == "table" and id(one.id) then
+		if headers and type(one) == "table" and one.header then
+			local words = one.text
+			if Client.IsSecret(words) or words ~= nil then title = { header = true, text = words } end
+		elseif type(one) == "table" and id(one.id) then
 			local copy = {}
 			for key, value in pairs(one) do copy[key] = value end
+			copy.header = nil
 			copy.disabled = one.disabled and true or nil
 			if copy.icon ~= nil and not Kit.IconData.places[copy.icon] then
 				Client.Wrong(("%s: there is no icon %s"):format(name, tostring(copy.icon)), 3)
 				copy.icon = nil
+			end
+			if title then
+				out[#out + 1], title = title, nil
 			end
 			out[#out + 1] = copy
 		else

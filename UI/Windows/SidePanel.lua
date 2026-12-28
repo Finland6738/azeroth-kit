@@ -5,8 +5,8 @@
 --   local detail = Kit.Widgets.SidePanel(window, { variant = "right", title = item.name, open = true, children = { note, field },
 --     actions = { { text = L["REQUEST"], variant = "primary", onClick = ask } } })
 --
--- Its window is the parent it is made on. `open`: true, it slides in over the window from its side (`side`, else the variant), as high as what
--- is seen of it; false, closed; not said, it lies in the page where it is put. With `veil` what is under it takes neither the mouse nor the
+-- Its window is the parent it is made on. `text` are words over its `children`, on more lines when they are long. `open`: true, it slides in
+-- over the window from the side of its variant, as high as what is seen of it; false, closed; not said, it lies in the page where it is put. With `veil` what is under it takes neither the mouse nor the
 -- wheel; without it, the usual, the rest of the window is in use.
 --
 -- A button calls `onClick(button, "LeftButton")` of its action and leaves it open. The cross (not with `closable = false`) and Escape close
@@ -21,7 +21,7 @@ local D, Keys, Motion, Overlay, Registry, Sheet = Kit.ThemeData, Kit.Keys, Kit.M
 local PAD, GAP = D.space.lg, D.space.md
 local WIDTH = math.floor(D.measures.panelWidth * .65)
 
-local function sideOf(self) return self.kit.options.side == "left" and "left" or self.kit.options.side == "right" and "right" or self.kit.variant.id end
+local function sideOf(self) return self.kit.variant.id end
 
 local function layout(self)
 	local kit = self.kit
@@ -136,8 +136,8 @@ Registry.Add({
 	name = "SidePanel", family = "Windows",
 	variants = { { id = "right" }, { id = "left" } },
 	options = {
-		side = { kind = "choice", values = { "left", "right" } },
 		title = { kind = "text" },
+		text = { kind = "text" },
 		actions = { kind = "list" },
 		children = { kind = "children" },
 		open = { kind = "flag" },

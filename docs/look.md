@@ -692,7 +692,7 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_YES` | the yes of the page of the look | Yes | a tick, with a cross for no (both texts are needed) |
 | `KIT_NO` | its no | No | a cross, with a tick for yes |
 
-*Proposed (K3.4): the first four keys; (K3.8): the two of a copy box; (K3.9): the others.*
+*Approved by the owner, 2026-12-28: the first four keys (K3.4), the two of a copy box (K3.8) and the others (K3.9).*
 
 ### What the player chooses
 

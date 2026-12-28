@@ -386,6 +386,20 @@ describe("a table", function()
 		falsy(Kit.Popup.Of(table_({ menu = choices })))
 	end)
 
+	it("has titles in the menu of a row, which the keys pass over", function()
+		local heard = {}
+		local one = table_({ menu = { { header = true, text = "Message" },
+			{ id = "whisper", text = "Whisper", onClick = function(_, id) heard[#heard + 1] = id end } } })
+		Mock.Click(row(one, 1), "RightButton")
+		Mock.Key("DOWN")
+		Mock.Key("ENTER")
+		deepEq(heard, { "whisper" })
+		one:Set("menu", { { header = true, text = "Nothing" } })
+		Mock.Click(row(one, 1), "RightButton")
+		falsy(Kit.Popup.Of(one))
+		one:Release()
+	end)
+
 	it("opens the menu onRowClick set for that row", function()
 		local one = table_({ onRowClick = function(self, datum, button)
 			if button == "RightButton" then self:Set("menu", { { id = datum.id, text = datum.name } }) end

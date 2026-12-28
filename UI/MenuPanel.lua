@@ -4,6 +4,7 @@
 -- list given again that keeps the place (issue 556). From Azeroth Unspoken (UI/Widgets/Fields.lua): the rows scroll, the keys, a choice that
 -- cannot be taken, the search. From Azeroth Threatwarden (UI/Widgets/Controls.lua): why it cannot be taken. Same owner, GPL-3.0.
 -- After Rows.lua, Behaviours.lua and Field.lua. It does not say where it is: Popup.lua and the component Menu do.
+-- Over 500 lines: the rows, their titles, the search and the keyboard are one thing that one object keeps in step.
 --
 --   local panel = Kit.MenuPanel.New(parent, hooks)   a frame. `hooks`, functions of the panel, each only if it is needed:
 --     pick(panel, choice, button)     a choice was pressed, with the mouse or a key
@@ -22,6 +23,9 @@
 --
 -- Of a choice it draws `icon`, `text`, `note` (a second line; for one with `disabled` it says why), `badge`, `new` (a dot) and, when it is
 -- chosen, a check at the end. With `ticks` there is a box before the words and no check. `descending` = false turns the arrow of a sort up.
+--
+-- One with `header` (Options.Choices gives it only to a menu) is a title over those after it: small weak words in a row that neither the
+-- pointer nor the keyboard reaches. A search that leaves nothing under it takes it away.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Behaviours, Class, Client, Field = Kit.ThemeData, Kit.Behaviours, Kit.Class, Kit.Client, Kit.Field
@@ -40,7 +44,7 @@ local Panel = Class.New("MenuPanel")
 
 local function free(self, index)
 	local choice = self.kit.shown[index]
-	return choice ~= nil and not choice.disabled and not self.kit.of.disabled
+	return choice ~= nil and not choice.header and not choice.disabled and not self.kit.of.disabled
 end
 
 -- The first row that says it is chosen and can be taken.
@@ -57,6 +61,10 @@ end
 local function paintRow(part)
 	local kit = part.kit
 	local parts, of = kit.parts, kit.panel.kit.of
+	if kit.header then
+		parts.ground:Hide()
+		return Theme.Text(kit.label, "text-3", of.disabled and D.states.disabled.textOpacity or 1)
+	end
 	local chosen = kit.flags.selected
 	parts.ground:SetShown(chosen and not of.ticks or false)
 	Theme.Tint(parts.ground, "control-active", D.veils.menuChosen)
@@ -143,6 +151,22 @@ local function signOf(self, choice)
 	return choice.descending == false and "arrow_upward" or "arrow_downward"
 end
 
+-- A title has its words and nothing else: what a row used for a choice before shows is hidden, and what the pointer left on it goes.
+local function fillHeader(self, part, choice)
+	local kit = part.kit
+	local measures, flags = Theme.Size("menuRow", self.kit.of.size), kit.flags
+	for _, one in ipairs({ kit.icon, kit.sign, kit.dot, kit.ending, kit.note }) do one:Hide() end
+	if kit.box then kit.box:Hide() end
+	flags.hover, flags.pressed, flags.selected, flags.focus = nil, nil, nil, nil
+	flags.disabled = self.kit.of.disabled or nil
+	Theme.Font(kit.label, "label-small", self.kit.of.size)
+	kit.label:SetWidth(math.max(part:GetWidth() - 2 * measures.padding, 1))
+	Theme.SetText(kit.label, choice.text)
+	kit.label:ClearAllPoints()
+	kit.label:SetPoint("LEFT", measures.padding, 0)
+	States.Draw(part)
+end
+
 -- What a choice shows, from its two ends towards the words, which have what is left.
 local function fillRow(self, part, index)
 	local kit, of = part.kit, self.kit.of
@@ -153,6 +177,9 @@ local function fillRow(self, part, index)
 	local wide = part:GetWidth()
 	kit.index = index
 	kit.parts.height = part:GetHeight()
+	kit.header = choice.header
+	part:EnableMouse(not choice.header)
+	if choice.header then return fillHeader(self, part, choice) end
 	font(self, kit.label, kit.note, kit.ending)
 
 	local left, right = measures.padding, measures.padding
@@ -229,6 +256,13 @@ local function repaint(self)
 	end)
 end
 
+-- The row comes into sight, with the title over it: the keyboard cannot go on the title to see it.
+local function reveal(self, index)
+	local above = self.kit.shown[index - 1]
+	if above and above.header then self.kit.rows:Show(index - 1) end
+	self.kit.rows:Show(index)
+end
+
 -- --- what is in it ----------------------------------------------------------------------------------------------------------
 
 -- A text as the search compares it: without the codes of the game for a colour or a picture, and whatever its case.
@@ -240,11 +274,16 @@ end
 -- The choices that hold what was searched. One whose words the game hides stays: nobody can say that it does not.
 local function sift(self)
 	local kit = self.kit
-	local cursor
+	local cursor, title
 	kit.shown = {}
 	for _, choice in ipairs(kit.of.choices) do
 		local text = choice.text
-		if not kit.needle or Client.IsSecret(text) or text ~= nil and plain(text):find(kit.needle, 1, true) then
+		if choice.header then
+			title = choice   -- it comes with the first choice under it that stays
+		elseif not kit.needle or Client.IsSecret(text) or text ~= nil and plain(text):find(kit.needle, 1, true) then
+			if title then
+				kit.shown[#kit.shown + 1], title = title, nil
+			end
 			kit.shown[#kit.shown + 1] = choice
 			if choice.id == kit.cursorId then cursor = #kit.shown end
 		end
@@ -266,22 +305,27 @@ local function measure(self)
 	Theme.SetText(note, "X")
 	kit.tall = math.max(measures.height, 2 * PAD + math.ceil(label:GetStringHeight() + note:GetStringHeight()))
 
-	local fixed = 2 * EDGE + 2 * measures.padding + (kit.icons and measures.icon + gap or 0)
+	local around = 2 * EDGE + 2 * measures.padding   -- all that is beside the words of a title
+	local fixed = around + (kit.icons and measures.icon + gap or 0)
 	if of.ticks then
 		fixed = fixed + Theme.Size("checkbox", of.size).height + gap
 	elseif next(of.chosen) ~= nil then
 		fixed = fixed + measures.icon + gap
 	end
-	if #of.choices > (of.visibleRows or ROWS) then fixed = fixed + Scroll.LANE end
+	if #of.choices > (of.visibleRows or ROWS) then around, fixed = around + Scroll.LANE, fixed + Scroll.LANE end
 	local most = math.max(MOST, of.least or 0)
 	local wide = math.max(LEAST, of.least or 0)
 	for _, choice in ipairs(of.choices) do
 		if wide >= most then break end
-		local words = said(label, choice.text)
-		if choice.note ~= nil then words = math.max(words, said(note, choice.note)) end
-		if choice.badge ~= nil then words = words + gap + said(ending, choice.badge) end
-		if choice.new then words = words + gap + Theme.Size("badge", of.size).dot end
-		wide = math.max(wide, fixed + words)
+		if choice.header then
+			wide = math.max(wide, around + said(note, choice.text))   -- a title is in the letters of a note
+		else
+			local words = said(label, choice.text)
+			if choice.note ~= nil then words = math.max(words, said(note, choice.note)) end
+			if choice.badge ~= nil then words = words + gap + said(ending, choice.badge) end
+			if choice.new then words = words + gap + Theme.Size("badge", of.size).dot end
+			wide = math.max(wide, fixed + words)
+		end
 	end
 	kit.wide = of.width or math.min(wide, most)
 	for _, one in ipairs(kit.probes) do Theme.SetText(one, nil) end
@@ -387,7 +431,7 @@ local function go(self, index)
 	local kit = self.kit
 	if not index then return end
 	kit.cursor, kit.cursorId, kit.ring = index, kit.shown[index].id, true
-	kit.rows:Show(index)
+	reveal(self, index)
 	repaint(self)
 end
 
@@ -451,7 +495,7 @@ end
 
 function Panel:Seen()
 	local index = chosenRow(self)
-	if index then self.kit.rows:Show(index) end
+	if index then reveal(self, index) end
 end
 
 local EMPTY = { choices = {}, chosen = {} }

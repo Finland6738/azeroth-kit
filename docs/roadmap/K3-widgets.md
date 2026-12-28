@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 is written too; K3.12 to K3.15 are not written. K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
 boxes stay open until the owner ran the list in the game: nothing of it was seen there.*
 
@@ -52,7 +52,7 @@ change of theme while it is visible, a secret value where a text can come from t
 - Done when:
   - [x] The common tests pass, and the gallery shows them.
   - [x] A menu stays inside the screen, scrolls when it is long, and closes alone when its window closes or a fight starts. On the mock client, at three scales of the interface and of the window.
-- For the owner's answer: [the words of a choice in a menu](../components.md#what-the-player-chooses-or-writes), the `onOpen` of a Menu and [the headers of a menu](../components.md#not-there-yet).
+- Answered by the owner on 2026-12-28: [the words of a choice in a menu and its titles](../components.md#what-the-player-chooses-or-writes), and no `onOpen` for a Menu (K3.11).
 
 ### K3.5 — Texts and lists
 - Depends on: K3.1, K2.6
@@ -96,7 +96,7 @@ change of theme while it is visible, a secret value where a text can come from t
   - [x] AppearanceForm changes theme, palette, contrast, size of the text, animations and font with the window open. On the mock client, not in the game.
   - [x] StatusBar shows a value the game keeps secret without reading it. On the mock client, which raises when a hidden value is read; not in the game.
   - [x] The relation of a bar (yourself, friend, neutral, enemy) can change while it is shown, and all its colours change together. In every theme and palette, on the mock client.
-- New words and choices of this step, for the owner's answer: [compositions and pieces of the game](../components.md#not-there-yet).
+- New words and choices of this step, for the owner's answer (those approved on 2026-12-28 say so): [compositions and pieces of the game](../components.md#not-there-yet).
 
 ### K3.10 — The complete gallery
 - Depends on: K3.2 to K3.9
@@ -107,8 +107,64 @@ change of theme while it is visible, a secret value where a text can come from t
   - [ ] The owner ran the list in the game with one character, in parts of a few minutes, and the results are written with the date.
   - [ ] What was not checked is written.
 
+### K3.11 — The owner's answers
+- Depends on: K3.2 to K3.9
+- Scope: what the owner approved on 2026-12-28: titles in a menu and in a Navigation, `text` for a SidePanel, no `side` for it, no `onOpen` for Menu, Dialog, SidePanel and Window.
+- Proposed: Sonnet, high effort. The names are approved.
+- Done when:
+  - [x] A title is never pressed, reached or chosen, and the tests of the kit pass with it. On the mock client, not in the game.
+  - [x] The documents say what is approved.
+
+### K3.12 — The names of Bootstrap
+- Depends on: K3.11
+- Scope: the owner approved the whole table on 2026-12-28. Before any addon uses the kit. No look and no behaviour changes. The rule: a name is Bootstrap's when Bootstrap has one for the same thing, else the one we propose.
+
+| What | Old | New |
+|---|---|---|
+| component | `SidePanel` | `Drawer` |
+| component | `Slider` | `Range` |
+| component | `SegmentedButtons` | `ButtonGroup` |
+| component | `ProgressBar` | `Progress` |
+| component | `Skeleton` | `Placeholder` |
+| component | `Notice` | `Alert` |
+| component | `Disclosure` | `Accordion` |
+| component | `FormField` | `Field` |
+| component | `Navigation` | `Nav` |
+| outcome | `ok` | `success` |
+| outcome | `warn` | `warning` |
+| outcome | `err` | `danger` |
+| option | `veil` | `backdrop` |
+| option | `side` | `placement` |
+
+- Proposed: Sonnet, high effort. The table is approved: the work is mechanical and wide.
+- Done when:
+  - [ ] No old name is left but in the history and in the table above.
+  - [ ] The tests pass with the same count or more.
+
+### K3.13 — A row of chips, and a field with its words at the left
+- Depends on: K3.12
+- Scope: the component `ChipGroup`, with `choices` and `multiple`, and the variant `horizontal` of a Field.
+- Proposed: Sonnet, high effort. The names and the look of their parts are known.
+- Done when:
+  - [ ] The common tests pass, and the gallery shows them.
+
+### K3.14 — The marks along the health in the status bar
+- Depends on: K3.12
+- Scope: the option `marks` of the StatusBar, from `Gallery/AzerothKitGallery/Marks.lua` and `Bar.lua`.
+- Proposed: Opus, high effort. The client places marks on values nobody can read, and the cost for each bar counts.
+- Done when:
+  - [ ] The common tests pass, and the gallery shows them.
+  - [ ] The cost of the marks of one bar is measured.
+
+### K3.15 — More icons and fonts
+- Depends on: K3.12
+- Scope: a page with proposed icons and fonts, in the three themes and with their weight, for the owner to choose from. Sources: Google's Material Symbols first, Bootstrap Icons (MIT) for what Google lacks, Google Fonts; the licence of each file is checked. Nothing enters before the owner's yes.
+- Proposed: Sonnet, high effort. Looking, measuring and checking licences; the choice is the owner's.
+- Done when:
+  - [ ] The owner saw the page and chose.
+
 ### K3.R — Release
-- Depends on: K3.10
+- Depends on: K3.10 to K3.15
 - Scope: `v0.3.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.

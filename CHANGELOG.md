@@ -167,6 +167,8 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   kit, a walk in six parts (`/kitg part`, about half an hour) takes what is seen and said in the game, the gallery measures by itself the time and
   the memory, and one report is copied from a box of the kit. One more check, line 59, asks whether the client refuses a file it does not have.
   Not seen in the game.
+- The owner's answers (K3.11): a menu, also that of a button and of a table, and a Navigation take titles among their choices (`header = true`);
+  a SidePanel takes `text` and has no `side`; Menu, Dialog, SidePanel and Window have no `onOpen` in the names. Not seen in the game.
 
 **What an addon must do** (when it uses AppearanceForm or a required FormField): give the words of the page of the look and `KIT_REQUIRED`, of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
 Without them there are no labels.

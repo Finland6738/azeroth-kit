@@ -10,6 +10,10 @@
 -- (never taken away by the kit: the addon knows when it was seen), `note` a line in its tooltip (why it is disabled). Words that are cut are
 -- whole in the tooltip.
 --
+-- `{ header = true, text = L["GROUP"] }` among the choices is a title over those after it: small weak words, which neither the pointer nor the
+-- keyboard reaches. `icons-only` has no room for words: there it is a thin line, which still says where a group ends, and none over the first
+-- row, where there is nothing to part.
+--
 -- It is as wide as `width` or its anchors, else 200, or the icons; as high as its anchors, else as its rows. Lower than its rows, it scrolls, and
 -- the chosen one is brought into sight.
 --
@@ -24,6 +28,7 @@ local WIDTH, HIDDEN = 200, 60
 local BETWEEN, GAP, PAD = D.space.xs, D.space.md, D.space.sm   -- PAD: beside an icon alone
 local OVER, OUT = D.space.xs, D.space.md                       -- how much the number on an icon stands out of its row, above and beside
 local AT = .6                                                  -- where it begins, across the row
+local RULE = D.space.xs                                        -- the room of the line that stands for a title
 local RING = D.states.focus.ringGap + D.states.focus.ringWidth -- the ring of a row is inside it
 
 local LOOK = { text = "text-2", look = { disabled = { fill = false } } }
@@ -157,6 +162,58 @@ local function draw(self, part, choice, filled, width)
 	Tip.Attach(part, tip, "right")
 end
 
+-- --- the titles -------------------------------------------------------------------------------------------------------------
+
+-- Where each row begins under the first thing, where each title that is drawn does, and how long it all is.
+local function places(self, measures)
+	local kit, small = self.kit, narrow(self)
+	local y, rows, heads = 0, {}, {}
+	for i in ipairs(kit.choices) do
+		local high = kit.titles[i] and (not small and measures.height or i > 1 and RULE)
+		if high then
+			heads[i] = y
+			y = y + high + BETWEEN
+		end
+		rows[i] = y
+		y = y + measures.height + BETWEEN
+	end
+	return rows, heads, math.max(y - BETWEEN, 1)
+end
+
+-- The title before the row `i`, `top` points down the scrolled content: words, or a line.
+local function headline(self, i, top, width, measures)
+	local kit, content = self.kit, self.kit.pane.content
+	local head = kit.heads[i]
+	if not head then
+		head = { words = content:CreateFontString(nil, "ARTWORK"), line = content:CreateTexture(nil, "ARTWORK") }
+		head.words:SetWordWrap(false)
+		head.words:SetMaxLines(1)
+		head.words:SetJustifyH("LEFT")
+		kit.heads[i] = head
+	end
+	local small = narrow(self)
+	head.words:SetShown(not small)
+	head.line:SetShown(small)
+	if small then
+		Theme.Fill(head.line, "border-subtle")
+		Theme.Line(head.line, nil, false)
+		head.line:SetWidth(math.max(width - 2 * PAD, 1))
+		head.line:ClearAllPoints()
+		head.line:SetPoint("LEFT", content, "TOPLEFT", PAD, -(top + RULE / 2))
+	else
+		Theme.Font(head.words, "label-small", "md")
+		head.words:SetWidth(math.max(width - 2 * measures.padding, 1))
+		Theme.SetText(head.words, kit.titles[i].text)
+		head.words:ClearAllPoints()
+		head.words:SetPoint("LEFT", content, "TOPLEFT", measures.padding, -(top + measures.height / 2))
+	end
+end
+
+local function hideHead(head)
+	head.words:Hide()
+	head.line:Hide()
+end
+
 -- --- all of them ------------------------------------------------------------------------------------------------------------
 
 local function layout(self)
@@ -167,8 +224,7 @@ local function layout(self)
 	local measures = Theme.Size("row", "md")
 	local wide, tall = Registry.Room(self)
 	kit.roomWidth, kit.roomHeight = wide, tall
-	local step = measures.height + BETWEEN
-	local length = math.max(#choices * step - BETWEEN, 1)
+	local rows, heads, length = places(self, measures)
 	local height = tall or length
 	local lane = length > height + 0.5
 	local width = options.width or wide or narrow(self) and measures.icon + 2 * PAD + (lane and Scroll.LANE or 0) or WIDTH
@@ -182,12 +238,14 @@ local function layout(self)
 		kit.rows[i], part.kit.index = part, i
 		part:SetSize(row, measures.height)
 		part:ClearAllPoints()
-		part:SetPoint("TOPLEFT", pane.content, "TOPLEFT", 0, -(above + (i - 1) * step))
+		part:SetPoint("TOPLEFT", pane.content, "TOPLEFT", 0, -(above + rows[i]))
 		States.Height(part, measures.height)
 		draw(self, part, choice, i == now, row)
 		part:Show()
 	end
 	for i = #choices + 1, #kit.rows do Behaviours.Rest(kit.rows[i]) end
+	for _, head in pairs(kit.heads) do hideHead(head) end
+	for i, top in pairs(heads) do headline(self, i, above + top, row, measures) end
 	pane:Length(above + length)
 	pane:Answer(not kit.flags.disabled)
 
@@ -195,7 +253,7 @@ local function layout(self)
 	local seen = now and choices[now].id
 	if seen ~= kit.seen or height ~= kit.high then
 		kit.seen, kit.high = seen, height
-		if now then pane:Reveal((now - 1) * step, above + now * step - BETWEEN) end
+		if now then pane:Reveal(heads[now] or rows[now], above + rows[now] + measures.height) end
 	end
 	kit.busy = nil
 end
@@ -226,6 +284,9 @@ local function paint(self)
 		kit.rows[i].kit.flags.focus = i == ringed or nil
 		States.Draw(kit.rows[i])
 	end
+	for _, head in pairs(kit.heads) do
+		Theme.Text(head.words, "text-3", can and 1 or D.states.disabled.textOpacity)
+	end
 	tell(self, ringed)
 end
 
@@ -244,14 +305,22 @@ Registry.Add({
 	build = function(self)
 		self:EnableMouse(false)   -- the rows are pressed, not the room under them
 		local kit = self.kit
-		kit.rows, kit.choices = {}, {}
+		kit.rows, kit.choices, kit.titles, kit.heads = {}, {}, {}, {}
 		kit.pane = Scroll.New(self)
 	end,
 	fill = function(self, options, changed)
 		local kit = self.kit
 		if changed.choices then
-			options.choices = Options.Choices(options.choices, "Navigation")
-			kit.choices = options.choices
+			options.choices = Options.Choices(options.choices, "Navigation", true)
+			-- apart, so that the keys and the chosen one count only the pages: `titles[i]` is the one over the page `i`
+			kit.choices, kit.titles = {}, {}
+			for _, one in ipairs(options.choices) do
+				if one.header then
+					kit.titles[#kit.choices + 1] = one
+				else
+					kit.choices[#kit.choices + 1] = one
+				end
+			end
 		end
 		local any = false
 		for _, choice in ipairs(kit.choices) do any = any or not choice.disabled end
@@ -292,7 +361,12 @@ Registry.Add({
 			Tip.Attach(part, nil)
 			Theme.SetText(part.kit.label, nil)
 		end
+		for _, head in pairs(kit.heads) do
+			hideHead(head)
+			Theme.SetText(head.words, nil)
+		end
 		kit.pane:Rest()
+		kit.titles = {}
 		kit.choices, kit.seen, kit.high, kit.told, kit.busy = {}, nil, nil, nil, nil
 		Behaviours.Enable(self, true)
 	end,

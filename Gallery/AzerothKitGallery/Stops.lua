@@ -28,6 +28,14 @@ end
 
 local ICONS = { "home", "account_balance", "assignment", "settings" }
 
+-- The same with titles over two groups of them: a menu and pages show them.
+local function grouped(key, icons, titles)
+	local out, words = choices(key, icons), split(L[titles])
+	table.insert(out, 3, { header = true, text = words[2] })
+	table.insert(out, 1, { header = true, text = words[1] })
+	return out
+end
+
 local function long(times)
 	local out = {}
 	for i = 1, times do out[i] = i .. ". " .. L["SAMPLE_LONG"] end
@@ -55,7 +63,8 @@ end
 local function plain(stage, at, id, title)
 	local made = stage.Window({ id = id, title = title or L["TOUR_WINDOW"], minWidth = 420, minHeight = 300 }, at or PLACE)
 	local content, form = made:Content(), made:Form()
-	local pages = stage.Make("Navigation", content, { choices = choices("TOUR_PAGES", ICONS), value = 1, width = 150, form = form })
+	local pages = stage.Make("Navigation", content, { choices = grouped("TOUR_PAGES", ICONS, "TOUR_PAGES_TITLES"), value = 1, width = 150,
+		form = form })
 	pages:SetPoint("TOPLEFT")
 	pages:SetPoint("BOTTOMLEFT")
 	local area = stage.Make("ScrollArea", content, { children = { text(content),
@@ -95,7 +104,7 @@ local function rightSpot(stage, parent)
 	spot:ClearAllPoints()
 	spot:Show()
 	spot.words:SetText(L["TOUR_RIGHT_HERE"])
-	spot.menu = stage.Make("Menu", spot, { variant = "from-right-click", open = false, choices = choices("TOUR_CHOICES", ICONS) })
+	spot.menu = stage.Make("Menu", spot, { variant = "from-right-click", open = false, choices = grouped("TOUR_CHOICES", ICONS, "TOUR_CHOICES_TITLES") })
 	stage.Later(function()
 		spot.menu = nil
 		spot:Hide()
@@ -108,7 +117,7 @@ end
 local function menus(stage)
 	window(stage, function(content)
 		return { text(content, L["TOUR_MENUS"]),
-			row(content, { Widgets.Button(content, { text = L["TOUR_MENU"], menu = choices("TOUR_CHOICES", ICONS) }),
+			row(content, { Widgets.Button(content, { text = L["TOUR_MENU"], menu = grouped("TOUR_CHOICES", ICONS, "TOUR_CHOICES_TITLES") }),
 				Widgets.Select(content, { variant = "with-search", choices = choices("DATA_ITEMS"), value = 1 }),
 				Widgets.Select(content, { variant = "more-than-one", choices = choices("TOUR_CHOICES"), value = { 1 } }) }),
 			rightSpot(stage, content) }
@@ -230,8 +239,8 @@ local PARTS = {
 				return { opener(content, L["TOUR_AGAIN_PANEL"], function() panel:Set("open", true) end), text(content, long(10)) }
 			end)
 			local main = stage.main
-			panel = stage.Make("SidePanel", main, { variant = "right", title = L["DATA_HOW"], open = true,
-				children = { text(main, L["DATA_HOW_TEXT"]), Widgets.Checkbox(main, { text = L["DATA_NOTICES"] }), text(main, long(6)) },
+			panel = stage.Make("SidePanel", main, { variant = "right", title = L["DATA_HOW"], text = L["DATA_HOW_TEXT"], open = true,
+				children = { Widgets.Checkbox(main, { text = L["DATA_NOTICES"] }), text(main, long(6)) },
 				actions = { { text = L["DATA_SEND"], variant = "primary" } } })
 		end },
 		{ id = "toasts", scene = function(stage)

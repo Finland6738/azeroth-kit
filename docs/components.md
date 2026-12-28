@@ -50,7 +50,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Notice, EmptyState, Tooltip, Dialog, FormField, StatusBar, Sheet, CopyBox | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
+| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Notice, EmptyState, Tooltip, Dialog, SidePanel, FormField, StatusBar, Sheet, CopyBox | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
 | `title` | text | the words over other words | Card, Disclosure, Tooltip, Dialog, SidePanel, EmptyState, TitleBar, Window, Notice | A T U P F `title` |
 | `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
 | `hint` | text | the help under a field | FormField | U `desc` |
@@ -70,8 +70,8 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
 | `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, Switch, SegmentedButtons, Slider, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Navigation, ProgressBar, StatusBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
-| `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, SegmentedButtons, Tabs, Menu, Select, List, Navigation, Chip | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
-| `multiple` | flag | more than one can be chosen | Select, List, SegmentedButtons, Chip | none |
+| `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, SegmentedButtons, Tabs, Menu, Select, List, Navigation | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
+| `multiple` | flag | more than one can be chosen | Select, List, SegmentedButtons | none |
 | `min` | number | the least value | Slider, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
 | `max` | number | the greatest | Slider, TextBox, ProgressBar, StatusBar, LineChart | A T P F `max`; U `most`, by place |
 | `step` | number | from one value to the next | Slider, TextBox | A T U P F `step` |
@@ -85,13 +85,20 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 Of a choice, a RadioGroup draws `text` and SegmentedButtons `text` or `icon`; both pass over one with `disabled`. `note`, `badge` and `new` are kept and not drawn by these two.
 A Menu, a Select and the `menu` of a button draw all of it: `note` is a second line, and for one with `disabled` it says why. Tabs draw `text`, `icon`, `badge` and `new`, and all of it for those in the menu at the end.
 
-**Proposed, for the owner's answer (K3.4): three more words of a choice**, only where it is in a menu. A menu has no `value` and no `onChange`, because its choices are things to do, so each says these by itself:
+**Three more words of a choice** (K3.4, approved by the owner, 2026-12-28), only where it is in a menu. A menu has no `value` and no `onChange`, because its choices are things to do, so each says these by itself:
 
 | Word | What it is | Where the same name is already |
 |---|---|---|
 | `onClick` | what it does: `(widget, id)`; `widget` is the Menu or the button | an option of a Button |
 | `chosen` | it is marked: a check, or the arrow of a menu for sorting | an option of a Button |
 | `descending` | `false`: the arrow of a menu for sorting goes up | `sort` of a Table |
+
+**A title among the choices** (approved by the owner, 2026-12-28): `{ header = true, text = L["GROUP"] }` is a title over the choices after it. **Only a menu** (a Menu, and the `menu` of a Button, an IconButton and a Table) **and a Navigation** have it;
+a Select, a RadioGroup, SegmentedButtons, Tabs, a List and the others pass over the word `header`, and such a choice is one as the others there.
+
+- It is only words: of it nothing else is read, and it needs no `id`. It is not pressed, neither the pointer nor the keys reach it, it is never the chosen one and it does not change under the pointer.
+- It is not a choice: a menu of only titles does not open, as an empty one. A title with no choice under it is not drawn, and so one that a search leaves with nothing.
+- In a menu it is a row with small weak words. In a `side-menu` it is the same, between the pages. In `icons-only` there is no room for words: **it is a thin line**, which still says where a group ends and a blank would not; over the first page there is none, for it would part nothing.
 
 ### How it is now
 
@@ -116,7 +123,7 @@ A Menu, a Select and the `menu` of a button draw all of it: `note` is a second l
 | `closable` | flag | has a button that closes it | Dialog, SidePanel, Notice, Toast, Chip, Window | `closeLabel` (A T P), `closeTip` (U) |
 | `veil` | flag | what is under it is covered and does not answer | Dialog, SidePanel | T `veil`; U `free`, the other way round |
 | `seconds` | number | how long it stays | Toast, Message | U `duration` |
-| `side` | choice | where it opens: `left`, `right`, `top`, `bottom` | SidePanel, Tooltip, Menu | A T U P `anchor` |
+| `side` | choice | where it opens: `left`, `right`, `top`, `bottom` | Tooltip, Menu | A T U P `anchor` |
 | `movable` | flag | the player can move it | Window, Dialog | none |
 | `resizable` | flag | the player can change its size | Window | none |
 | `locked` | flag | for now neither of the two | Window | by place (T) |
@@ -149,7 +156,7 @@ The first thing they receive is the component, then what is new.
 | `onClick` | call | it was pressed, with the mouse or a key: `(widget, button)` | Button, IconButton, Chip, Card, IconSlot | A T U P F `onClick`; A P `press` |
 | `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, Switch, SegmentedButtons, Slider, Tabs, Select, TextBox, TextArea, List, Table, Navigation | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
 | `onCommit` | call | the player ended: let go of the slider, pressed Enter | Slider, TextBox | A T U P `onEnter`; T `commit` |
-| `onOpen` | call | it was opened | Disclosure, Dialog, SidePanel, Select, Menu, Window | none |
+| `onOpen` | call | it was opened | Disclosure, Select | none |
 | `onClose` | call | it was closed | Disclosure, Dialog, SidePanel, Select, Menu, Window, Toast, Notice, Chip | A T U P F `onClose`; U `onHide` |
 | `onFocus` | call | the keyboard came or went: `(widget, on)` | TextBox, TextArea | U `onFocus`, `onBlur` |
 | `onRowClick` | call | a row was pressed: `(widget, row, button)` | Table, List | A U P F `onRowClick` |
@@ -174,53 +181,50 @@ them as any option it does not have; the step that brings them takes its line aw
 
 | Option | Components | Step |
 |---|---|---|
-| `onOpen` | Menu, Dialog, SidePanel, Window | the owner's answer |
-| `choices` | Chip | the owner's answer |
-| `multiple` | Chip | the owner's answer |
 
-**A Menu, a Dialog, a SidePanel and a Window do not say that they were opened.** Only the addon opens one, with `Set("open", true)` or `window:Open()`, and these tell nobody: there is no other moment to tell. The menu of a button tells
-`onClick` before it opens. Proposed: take `onOpen` away from the four in the table above.
+**A Menu, a Dialog, a SidePanel and a Window have no `onOpen`** (approved by the owner, 2026-12-28). Only the addon opens one, with `Set("open", true)` or `window:Open()`: there is no other moment to tell. The menu of a button tells
+`onClick` before it opens.
 
 **What appears over the page (K3.6), proposed, for the owner's answer.**
 
-- **A Tooltip has one method, `Attach(frame)`**: it becomes the tooltip of that frame. For a component of the kit the option `tooltip` is enough.
+- **A Tooltip has one method, `Attach(frame)`** (approved by the owner, 2026-12-28): it becomes the tooltip of that frame. For a component of the kit the option `tooltip` is enough.
 - **A Toast has no `title`** (the table has none for it): the first of several lines of `text` is the title.
 - **A Toast made on `UIParent`** is in the pile at the bottom left of the screen, three at most, and the kit releases it when it is gone. Made on anything else it lies there.
 - **A Notice does not go away by itself** (the table gives `seconds` only to Toast and Message, and the approved page shows it in the page).
 - **A Dialog with no `closable`** has no cross and closes with Escape; `true` adds the cross; `false` leaves only its buttons. A button closes it unless its `onClick` gives `false`; a button of a SidePanel leaves it open.
-- **A SidePanel has no `text`** (the table does not give it one): what it says is in its `children`. Proposed: give it `text`, as a Dialog has.
-- **`side` of a SidePanel says the same as its variants** `left` and `right`. Proposed: take `side` away from it.
+- **A SidePanel has `text`** (approved by the owner, 2026-12-28), as a Dialog has: words over its `children`, on more lines when they are long.
+- **A SidePanel has no `side`** (approved by the owner, 2026-12-28): its variants `left` and `right` say it.
 
 **The window (K3.7), proposed, for the owner's answer.**
 
-- **A Window has methods, not only options:** `Open`, `Close`, `IsOpen`, `Content`, `Above`, `TitleBar`, `Form`. A TitleBar has `Add`, `Remove`, `Arrange`.
+- **A Window has methods, not only options** (approved by the owner, 2026-12-28): `Open`, `Close`, `IsOpen`, `Content`, `Above`, `TitleBar`, `Form`. A TitleBar has `Add`, `Remove`, `Arrange`.
 - **It is a real window only on `UIParent`.** In a page it lies as a part of it, as the gallery shows it.
 - **The first place is the middle of the screen.** Without `width` and `height` a `full` one is 760 × 520 and not less than 480 × 320, a `compact` one 320 × 240 and not less than 200 × 120.
 - **A TitleBar without `title` says the name of the addon** (`KitSettings.name`), and without `icon` it has its logo.
-- **The edge of a window that is pulled is a full line.** The approved page has it dashed; there is no dashed shape among the media.
+- **The edge of a window that is pulled is a full line** (approved by the owner, 2026-12-28). The approved page has it dashed; there is no dashed shape among the media.
 - **A press brings a window over those of the other addons too.**
-- **A Navigation has no groups and no levels**: [the catalogue](catalogue.md) names groups, the tables above have no word for them. Proposed: a choice with `header = true`, as for a menu.
+- **A Navigation has groups** by [titles among its choices](#what-the-player-chooses-or-writes) (approved by the owner, 2026-12-28), and no levels.
 - **Between a Navigation and the page there is no line**: who wants one puts a Divider there.
 - **`id` takes a text or a number**, as the `id` of a choice.
 
 **The data (K3.8), proposed, for the owner's answer.**
 
-- **A column can also say `minWidth`**, the least it is when it has no `width` (48 points without it). It is the only new word of a column.
-- **Columns are shown or hidden by the ones given**: the tables above have no option for the player to hide or resize them. A button with a `menu` of ticks can change `columns`.
+- **A column can also say `minWidth`** (approved by the owner, 2026-12-28), the least it is when it has no `width` (48 points without it). It is the only new word of a column.
+- **Columns are shown or hidden by the ones given** (approved by the owner, 2026-12-28): in the first version only the addon does it, not the player, who cannot resize them either. A button with a `menu` of ticks can change `columns`.
 - **A click on a header sorts, another turns the order**; `onSort` is `(widget, column, descending)`. With `id` the order is kept under the setting `table.<id>`.
 - **The `menu` of a Table is that of a row**, at the right button, after `onRowClick`; a choice's `onClick` is `(widget, id, datum)`, one argument more than elsewhere.
 - **`value` of a Table is chosen only with `onChange`**, as the rows of a List; a click chooses one.
 - **A tree starts closed**, and right and left of the keyboard open and close it. **The numbers of a column at the `end`** are in the font of numbers.
 - **`makeRow` and `fillRow` draw over the cells**; `fillRow` also gets `places`, where each column is: `places[id] = { left, width }`.
 - **A Sheet is a text that is read**, as the approved page and the catalogue say, not a grid of cells that are written in (an editable table is for later in the catalogue). A row is a text, `{ title }`, `{ text, token }` or `{ text, value }`.
-- **A CopyBox asks two more texts**: `KIT_COPY` for the tooltip of its button and `KIT_COPY_ALL` for the button of many lines.
+- **A CopyBox asks two more texts** (approved by the owner, 2026-12-28): `KIT_COPY` for the tooltip of its button and `KIT_COPY_ALL` for the button of many lines.
 - **A point of a LineChart** is a number, or `{ x, y, text }`, `text` the words under the axis; `false` is a hole. There is no option for the words under the axis.
 
 **Compositions and pieces of the game (K3.9), proposed, for the owner's answer.**
 
-- **`width` for FormField, Form and Toolbar**, added in the table above.
+- **`width` for FormField, Form and Toolbar** (approved by the owner, 2026-12-28), added in the table above.
 - **The variant of FormField, Form, Toolbar and AppearanceForm is `plain`**: [the catalogue](catalogue.md) gives them none.
-- **A row of a Form that depends on another** is an entry of `children` with three more words:
+- **A row of a Form that depends on another** (approved by the owner, 2026-12-28) is an entry of `children` with three more words:
 
 | Word | What it is |
 |---|---|
@@ -233,12 +237,17 @@ them as any option it does not have; the step that brings them takes its line aw
   ([ADR 0004](adr/0004-the-rules-of-the-look.md)).
 - **The scale of the AppearanceForm is applied when the slider is let go**, not while it is dragged: the window under the hand does not change size.
 - **An IconSlot has no cooldown** (no option says it). A buff and a debuff differ by the colour of the line, and by their sign only without a picture.
-- **The word of a required field** is the text `KIT_REQUIRED`, else an asterisk ([the texts the kit asks](look.md#the-texts-the-kit-asks)).
+- **The word of a required field** is the text `KIT_REQUIRED` (approved by the owner, 2026-12-28), else an asterisk ([the texts the kit asks](look.md#the-texts-the-kit-asks)).
 
-**A menu has no separators and no headers.** The approved page has none; three addons have headers today. They need a name. Proposed: a choice with `header = true`, when the first addon that needs it is moved.
+**A menu has no separators**: the approved page has none, and [a title](#what-the-player-chooses-or-writes) parts its choices.
 
-**A Chip with choices is not there.** It would be a row of chips and not one chip: its own words would no longer be needed, and `chosen`, `closable` and `onClick` would say nothing of it. K3.3 left it out.
-Proposed: a component of its own for a row of chips (a new name), or a Chip that becomes such a row when it has `choices`.
+**A FormField has no words at its left** yet: they are over it. It will be its variant `horizontal`: approved 2026-12-28, not written yet (K3.13).
+
+**A StatusBar has no marks of the health** along it yet. They will be its option `marks`: approved 2026-12-28, not written yet (K3.14).
+
+**A Chip has no choices**: a row of chips is not one chip, whose own words, `chosen`, `closable` and `onClick` would say nothing of it. It will be a component of its own, `ChipGroup`, with `choices` and `multiple`: approved 2026-12-28, not written yet (K3.13).
+
+The owner's rule for a name (2026-12-28): **Bootstrap's when Bootstrap has one for the same thing, else the one we propose.** The names that change for it are in [K3.12](roadmap/K3-widgets.md#k312--the-names-of-bootstrap).
 
 ## What is built
 
@@ -940,7 +949,7 @@ Family Windows; variants `right`, `left`; no state.
 | `closable` | flag | `true` |
 | `onClose` | call | — |
 | `open` | flag | — |
-| `side` | `left`, `right` | — |
+| `text` | text | — |
 | `title` | text | — |
 | `veil` | flag | `false` |
 | `width` | number from 0 | — |

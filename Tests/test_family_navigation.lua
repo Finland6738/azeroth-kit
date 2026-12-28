@@ -635,3 +635,344 @@ describe("the pages of a window", function()
 		deepEq(Mock.errors, {})
 	end)
 end)
+
+describe("a title in a menu", function()
+	before_boot(function()
+		load()
+		Mock.LoadList("UI/Choices/Choices.xml", "ExampleAddon", ns)   -- a list with ticks shares the rows of the menus
+	end)
+
+	local function title(text) return { header = true, text = text } end
+	local function grouped()
+		return { title("Items"), { id = "edit", text = "Edit" }, { id = "copy", text = "Copy" }, title("Danger"), { id = "drop", text = "Drop" } }
+	end
+	local function row(of, i) return of.kit.rows:Of(i) end
+	-- Whether the pointer at its middle is on it.
+	local function pointed(part)
+		return Mock.Under(part:GetLeft() + part:GetWidth() / 2, part:GetBottom() + part:GetHeight() / 2, "mouse") == part
+	end
+	local function ringed(of)
+		local out
+		of.kit.rows:Each(function(part, index) if part.kit.flags.focus then out = index end end)
+		return out
+	end
+
+	it("is small weak words that neither the pointer nor a click reaches", function()
+		local list = grouped()
+		-- whatever else it says is not kept: nothing can press or choose it
+		list[1].id, list[1].chosen, list[1].icon, list[1].note = "title", true, "home", "a note"
+		local heard = 0
+		list[1].onClick = function() heard = heard + 1 end
+		local menu = W.Menu(window(), { choices = list })
+		menu:SetPoint("TOPLEFT")
+		local of = menu.kit.panel
+		deepEq(said(of), { "Items", "Edit", "Copy", "Danger", "Drop" })
+		local head = row(of, 1)
+		painted(head.kit.label, "text-3")
+		falsy(head.kit.icon:IsShown() or head.kit.sign:IsShown() or head.kit.note:IsShown() or head.kit.parts.ground:IsShown())
+		falsy(pointed(head))
+		truthy(pointed(row(of, 2)))
+		head:GetScript("OnClick")(head, "LeftButton")
+		eq(heard, 0)
+		eq(menu:GetHeight(), 5 * 32 + 8)
+		list[1] = title("Other")
+		menu:Set("choices", list)
+		eq(said(of)[1], "Other")
+		menu:Release()
+		deepEq(Mock.errors, {})
+	end)
+
+	it("leaves nothing on a row that was one, and takes nothing from a row that was a choice", function()
+		local menu = W.Menu(window(), { choices = { { id = "a", text = "A", note = "why", badge = "2", new = true, chosen = true, icon = "home" },
+			{ id = "b", text = "B" } } })
+		menu:SetPoint("TOPLEFT")
+		local of = menu.kit.panel
+		Mock.Hover(row(of, 1))
+		menu:Set("choices", { title("Items"), { id = "b", text = "B" } })
+		local head = row(of, 1).kit
+		falsy(head.flags.hover or head.flags.selected)
+		falsy(head.icon:IsShown() or head.sign:IsShown() or head.ending:IsShown() or head.note:IsShown() or head.dot:IsShown()
+			or head.parts.ground:IsShown())
+		menu:Set("choices", some("A", "B"))
+		truthy(pointed(row(of, 1)))
+		painted(row(of, 1).kit.label, "text-1")
+		menu:Release()
+	end)
+
+	it("hides the tick box a list left on its row", function()
+		local select = W.Select(window(), { choices = some("Edit", "Copy"), multiple = true, open = true })
+		select:SetPoint("TOPLEFT")
+		truthy(row(panel(), 1).kit.box:IsShown())
+		select:Set("open", false)
+		local menu = W.Menu(window(100, 30), { choices = grouped(), open = true })
+		falsy(row(panel(), 1).kit.box:IsShown())
+		menu:Release()
+		select:Release()
+	end)
+
+	it("is passed over by every key, and Home shows the one over the first choice", function()
+		local taken = {}
+		local list = grouped()
+		for _, choice in ipairs(list) do
+			if not choice.header then choice.onClick = function(_, id) taken[#taken + 1] = id end end
+		end
+		local frame = window()
+		local form = Kit.Keys.Form(frame)
+		local menu = W.Menu(frame, { choices = list, form = form, visibleRows = 2 })
+		menu:SetPoint("TOPLEFT")
+		local of = menu.kit.panel
+		truthy(form:Focus())
+		eq(ringed(of), 2)
+		press("UP")
+		eq(ringed(of), 2)
+		press("DOWN")
+		press("DOWN")
+		eq(ringed(of), 5)
+		press("PAGEUP")
+		truthy(ringed(of) ~= 1 and ringed(of) ~= 4)
+		press("END")
+		eq(ringed(of), 5)
+		press("HOME")
+		eq(ringed(of), 2)
+		eq(of.kit.pane:Offset(), 0, "the title over it is seen")
+		press("END")
+		press("UP")
+		press("ENTER")
+		deepEq(taken, { "copy" })
+		menu:Release()
+	end)
+
+	it("is seen with the chosen one under it when a long menu opens", function()
+		local list = {}
+		for i = 1, 12 do list[#list + 1] = { id = i, text = "Choice " .. i } end
+		table.insert(list, 9, title("Late"))
+		list[10].chosen = true
+		local menu = W.Menu(window(100, 30), { choices = list, visibleRows = 2, open = true })
+		local of = panel()
+		eq(of.kit.pane:Offset(), 8 * 32, "the title at the top, its chosen one under it")
+		menu:Release()
+	end)
+
+	it("is not drawn with nothing under it, and a menu of only titles does not open", function()
+		local menu = W.Menu(window(), { choices = { title("Empty"), title("Items"), { id = "a", text = "A" }, title("Last") } })
+		menu:SetPoint("TOPLEFT")
+		deepEq(said(menu.kit.panel), { "Items", "A" })
+		menu:Set("choices", { { header = true }, { id = "a", text = "A" } })
+		deepEq(said(menu.kit.panel), { "A" }, "one without words is none")
+		menu:Set("choices", { title("One"), title("Two") })
+		deepEq(said(menu.kit.panel), {})
+		falsy(menu:IsEnabled())
+		menu:Set({ choices = { title("One"), { id = "a", text = "A", disabled = true } } })
+		falsy(menu:IsEnabled(), "a title is nothing to stop on")
+		menu:Set({ choices = { title("One") }, open = true })
+		isNil(panel())
+		eq(menu:Get("open"), false)
+		menu:Release()
+		deepEq(Mock.errors, {})
+	end)
+
+	it("goes away in a search that leaves nothing under it, and Enter takes the first choice", function()
+		local taken
+		local list = grouped()
+		list[5].onClick = function(_, id) taken = id end
+		local menu = W.Menu(window(100, 30), { choices = list, search = true, open = true })
+		Mock.Type("dr")
+		deepEq(said(panel()), { "Danger", "Drop" })
+		Mock.Type("zz")
+		deepEq(said(panel()), {})
+		eq(panel().kit.none:GetText(), "Nothing found")
+		panel().kit.field:Set("value", nil)
+		Mock.Type("co")
+		deepEq(said(panel()), { "Items", "Copy" })
+		panel().kit.field:Set("value", nil)
+		Mock.Type("items")
+		deepEq(said(panel()), {}, "the words of a title are not searched")
+		panel().kit.field:Set("value", nil)
+		Mock.Type("dro")
+		press("ENTER")
+		eq(taken, "drop")
+		menu:Release()
+	end)
+
+	it("keeps the keyboard on its choice when the choices are given again with titles", function()
+		local menu = W.Menu(window(100, 30), { choices = some("Edit", "Copy"), open = true })
+		press("DOWN")
+		press("DOWN")
+		local list = grouped()
+		menu:Set("choices", list)
+		eq(ringed(panel()), 3)
+		menu:Release()
+	end)
+
+	it("is cut when it is long, widens a menu, and may be hidden by the game", function()
+		local long = ("A very long title of a group "):rep(4)
+		local menu = W.Menu(window(100, 30), { choices = { title("Items and much more than that"), { id = "a", text = "A" } }, open = true })
+		local head = row(panel(), 1)
+		truthy(panel():GetWidth() > 112, "as wide as the title")
+		truthy(head.kit.label:GetStringWidth() <= head.kit.label:GetWidth() + 0.01)
+		-- it begins at the edge of the menu, not after the icons of the choices
+		local words = "Items and much more than that"
+		menu:Set("choices", { title(words), { id = "a", text = "A", icon = "home" } })
+		head = row(panel(), 1)
+		near(panel():GetWidth(), math.ceil(head.kit.label:GetStringWidth()) + 2 + 2 * 12, 0.01)
+		menu:Set("choices", { title(long), { id = "a", text = "A" } })
+		head = row(panel(), 1)
+		eq(panel():GetWidth(), 320)
+		truthy(head.kit.label:GetWidth() <= head:GetWidth())
+		menu:Set("choices", { title(Mock.Secret("Hidden")), { id = "a", text = "A" } })
+		menu:Release()
+		deepEq(Mock.errors, {})
+	end)
+
+	it("changes with the theme while it is seen, fades with a disabled menu, and opens in a fight", function()
+		local menu = W.Menu(window(), { choices = grouped() })
+		menu:SetPoint("TOPLEFT")
+		choose("palette", "red-green")
+		choose("theme", "comet")
+		painted(row(menu.kit.panel, 1).kit.label, "text-3")
+		menu:Set("disabled", true)
+		painted(row(menu.kit.panel, 1).kit.label, "text-3", Kit.ThemeData.states.disabled.textOpacity)
+		menu:Set({ disabled = false, open = false })
+		Mock.EnterCombat()
+		menu:Set("open", true)
+		deepEq(said(panel()), { "Items", "Edit", "Copy", "Danger", "Drop" })
+		falsy(pointed(row(panel(), 1)))
+		menu:Set("open", false)
+		Mock.LeaveCombat()
+		menu:Release()
+		deepEq(Mock.blocked, {})
+		deepEq(Mock.errors, {})
+	end)
+
+	it("is one in the menu of a button, and nothing to a Select or to tabs", function()
+		local button = W.Button(UIParent, { text = "Do", menu = grouped() })
+		button:SetPoint("CENTER")
+		Mock.Click(button)
+		falsy(pointed(row(panel(), 1)))
+		eq(#said(panel()), 5)
+		button:Set("menu", { title("Only") })
+		isNil(panel())
+		Mock.Click(button)
+		isNil(panel(), "as an empty one")
+		button:Release()
+
+		-- where titles are not for, `header` says nothing: the choice is one as the others
+		local list = some("Edit", "Copy")
+		list[1].header = true
+		local tabs = W.Tabs(UIParent, { choices = list, value = "edit" })
+		eq(tabs:Get("choices")[1].id, "edit")
+		isNil(tabs:Get("choices")[1].header)
+		tabs:Release()
+		local kept = Kit.Options.Choices(list, "Select")
+		eq(#kept, 2)
+		isNil(kept[1].header)
+	end)
+end)
+
+describe("a title over pages", function()
+	before_boot(function() load() end)
+
+	local function title(text) return { header = true, text = text } end
+	local function grouped()
+		return { title("Guild"), { id = 1, text = "Home", icon = "home" }, { id = 2, text = "Bank", icon = "account_balance" },
+			title("Yours"), { id = 3, text = "Requests", icon = "assignment" }, title("Nothing under it") }
+	end
+	local function made(options, height, narrow)
+		local frame = window(400, height or 300)
+		options.choices = options.choices or grouped()
+		options.variant = narrow and "icons-only" or nil
+		local one = W.Navigation(frame, options)
+		one:SetPoint("TOPLEFT")
+		if height then one:SetPoint("BOTTOMLEFT") end
+		Mock.NextFrame()
+		return one, frame
+	end
+	-- How far under the top of the first thing.
+	local function under(one, region) return one.kit.pane.content:GetTop() - region:GetTop() end
+
+	it("is small weak words over the pages after it, which count as before", function()
+		local told = {}
+		local one = made({ value = 1, onChange = function(_, id) told[#told + 1] = id end })
+		local rows, heads = one.kit.rows, one.kit.heads
+		eq(#rows, 3)
+		eq(heads[1].words:GetText(), "Guild")
+		eq(heads[3].words:GetText(), "Yours")
+		painted(heads[1].words, "text-3")
+		falsy(heads[1].line:IsShown())
+		eq(one:GetHeight(), 5 * 32 + 4 * 4)
+		near(under(one, rows[1]), 36, 0.01)
+		near(under(one, rows[3]), 4 * 36, 0.01)
+		truthy(heads[3].words:GetTop() <= rows[2]:GetBottom() and heads[3].words:GetBottom() >= rows[3]:GetTop())
+		eq(Mock.Under(rows[1]:GetLeft() + 20, rows[1]:GetTop() + 20, "mouse"), nil)
+		Mock.Click(rows[3])
+		deepEq(told, { 3 })
+		truthy(rows[3].kit.flags.selected)
+		one:Release()
+	end)
+
+	it("is passed over by the keys", function()
+		local told = {}
+		local one, frame = made({ onChange = function(_, id) told[#told + 1] = id end })
+		local form = Kit.Keys.Form(frame)
+		one:Set("form", form)
+		form:Focus()
+		for _, key in ipairs({ "SPACE", "DOWN", "DOWN", "DOWN", "UP", "END", "HOME" }) do press(key) end
+		deepEq(told, { 1, 2, 3, 1, 3, 1 })
+		one:Release()
+	end)
+
+	it("is a thin line where there is no room for words, and none over the first page", function()
+		local one = made({ value = 1 }, nil, true)
+		local heads = one.kit.heads
+		isNil(heads[1])
+		truthy(heads[3].line:IsShown())
+		falsy(heads[3].words:IsShown())
+		truthy(heads[3].line:GetHeight() <= 2)
+		painted(heads[3].line, "border-subtle")
+		near(under(one, one.kit.rows[1]), 4, 0.01)   -- the room of a number over the first
+		near(under(one, one.kit.rows[3]), 4 + 2 * 36 + 8, 0.01)
+		eq(one:GetHeight(), 3 * 32 + 2 * 4 + 8)
+		truthy(heads[3].line:GetTop() <= one.kit.rows[2]:GetBottom() and heads[3].line:GetBottom() >= one.kit.rows[3]:GetTop())
+		one:Set("variant", "side-menu")
+		truthy(heads[1].words:IsShown() and heads[3].words:IsShown())
+		falsy(heads[3].line:IsShown())
+		one:Set("choices", { { id = 1, text = "Home" } })
+		falsy(heads[1].words:IsShown() or heads[3].words:IsShown())
+		one:Release()
+		deepEq(Mock.errors, {})
+	end)
+
+	it("comes into sight with its chosen page", function()
+		local list = {}
+		for i = 1, 20 do list[#list + 1] = { id = i, text = "Page " .. i } end
+		table.insert(list, 15, title("Late"))
+		local one = made({ choices = list, value = 20 }, 150)
+		one:Set("value", 15)
+		eq(one.kit.pane:Offset(), 14 * 36, "the title at the top, the page under it")
+		one:Release()
+	end)
+
+	it("is cut when long, may be hidden, changes with the theme, fades with the rest, and is used again", function()
+		local one = made({ choices = { title(("A very long title "):rep(6)), { id = 1, text = "Home" } }, width = 120 })
+		local words = one.kit.heads[1].words
+		truthy(words:GetWidth() <= 120)
+		choose("theme", "aurora")
+		painted(words, "text-3")
+		one:Set("disabled", true)
+		painted(words, "text-3", Kit.ThemeData.states.disabled.textOpacity)
+		one:Set({ disabled = false, choices = { title(Mock.Secret("Hidden")), { id = 1, text = "Home" } } })
+		truthy(words:IsShown())
+		Mock.EnterCombat()
+		one:Set("choices", grouped())
+		Mock.LeaveCombat()
+		one:Release()
+		falsy(words:IsShown())
+		isNil(words:GetText(), "it keeps nothing of the addon")
+		isNil(next(one.kit.titles))
+		local again = made({ choices = { { id = 1, text = "Home" } } })
+		for _, head in pairs(again.kit.heads) do falsy(head.words:IsShown() or head.line:IsShown()) end
+		again:Release()
+		deepEq(Mock.errors, {})
+		deepEq(Mock.blocked, {})
+	end)
+end)

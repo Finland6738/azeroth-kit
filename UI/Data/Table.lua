@@ -868,7 +868,7 @@ Registry.Add({
 			if changed.search and not options.search then kit.needle = nil end
 			read(self)
 		end
-		if changed.menu then kit.menu = options.menu and Options.Choices(options.menu, "Table") end
+		if changed.menu then kit.menu = options.menu and Options.Choices(options.menu, "Table", true) end
 		layout(self)
 		if Popup.Of(self) then
 			if not (kit.menu and States.CanClick(self)) then

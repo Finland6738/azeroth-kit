@@ -13,7 +13,8 @@
 --   not said      it lies in the page where it is put, as a part of it
 --
 -- A choice tells by itself: `onClick(menu, id)` of the choice. `chosen = true` of a choice marks it with a check, or in `for-sorting` with an arrow
--- down, and up with `descending = false`. A choice with `disabled` says why in its `note`. `onClose` speaks when the player closed it. From a
+-- down, and up with `descending = false`. A choice with `disabled` says why in its `note`. `{ header = true, text = L["GROUP"] }` is a title
+-- over the choices after it. `onClose` speaks when the player closed it. From a
 -- button of the client, the click that closes it is that of the button: `menu:Set("open", not menu:Get("open"))`.
 local _, ns = ...
 local Kit = ns.Kit
@@ -108,11 +109,11 @@ Registry.Add({
 	fill = function(self, options, changed)
 		local kit = self.kit
 		if changed.choices then
-			options.choices = Options.Choices(options.choices, "Menu")
+			options.choices = Options.Choices(options.choices, "Menu", true)
 			kit.choices = options.choices
 		end
 		local can, any = States.CanClick(self), false
-		for _, choice in ipairs(kit.choices) do any = any or not choice.disabled end
+		for _, choice in ipairs(kit.choices) do any = any or not (choice.header or choice.disabled) end
 		-- the keyboard goes on it only where it lies in the page
 		Behaviours.Enable(self, can and any and options.open == nil)
 		if options.open == nil then
