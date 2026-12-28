@@ -379,7 +379,8 @@ for _, name in ipairs(names) do
 		end)
 
 		it("is made with the functions of its class, the same for all", function()
-			local a, b = made(component, first(component), UIParent), made(component, first(component), UIParent)
+			-- in a page: what is open over the screen has a hook of its own, that of UI/Keys.lua
+			local a, b = made(component, first(component), window()), made(component, first(component), window())
 			eq(a.Set, b.Set)
 			for script in pairs(component.scripts) do eq(a:GetScript(script), b:GetScript(script), script) end
 		end)

@@ -225,6 +225,13 @@ function Edge:SetPixels(pixels)
 	self:Reshape()
 end
 
+-- The kind of thing it is on, for one that changes shape with its variant.
+function Edge:SetKind(kind)
+	if self.kit.kind == kind then return end
+	self.kit.kind = kind
+	self:Reshape()
+end
+
 -- The height of a round thing that changed size.
 function Edge:SetRound(height)
 	if self.kit.height == height then return end

@@ -9,6 +9,7 @@
 --   Kit.Sheet.Natural(sheet)                   how wide the title and the buttons are on one line
 --   Kit.Sheet.Lay(sheet, width, pad, gap, most, fixed)   lays it all `width` wide, at most `most` high, or `fixed` high; gives its height
 --   Kit.Sheet.Release(sheet)                   releases what it holds
+--   Kit.Sheet.Children(part, list, form), Kit.Sheet.Empty(part)   only the things in it, for what has a pane of its own (Window.lua)
 --
 -- `sheet.kitSheet`: { buttons, fields, cross, body, row }. Children that are released with their sheet are released, as a Card does; a
 -- component among them that takes the keyboard and has no `form` of its own is in that of the sheet while it is in it.
@@ -91,16 +92,22 @@ local function release(part, key, keep)
 	one:Release()
 end
 
+-- Releases the column and what is in it.
+function Sheet.Empty(part)
+	release(part, "body")
+	part.fields = {}   -- they are released with the body, and their forms with them
+	part.pane:Rest()
+end
+
 local function releaseButtons(part)
 	for _, button in ipairs(part.buttons) do button.kit.action, button.kit.sheet, button.kit.heldUntil = nil, nil, nil end
 	part.buttons = {}
 	release(part, "row")
 end
 
-local function setChildren(sheet, options, form)
-	local part = sheet.kitSheet
+-- Puts a list of things in a column on `part.pane`, for `part.owner`; `part.fields` are those that take the keyboard. For a Window too.
+function Sheet.Children(part, list, form)
 	leave(part, form)
-	local list = options.children
 	if not (list and list[1]) then return release(part, "body", true) end
 	enter(list, form, part.fields)
 	list = Registry.Stretched(list)
@@ -153,7 +160,7 @@ function Sheet.Fill(sheet, options, changed, form, way)
 	part.hasTitle, part.hasText = options.title ~= nil, options.text ~= nil
 	part.words, part.said = options.title, options.text
 	local again = changed.children
-	if changed.children then setChildren(sheet, options, form) end
+	if changed.children then Sheet.Children(part, options.children, form) end
 	if changed.actions or changed.children then
 		setActions(sheet, options, form, way)
 		again = true
@@ -252,14 +259,12 @@ end
 function Sheet.Release(sheet)
 	local part = sheet.kitSheet
 	releaseButtons(part)
-	release(part, "body")
-	part.fields = {}   -- they are released with the body, and their forms with them
+	Sheet.Empty(part)
 	if part.cross then
 		part.cross.kit.sheet = nil
 		part.cross:Release()
 		part.cross = nil
 	end
-	part.pane:Rest()
 	Theme.SetText(part.title, nil)
 	Theme.SetText(part.text, nil)
 	part.words, part.said, part.hasTitle, part.hasText = nil, nil, false, false

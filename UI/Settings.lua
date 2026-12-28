@@ -44,6 +44,8 @@ do
 end
 
 Settings.prefix = given.prefix
+-- The name of the addon and the path of its logo, for the title of a window. There may be no logo.
+Settings.name, Settings.logo = given.name, given.logo
 -- The size a component has when it does not say its own.
 Settings.size = given.style == "compact" and "sm" or "md"
 

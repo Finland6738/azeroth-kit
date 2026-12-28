@@ -64,8 +64,9 @@ end
 
 function Pane:Offset() return self.offset end
 
--- Scrolls to `offset`, kept inside. Gives whether it moved.
+-- Scrolls to `offset`, kept inside. Gives whether it moved. In a fight an area with something protected in it stays where it is.
 function Pane:To(offset)
+	if Client.Locked(self.view) then return false end
 	offset = math.min(math.max(offset, 0), most(self))
 	if offset == self.offset then return false end
 	self.offset = offset

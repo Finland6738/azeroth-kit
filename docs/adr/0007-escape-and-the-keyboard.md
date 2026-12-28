@@ -33,7 +33,8 @@ What is protected. *Blizzard's documentation* is `Blizzard_APIDocumentationGener
 3. **In a fight a stand-in is in the list of the game.** It is one frame for each addon, it shows nothing, and no window of the kit is ever in that list. The game hides it, the kit closes its topmost thing, and at the next frame the
    stand-in is back if something is still open. The ear does not listen. The change is made in `PLAYER_REGEN_DISABLED`, when nothing is forbidden yet, and back in `PLAYER_REGEN_ENABLED`.
 4. **The copies find each other in the list of the game**, by the end of the name of the stand-in: `<prefix>KitEscape`. On it each copy writes four numbers: `kitLast`, `kitTop`, `kitKeys`, `kitPressed`. What opens takes the
-   highest `kitLast` and one more, so the order is one for all. Only the copy with the highest `kitTop` answers Escape. **The name and the numbers never change**: two addons may hold two versions of the kit.
+   highest `kitLast` and one more, so the order is one for all. Only the copy with the highest `kitTop` answers Escape. **The name and the numbers never change**: two addons may hold two versions of the kit. K3.7 added the set of the
+   open windows, `kitWindows` ([ADR 0008](0008-where-a-window-is.md), point 10), and `false` in place of the function that closes, for what leaves Escape to what is under it (point 12): `kitTop` is the topmost that Escape closes.
 5. **A field that is edited comes first**, because the client gives it the keys: Escape leaves it. A fight does not take the focus from it, as with the chat: the rest of a word would become spells.
 6. **A control that is not a field has the focus only while the player uses the keyboard for the form.** A press of the mouse, a key that goes to the game or a fight takes it away: Tab chooses a target again and Space jumps.
 7. **Nothing holds a frame**: the functions given receive the frame and must not be made around it.

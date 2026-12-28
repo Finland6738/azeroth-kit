@@ -14,7 +14,8 @@
 --   not said      it lies in the page where it is put, as a part of it
 --
 -- A button calls `onClick(button, "LeftButton")` of its action, then the dialog closes, unless that gave false. `closable = true` adds a cross;
--- `closable = false` leaves only the buttons: Escape does nothing to it, and nothing under it. Closed by the player (a button, the cross,
+-- `closable = false` leaves only the buttons: Escape does nothing to it. With the veil it does nothing under it either; without, it closes
+-- what is under it. Closed by the player (a button, the cross,
 -- Escape, its window closed), `open` is false and `onClose(dialog)` is told; never after a Set. A release closes it and says nothing. Hidden
 -- with the whole interface, it stays.
 --
@@ -149,7 +150,7 @@ local function open(self)
 	box:SetParent(kit.layer)
 	box:EnableMouse(true)
 	box:EnableMouseWheel(true)
-	local fresh = Overlay.Open(kit.layer, veiled(self))
+	local fresh = Overlay.Open(kit.layer, veiled(self), kit.options.closable)
 	box:Show()
 	layout(self)
 	if not fresh then return end

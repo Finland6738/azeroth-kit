@@ -36,14 +36,61 @@ local function corner(component, variant, words)
 	Widgets[component.name](nil, { variant = variant, text = words.text .. "\n" .. words.long, actions = { { text = words.text } } })
 end
 
+local function closeWindow(page)
+	local window = page.window
+	if not window then return end
+	page.window = nil
+	if page.opened then page.opened:Release() end
+	page.opened = nil
+	for _, thing in ipairs(page.things) do thing:Release() end
+	window:Release()
+end
+
+-- A real window over the gallery, with its pages at the side, what opens on it, and a button that locks it. It keeps its place as those of an
+-- addon do.
+local function openWindow(page, variant, words)
+	closeWindow(page)
+	local narrow = variant == "compact"
+	local window = Widgets.Window(UIParent, { variant = variant, id = "sample-" .. variant, title = words.text, note = words.long, icon = "hub",
+		onClose = function() closeWindow(page) end })
+	local content, form = window:Content(), window:Form()
+	local choices = {}
+	for i, icon in ipairs({ "home", "account_balance", "assignment", "receipt_long", "group_add", "person", "settings", "lock" }) do
+		choices[i] = { id = i, text = words.text .. " " .. i, icon = icon, badge = i == 3 and 3 or nil, new = i == 5, disabled = i == 8,
+			note = i == 8 and words.long or nil }
+	end
+	local pages = Widgets.Navigation(content, { variant = narrow and "icons-only" or "side-menu", choices = choices, value = 2, form = form,
+		width = narrow and 44 or 200 })
+	pages:SetPoint("TOPLEFT")
+	pages:SetPoint("BOTTOMLEFT")
+	local lock = Widgets.IconButton(window:TitleBar(), { icon = "lock", form = form, onClick = function(self)
+		local locked = not window:Get("locked")
+		window:Set("locked", locked)
+		self:Set("chosen", locked)
+	end })
+	window:TitleBar():Add(lock)
+	local list = { Widgets.Text(content, { variant = "body", text = words.long, wrap = true }) }
+	for i, one in ipairs({ { "Dialog", "confirmation" }, { "SidePanel", "right" } }) do
+		list[i + 1] = Widgets.Button(content, { text = one[1], form = form, onClick = function()
+			if page.opened then page.opened:Release() end
+			over(page, Registry.Get(one[1]), one[2], words, window)
+		end })
+	end
+	local area = Widgets.ScrollArea(content, { children = list })
+	area:SetPoint("TOPLEFT", pages, "TOPRIGHT", 12, 0)
+	area:SetPoint("BOTTOMRIGHT")
+	page.window, page.things = window, { pages, area }
+end
+
 -- The buttons for that, one for each variant.
 local function openers(page, component, words, content)
 	local window, out = content:GetParent():GetParent(), {}
-	local covers, piles = component.options.veil, component.options.seconds and component.options.closable
-	if not (covers or piles) then return out end
+	local covers, piles, stands = component.options.veil, component.options.seconds and component.options.closable, component.options.resizable
+	if not (covers or piles or stands) then return out end
 	for i, variant in ipairs(component.variants) do
 		local open = Widgets.Button(content, { variant = "primary", text = L["SHOW_OVER"], onClick = function()
 			if piles then return corner(component, variant.id, words) end
+			if stands then return openWindow(page, variant.id, words) end
 			if page.opened then page.opened:Release() end
 			over(page, component, variant.id, words, window)
 		end })
@@ -64,6 +111,7 @@ Look.Add("components", function(content)
 		if page.cells then page.cells:Release() end
 		if page.opened then page.opened:Release() end
 		page.opened = nil
+		closeWindow(page)
 		local component, words = Registry.Get(name), { text = L["SAMPLE_WORD"], long = L["SAMPLE_LONG"] }
 		local cells = openers(page, component, words, content)
 		page.current, page.cases = name, Cases.Of(component, words)

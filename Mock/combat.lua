@@ -2,7 +2,8 @@
 -- GPL-3.0.
 --
 -- Imitates: InCombatLockdown, PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED, the template SecureActionButtonTemplate, and what
--- a protected call does in combat: nothing, and ADDON_ACTION_BLOCKED inside the call. Facts K1 to K7 of docs/client-facts.md.
+-- a protected call does in combat: nothing, and ADDON_ACTION_BLOCKED inside the call; IsProtected. Facts K1 to K8 of
+-- docs/client-facts.md.
 --
 -- A protected call in combat also makes the test fail, as an error would.
 --
@@ -66,6 +67,12 @@ local function protected(record)
 	local found = {}
 	for _, one in ipairs(secure) do guard(one, found) end
 	return found[record] or false
+end
+
+-- K8: whether the frame is protected, and whether it was made so.
+function ui.Frame.methods.IsProtected(self)
+	local record = ui.rec(self, "IsProtected")
+	return protected(record), record.protected == true
 end
 
 function ui.blocked(record, method)

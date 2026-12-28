@@ -1,4 +1,4 @@
--- The family Navigation: Menu and Tabs, what each does beside what every component does (test_components.lua) and every menu (test_popup.lua).
+-- The family Navigation: Menu, Tabs and Navigation, what each does beside what every component does (test_components.lua) and every menu (test_popup.lua).
 local ns, Kit, W, choose, prefixes, words = nil, nil, nil, nil, 0, nil
 
 local function load(style)
@@ -472,6 +472,166 @@ describe("tabs", function()
 		truthy(one.kit.released)
 		one = tabs({ choices = list, onChange = function(who) who:Release() end })
 		Mock.Click(tab(one, 3))
+		deepEq(Mock.errors, {})
+	end)
+end)
+
+describe("the pages of a window", function()
+	before_boot(function() load() end)
+
+	local ICONS = { "home", "account_balance", "assignment", "receipt_long", "group_add" }
+	local function pages(n)
+		local out = {}
+		for i = 1, n or 5 do out[i] = { id = i, text = "Page " .. i, icon = ICONS[(i - 1) % 5 + 1] } end
+		return out
+	end
+	local function made(options, height, narrow)
+		local frame = window(400, height or 300)
+		options.choices = options.choices or pages()
+		options.variant = narrow and "icons-only" or nil
+		local one = W.Navigation(frame, options)
+		one:SetPoint("TOPLEFT")
+		if height then one:SetPoint("BOTTOMLEFT") end
+		Mock.NextFrame()
+		return one, frame
+	end
+	local function tip()
+		for _, child in ipairs({ UIParent:GetChildren() }) do
+			if child.kitTip and child:IsShown() then
+				local out = {}
+				for _, text in ipairs(child.kitTip.texts) do
+					if text:IsShown() then out[#out + 1] = text:GetText() end
+				end
+				return table.concat(out, " / ")
+			end
+		end
+	end
+	-- How far a row is under the top of what is seen, and over the bottom of it.
+	local function edges(one, index)
+		local part, pane = one.kit.rows[index], one.kit.pane
+		return pane.frame:GetTop() - part:GetTop(), part:GetBottom() - pane.frame:GetBottom()
+	end
+
+	it("tells the page the player chose, once, and not one of the addon", function()
+		local told = {}
+		local one = made({ value = 1, onChange = function(self, id) told[#told + 1] = id eq(self:Get("value"), id) end })
+		eq(one:GetWidth(), 200)
+		eq(one:GetHeight(), 5 * 32 + 4 * 4)
+		Mock.Click(one.kit.rows[3])
+		Mock.Click(one.kit.rows[3])
+		one:Set("value", 2)
+		deepEq(told, { 3 })
+		truthy(one.kit.rows[2].kit.flags.selected)
+		painted(one.kit.rows[2].kit.label, "on-secondary-container")
+		painted(one.kit.rows[1].kit.label, "text-2")
+		one:Release()
+	end)
+
+	it("is one stop of Tab: its keys go round, over what is disabled", function()
+		local list = pages()
+		list[1].disabled, list[4].disabled = true, true
+		local told = {}
+		local one, frame = made({ choices = list, onChange = function(_, id) told[#told + 1] = id end })
+		local form = Kit.Keys.Form(frame)
+		one:Set("form", form)
+		form:Focus()
+		truthy(one.kit.rows[2].kit.flags.focus, "on the first that can be chosen")
+		press("SPACE")
+		press("DOWN")
+		press("DOWN")
+		press("DOWN")
+		press("UP")
+		press("HOME")
+		press("END")
+		deepEq(told, { 2, 3, 5, 2, 5, 2, 5 })
+		Mock.Click(one.kit.rows[4])
+		eq(#told, 7)
+		one:Set("disabled", true)
+		Mock.Click(one.kit.rows[2])
+		eq(#told, 7)
+		falsy(form:Focus(one))
+		one:Release()
+	end)
+
+	it("scrolls when it is lower than its rows, and shows the chosen one", function()
+		local one, frame = made({ choices = pages(20), value = 15 }, 150)
+		truthy(one.kit.pane.bar:IsShown())
+		local above, below = edges(one, 15)
+		truthy(above >= -0.5 and below >= -0.5, "the chosen one is seen when it opens")
+		one:Set("value", 1)
+		above = edges(one, 1)
+		near(above, 0, 0.5)
+		-- the player scrolls: a Set of something else leaves it there
+		Mock.Wheel(one.kit.pane.frame, -1)
+		local offset = one.kit.pane:Offset()
+		truthy(offset > 0)
+		one:Set("choices", pages(20))
+		eq(one.kit.pane:Offset(), offset)
+		frame:SetHeight(800)
+		Mock.NextFrame()
+		falsy(one.kit.pane.bar:IsShown())
+		eq(one.kit.pane:Offset(), 0)
+		one:Release()
+	end)
+
+	it("has a number or a dot, never both, and takes none away by itself", function()
+		local list = pages()
+		list[2].badge, list[2].new, list[3].new, list[4].badge = 3, true, true, Mock.Secret(4)
+		local one = made({ choices = list, value = 1 })
+		local rows = one.kit.rows
+		eq(rows[2].kit.badge.kit.label:GetText(), "3")
+		falsy(rows[2].kit.dot:IsShown())
+		truthy(rows[3].kit.dot:IsShown())
+		Mock.Click(rows[3])
+		truthy(rows[3].kit.dot:IsShown())
+		one:Set("choices", pages())
+		falsy(rows[2].kit.badge:IsShown())
+		falsy(rows[3].kit.dot:IsShown())
+		one:Release()
+		deepEq(Mock.errors, {})
+	end)
+
+	it("as icons alone says the words in a tooltip, under the pointer and with the keyboard", function()
+		local list = pages()
+		list[2].badge, list[3].note = 12, "Only for officers"
+		local one, frame = made({ choices = list, value = 1 }, nil, true)
+		eq(one:GetWidth(), 34)
+		falsy(one.kit.rows[1].kit.label:IsShown())
+		Mock.Hover(one.kit.rows[3])
+		contains(tip(), "Page 3")
+		contains(tip(), "Only for officers")
+		Mock.Unhover(one.kit.rows[3])
+		-- the number stands out of its row, and nothing cuts it
+		local badge, pane = one.kit.rows[2].kit.badge, one.kit.pane
+		truthy(badge:GetTop() > one.kit.rows[2]:GetTop())
+		truthy(badge:GetRight() <= pane.view:GetRight() + 0.5)
+		list = pages()
+		list[1].badge = 12
+		one:Set("choices", list)
+		truthy(one.kit.rows[1].kit.badge:GetTop() <= pane.view:GetTop() + 0.5)
+		local form = Kit.Keys.Form(frame)
+		one:Set("form", form)
+		form:Focus()
+		contains(tip(), "Page 1")
+		press("DOWN")
+		contains(tip(), "Page 2")
+		one:Release()
+		isNil(tip())
+	end)
+
+	it("says in a tooltip only what is cut, or what a note adds", function()
+		local list = pages()
+		list[2].text, list[3].note = ("Page "):rep(20), "Only for officers"
+		list[4].text = Mock.Secret("Hidden")
+		local one = made({ choices = list, width = 160 })
+		Mock.Hover(one.kit.rows[1])
+		isNil(tip())
+		Mock.Hover(one.kit.rows[2])
+		contains(tip(), "Page Page")
+		Mock.Hover(one.kit.rows[3])
+		eq(tip(), "Only for officers")
+		Mock.Hover(one.kit.rows[4])
+		one:Release()
 		deepEq(Mock.errors, {})
 	end)
 end)

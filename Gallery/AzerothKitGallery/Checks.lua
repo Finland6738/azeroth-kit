@@ -235,4 +235,11 @@ ns.Checks = {
 		code = [[/run local e=CreateFrame("EditBox")e:SetFontObject(GameFontNormal)e:SetFocus()print("I20",GetCurrentKeyBoardFocus()==e)e:Hide()print("I20",GetCurrentKeyBoardFocus())]],
 		expected = [[`I20 true`, then `I20 nil`]],
 		want = { "I20 true", "I20 nil" } },
+	{ n = 56, mode = "auto", ids = { "K8" }, wait = 0.1,
+		code = [[/run local C,s=CreateFrame,"SecureActionButtonTemplate"local a,b=C("Frame"),C("Frame")local c=C("Button",nil,a,s)print("K8",a:IsProtected(),b:IsProtected())c:SetPoint("CENTER",b)print("K8",b:IsProtected())]],
+		expected = [[`K8 true false false`, then `K8 true false`: the first is what holds a secure button, the second what one is anchored to]],
+		want = { "K8 true false false", "K8 true false" } },
+	{ n = 57, mode = "auto", ids = { "W20" }, wait = 0.1, unknown = { "W20" },
+		code = [[/run local C=CreateFrame local a=C("Frame")local b=C("Frame",nil,a)local c=C("Frame",nil,b)c:SetFrameLevel(60)a:SetFrameLevel(500)print("W20",b:GetFrameLevel(),c:GetFrameLevel())]],
+		expected = [[nobody knows. `W20 501 560`: what is in a frame moves with its level. Another number: the kit moves it by itself, as it does now]] },
 }

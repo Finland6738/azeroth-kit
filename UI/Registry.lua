@@ -149,10 +149,16 @@ end
 
 -- It is not needed any more: hidden, out of its place, and ready to be another one. Scripts the addon hooked on it would stay: who hooks one
 -- does not release it.
+-- One that holds something protected cannot be hidden in a fight: it is released when the fight ends.
+local function giveBack(widget)
+	if not widget.kit.released then widget.kit.component.pool:Give(widget) end
+end
+
 function Widget:Release()
 	local kit = self.kit
 	if kit.released then return Client.Wrong(kit.component.name .. ": it was released already", 2) end
-	kit.component.pool:Give(self)
+	if Client.Locked(self) then return Client.AfterFight(self, giveBack) end
+	giveBack(self)
 end
 
 local function clean(widget)

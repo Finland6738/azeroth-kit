@@ -5,7 +5,12 @@
 	<!-- base -->
 	<Script file="Overlay.lua"/>
 	<Script file="Sheet.lua"/>
+	<Script file="Order.lua"/>
+	<Script file="Home.lua"/>
+	<Script file="Stand.lua"/>
 	<!-- components -->
 	<Script file="Dialog.lua"/>
 	<Script file="SidePanel.lua"/>
+	<Script file="TitleBar.lua"/>
+	<Script file="Window.lua"/>
 </Ui>

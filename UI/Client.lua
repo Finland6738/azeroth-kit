@@ -115,6 +115,54 @@ function Client.HearKeys(frame, on)
 	if frame:IsKeyboardEnabled() ~= on then frame:EnableKeyboard(on) end
 end
 
+-- Whether `frame` is protected: a secure one, one that holds it, or one it is anchored to (K3, K8).
+function Client.Protected(frame) return (frame:IsProtected()) and true or false end
+
+-- Whether the client refuses now to move, size, show and hide `frame`: in a fight, and only a protected one.
+function Client.Locked(frame) return InCombatLockdown() and Client.Protected(frame) end
+
+local waits, order = {}, {}   -- owner -> what it waits to do; the owners, in the order they came
+
+local function peace()
+	local list, all = order, waits
+	order, waits = {}, {}
+	for _, owner in ipairs(list) do
+		for _, fn in ipairs(all[owner]) do Client.Call(fn, owner) end
+	end
+end
+
+-- `fn(owner)` runs once when the fight ends: what was refused is done then. Asked twice, it is done once.
+function Client.AfterFight(owner, fn)
+	Client.Listen("PLAYER_REGEN_ENABLED", Client, peace)
+	if not waits[owner] then
+		waits[owner], order[#order + 1] = {}, owner
+	end
+	for _, one in ipairs(waits[owner]) do
+		if one == fn then return end
+	end
+	table.insert(waits[owner], fn)
+end
+
+local function levels(frame, by, out)
+	for _, child in ipairs({ frame:GetChildren() }) do
+		out[#out + 1] = { child, child:GetFrameLevel() + by }
+		levels(child, by, out)
+	end
+	return out
+end
+
+-- Gives `frame` another level, and what is in it moves by as much. Whether the client does that by itself for all of them is not known (W20):
+-- each is looked at after, those above first, and moved only if it is not there. Not for a protected frame in a fight.
+function Client.SetLevel(frame, level)
+	local by = level - frame:GetFrameLevel()
+	if by == 0 then return end
+	local list = levels(frame, by, {})
+	frame:SetFrameLevel(level)
+	for _, one in ipairs(list) do
+		if one[1]:GetFrameLevel() ~= one[2] then one[1]:SetFrameLevel(one[2]) end
+	end
+end
+
 local HELD = { shift = "IsShiftKeyDown", control = "IsControlKeyDown", alt = "IsAltKeyDown" }
 
 function Client.IsHeld(modifier) return _G[HELD[modifier]]() end

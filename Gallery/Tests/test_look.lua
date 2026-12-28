@@ -1166,6 +1166,63 @@ describe("the page of the components", function()
 		deepEq(Mock.errors, {})
 	end)
 
+	it("shows a real window at a click, with its pages and what opens on it, and takes it all away again", function()
+		command("look components")
+		local page = ns.ComponentsPage
+		page.Show("Window")
+		eq(page.window, nil, "nothing is open before the click")
+		local function button(list, text)
+			for _, item in ipairs(list) do
+				local one = item[1] or item
+				if one.kit.component.name == "Button" and one:Get("text") == text then return one end
+				local found = one.kit.component.options.children and button(one:Get("children") or {}, text)
+				if found then return found end
+			end
+		end
+		for i = 1, 2 do
+			Mock.Click(button({ page.cells:Get("children")[i][1] }, ns.L["SHOW_OVER"]))
+			local window = page.window
+			Mock.Advance(1)
+			truthy(window:IsShown())
+			eq(window:GetParent(), UIParent)
+			-- over all the gallery, which is in the same strata
+			local function under(frame)
+				if frame:GetFrameStrata() == window:GetFrameStrata() then truthy(frame:GetFrameLevel() < window:GetFrameLevel()) end
+				for _, child in ipairs({ frame:GetChildren() }) do under(child) end
+			end
+			local seen = 0
+			for _, frame in ipairs({ UIParent:GetChildren() }) do
+				if frame:IsShown() and (frame:GetName() or ""):find("^AzerothKitGallery") then
+					seen = seen + 1
+					under(frame)
+				end
+			end
+			truthy(seen > 0)
+			local pages, area = page.things[1], page.things[2]
+			Mock.Click(pages.kit.rows[4])
+			eq(pages:Get("value"), 4)
+			for _, name in ipairs({ "Dialog", "SidePanel" }) do
+				Mock.Click(button(area:Get("children"), name))
+				Mock.Advance(1)
+				truthy(page.opened:Get("open"), name)
+				eq(page.opened:GetParent(), window)
+				Mock.Key("ESCAPE")
+				Mock.NextFrame()
+				eq(page.opened, nil, name)
+				truthy(window:IsShown())
+			end
+			if i == 1 then Mock.Click(button(area:Get("children"), "SidePanel")) end
+			Mock.Click(window.kit.cross)
+			eq(page.window, nil)
+			eq(page.opened, nil)
+			truthy(window.kit.released and pages.kit.released and area.kit.released)
+		end
+		Mock.Click(button({ page.cells:Get("children")[1][1] }, ns.L["SHOW_OVER"]))
+		page.Show("Button")
+		eq(page.window, nil, "gone with the page of another")
+		deepEq(Mock.errors, {})
+	end)
+
 	it("opens in a fight, and changes component there", function()
 		Mock.EnterCombat()
 		command("look components")

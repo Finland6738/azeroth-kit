@@ -37,8 +37,8 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Feedback/` | Badge, Chip, ProgressBar, Tooltip, Message, Toast, Notice, EmptyState; under them `Passing.lua`, what goes away by itself |
 | | `Content/` | Card, Disclosure, List |
 | | `Inputs/` | TextBox, TextArea |
-| | `Navigation/` | Menu, Tabs |
-| | `Windows/` | Dialog, SidePanel; under them `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw |
+| | `Navigation/` | Menu, Tabs, Navigation |
+| | `Windows/` | Dialog, SidePanel, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
 
 ## A component
 
@@ -69,7 +69,9 @@ How one is used, and the name of every option, is in [the page of the components
 | open a menu | `Kit.Popup.Show(self, spec)`, `Popup.Shut(self, told)`, `Popup.Of(self)`: it closes by itself, and `spec.turned(self, on)` says when. For a button, the behaviour `opensMenu` |
 | put something else over the page, beside a thing | `Kit.Place.Beside(...)`, in the units `Place.Of(region, scale)` gives. The frame is a child of `UIParent` with the scale of the thing, and is never anchored to it |
 | say something under the pointer | the behaviour `tooltip`; for a part that takes the mouse by itself, `Kit.Tip.Part(self, region)` in `build`, after its own scripts |
-| cover its window, with the keyboard inside | `Kit.Overlay.New(self, hooks)` in `build`, then `Overlay.Open(layer, veiled)`, `Overlay.Keyboard(layer, target, wanted)` and `Overlay.Close(layer)` |
+| cover its window, with the keyboard inside | `Kit.Overlay.New(self, hooks)` in `build`, then `Overlay.Open(layer, veiled, closable)`, `Overlay.Keyboard(layer, target, wanted)` and `Overlay.Close(layer)` |
+| move, size, show or hide what may hold something protected | `if Client.Locked(self) then return Client.AfterFight(self, fn) end` first: `fn(self)` runs once when the fight ends |
+| give a frame another level, with what is in it | `Client.SetLevel(frame, level)` |
 | say a word that is the same everywhere | `Kit.Settings.Text("KIT_MORE")`, or nothing when the addon has none: [the keys](../docs/look.md#the-texts-the-kit-asks) |
 | have a field to write in | `Kit.Field.Build(self, edit, hooks)`, with `Field.states`, `Field.options`, `Field.look`, `Field.scripts`; or put a `TextBox` inside, and `Field.Within(field, keys)` for its Escape and arrows |
 | do something at a click | `how.click`; else the addon hears `onClick`. Neither is called when it is disabled or waits |
@@ -114,10 +116,13 @@ How it works, and what is different in a fight, is in [ADR 0007](../docs/adr/000
 | To | Call |
 |---|---|
 | say that something is open, over the rest | `Keys.Opened(frame, close)`, each time it is shown: Escape calls `close(frame)`, which hides it or opens a question over it |
+| say that it is open, and leave Escape to what is under it | `Keys.Opened(frame, false)`; `Keys.Closes(frame, close)` changes it later |
+| bring it over the rest again, with what is open in it | `Keys.Front(frame)` |
 | hear other keys while it is the topmost | `Keys.Opened(menu, close, { UP = fn, DOWN = fn })`: `fn(menu)`. Out of a fight only |
 | say that it goes away with a fade | `Keys.Closed(frame)`. When it is hidden at once, nothing. `Keys.Closed(frame, true)` when a click elsewhere closed it: no control gets the keyboard back |
 | give a window its order of Tab | `local form = Keys.Form(window, confirm)`, then `form:Add(widget, options)` in order. The component keeps `form` in its private values |
 | know that a key opened it, and not a click | `Keys.On()`: a control has the keyboard |
+| keep one control the last, whatever comes after | `form:Last(widget)` |
 | begin | `form:Focus()`, or `form:Focus(widget)`. Without it Tab stays the game's |
 
 - For a control that is not a field, `options.focus(widget, on)` draws the focus and `options.keys` are its keys: a box `{ SPACE = fn }`, a button `{ SPACE = fn, ENTER = fn }`. Enter confirms the form when the control does not take it.

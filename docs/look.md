@@ -688,7 +688,7 @@ The keys the kit asks to `get` and `set`. The values are in `choices` in the dat
 | `font` | `kit`, `game` | `kit` |
 | `textSize` | 100, 115, 130 % | 100 |
 | `scale` | 80 to 150 %, by 10 | 100 |
-| `window.<id>` | place and size of a window, as the player left it | — |
+| `window.<id>` | place and size of a window, as the player left it: `{ x, y, width, height }`, the last two only if the player pulled it ([ADR 0008](adr/0008-where-a-window-is.md)) | — |
 
 The addon keeps the look **for the whole account**, and the places of the windows **for each character**.
 

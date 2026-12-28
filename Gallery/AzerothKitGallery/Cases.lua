@@ -8,7 +8,7 @@ ns.Cases = Cases
 -- A value for each kind of option (UI/Options.lua). A number has one for its name, or one between its limits.
 local NUMBERS = { width = 160, height = 40, maxLines = 1, perRow = 2, minWidth = 200, count = 3, value = 64, max = 100, step = 5,
 	rowHeight = 40, visibleRows = 4, maxLetters = 20, maxBytes = 40 }
-local VALUES = { flag = true, error = true, token = "accent", font = "title-large", icon = "info", space = "lg" }
+local VALUES = { flag = true, error = true, token = "accent", font = "title-large", icon = "info", space = "lg", id = "sample" }
 
 -- An option that a value of its kind would not show: a function that does nothing, or a list of what it wants.
 local function nothing() end

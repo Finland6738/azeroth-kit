@@ -11,14 +11,17 @@
 -- between its edge and what it holds: enough, as it is, for the ring of the keyboard. An area that is released releases the components in it.
 local _, ns = ...
 local Kit = ns.Kit
-local D, Options, Registry, Scroll, Widgets = Kit.ThemeData, Kit.Options, Kit.Registry, Kit.Scroll, Kit.Widgets
+local D, Client, Options, Registry = Kit.ThemeData, Kit.Client, Kit.Options, Kit.Registry
+local Scroll, Widgets = Kit.Scroll, Kit.Widgets
 
 local DEFAULT = 96
 local GAP = "sm"
 
-local function layout(self)
+local layout
+layout = function(self)
 	local kit = self.kit
-	if kit.busy then return end
+	if kit.busy or kit.released then return end
+	if Client.Locked(self) then return Client.AfterFight(self, layout) end   -- something protected in it
 	kit.busy = true
 	local options, pane, body = kit.options, kit.pane, kit.body
 	local padding = Options.Space(options.padding)

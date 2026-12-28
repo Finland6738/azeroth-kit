@@ -12,5 +12,6 @@ replaces it, and the old one says so.
 | [0005](0005-how-strict-the-mock-client-is.md) | How strict the mock client is | accepted |
 | [0006](0006-how-the-code-is-built.md) | How the code is built: layers, classes, patterns | accepted; used by K2.3, K3.1, K3.3 and K3.5, with what each taught |
 | [0007](0007-escape-and-the-keyboard.md) | Escape and the keyboard | accepted; not seen in the game yet |
+| [0008](0008-where-a-window-is.md) | Where a window is, what is over what, and a fight | accepted; not seen in the game yet |
 
 Why the kit exists, apart from the library: [ADR 0003 of azeroth-lib](https://github.com/Finland6738/azeroth-lib/blob/main/docs/adr/0003-one-library-for-everybody-one-kit-for-the-owners-addons.md).

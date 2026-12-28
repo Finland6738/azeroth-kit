@@ -60,6 +60,8 @@ local kinds = {
 		end
 		return true
 	end, "the id of a choice, or a list of them" },
+	-- what the addon calls something by, and the player never reads
+	id = { id, "an id: a text or a number" },
 	form = { function(value) return type(value) == "table" and type(value.Add) == "function" and type(value.Remove) == "function" end,
 		"a form (Keys.Form)" },
 }

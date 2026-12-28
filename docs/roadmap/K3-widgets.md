@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.6 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.7 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search.*
 
 The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
@@ -75,8 +75,9 @@ change of theme while it is visible, a secret value where a text can come from t
 - Scope: TitleBar, Window, Navigation. Compact and full: fits the screen, is moved and resized, remembers its place, follows a change of scale or resolution.
 - Proposed: Opus, high effort. Five different ways today, and much that only the game shows.
 - Done when:
-  - [ ] A saved place from a larger screen brings the window back inside the screen.
-  - [ ] Tests cover scale, resolution, resizing to the limits, and a fight.
+  - [x] A saved place from a larger screen brings the window back inside the screen. On the mock client; the place itself stays as it was.
+  - [x] Tests cover scale, resolution, resizing to the limits, and a fight.
+- Decided in [ADR 0008](../adr/0008-where-a-window-is.md). For the owner's answer: [the window](../components.md#not-there-yet).
 
 ### K3.8 — Data
 - Depends on: K3.7

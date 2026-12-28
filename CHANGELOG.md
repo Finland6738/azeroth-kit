@@ -147,6 +147,13 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   pile of three at the bottom left, the others wait; their time stops under the pointer, and the same one said twice is one. In a fight none of them takes a key. A menu now also closes at a press on the words of error under
   its Select, and a thing that closes takes the keyboard off a control in it. Under them: `Kit.Tip`, `Kit.Passing`, `Kit.Overlay`, `Kit.Sheet`, `Theme.Shadow`, the kind of option `tip`; one more
   [check for the game](docs/client-facts.md#checks-for-the-game). Nothing was seen in the game.
+- Three more components (K3.7): TitleBar and Window in `Windows`, Navigation in `Navigation` ([the page](docs/components.md), [how it was decided](docs/adr/0008-where-a-window-is.md)). A window is never out of the screen, at every
+  scale and resolution; it is moved by its title and pulled from its corner, not when it is locked. What the player chose is kept by its `id` at the end of the move, and a small screen seen once does not spoil it. A press brings it over
+  the other windows, those of other addons with the kit too, with what is open on it; Escape follows the same order. In a fight it does all of this, unless something protected is in it: then what the client forbids is done when the
+  fight ends. The pages at its side are one stop of Tab, scroll when the window is low, and can be icons alone with the words in a tooltip. The page Components of the gallery opens a real window with a button. Under them: `Kit.Home`,
+  `Kit.Stand`, `Kit.Order`, `Client.Locked`, `Client.AfterFight`, `Client.SetLevel`, `Keys.Front`, `Keys.Closes`, the kind of option `id`. Layouts and scroll areas with something protected in them, and the release of any component that
+  holds it, wait for the end of a fight. The mock client has `IsProtected`; two more [checks for the game](docs/client-facts.md#checks-for-the-game). Nothing was seen in the game.
+- Fixed (K3.7): a side panel, or a dialog without its veil, that has `closable = false` no longer keeps Escape from the window under it.
 
 **What an addon must do** (when it uses menus, tabs or a Select): give the four words of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks) in `KitSettings.text`. The family `Choices` now includes `Inputs`.
 

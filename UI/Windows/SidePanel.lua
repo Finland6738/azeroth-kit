@@ -10,9 +10,10 @@
 -- wheel; without it, the usual, the rest of the window is in use.
 --
 -- A button calls `onClick(button, "LeftButton")` of its action and leaves it open. The cross (not with `closable = false`) and Escape close
--- it: then `open` is false and `onClose(panel)` is told, as when its window is closed; never after a Set. The keyboard goes into it, out of a
--- fight, when it has a veil or a key opened it, and is back where it was when it goes. Higher than the window, its things scroll, and its title
--- and buttons stay in sight. `width` is 260 when nobody says it, never wider than what is seen of the window.
+-- it: then `open` is false and `onClose(panel)` is told, as when its window is closed; never after a Set. With `closable = false` and no veil
+-- Escape is for what is under it. The keyboard goes into it, out of a fight, when it has a veil or a key opened it, and is back where it was
+-- when it goes. Higher than the window, its things scroll, and its title and buttons stay in sight. `width` is 260 when nobody says it, never
+-- wider than what is seen of the window.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Keys, Motion, Overlay, Registry, Sheet = Kit.ThemeData, Kit.Keys, Kit.Motion, Kit.Overlay, Kit.Registry, Kit.Sheet
@@ -82,7 +83,7 @@ local function open(self)
 	box:EnableMouse(true)
 	box:EnableMouseWheel(true)
 	kit.layer:SetClipsChildren(true)   -- it slides in from the edge of the window, not from outside it
-	local fresh = Overlay.Open(kit.layer, veil)
+	local fresh = Overlay.Open(kit.layer, veil, kit.options.closable)
 	box:Show()
 	layout(self)
 	if not fresh then return end

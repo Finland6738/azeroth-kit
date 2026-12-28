@@ -122,7 +122,7 @@ A Menu, a Select and the `menu` of a button draw all of it: `note` is a second l
 | `locked` | flag | for now neither of the two | Window | by place (T) |
 | `minWidth` | number | how narrow it can be made | Window, Button | by place |
 | `minHeight` | number | how low | Window | by place |
-| `id` | text | its name in the saved places | Window, Table | A U P `memory`; by place in `Dialog` |
+| `id` | id | its name in the saved places | Window, Table | A U P `memory`; by place in `Dialog` |
 | `form` | form | the order of Tab it is in (`Keys.Form`) | all those that take the keyboard | `FormKeys` (A U), by place |
 
 ### Rows and data
@@ -175,12 +175,12 @@ them as any option it does not have; the step that brings them takes its line aw
 | Option | Components | Step |
 |---|---|---|
 | `menu` | Table | K3.8 |
-| `onOpen` | Menu, Dialog, SidePanel | the owner's answer |
+| `onOpen` | Menu, Dialog, SidePanel, Window | the owner's answer |
 | `choices` | Chip | the owner's answer |
 | `multiple` | Chip | the owner's answer |
 
-**A Menu, a Dialog and a SidePanel do not say that they were opened.** Only the addon opens one, with `Set("open", true)`, and `Set` tells nobody: there is no other moment to tell. The menu of a button tells `onClick` before it opens.
-Proposed: take `onOpen` away from the three in the table above.
+**A Menu, a Dialog, a SidePanel and a Window do not say that they were opened.** Only the addon opens one, with `Set("open", true)` or `window:Open()`, and these tell nobody: there is no other moment to tell. The menu of a button tells
+`onClick` before it opens. Proposed: take `onOpen` away from the four in the table above.
 
 **What appears over the page (K3.6), proposed, for the owner's answer.**
 
@@ -191,6 +191,18 @@ Proposed: take `onOpen` away from the three in the table above.
 - **A Dialog with no `closable`** has no cross and closes with Escape; `true` adds the cross; `false` leaves only its buttons. A button closes it unless its `onClick` gives `false`; a button of a SidePanel leaves it open.
 - **A SidePanel has no `text`** (the table does not give it one): what it says is in its `children`. Proposed: give it `text`, as a Dialog has.
 - **`side` of a SidePanel says the same as its variants** `left` and `right`. Proposed: take `side` away from it.
+
+**The window (K3.7), proposed, for the owner's answer.**
+
+- **A Window has methods, not only options:** `Open`, `Close`, `IsOpen`, `Content`, `Above`, `TitleBar`, `Form`. A TitleBar has `Add`, `Remove`, `Arrange`.
+- **It is a real window only on `UIParent`.** In a page it lies as a part of it, as the gallery shows it.
+- **The first place is the middle of the screen.** Without `width` and `height` a `full` one is 760 × 520 and not less than 480 × 320, a `compact` one 320 × 240 and not less than 200 × 120.
+- **A TitleBar without `title` says the name of the addon** (`KitSettings.name`), and without `icon` it has its logo.
+- **The edge of a window that is pulled is a full line.** The approved page has it dashed; there is no dashed shape among the media.
+- **A press brings a window over those of the other addons too.**
+- **A Navigation has no groups and no levels**: [the catalogue](catalogue.md) names groups, the tables above have no word for them. Proposed: a choice with `header = true`, as for a menu.
+- **Between a Navigation and the page there is no line**: who wants one puts a Divider there.
+- **`id` takes a text or a number**, as the `id` of a choice.
 
 **A menu has no separators and no headers.** The approved page has none; three addons have headers today. They need a name. Proposed: a choice with `header = true`, when the first addon that needs it is moved.
 
@@ -694,6 +706,21 @@ Family Navigation; variants `text`, `icon`, `second-level`; sizes `sm`, `md`; st
 | `width` | number from 0 | — |
 | `wrap` | flag | `false` |
 
+### Navigation
+
+Family Navigation; variants `side-menu`, `icons-only`; sizes `md`; states `disabled`, `focus`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `side-menu`, `icons-only` | `side-menu` |
+| `size` | `md` | `md` |
+| `choices` | list | needed |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `onChange` | call | — |
+| `value` | ids | — |
+| `width` | number from 0 | — |
+
 ### Dialog
 
 Family Windows; variants `message`, `confirmation`, `question-with-text`, `without-veil`; sizes `sm`, `md`; no state.
@@ -730,6 +757,42 @@ Family Windows; variants `right`, `left`; no state.
 | `title` | text | — |
 | `veil` | flag | `false` |
 | `width` | number from 0 | — |
+
+### TitleBar
+
+Family Windows; variants `full`, `compact`; sizes `sm`, `md`; states `dragged`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `full`, `compact` | `full` |
+| `size` | `sm`, `md` | `md` |
+| `icon` | icon | — |
+| `note` | text | — |
+| `title` | text | — |
+
+### Window
+
+Family Windows; variants `full`, `compact`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `full`, `compact` | `full` |
+| `size` | `sm`, `md` | `md` |
+| `children` | children | — |
+| `closable` | flag | `true` |
+| `height` | number from 1 | — |
+| `icon` | icon | — |
+| `id` | id | — |
+| `locked` | flag | `false` |
+| `minHeight` | number from 1 | — |
+| `minWidth` | number from 1 | — |
+| `movable` | flag | `true` |
+| `note` | text | — |
+| `onClose` | call | — |
+| `onResize` | call | — |
+| `resizable` | flag | `true` |
+| `title` | text | — |
+| `width` | number from 1 | — |
 
 <!-- end -->
 

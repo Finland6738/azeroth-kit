@@ -141,6 +141,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | W17 | an empty text as the template is no template | all take it | as the fact | gallery | seen |
 | W18 | `CooldownFrameTemplate` covers its parent and starts hidden | A T P F: shown, with no anchor | as the fact | Blizzard code, `Cooldown.xml` | read |
 | W19 | the tooltip has no `OnTooltipSetItem` and no `OnTooltipSetUnit`: `HasScript` answers false | not measured | as the fact | gallery | seen |
+| W20 | whether `SetFrameLevel` on a frame moves the level of what is in it | not measured | a child that was given a level stays, one that was not follows. `Client.SetLevel` of the kit looks at each and moves what did not | none | unknown |
 
 ## Positions and textures
 
@@ -218,6 +219,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | K5 | the protected methods: those the documentation marks, such as `Show`, `Hide`, `SetPoint`, and `SetAttribute` | not measured | those of them the mock client has | Blizzard's documentation in its code; wiki for `SetAttribute` | read |
 | K6 | making a secure frame in combat | not measured | refused | none | unknown |
 | K7 | `EnableKeyboard` in combat works on a frame that is not protected | not measured | as the fact | wowlua 262 | seen |
+| K8 | `IsProtected` answers whether a frame is protected now, also for what it holds or what is anchored to it, and whether it was made so | not measured | as the fact | wiki, `ScriptRegion:IsProtected`. That it is so for what holds a protected frame is our reading of it, asked in line 56 | read |
 
 ## What an addon may know of others
 
@@ -242,13 +244,13 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44, 54 and 55 are for the widgets and for motion, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 and 54 to 57 are for the widgets and for motion, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
 which the game is open anyway. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. Or let [the gallery](../Gallery/README.md#in-the-game) run them, with `/kitg auto`, `/kitg bars` and `/kitg eye`: it
 writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
 
-The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51, 52, 54 and 55. A different answer is not a fault: it corrects the table, the mock client and the test, together.
+The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51, 52 and 54 to 57. A different answer is not a fault: it corrects the table, the mock client and the test, together.
 
 | No. | Line | Expected |
 |---|---|---|
@@ -307,6 +309,8 @@ The third column is what the game answered on 2026-12-27, and what the mock clie
 | 53 | `/run local f=CreateFrame("Frame")for _,e in ipairs({"UNIT_FACTION","PLAYER_FLAGS_CHANGED"})do f:RegisterUnitEvent(e,"player")end f:SetScript("OnEvent",function(_,e)print("V9",e)end)print("V9",issecretvalue(UnitIsPVP("target")))` | in a town of yours, where no enemy can reach you, with another player as the target: `V9 false`. Then type `/pvp`: a line `V9` with the event, or two. Type `/pvp` again after: the flag goes away some minutes later |
 | 54 | `/run local e=CreateFrame("EditBox")e:SetFontObject(GameFontNormal)e:SetAutoFocus(false)print("I17",pcall(e.SetText,e,secretwrap("x")),issecretvalue(e:GetText()))e:Hide()` | `I17 true true`. `I17 false` and a message: the box refuses a secret, and the kit shows nothing there |
 | 55 | `/run local e=CreateFrame("EditBox")e:SetFontObject(GameFontNormal)e:SetFocus()print("I20",GetCurrentKeyBoardFocus()==e)e:Hide()print("I20",GetCurrentKeyBoardFocus())` | `I20 true`, then `I20 nil` |
+| 56 | `/run local C,s=CreateFrame,"SecureActionButtonTemplate"local a,b=C("Frame"),C("Frame")local c=C("Button",nil,a,s)print("K8",a:IsProtected(),b:IsProtected())c:SetPoint("CENTER",b)print("K8",b:IsProtected())` | `K8 true false false`, then `K8 true false`: the first is what holds a secure button, the second what one is anchored to |
+| 57 | `/run local C=CreateFrame local a=C("Frame")local b=C("Frame",nil,a)local c=C("Frame",nil,b)c:SetFrameLevel(60)a:SetFrameLevel(500)print("W20",b:GetFrameLevel(),c:GetFrameLevel())` | nobody knows. `W20 501 560`: what is in a frame moves with its level. Another number: the kit moves it by itself, as it does now |
 
 ### What the answers on the bars change
 

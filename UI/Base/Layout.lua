@@ -159,9 +159,11 @@ function ways.grid(items, options, gap, width, _, align)
 	return cell * columns + gap * (columns - 1), math.max(y - gap, 0)
 end
 
-local function arrange(self)
+local arrange
+arrange = function(self)
 	local kit = self.kit
-	if kit.busy then return end   -- it is this that changes the size of what it holds
+	if kit.busy or kit.released then return end   -- busy: it is this that changes the size of what it holds
+	if Client.Locked(self) then return Client.AfterFight(self, arrange) end   -- something protected in it: the client moves nothing now
 	kit.busy = true
 	local options = kit.options
 	local gap, padding = Options.Space(options.gap), Options.Space(options.padding)

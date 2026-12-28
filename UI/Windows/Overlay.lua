@@ -6,16 +6,19 @@
 --   Kit.Overlay.New(widget, hooks)     the layer of `widget`, hidden; its window is the parent of `widget`. hooks, one table for all:
 --                                      escape(widget) the player pressed Escape; gone(widget) the window was closed, or the addon hid
 --                                      the widget; confirm(widget) Enter; resized(widget) the window has another size
---   Kit.Overlay.Open(layer, veiled)    it covers the window, over what was open before. With `veiled`, what is under it takes neither the
---                                      mouse nor the wheel, and is dimmed. Again, only the veil changes. Gives whether it opened now
+--   Kit.Overlay.Open(layer, veiled, closable)   it covers the window, over what was open before. With `veiled`, what is under it takes
+--                                      neither the mouse nor the wheel, and is dimmed. Without it, one that is not `closable` leaves Escape
+--                                      to what is under it. Again, only these two change. Gives whether it opened now
 --   Kit.Overlay.Keyboard(layer, target, wanted)   Escape is its, and Tab goes in `layer.kitLayer.form`; with `wanted`, out of a fight,
 --                                      the keyboard goes to `target`. After Open
 --   Kit.Overlay.Close(layer, gone)     it goes, and the keyboard goes back to what had it (not with `gone`)
 --   Kit.Overlay.Room(window)           how wide and high what is seen of the window is, in its units, and where its middle is from the
 --                                      bottom left of the window (nothing when the game does not say)
+--   Kit.Overlay.Under(window)          whether the pointer is on something that is open on that window: it may stand out of it
 --
--- It is in the strata DIALOG, under the menus and the tooltips, so that a Select in it opens over it. It is a child of the widget: it is
--- hidden with the window.
+-- It is in the strata DIALOG, under the menus and the tooltips, so that a Select in it opens over it. On a Window (`kit.ranked`) it is in that of
+-- the window, within the levels that are its own (Order.lua): another window that is brought over that one covers it too. It is a child of the
+-- widget: it is hidden with the window.
 local _, ns = ...
 local Kit = ns.Kit
 local Client, Keys, Place, Theme, Tip = Kit.Client, Kit.Keys, Kit.Place, Kit.Theme, Kit.Tip
@@ -24,6 +27,7 @@ local Overlay = {}
 Kit.Overlay = Overlay
 
 local count, order = 0, 0   -- how many are open, and the number of the last one
+local opened = setmetatable({}, { __mode = "k" })   -- the layers that are open
 
 local function nothing() end
 
@@ -62,6 +66,8 @@ local function escape(layer)
 	data.hooks.escape(data.widget)
 end
 
+local function closes(data) return not data.passes and escape end
+
 -- Tab with the keyboard on nothing goes to the first control of what is open.
 local KEYS = { TAB = function(layer) layer.kitLayer.form:Focus() end }
 
@@ -89,8 +95,20 @@ function Overlay.New(widget, hooks)
 	return layer
 end
 
-function Overlay.Open(layer, veiled)
+-- The level over the window, and over what was opened on it before. On a Window there is room for fifteen (Order.lua).
+local function levelOf(window, ranked)
+	if not ranked then return math.min(window:GetFrameLevel() + 100 + 20 * order, 9000) end
+	local highest = window:GetFrameLevel() + 80
+	for other in pairs(opened) do
+		if other.kitLayer.widget:GetParent() == window then highest = math.max(highest, other:GetFrameLevel()) end
+	end
+	return math.min(highest + 20, window:GetFrameLevel() + 380)
+end
+
+function Overlay.Open(layer, veiled, closable)
 	local data = layer.kitLayer
+	data.passes = not veiled and closable == false
+	Keys.Closes(layer, closes(data))
 	data.veil:SetShown(veiled)
 	layer:EnableMouse(veiled)
 	layer:EnableMouseWheel(veiled)
@@ -101,9 +119,16 @@ function Overlay.Open(layer, veiled)
 	order = count == 1 and 1 or order + 1
 	layer:ClearAllPoints()
 	layer:SetAllPoints(window)
-	local strata = window:GetFrameStrata()
-	layer:SetFrameStrata(HIGH[strata] and strata or "DIALOG")
-	layer:SetFrameLevel(math.min(window:GetFrameLevel() + 100 + 20 * order, 9000))
+	local strata, ranked = window:GetFrameStrata(), window.kit and window.kit.ranked
+	layer:SetFrameStrata((ranked or HIGH[strata]) and strata or "DIALOG")
+	Client.SetLevel(layer, levelOf(window, ranked))
+	if ranked then   -- the round corners of a Window are dimmed as they are
+		Theme.Shape(data.veil, "fill", window.kit.shape)
+		Theme.Tint(data.veil, "scrim")
+	else
+		Theme.Fill(data.veil, "scrim")
+	end
+	opened[layer] = true
 	Tip.Hide()
 	layer:Show()
 	return true
@@ -120,14 +145,14 @@ function Overlay.Keyboard(layer, target, wanted)
 		data.typed = typed
 		typed:ClearFocus()
 	end
-	Keys.Opened(layer, escape, KEYS)
+	Keys.Opened(layer, closes(data), KEYS)
 	if wanted and target and not fight and (under or not typed) then data.form:Focus(target) end
 end
 
 function Overlay.Close(layer, gone)
 	local data = layer.kitLayer
 	if not data.open then return end
-	data.open = nil
+	data.open, opened[layer] = nil, nil
 	count = count - 1
 	-- a box in it that is written in loses the keyboard now, so that what had it gets it back
 	local box = Client.Focused()
@@ -137,4 +162,12 @@ function Overlay.Close(layer, gone)
 	local typed = data.typed
 	data.typed = nil
 	if typed and not gone and not Client.InCombat() and not Client.Focused() and typed:IsVisible() then typed:SetFocus() end
+end
+
+function Overlay.Under(window)
+	for layer in pairs(opened) do
+		local widget = layer.kitLayer.widget
+		if widget:GetParent() == window and widget.kit.box:IsVisible() and Client.Plain(widget.kit.box:IsMouseOver(), false) then return true end
+	end
+	return false
 end

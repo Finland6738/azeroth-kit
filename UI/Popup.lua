@@ -7,6 +7,7 @@
 --                                    it, and the place in the list, the row of the keyboard and the search stay. Whether it is open
 --   Kit.Popup.Shut(owner, told)      closes that of `owner`; `told`: the player did it, and spec.closed hears it
 --   Kit.Popup.Of(owner)              whether it is open for it
+--   Kit.Popup.Pointed()              whether the pointer is on the open one
 -- `spec` is what a MenuPanel shows, and:
 --   at        what it hangs on, a region: the owner when it is not said. fn(owner) when that may change
 --   by        the button whose click opens and closes it: the owner when it is not said
@@ -158,6 +159,9 @@ local function build()
 end
 
 -- --- opened and closed ------------------------------------------------------------------------------------------------------
+
+-- Whether the pointer is on the menu that is open.
+function Popup.Pointed() return open ~= nil and over(panel) end
 
 function Popup.Of(owner) return open ~= nil and open.owner == owner end
 Tip.silent = Popup.Of   -- what has its menu open says nothing under the pointer
