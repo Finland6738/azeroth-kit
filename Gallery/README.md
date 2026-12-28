@@ -59,7 +59,7 @@ installed again from another commit (the answers of the walk through the compone
 | 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, the readable and the narrow one, and a look through every page (10 steps) | 7 minutes |
 | 8 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
 | 9 | `/kitg line 30`, then `50`, `51`, and `52` if a spell stops creatures | the lines still to ask that need a fight or a target | 4 minutes |
-| 10 | `/kitg paste` | line 7: select it from `/run` to its end, Ctrl+C, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
+| 10 | `/kitg paste` | the box holds line 7 alone, from `/run` to its end: copy all of it, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
 | 11 | `/kitg report` | the report: **Copy all** ("Copia tutto"), Ctrl+C, and hand it back with the picture of line 7 | 1 minute |
 
 The parts can be done in any order; this one puts first what the rest stands on. `/kitg part` alone lists them, with what is done. A part
@@ -92,7 +92,7 @@ The fonts of the kit did not show in the first runs in the game because the kit 
 | `/kitg eye` | every line that needs you, the bars first, the one that asks a `/reload` last |
 | `/kitg line 29` | one line alone, again |
 | `/kitg report`, `report plain` | the report, in a window of the kit with a box to copy; `plain`: in a plain box of the gallery |
-| `/kitg paste` | the lines to paste in the chat |
+| `/kitg paste` | the line to paste in the chat, alone |
 | `/kitg look` | the window of [the look](#the-look) |
 | `/kitg components`, `components button` | the window of [the components](#the-components), at one of them |
 | `/kitg part`, `part 2` | the list of the parts of the walk through the components; begins or goes on with one |

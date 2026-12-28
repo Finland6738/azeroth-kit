@@ -191,6 +191,8 @@ Each in a step of its own, before the release.
 
 - [x] The client loaded the lists of the families more than once and showed an error (2026-12-28): each list is named once, by the addon ([ADR 0003](../adr/0003-how-a-component-is-described.md), point 14). Tested on the mock client.
 - [ ] The gallery starts in the game without `Duplicate File Load Detected`, and `FrameXML.log` has no such line of the kit.
+- [x] Line 51 raised in a fight and the error window of the client appeared (2026-12-28): it asks for the auras with `pcall`, and the runner keeps the errors of what runs after a time. Its answer in the game is still to be read.
+- [x] The box of `/kitg paste` held more than line 7, and pasted whole it was a syntax error (2026-12-28): it holds the command alone.
 
 ### K3.R — Release
 - Depends on: K3.10 to K3.16, and the corrections above

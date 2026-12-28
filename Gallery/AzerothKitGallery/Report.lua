@@ -290,7 +290,10 @@ end
 local function paste(out)
 	for _, check in ipairs(ns.Checks) do
 		if check.mode == "paste" then
-			out[#out + 1] = ("%d. %s -- paste this line in the chat: %s"):format(check.n, table.concat(check.ids, " "), check.code)
+			-- the command on a line of its own: the chat joins the lines of what is pasted, so nothing else may be copied with it
+			out[#out + 1] = ("%d. %s -- a line for the chat, which /kitg paste gives alone: from /run to the end of the next line"):format(
+				check.n, table.concat(check.ids, " "))
+			out[#out + 1] = check.code
 			out[#out + 1] = "   expected: " .. check.expected
 		end
 	end
@@ -395,9 +398,11 @@ events:SetScript("OnEvent", function(_, event)
 	if event == "PLAYER_LOGIN" then Report.Recall() else Report.Keep() end
 end)
 
--- The lines to paste, alone, as the box shows them.
+-- What the box of /kitg paste holds: the command and nothing else, so that copying all of it is right. There is one line of
+-- mode "paste" (tests/test_gallery.py); a second one would need a box of its own.
 function Report.Paste()
-	local out = {}
-	paste(out)
-	return scrub(table.concat(out, "\n"))
+	for _, check in ipairs(ns.Checks) do
+		if check.mode == "paste" then return check.code end
+	end
+	return ""
 end

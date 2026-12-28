@@ -10,7 +10,7 @@ L["HELP_2"] = "  /kitg bars - le prove delle barre, una dopo l'altra (meno di 5 
 L["HELP_3"] = "  /kitg eye - tutte le prove che chiedono te, prima le barre"
 L["HELP_4"] = "  /kitg line 29 - una prova da sola, di nuovo"
 L["HELP_5"] = "  /kitg report - il rapporto, da copiare con Ctrl+C"
-L["HELP_6"] = "  /kitg paste - le righe da incollare in chat"
+L["HELP_6"] = "  /kitg paste - la riga da incollare in chat"
 L["HELP_7"] = "  /kitg stop - ferma quello che sta girando"
 L["HELP_8"] = "  /kitg help - questo elenco"
 

@@ -1,7 +1,7 @@
 -- The gallery on the mock client, loaded as the game loads it: its command, every automatic check, the ones that need the owner with
 -- clicks in place of them, and the report. It says which checks the mock client cannot answer.
 
-Mock.Use("chat", "guild", "items")   -- lines 60 to 62
+Mock.Use("chat", "guild", "items", "spells")   -- lines 60 to 62, and 51
 
 local ADDON = "AzerothKitGallery"
 local ns
@@ -149,7 +149,8 @@ describe("the gallery", function()
 		contains(text, "1. T9 -- ok")
 		contains(text, "expected: `T9 321`")
 		contains(text, "got: T9 321")
-		contains(text, "7. E1 E10 -- paste this line in the chat: /run print")
+		contains(text, "7. E1 E10 -- a line for the chat, which /kitg paste gives alone: from /run to the end of the next line\n"
+			.. ns.Checks[7].code .. "\n   expected: ")
 		for _, name in ipairs({ "Zzzname", "Qqqsurname", "Wwwrealm", "Vvv", "Uuuguild" }) do
 			falsy(text:find(name, 1, true), name .. " is in the report")
 		end
@@ -157,9 +158,13 @@ describe("the gallery", function()
 		eq(AzerothKitGalleryDB.report, text)
 	end)
 
-	it("shows the lines to paste alone", function()
+	it("gives to copy the line to paste and nothing else", function()
 		command("paste")
-		contains(ns.Panel.Shown(), "7. E1 E10 -- paste this line in the chat: /run print")
+		local text = ns.Panel.Shown()
+		eq(text, ns.Checks[7].code)
+		falsy(text:find("\n", 1, true))
+		truthy(text:find("^/run "))
+		notNil(loadstring((text:gsub("^/run ", ""))))
 	end)
 end)
 
@@ -288,6 +293,67 @@ describe("what goes wrong", function()
 		eq(result(30).lines[1], "error: AzerothKitGallery: blocked CreateFrame() (ADDON_ACTION_BLOCKED)")
 		eq(#result(30).lines, 1)
 		eq(mark(30), "DIFFERENT")
+	end)
+end)
+
+describe("line 51 and the errors of what runs later", function()
+	local function armour()
+		_G.UnitArmor = function(unit)
+			if unit == "target" then return secretwrap(1) end
+			return 1
+		end
+		_G.UnitResistance = function() return secretwrap(0) end
+	end
+	local function run(n)
+		command("line " .. n)
+		press("go")
+		Mock.Advance(10)
+		press("yes")
+		return result(n).lines
+	end
+
+	it("line 51 prints one line and raises nothing when the auras are refused", function()
+		load()
+		armour()
+		Mock.AurasSecret(true)
+		deepEq(run(51), { "V6 true true false false false" })
+		eq(mark(51), "ok")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("line 51 says that the auras could be read, where they can", function()
+		load()
+		armour()
+		Mock.AurasSecret(false)
+		deepEq(run(51), { "V6 true true false true nil" })
+	end)
+
+	it("an error with no place in its message stays in its line, and the client shows nothing", function()
+		load()
+		ns.Checks[51].code = "/run C_Timer.After(1,function()error('Auras cannot be accessed',0)end)"
+		deepEq(run(51), { "error: Auras cannot be accessed" })
+		eq(mark(51), "DIFFERENT")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("line 52 with no control keeps its error in its line", function()
+		load()
+		_G.C_LossOfControl = { GetActiveLossOfControlDataByUnit = function() end }
+		local lines = run(52)
+		eq(#lines, 1)
+		contains(lines[1], "error: ")
+		eq(#Mock.errors, 0)
+	end)
+
+	it("takes the error of a script whose place is written between brackets", function()
+		load()
+		command("line 30")
+		press("go")
+		CallErrorHandler("[=check30]:1: broken")
+		CallErrorHandler('[string "=check30"]:1: broken too')
+		Mock.ClearErrors()
+		press("yes")
+		deepEq(result(30).lines, { "error: broken", "error: broken too" })
 	end)
 end)
 

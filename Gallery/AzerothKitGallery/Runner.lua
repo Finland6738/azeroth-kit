@@ -2,7 +2,7 @@
 -- chunks of text: they run here as the code of the addon, in an environment where
 --   print         keeps the line for the report
 --   CreateFrame   remembers what is made, to put it away when the line is over
---   C_Timer       runs no timer of a line that is over, and cancels its tickers
+--   C_Timer       runs no timer of a line that is over, cancels its tickers, and keeps the errors of what runs after a time
 --   hooksecurefunc of a name hooks that environment in place of the globals, so no global is written
 -- A global a line writes (KitT, KitA) stays in that environment.
 local _, ns = ...
@@ -39,11 +39,15 @@ local function say(into, ...)
 	keep(table.concat(parts, " "), into)
 end
 
--- The errors of the line that runs (Errors.lua): those raised by its own chunk, the ones it raises on purpose, and blocked calls.
+-- Where an error was raised, as a message of a line starts: "check5:1: ", "[=check5]:1: " or '[string "=check5"]:1: '.
+local PLACE = 'check%d+["%]]*:%d+: '
+
+-- The errors that reach the handler (Errors.lua): those that name the line, the ones it raises on purpose, and blocked calls. The
+-- ones of a callback of C_Timer.After do not come here: `environment` keeps them, whatever their message says.
 ns.Errors.sink = function(message)
 	if not session then return false end
-	if not (message:find("check%d+:") or message:find("wanted", 1, true) or message:find(": blocked ", 1, true)) then return false end
-	keep("error: " .. message:gsub("^.-check%d+:%d+: ", ""))
+	if not (message:find(PLACE) or message:find("wanted", 1, true) or message:find(": blocked ", 1, true)) then return false end
+	keep("error: " .. message:gsub("^.-" .. PLACE, ""))
 	return true
 end
 
@@ -70,7 +74,13 @@ local function environment()
 			local mine = session
 			if type(fn) ~= "function" then return C_Timer.After(seconds, fn) end
 			return C_Timer.After(seconds, function(...)
-				if mine and not mine.over then return fn(...) end
+				if not mine or mine.over then return end
+				-- the client raises with no place in the message (line 51, the auras): the error is kept here, in its own line
+				local ok, wrong = pcall(fn, ...)
+				if not ok then
+					local message = words(wrong):gsub("^.-" .. PLACE, "")
+					keep("error: " .. message, mine)
+				end
 			end)
 		end,
 		NewTicker = function(...)

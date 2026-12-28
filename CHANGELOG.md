@@ -215,3 +215,9 @@ Without them there are no labels.
 
 **What an addon must do** (when it adopts the workflows): call them as in [the tools' page](tools/README.md#the-workflows), rename its required
 checks, and give each comment of a `tag:` line of `.pkgmeta` a line of its own.
+
+- Gallery: line 51 of the checks no longer raises in a fight: it asks for the auras with `pcall` and always prints one line. An error of
+  what a line runs after a time stays in that line, whatever its message says, and the client shows no window. Its answer was not read in the
+  game yet.
+- Gallery: the box of `/kitg paste` holds only the line to type, from `/run` to its end. With the number and the expected answer copied too,
+  the chat joined the lines and the client answered with a syntax error.
