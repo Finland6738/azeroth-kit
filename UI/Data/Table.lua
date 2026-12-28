@@ -16,7 +16,8 @@
 -- center or end; the numbers of an `end` column are written in the font of numbers. Columns are shown or hidden by the ones given.
 --
 -- A click on a header sorts by it, another one turns the order; `onSort(table, column, descending)` hears it, and with `id` the order is
--- kept under the setting `table.<id>`, which comes before the `sort` given at the start.
+-- kept under the setting `table.<id>`, which comes before the `sort` given at the start. An open table reads it again when the settings
+-- change under it (another profile, a reset), and goes back to the `sort` given when nothing is kept; `onSort` is not told then.
 --
 -- A click on a row takes it when there is `onChange`: `value` is then the `id` of its datum (without one, its place in `rows`, which
 -- changes with the data). `onRowClick(table, datum, button)` hears every press; after it, the right button opens `menu` for that row, and
@@ -496,6 +497,42 @@ local function savedUnder(self)
 	if readable(id) then return "table." .. id end
 end
 
+-- The order kept under `key`, when it is one of a column that can be sorted.
+local function keptOrder(self, key)
+	local kept = Settings.Get(key)
+	if not (isTable(kept) and readable(kept.column)) then return end
+	for _, column in ipairs(self.kit.columns) do
+		if column.id == kept.column and column.sortable then return { column = column.id, descending = kept.descending == true } end
+	end
+end
+
+-- Sets an order that is the player's, kept or clicked: not the one the addon gave, which a reset goes back to.
+local function order(self, sort)
+	local kit = self.kit
+	kit.ownSort = true
+	self:Set("sort", sort)
+	kit.ownSort = nil
+end
+
+local function sameOrder(a, b)
+	if a == nil or b == nil then return a == b end
+	return isTable(a) and isTable(b) and readable(a.column) and readable(b.column) and a.column == b.column
+		and (a.descending == true) == (b.descending == true)
+end
+
+-- What is kept changed under the table: another profile, a reset, a second table of the same id. `onSort` is not told.
+local function followKept(self, key)
+	local kit = self.kit
+	local saved = savedUnder(self)
+	if kit.released or not saved or key ~= nil and key ~= saved then return end
+	if not kit.columns[1] then   -- read when the columns are there
+		kit.restored = nil
+		return
+	end
+	local sort = keptOrder(self, saved) or kit.given
+	if not sameOrder(sort, kit.options.sort) then order(self, sort) end
+end
+
 local function clickHead(part)
 	local self = part.kit.table
 	local column = part.kit.column
@@ -505,7 +542,7 @@ local function clickHead(part)
 	local sort = options.sort
 	local descending = false
 	if isTable(sort) and readable(sort.column) and sort.column == column.id then descending = not sort.descending end
-	self:Set("sort", { column = column.id, descending = descending })
+	order(self, { column = column.id, descending = descending })
 	if kit.options ~= options then return end
 	local key = savedUnder(self)
 	if key then Settings.Set(key, { column = column.id, descending = descending }) end
@@ -798,16 +835,18 @@ Registry.Add({
 	fill = function(self, options, changed)
 		local kit = self.kit
 		if changed.columns or changed.align then kit.columns = columnsOf(options) end
+		if changed.sort and not kit.ownSort then kit.given = options.sort end
 		-- the order the player chose comes before the one given at the start
 		local key = savedUnder(self)
-		if key and key ~= kit.restored and kit.columns[1] then
+		if key ~= kit.restored and kit.columns[1] then
+			local another = kit.restored ~= nil   -- another id has its own order, not that of the last one
 			kit.restored = key
-			local kept = Settings.Get(key)
-			if isTable(kept) and readable(kept.column) then
-				for _, column in ipairs(kit.columns) do
-					if column.id == kept.column and column.sortable then
-						options.sort = { column = column.id, descending = kept.descending == true }
-					end
+			if key then
+				local sort = keptOrder(self, key) or another and kit.given or nil
+				if sort or another then options.sort, changed.sort = sort, true end
+				if not kit.listening then
+					kit.listening = true
+					Settings.Listen(self, followKept)
 				end
 			end
 		end
@@ -875,7 +914,9 @@ Registry.Add({
 		kit.pane:Rest()
 		waiting(self, false)
 		if kit.field then kit.field:Release() end
+		if kit.listening then Settings.Changed:Leave(self) end
 		kit.field, kit.needle, kit.restored, kit.menu, kit.menuFor = nil, nil, nil, nil, nil
+		kit.listening, kit.given, kit.ownSort = nil, nil, nil
 		kit.data, kit.view, kit.columns, kit.places, kit.chosen, kit.open = {}, {}, {}, {}, {}, {}
 		kit.cursor, kit.cursorId, kit.hadFocus, kit.busy = nil, nil, nil, nil
 		Theme.SetText(kit.empty, nil)

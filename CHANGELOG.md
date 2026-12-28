@@ -158,6 +158,14 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   left, a header that stays while the rows scroll, a sort at a click that is kept by its `id`, a search, a tree, a menu for a row and one stop of Tab; 1,000 rows make the rows it shows. A sheet is a text that is read:
   paragraphs, titles, lists, names with their values. A copy box holds a text to copy with Ctrl+C, chosen whole at a click, that typing does not change. A line chart has one or more series with their names, holes where a value is
   missing or hidden, and the values under the pointer. The mock client has `strcmputf8i`; one more [check for the game](docs/client-facts.md#checks-for-the-game). Nothing was seen in the game.
+- The last six of the first version (K3.9): FormField, Form and AppearanceForm in `Inputs`, Toolbar in `Actions`, StatusBar and IconSlot in the new family `Game` ([the page](docs/components.md)). A field has its label,
+  its help and what is wrong with it; a press on the label goes to the control. A form disables or hides the rows that depend on another one, whoever changes its value. A toolbar goes to a new line where it has no
+  room. The page of the look is the same in every addon and works with what the addon gives as `get` and `set`; the scale is applied when the slider is let go. A status bar takes a value the game keeps secret without
+  reading it, and has the colours of who it is and what it measures. An icon slot has its picture and how many. The gallery shows a form, the page of the look on itself, bars and slots. Nothing was seen in the game.
+- Fixed (K3.9): a table whose `id` is given after it was made reads its rows again in the order kept for it; an open table follows the kept order after a change of profile or a reset, without telling `onSort`.
+
+**What an addon must do** (when it uses AppearanceForm or a required FormField): give the words of the page of the look and `KIT_REQUIRED`, of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
+Without them there are no labels.
 
 **What an addon must do** (when it uses a CopyBox or a table with a search): give `KIT_COPY` and `KIT_COPY_ALL` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks), and `KIT_SEARCH` and `KIT_NOTHING_FOUND`.
 

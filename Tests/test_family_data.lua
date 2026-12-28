@@ -242,6 +242,71 @@ describe("a table", function()
 		deepEq(names(one, 2), { "3", "2", "1" })
 	end)
 
+	it("reads its rows again in the kept order when its id comes after it", function()
+		saved["table.members"] = { column = "n" }
+		local one = table_()
+		deepEq(names(one, 2), { "3", "1", "2" }, "as given, without an id")
+		one:Set("id", "members")
+		deepEq(names(one, 2), { "1", "2", "3" })
+		deepEq(one:Get("sort"), { column = "n", descending = false })
+		-- another id has another order, or that of the addon when nothing is kept under it
+		saved["table.back"] = { column = "n", descending = true }
+		one:Set("id", "back")
+		deepEq(names(one, 2), { "3", "2", "1" })
+		one:Set("id", "nothing kept")
+		deepEq(names(one, 2), { "3", "1", "2" })
+		isNil(one:Get("sort"))
+	end)
+
+	it("follows the kept order after a change of profile or a reset, without telling onSort", function()
+		local told = 0
+		local one = table_({ id = "members", sort = { column = "name" }, onSort = function() told = told + 1 end })
+		deepEq(names(one), { "alba", "Bea", "Carlo" })
+		-- another profile: its order is under the same key
+		saved["table.members"] = { column = "n", descending = true }
+		Kit.Settings.Changed:Fire()
+		deepEq(names(one, 2), { "3", "2", "1" })
+		eq(told, 0)
+		-- a click turns the order of the new profile, not that of the old one
+		Mock.Click(head(one, 2))
+		deepEq(saved["table.members"], { column = "n", descending = false })
+		eq(told, 1)
+		-- the value of this table alone, and that of another one
+		saved["table.members"] = { column = "n", descending = true }
+		Kit.Settings.Changed:Fire("table.other")
+		deepEq(names(one, 2), { "1", "2", "3" })
+		Kit.Settings.Changed:Fire("table.members")
+		deepEq(names(one, 2), { "3", "2", "1" })
+		-- a reset: the order the addon gave
+		saved["table.members"] = nil
+		Kit.Settings.Changed:Fire()
+		deepEq(names(one), { "alba", "Bea", "Carlo" })
+		eq(told, 1)
+		-- released, it hears nothing more
+		one:Release()
+		saved["table.members"] = { column = "n" }
+		Kit.Settings.Changed:Fire()
+		local two = table_()
+		deepEq(names(two, 2), { "3", "1", "2" })
+		Kit.Settings.Changed:Fire()
+		deepEq(names(two, 2), { "3", "1", "2" })
+		deepEq(Mock.errors, {})
+	end)
+
+	it("does not sort again when the settings change and its order does not", function()
+		local made = 0
+		saved["table.same"] = { column = "n", descending = true }
+		local one = table_({ id = "same", columns = { { id = "name", title = "Name" },
+			{ id = "n", title = "N", value = function(datum) made = made + 1 return datum.n end } } })
+		deepEq(names(one, 2), { "3", "2", "1" })
+		local before = made
+		truthy(before > 0)
+		Kit.Settings.Changed:Fire()
+		eq(made, before)
+		saved["table.same"] = nil
+		one:Release()
+	end)
+
 	it("takes a row at a click, by its id, and keeps it when the data are given again or sorted", function()
 		local told = {}
 		local one = table_({ onChange = function(self, id) told[#told + 1] = id end })

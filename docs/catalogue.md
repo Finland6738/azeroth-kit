@@ -89,6 +89,8 @@ clicked and are not repeated.
 | **StatusBar** | health, resource, experience, shield, plain | takes values the game keeps secret | sm, md | K3.9 |
 | **IconSlot** | item, ability, buff, debuff | with a count | sm, md | K3.9 |
 
+A component with — under *Variants*, and FormField, whose cell says what it holds, have one variant, called `plain` in the code.
+
 **Keyboard** is behaviour of all of them, not a component: focus that is seen, Tab, Enter, Escape for one layer (K2.6).
 
 *Checkbox*, *RadioGroup*, *Spinner*, *Disclosure*, *StatusBar* and *IconSlot* are not in the common widgets of any copy. They are in the first version because an addon draws them by hand, or because the

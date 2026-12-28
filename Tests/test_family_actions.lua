@@ -525,3 +525,70 @@ describe("a button with a menu", function()
 		truthy(Kit.Popup.Of(one))
 	end)
 end)
+
+-- --- Toolbar ----------------------------------------------------------------------------------------------------------------
+
+describe("a toolbar", function()
+	before_boot(function() load() end)
+
+	local function things()
+		local out = {}
+		for i, word in ipairs({ "Search", "Filter", "Reload", "New" }) do out[i] = W.Button(UIParent, { text = word, width = 100 }) end
+		return out
+	end
+
+	it("places its things in a row in the middle of the line, gap apart, and a new line where there is no room", function()
+		local all = things()
+		local one = put(W.Toolbar(UIParent, { children = all }))
+		eq(one:GetWidth(), 4 * 100 + 3 * 8, "without a width, one line")
+		eq(one:GetHeight(), all[1]:GetHeight())
+		eq(all[2]:GetLeft(), all[1]:GetRight() + 8)
+		one:Set("width", 230)
+		eq(all[1]:GetTop(), all[2]:GetTop())
+		truthy(all[3]:GetTop() < all[2]:GetBottom(), "on the next line")
+		eq(one:GetHeight(), 2 * all[1]:GetHeight() + 8)
+		one:Set("gap", "lg")
+		eq(all[2]:GetLeft(), all[1]:GetRight() + 16)
+		-- what grows takes what the line leaves, and the next thing goes to the end
+		local small = W.IconButton(UIParent, { icon = "close" })
+		local spacer = CreateFrame("Frame", nil, UIParent)
+		spacer:SetSize(1, 1)
+		one:Set({ gap = "sm", width = 400, children = { all[1], { spacer, grow = true }, small } })
+		eq(small:GetRight(), one:GetRight())
+		falsy(all[2].kit.released, "taken out, not released")
+		-- as wide as its anchors
+		one:Set("width", nil)
+		one:SetPoint("TOPRIGHT", UIParent, "TOPLEFT", 310, -10)
+		Mock.NextFrame()
+		eq(small:GetRight(), one:GetRight())
+		deepEq(Mock.errors, {})
+	end)
+
+	it("is one form of the keyboard, in the order of its things, and releases them with itself", function()
+		local form, other = Kit.Keys.Form(CreateFrame("Frame", nil, UIParent)), Kit.Keys.Form(CreateFrame("Frame", nil, UIParent))
+		local all = things()
+		all[3]:Set("form", other)
+		local one = put(W.Toolbar(UIParent, { form = form, children = all }))
+		eq(all[1]:Get("form"), form)
+		eq(all[3]:Get("form"), other, "its own stays")
+		form:Focus(all[1])
+		Mock.Key("TAB")
+		Mock.NextFrame()
+		Mock.Key("TAB")
+		Mock.NextFrame()
+		truthy(all[4].kit.flags.focus, "over the one of another form")
+		one:Set("form", nil)
+		isNil(all[1]:Get("form"))
+		eq(all[3]:Get("form"), other)
+		one:Set("form", form)
+		-- released from what one of them does
+		all[2]:Set("onClick", function() one:Release() end)
+		Mock.Click(all[2])
+		truthy(one.kit.released)
+		for i, button in ipairs(all) do truthy(button.kit.released, i) end
+		Mock.Advance(0.5)
+		local again = put(W.Toolbar(UIParent, { children = things() }))
+		eq(again, one)
+		deepEq(Mock.errors, {})
+	end)
+end)

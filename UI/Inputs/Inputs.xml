@@ -1,8 +1,15 @@
-<!-- The family Inputs: what the player writes in. It needs Actions, for the buttons of a number, and with it Base. -->
+<!-- The family Inputs: what the player writes in. It needs Actions, for the buttons of a number, and with it Base. AppearanceForm sets the
+     scale with the Slider: it is of the family Choices, whose list includes this one, so only the Slider is included, never that list, which
+     would be a circle. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Include file="..\Actions\Actions.xml"/>
+	<Include file="..\Choices\Slider.xml"/>
 	<!-- components -->
 	<Script file="TextBox.lua"/>
 	<Script file="TextArea.lua"/>
 	<Script file="CopyBox.lua"/>
+	<Script file="FormField.lua"/>
+	<!-- compositions -->
+	<Script file="Form.lua"/>
+	<Script file="AppearanceForm.lua"/>
 </Ui>

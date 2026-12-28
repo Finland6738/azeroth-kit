@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.8 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search.*
 
 The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
@@ -92,9 +92,10 @@ change of theme while it is visible, a secret value where a text can come from t
 - Scope: FormField, Form, Toolbar, and **AppearanceForm**, the page of settings of the look that is the same in every addon. StatusBar and IconSlot.
 - Proposed: Sonnet, high effort.
 - Done when:
-  - [ ] AppearanceForm changes theme, palette, contrast, size of the text, animations and font with the window open.
-  - [ ] StatusBar shows a value the game keeps secret without reading it.
-  - [ ] The relation of a bar (yourself, friend, neutral, enemy) can change while it is shown, and all its colours change together.
+  - [x] AppearanceForm changes theme, palette, contrast, size of the text, animations and font with the window open. On the mock client, not in the game.
+  - [x] StatusBar shows a value the game keeps secret without reading it. On the mock client, which raises when a hidden value is read; not in the game.
+  - [x] The relation of a bar (yourself, friend, neutral, enemy) can change while it is shown, and all its colours change together. In every theme and palette, on the mock client.
+- New words and choices of this step, for the owner's answer: [compositions and pieces of the game](../components.md#not-there-yet).
 
 ### K3.10 — The complete gallery
 - Depends on: K3.2 to K3.9

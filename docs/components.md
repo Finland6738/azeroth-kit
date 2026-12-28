@@ -36,7 +36,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 |---|---|---|---|---|
 | `variant` | choice | which kind it is | all | A T P F `style`; U `kind`; `outlined`, `filled` (A U P), `secondary` (P), `flat` (U), `search` (A U); the tone of a badge, by place |
 | `size` | choice | `sm`, `md`, `lg`; without it the one of the addon's windows | all those with a size | A `dense`, `compact`, `size`; T `compact`, `small`, `large`; U `compact`, `size`; P `dense`, `size` |
-| `width` | number | in points | Text, Icon, Divider, Layout, Skeleton, Button, Card, ProgressBar, Slider, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, SidePanel, Window, Navigation, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm | `width` in all; by place in Skeleton, Slider (U), Window (U) |
+| `width` | number | in points | Text, Icon, Divider, Layout, Skeleton, Button, Card, ProgressBar, Slider, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, SidePanel, Window, Navigation, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, FormField, Form, Toolbar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
 | `height` | number | in points | Divider, Layout, Skeleton, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar | `height` in all; T `h` |
 | `align` | choice | `start`, `center`, `end` across the line, and `stretch` in a Layout; for a text, where its letters are | Text, Layout, Table | `justify`, by place; `align` of a column (A U P F) |
 | `justify` | choice | `start`, `center`, `end`, `between`: where the room that is left goes | Layout | none |
@@ -216,6 +216,25 @@ them as any option it does not have; the step that brings them takes its line aw
 - **A CopyBox asks two more texts**: `KIT_COPY` for the tooltip of its button and `KIT_COPY_ALL` for the button of many lines.
 - **A point of a LineChart** is a number, or `{ x, y, text }`, `text` the words under the axis; `false` is a hole. There is no option for the words under the axis.
 
+**Compositions and pieces of the game (K3.9), proposed, for the owner's answer.**
+
+- **`width` for FormField, Form and Toolbar**, added in the table above.
+- **The variant of FormField, Form, Toolbar and AppearanceForm is `plain`**: [the catalogue](catalogue.md) gives them none.
+- **A row of a Form that depends on another** is an entry of `children` with three more words:
+
+| Word | What it is |
+|---|---|
+| `needs` | the control it depends on, or a FormField: its first control |
+| `is` | the value, the list of values or the function of the value for which the row is on; without it, any value but `false` and an empty one |
+| `hide` | flag: a row that is off is not shown, instead of disabled |
+
+- **A Form follows the values at the next frame**, whoever changes them; it calls no `onChange` and keeps the values of a row that is off.
+- **`power` of a StatusBar** is `self`, `ally` (a friend), `neutral`, `hostile`, `tapped` or `unknown` for health, `mana`, `rage` or `energy` for a resource. Its colours are those the owner chose for the bars of a player
+  ([ADR 0004](adr/0004-the-rules-of-the-look.md)).
+- **The scale of the AppearanceForm is applied when the slider is let go**, not while it is dragged: the window under the hand does not change size.
+- **An IconSlot has no cooldown** (no option says it). A buff and a debuff differ by the colour of the line, and by their sign only without a picture.
+- **The word of a required field** is the text `KIT_REQUIRED`, else an asterisk ([the texts the kit asks](look.md#the-texts-the-kit-asks)).
+
 **A menu has no separators and no headers.** The approved page has none; three addons have headers today. They need a name. Proposed: a choice with `header = true`, when the first addon that needs it is moved.
 
 **A Chip with choices is not there.** It would be a row of chips and not one chip: its own words would no longer be needed, and `chosen`, `closable` and `onClick` would say nothing of it. K3.3 left it out.
@@ -371,6 +390,18 @@ Family Actions; variants `text`, `icon`; sizes `sm`, `md`; states `disabled`, `f
 | `value` | ids | — |
 | `wrap` | flag | `true` |
 
+### Toolbar
+
+Family Actions; variants `plain`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `plain` | `plain` |
+| `children` | children | needed |
+| `form` | form | — |
+| `gap` | space | `sm` |
+| `width` | number from 0 | — |
+
 ### LineChart
 
 Family Charts; variants `one-or-more-lines`; sizes `md`; no state.
@@ -385,6 +416,28 @@ Family Charts; variants `one-or-more-lines`; sizes `md`; no state.
 | `max` | number | — |
 | `min` | number | — |
 | `series` | list | — |
+| `width` | number from 0 | — |
+
+### Slider
+
+Family Choices; variants `free`, `with-steps`; sizes `sm`, `md`; states `disabled`, `focus`, `dragged`, `pressed`, `hover`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `free`, `with-steps` | `free` |
+| `size` | `sm`, `md` | `md` |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `format` | call | — |
+| `max` | number | `100` |
+| `min` | number | `0` |
+| `onChange` | call | — |
+| `onCommit` | call | — |
+| `step` | number from 0.001 | `1` |
+| `stepButtons` | flag | `false` |
+| `suffix` | text | — |
+| `tooltip` | tip | — |
+| `value` | number | — |
 | `width` | number from 0 | — |
 
 ### TextBox
@@ -451,6 +504,43 @@ Family Inputs; variants `one-line`, `text`; sizes `md`; no state.
 | `value` | text | — |
 | `width` | number from 0 | — |
 
+### FormField
+
+Family Inputs; variants `plain`; states `error`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `plain` | `plain` |
+| `children` | children | needed |
+| `error` | error | `false` |
+| `form` | form | — |
+| `hint` | text | — |
+| `required` | flag | `false` |
+| `text` | text | — |
+| `width` | number from 0 | — |
+
+### Form
+
+Family Inputs; variants `plain`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `plain` | `plain` |
+| `children` | children | needed |
+| `form` | form | — |
+| `width` | number from 0 | — |
+
+### AppearanceForm
+
+Family Inputs; variants `plain`; sizes `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `plain` | `plain` |
+| `size` | `md` | `md` |
+| `form` | form | — |
+| `width` | number from 0 | — |
+
 ### Checkbox
 
 Family Choices; variants `with-text`; sizes `sm`, `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `on`, `indeterminate`.
@@ -497,28 +587,6 @@ Family Choices; variants `with-words`; sizes `sm`, `md`; states `disabled`, `foc
 | `text` | text | — |
 | `tooltip` | tip | — |
 | `value` | flag | `false` |
-
-### Slider
-
-Family Choices; variants `free`, `with-steps`; sizes `sm`, `md`; states `disabled`, `focus`, `dragged`, `pressed`, `hover`.
-
-| Option | Takes | Usual |
-|---|---|---|
-| `variant` | `free`, `with-steps` | `free` |
-| `size` | `sm`, `md` | `md` |
-| `disabled` | flag | `false` |
-| `form` | form | — |
-| `format` | call | — |
-| `max` | number | `100` |
-| `min` | number | `0` |
-| `onChange` | call | — |
-| `onCommit` | call | — |
-| `step` | number from 0.001 | `1` |
-| `stepButtons` | flag | `false` |
-| `suffix` | text | — |
-| `tooltip` | tip | — |
-| `value` | number | — |
-| `width` | number from 0 | — |
 
 ### Select
 
@@ -758,6 +826,38 @@ Family Feedback; variants `empty`, `error`, `offline`, `no-permission`; states `
 | `note` | text | — |
 | `text` | text | — |
 | `title` | text | — |
+
+### StatusBar
+
+Family Game; variants `health`, `resource`, `experience`, `shield`, `plain`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `health`, `resource`, `experience`, `shield`, `plain` | `health` |
+| `size` | `sm`, `md` | `md` |
+| `format` | call | — |
+| `height` | number from 1 | — |
+| `max` | number | `100` |
+| `min` | number | `0` |
+| `power` | `self`, `ally`, `neutral`, `hostile`, `tapped`, `unknown`, `mana`, `rage`, `energy` | — |
+| `text` | text | — |
+| `value` | number | — |
+| `width` | number from 0 | — |
+
+### IconSlot
+
+Family Game; variants `item`, `ability`, `buff`, `debuff`; sizes `sm`, `md`; states `disabled`, `focus`, `pressed`, `hover`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `item`, `ability`, `buff`, `debuff` | `item` |
+| `size` | `sm`, `md` | `md` |
+| `count` | number from 0 | — |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `onClick` | call | — |
+| `texture` | text | — |
+| `tooltip` | tip | — |
 
 ### Menu
 

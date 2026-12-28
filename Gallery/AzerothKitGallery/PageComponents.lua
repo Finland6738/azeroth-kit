@@ -21,6 +21,16 @@ local function list(text)
 	return out
 end
 
+local function closeWindow(page)
+	local window = page.window
+	if not window then return end
+	page.window = nil
+	if page.opened then page.opened:Release() end
+	page.opened = nil
+	for _, thing in ipairs(page.things) do thing:Release() end
+	window:Release()
+end
+
 local SHOWCASE = {}
 
 function SHOWCASE.Table(parent)
@@ -51,6 +61,93 @@ function SHOWCASE.CopyBox(parent)
 	return Widgets.CopyBox(parent, { width = 320, value = "KIT-7F3C-22", text = L["DATA_COPY"] })
 end
 
+local function choicesOf(text)
+	local out = {}
+	for i, one in ipairs(list(text)) do out[i] = { id = i, text = one } end
+	return out
+end
+
+local function column(parent, gap, things)
+	return Widgets.Layout(parent, { variant = "column", gap = gap, align = "start", children = things })
+end
+
+function SHOWCASE.FormField(parent)
+	local function field(options, control)
+		options.width, options.children = 260, { control }
+		return Widgets.FormField(parent, options)
+	end
+	return column(parent, "lg", {
+		field({ text = L["DATA_HOW_MANY"], hint = L["DATA_HOW_MANY_HINT"], required = true },
+			Widgets.TextBox(parent, { variant = "number", value = "20" })),
+		field({ text = L["DATA_HOW_MANY"], hint = L["DATA_HOW_MANY_HINT"], error = L["DATA_HOW_MANY_ERROR"], required = true },
+			Widgets.TextBox(parent, { variant = "number", value = "60" })),
+		field({ text = L["DATA_NOTE"] }, Widgets.TextArea(parent, { placeholder = L["DATA_HOW_TEXT"] })) })
+end
+
+-- A form as an addon has one: two rows that are off while the notices are, a name asked only for one person, and the buttons at its end.
+function SHOWCASE.Form(parent)
+	local function field(text, control, more)
+		local options = { text = text, children = { control } }
+		for key, value in pairs(more or {}) do options[key] = value end
+		return Widgets.FormField(parent, options)
+	end
+	local notices = Widgets.Checkbox(parent, { text = L["DATA_NOTICES"], value = true })
+	local often = Widgets.SegmentedButtons(parent, { choices = choicesOf(L["DATA_OFTEN_CHOICES"]), value = 1 })
+	local sound = Widgets.Switch(parent, { text = L["DATA_SOUND"] })
+	local who = Widgets.Select(parent, { choices = choicesOf(L["DATA_WHO_CHOICES"]), value = 1 })
+	local buttons = Widgets.Layout(parent, { variant = "row", gap = "sm", justify = "end", children = {
+		Widgets.Button(parent, { variant = "outline", text = L["DATA_CANCEL"] }), Widgets.Button(parent, { variant = "primary", text = L["DATA_SEND"] }) } })
+	return Widgets.Form(parent, { width = 360, children = { notices, { field(L["DATA_OFTEN"], often), needs = notices },
+		{ sound, needs = notices }, field(L["DATA_WHO"], who),
+		{ field(L["DATA_WHO_NAME"], Widgets.TextBox(parent, {}), { required = true }), needs = who, is = 3, hide = true }, buttons } })
+end
+
+function SHOWCASE.Toolbar(parent)
+	return Widgets.Toolbar(parent, { width = 520, children = { Widgets.TextBox(parent, { variant = "search", width = 200 }),
+		Widgets.Select(parent, { choices = choicesOf(L["DATA_FILTER_CHOICES"]), value = 1, width = 180 }),
+		Widgets.Button(parent, { variant = "primary", text = L["DATA_NEW"] }), Widgets.IconButton(parent, { icon = "refresh" }),
+		Widgets.IconButton(parent, { icon = "settings" }) } })
+end
+
+-- The page of the look, which acts on the gallery itself; in a window of the kit too, to see the scale.
+function SHOWCASE.AppearanceForm(parent, page)
+	local open = Widgets.Button(parent, { variant = "primary", text = L["SHOW_OVER"], onClick = function()
+		closeWindow(page)
+		local window = Widgets.Window(UIParent, { id = "sample-appearance", title = L["DATA_LOOK"], width = 620, height = 520,
+			onClose = function() closeWindow(page) end })
+		window:Set("children", { Widgets.AppearanceForm(window:Content(), { form = window:Form() }) })
+		page.window, page.things = window, {}
+	end })
+	return column(parent, "lg", { open, Widgets.AppearanceForm(parent, {}) })
+end
+
+-- Bars of every colour with the numbers an addon would write on them, and the health of the player now, which the game hides.
+function SHOWCASE.StatusBar(parent)
+	local bars = { { "health", "self", 3120, 4500, "3 120 / 4 500" }, { "health", "ally", 2040, 3000, "68 %" },
+		{ "health", "neutral", 900, 900, "900" }, { "health", "hostile", 0, 45000, "0" }, { "resource", "mana", 1210, 2200, "1 210" },
+		{ "experience", nil, 6400, 12000, "53 %" }, { "shield", nil, 300, 4500, "300" } }
+	local names, things = list(L["DATA_BARS"]), {}
+	local function line(name, options)
+		options.width = 260
+		things[#things + 1] = column(parent, "xs", { Widgets.Text(parent, { variant = "caption", text = name }),
+			Widgets.StatusBar(parent, options) })
+	end
+	for i, bar in ipairs(bars) do line(names[i], { variant = bar[1], power = bar[2], value = bar[3], max = bar[4], text = bar[5] }) end
+	line(L["DATA_HEALTH_NOW"], { value = _G.UnitHealth and _G.UnitHealth("player"), max = _G.UnitHealthMax and _G.UnitHealthMax("player"),
+		format = function(value) return value end })
+	return column(parent, "md", things)
+end
+
+function SHOWCASE.IconSlot(parent)
+	local out = {}
+	for i, slot in ipairs({ { "item", "INV_Potion_54", 20 }, { "item" }, { "ability", "Spell_Holy_FlashHeal" },
+		{ "buff", "Spell_Holy_WordFortitude" }, { "debuff", "Spell_Shadow_ShadowWordPain", 3 } }) do
+		out[i] = Widgets.IconSlot(parent, { variant = slot[1], texture = slot[2] and "Interface\\Icons\\" .. slot[2], count = slot[3],
+			tooltip = list(L["DATA_SLOTS"])[i], onClick = function() end })
+	end
+	return Widgets.Toolbar(parent, { children = out })
+end
+
 -- What opens over a window is not open in the page, which it would cover: a button opens it over the gallery, and it is released when it closes.
 local function over(page, component, variant, words, window)
 	local options = { variant = variant, title = words.text, open = true,
@@ -72,16 +169,6 @@ end
 -- The same for what goes to a corner of the screen: the kit releases it when it is gone.
 local function corner(component, variant, words)
 	Widgets[component.name](nil, { variant = variant, text = words.text .. "\n" .. words.long, actions = { { text = words.text } } })
-end
-
-local function closeWindow(page)
-	local window = page.window
-	if not window then return end
-	page.window = nil
-	if page.opened then page.opened:Release() end
-	page.opened = nil
-	for _, thing in ipairs(page.things) do thing:Release() end
-	window:Release()
 end
 
 -- A real window over the gallery, with its pages at the side, what opens on it, and a button that locks it. It keeps its place as those of an
@@ -152,7 +239,7 @@ Look.Add("components", function(content)
 		closeWindow(page)
 		local component, words = Registry.Get(name), { text = L["SAMPLE_WORD"], long = L["SAMPLE_LONG"] }
 		local cells = openers(page, component, words, content)
-		if SHOWCASE[name] then cells[#cells + 1] = SHOWCASE[name](content) end
+		if SHOWCASE[name] then cells[#cells + 1] = SHOWCASE[name](content, page) end
 		page.current, page.cases = name, Cases.Of(component, words)
 		for _, case in ipairs(page.cases) do cells[#cells + 1] = cell(content, component, case, words) end
 		page.cells = Widgets.Layout(content, { variant = "flow", gap = "xl", align = "start", width = Look.WIDTH, children = cells })

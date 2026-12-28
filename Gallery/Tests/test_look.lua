@@ -1223,6 +1223,38 @@ describe("the page of the components", function()
 		deepEq(Mock.errors, {})
 	end)
 
+	it("shows the page of the look, which acts on the gallery, and the same in a window of the kit", function()
+		command("look components")
+		local page = ns.ComponentsPage
+		page.Show("AppearanceForm")
+		local function find(list, name)
+			for _, item in ipairs(list) do
+				local one = item[1] or item
+				if one.kit.component.name == name then return one end
+				local found = one.kit.component.options.children and find(one:Get("children") or {}, name)
+				if found then return found end
+			end
+		end
+		local form = find({ page.cells:Get("children")[1][1] }, "AppearanceForm")
+		Mock.Click(form.kit.rows[1].control.kit.segments[2])
+		eq(Kit.Settings.Get("theme"), "aurora")
+		Mock.Click(find({ page.cells:Get("children")[1][1] }, "Button"))
+		local window = page.window
+		Mock.Advance(1)
+		truthy(window:IsShown())
+		local inside = window:Get("children")[1]
+		inside = inside[1] or inside
+		eq(inside.kit.component.name, "AppearanceForm")
+		Kit.Settings.Set("scale", 120)
+		near(window:GetScale(), 1.2, 1e-6)
+		Kit.Settings.Set("scale", 100)
+		Mock.Click(window.kit.cross)
+		eq(page.window, nil)
+		truthy(window.kit.released and inside.kit.released)
+		Kit.Settings.Set("theme", "nebula")
+		deepEq(Mock.errors, {})
+	end)
+
 	it("opens in a fight, and changes component there", function()
 		Mock.EnterCombat()
 		command("look components")

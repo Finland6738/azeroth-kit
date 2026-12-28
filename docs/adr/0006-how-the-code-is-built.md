@@ -149,6 +149,15 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 38. **The order the player chose in a table is a setting of its own** (`table.<id>`), as the place of a window is (`window.<id>`): the two can have the same `id`.
 39. **Lines are pooled like rows.** A chart with more points than its width has room for draws the least and the greatest of each two points of it, so a peak is never lost and the lines are never more than the width.
 
+### What K3.9 taught
+
+40. **A component of another family can be included alone.** Choices includes Inputs, so Inputs cannot include Choices for the Slider of AppearanceForm: it includes `Choices/Slider.xml`, a list with that file and what it
+    needs, which is no family. Choices lists the file too, and a component that registers twice is one ([ADR 0003](0003-how-a-component-is-described.md), point 14).
+41. **A value has no signal, so who depends on it asks.** A `Set` tells nobody, by design, and a Form must follow a value that the addon changes too: it asks at each frame, only while it is seen and only when a
+    row needs one. Point 21 still holds for sizes.
+42. **What a component changes on another one (the form of the keyboard, `error`, `disabled`, a width) it remembers with the table of options of that life** (point 35), and takes back only from the same life,
+    and only what is still as it left it. What holds others gives the form through them with `Registry.GiveForm` and `Registry.TakeForm`.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

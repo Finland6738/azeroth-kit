@@ -32,13 +32,14 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Popup.lua` | `ns.Kit.Popup`: the one menu that is open over the page, and how it closes; the behaviour `opensMenu`, the option `menu` of a button |
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
 | 4, components | `Base/` | Text, Icon, Divider, Layout, Skeleton, Spinner, ScrollArea. One folder for each family, with one list, `<Family>/<Family>.xml` |
-| | `Actions/` | Button, IconButton, SegmentedButtons |
+| | `Actions/` | Button, IconButton, SegmentedButtons, Toolbar |
 | | `Choices/` | Checkbox, RadioGroup, Switch, Slider, Select |
 | | `Feedback/` | Badge, Chip, ProgressBar, Tooltip, Message, Toast, Notice, EmptyState; under them `Passing.lua`, what goes away by itself |
 | | `Content/` | Card, Disclosure, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a SidePanel draw) |
-| | `Inputs/` | TextBox, TextArea, CopyBox |
+| | `Inputs/` | TextBox, TextArea, CopyBox, FormField, Form, AppearanceForm; it includes `Choices/Slider.xml`, the Slider alone ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 40) |
 | | `Data/` | Table; it includes Inputs, for its search field |
 | | `Charts/` | LineChart |
+| | `Game/` | StatusBar, IconSlot |
 | | `Navigation/` | Menu, Tabs, Navigation |
 | | `Windows/` | Dialog, SidePanel, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
 
@@ -60,12 +61,13 @@ How one is used, and the name of every option, is in [the page of the components
 | say under it what is wrong | `local width, height = States.Under(self, words, top, room)` |
 | be one of several things that are pressed by themselves | `Behaviours.Part(self, look, paint, onClick)`: it is drawn by `States`, and is no component. `Behaviours.Rest` puts one away |
 | answer to nothing when disabled, without being pressed as a whole | the kind `"Button"`, the behaviour `disableable`, and `Behaviours.Enable(self, can)` in `fill` |
+| pass its form of the keyboard to what it holds | `Registry.GiveForm(list, form, given)`, and `Registry.TakeForm(given, form)` before another one and in `clear` |
 | know where the things beside it are | `how.placed`, called by a Layout after it placed what it holds |
 | draw a state in another way here | `look = { disabled = { fill = false } }` in the description, or in one variant |
 | give its options to a component inside it | `Registry.Pass(options, self.kit.label, "text", "width")`. **Not `label:Set({ width = options.width })`**: when it is `nil` the table is empty, and the old width stays |
 | be as large as its content | `Registry.Resize(self, width, height)`: who holds it hears of it |
 | know how large a thing is | `Registry.Size(thing)`, `Registry.Room(self)`: never `GetWidth` alone, which is hidden for what hangs on a hidden value ([V13](../docs/client-facts.md)) |
-| hold other components | `Registry.Hold(self, child)`, and `how.arrange`, `how.drop` |
+| hold other components | `Registry.Hold(self, child)`, and `how.arrange`, `how.drop`; `Registry.Walk(list, fn)` visits them, through what they hold |
 | scroll a part of it | `Kit.Scroll.New(self)` in `build`, then `pane:Place` and `pane:Length`: what is scrolled goes on `pane.content`. `pane:Rest` in `clear` |
 | show many rows | `Kit.Rows.New(self, pane, make, fill)`, `rows:Set(count, height)`, with a list of heights when they differ; `Kit.Rows.Next` for the keyboard |
 | open a menu | `Kit.Popup.Show(self, spec)`, `Popup.Shut(self, told)`, `Popup.Of(self)`: it closes by itself, and `spec.turned(self, on)` says when. For a button, the behaviour `opensMenu` |

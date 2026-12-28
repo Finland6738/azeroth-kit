@@ -673,8 +673,26 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_NOTHING_FOUND` | a search that finds nothing | Nothing found | an empty line |
 | `KIT_COPY` | the tooltip of the button of a copy box | Copy | no tooltip |
 | `KIT_COPY_ALL` | the button of a copy box of many lines | Copy all | its icon alone |
+| `KIT_REQUIRED` | after the label of a field that cannot stay empty | required | an asterisk |
+| `KIT_THEME` | the page of the look: the label of the themes | Theme | no label |
+| `KIT_PALETTE` | the page of the look: the label of the palettes | Colours | no label |
+| `KIT_PALETTE_NOTE` | under that label | For those who see some colours badly | no note |
+| `KIT_PALETTE_STANDARD` | the palette `standard` | Standard | its value |
+| `KIT_PALETTE_RED_GREEN` | the palette `red-green` | Red-green | its value |
+| `KIT_PALETTE_BLUE_YELLOW` | the palette `blue-yellow` | Blue-yellow | its value |
+| `KIT_CONTRAST` | the page of the look: the label of high contrast | High contrast | no label |
+| `KIT_CONTRAST_NOTE` | under that label | Stronger texts and lines, thicker bars | no note |
+| `KIT_ANIMATIONS` | the page of the look: the label of the animations | Animations | no label |
+| `KIT_GLOWS` | the page of the look: the label of `effects` | Glows | no label |
+| `KIT_TEXT_SIZE` | the page of the look: the label of the size of the text | Size of the text | no label |
+| `KIT_FONT` | the page of the look: the label of the font | Font | no label |
+| `KIT_FONT_KIT` | the font `kit` | Of the kit | its value |
+| `KIT_FONT_GAME` | the font `game` | Of the game | its value |
+| `KIT_SCALE` | the page of the look: the label of the scale | Size of the windows | no label |
+| `KIT_YES` | the yes of the page of the look | Yes | a tick, with a cross for no (both texts are needed) |
+| `KIT_NO` | its no | No | a cross, with a tick for yes |
 
-*Proposed (K3.4): the first four keys; (K3.8): the last two.*
+*Proposed (K3.4): the first four keys; (K3.8): the two of a copy box; (K3.9): the others.*
 
 ### What the player chooses
 

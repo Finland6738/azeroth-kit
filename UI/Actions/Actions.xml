@@ -1,4 +1,4 @@
-<!-- The family Actions: what the player presses to do something. It needs Base: a waiting button turns a Spinner. The menu of a
+<!-- The family Actions: what the player presses to do something. It needs Base: a waiting button turns a Spinner, and a Toolbar is a Layout. The menu of a
      button is of the base (UI\Popup.lua), so that this family needs no Navigation, which needs this one. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Include file="..\Base\Base.xml"/>
@@ -6,4 +6,6 @@
 	<Script file="Button.lua"/>
 	<Script file="IconButton.lua"/>
 	<Script file="SegmentedButtons.lua"/>
+	<!-- compositions -->
+	<Script file="Toolbar.lua"/>
 </Ui>

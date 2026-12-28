@@ -256,6 +256,41 @@ function Registry.Stretched(list)
 	return out
 end
 
+-- Calls `fn(widget, component)` for each component in `list` (of frames, or of { frame, ... }) and, after it, for those in what it holds,
+-- until one call gives something, which is then given. A released one is passed over.
+function Registry.Walk(list, fn)
+	for _, entry in ipairs(list or {}) do
+		local one = entry.GetObjectType and entry or entry[1]
+		local kit = one.kit
+		local component = kit and kit.component
+		if component and not kit.released then
+			local found = fn(one, component)
+			if found == nil and component.options.children then found = Registry.Walk(kit.options.children, fn) end
+			if found ~= nil then return found end
+		end
+	end
+end
+
+-- The form of a container goes to the components in it that take the keyboard and have none of their own, through what holds others too, in
+-- the order they are in. `given` (a table of the container, empty at first) remembers them, with the use they were in.
+function Registry.GiveForm(list, form, given)
+	if not form then return end
+	Registry.Walk(list, function(one, component)
+		if component.options.form and not one.kit.options.form then
+			given[one] = one.kit.options
+			one:Set("form", form)
+		end
+	end)
+end
+
+-- Takes `form` back from those it was given to, if they are still in it and are not used again by another one.
+function Registry.TakeForm(given, form)
+	for one, options in pairs(given) do
+		given[one] = nil
+		if one.kit.options == options and not one.kit.released and options.form == form then one:Set("form", nil) end
+	end
+end
+
 -- --- a component ------------------------------------------------------------------------------------------------------------
 
 -- One function for each script, for all the objects of the component.

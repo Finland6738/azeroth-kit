@@ -32,8 +32,10 @@ def first_version():
         if len(cells) == 5:
             for name in re.findall(r"\*\*(\w+)\*\*", cells[0]):
                 sizes = ["sm", "md"] if cells[3] == "by role" else [s for s in re.split(r"[,\s]+", cells[3]) if s not in ("", "—")]
-                # a variant of more than one word is written with hyphens in the code, without its article: "with a number" is with-number
-                out[name] = ([v.replace(" a ", " ").replace(" ", "-") for v in re.split(r"[,;]\s*", cells[1])], sizes)
+                # a variant of more than one word is written with hyphens in the code, without its article: "with a number" is with-number;
+                # "—" is one variant, "plain"; the cell of FormField says what it holds, not variants of it
+                said = "plain" if cells[1] == "—" or "**FormField**" in cells[0] else cells[1]
+                out[name] = ([v.replace(" a ", " ").replace(" ", "-") for v in re.split(r"[,;]\s*", said)], sizes)
     return out
 
 
