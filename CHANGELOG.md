@@ -154,6 +154,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   `Kit.Stand`, `Kit.Order`, `Client.Locked`, `Client.AfterFight`, `Client.SetLevel`, `Keys.Front`, `Keys.Closes`, the kind of option `id`. Layouts and scroll areas with something protected in them, and the release of any component that
   holds it, wait for the end of a fight. The mock client has `IsProtected`; two more [checks for the game](docs/client-facts.md#checks-for-the-game). Nothing was seen in the game.
 - Fixed (K3.7): a side panel, or a dialog without its veil, that has `closable = false` no longer keeps Escape from the window under it.
+- Four more components (K3.8): Table in the new family `Data`, Sheet in `Content`, CopyBox in `Inputs`, LineChart in the new family `Charts` ([the page](docs/components.md)). A table has columns of a width or sharing what is
+  left, a header that stays while the rows scroll, a sort at a click that is kept by its `id`, a search, a tree, a menu for a row and one stop of Tab; 1,000 rows make the rows it shows. A sheet is a text that is read:
+  paragraphs, titles, lists, names with their values. A copy box holds a text to copy with Ctrl+C, chosen whole at a click, that typing does not change. A line chart has one or more series with their names, holes where a value is
+  missing or hidden, and the values under the pointer. The mock client has `strcmputf8i`; one more [check for the game](docs/client-facts.md#checks-for-the-game). Nothing was seen in the game.
+
+**What an addon must do** (when it uses a CopyBox or a table with a search): give `KIT_COPY` and `KIT_COPY_ALL` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks), and `KIT_SEARCH` and `KIT_NOTHING_FOUND`.
 
 **What an addon must do** (when it uses menus, tabs or a Select): give the four words of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks) in `KitSettings.text`. The family `Choices` now includes `Inputs`.
 

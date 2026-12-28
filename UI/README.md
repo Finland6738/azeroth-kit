@@ -35,8 +35,10 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Actions/` | Button, IconButton, SegmentedButtons |
 | | `Choices/` | Checkbox, RadioGroup, Switch, Slider, Select |
 | | `Feedback/` | Badge, Chip, ProgressBar, Tooltip, Message, Toast, Notice, EmptyState; under them `Passing.lua`, what goes away by itself |
-| | `Content/` | Card, Disclosure, List |
-| | `Inputs/` | TextBox, TextArea |
+| | `Content/` | Card, Disclosure, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a SidePanel draw) |
+| | `Inputs/` | TextBox, TextArea, CopyBox |
+| | `Data/` | Table; it includes Inputs, for its search field |
+| | `Charts/` | LineChart |
 | | `Navigation/` | Menu, Tabs, Navigation |
 | | `Windows/` | Dialog, SidePanel, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
 
@@ -73,6 +75,8 @@ How one is used, and the name of every option, is in [the page of the components
 | move, size, show or hide what may hold something protected | `if Client.Locked(self) then return Client.AfterFight(self, fn) end` first: `fn(self)` runs once when the fight ends |
 | give a frame another level, with what is in it | `Client.SetLevel(frame, level)` |
 | say a word that is the same everywhere | `Kit.Settings.Text("KIT_MORE")`, or nothing when the addon has none: [the keys](../docs/look.md#the-texts-the-kit-asks) |
+| have a text to copy, chosen whole at a click | `field.kit.whole = true` on the `TextBox` inside, as `CopyBox` does |
+| have a field that enters its form again when it changes | `Kit.Behaviours.Again(widget)` |
 | have a field to write in | `Kit.Field.Build(self, edit, hooks)`, with `Field.states`, `Field.options`, `Field.look`, `Field.scripts`; or put a `TextBox` inside, and `Field.Within(field, keys)` for its Escape and arrows |
 | do something at a click | `how.click`; else the addon hears `onClick`. Neither is called when it is disabled or waits |
 | ask for a second click | the behaviour `confirm`, which brings the option; the component draws its armed face in `how.armed` |

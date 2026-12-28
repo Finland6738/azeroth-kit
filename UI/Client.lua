@@ -68,6 +68,21 @@ function Client.Focused()
 	return fn and fn() or nil
 end
 
+-- Which of two texts comes first in a list: -1, 0 or 1. The client compares without case, letters of UTF-8 taken whole (E14 of
+-- docs/client-facts.md); without its function, by the bytes of the small letters.
+function Client.Compare(a, b)
+	local fn = _G.strcmputf8i
+	local order
+	if fn then
+		order = fn(a, b)
+	else
+		local function small(one) return string.char(one:byte() + 32) end
+		local x, y = a:gsub("[A-Z]", small), b:gsub("[A-Z]", small)
+		order = x < y and -1 or x > y and 1 or 0
+	end
+	return order < 0 and -1 or order > 0 and 1 or 0
+end
+
 -- --- who -------------------------------------------------------------------------------------------------------------------------
 
 local SECOND = { "UnitFullName", "UnitNameUnmodified", "UnitName" }

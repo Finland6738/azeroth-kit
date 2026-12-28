@@ -13,6 +13,44 @@ local function cell(parent, component, case, words)
 		Widgets.Text(parent, { variant = "caption", size = "sm", text = case.label }), widget } })
 end
 
+-- A component with data as an addon has them, not only words that show each option: a table with its search and its menu, a sheet, a chart and
+-- a box to copy. No name of a person, a realm or a guild.
+local function list(text)
+	local out = {}
+	for one in text:gmatch("[^|]+") do out[#out + 1] = one end
+	return out
+end
+
+local SHOWCASE = {}
+
+function SHOWCASE.Table(parent)
+	local rows, counts = {}, { 42, 3, 118, 16, 2, 67, 240, 9 }
+	for i, name in ipairs(list(L["DATA_ITEMS"])) do
+		rows[i] = { id = i, name = name, count = counts[i], note = counts[i] < 10 and L["DATA_LOW"] or L["DATA_ENOUGH"] }
+	end
+	return Widgets.Table(parent, { id = "sample-materials", width = 460, visibleRows = 5, search = true, onChange = function() end,
+		columns = { { id = "name", title = L["DATA_ITEM"] }, { id = "count", title = L["DATA_COUNT"], width = 90, align = "end" },
+			{ id = "note", title = L["DATA_NOTE"], width = 130 } }, rows = rows,
+		menu = { { id = "ask", text = L["DATA_WHISPER"], icon = "chat" }, { id = "hide", text = L["DATA_HIDE"], icon = "visibility_off" } } })
+end
+
+function SHOWCASE.Sheet(parent)
+	return Widgets.Sheet(parent, { variant = "name-and-value", width = 320, text = L["DATA_HOW_TEXT"], rows = { { title = L["DATA_HOW"] },
+		{ text = L["DATA_NEEDED"], value = L["DATA_NEEDED_VALUE"] }, { text = L["DATA_WHERE"], value = L["DATA_WHERE_VALUE"] } } })
+end
+
+function SHOWCASE.LineChart(parent)
+	local days, gathered, used = list(L["DATA_DAYS"]), {}, {}
+	for i, value in ipairs({ 24, 36, 31, 52, 60, 78, 66 }) do gathered[i] = { y = value, text = days[i] } end
+	for i, value in ipairs({ 18, 22, 40, 34, false, 55, 48 }) do used[i] = value end
+	return Widgets.LineChart(parent, { width = 460, height = 220, series = { { text = L["DATA_GATHERED"], points = gathered },
+		{ text = L["DATA_USED"], points = used } } })
+end
+
+function SHOWCASE.CopyBox(parent)
+	return Widgets.CopyBox(parent, { width = 320, value = "KIT-7F3C-22", text = L["DATA_COPY"] })
+end
+
 -- What opens over a window is not open in the page, which it would cover: a button opens it over the gallery, and it is released when it closes.
 local function over(page, component, variant, words, window)
 	local options = { variant = variant, title = words.text, open = true,
@@ -114,6 +152,7 @@ Look.Add("components", function(content)
 		closeWindow(page)
 		local component, words = Registry.Get(name), { text = L["SAMPLE_WORD"], long = L["SAMPLE_LONG"] }
 		local cells = openers(page, component, words, content)
+		if SHOWCASE[name] then cells[#cells + 1] = SHOWCASE[name](content) end
 		page.current, page.cases = name, Cases.Of(component, words)
 		for _, case in ipairs(page.cases) do cells[#cells + 1] = cell(content, component, case, words) end
 		page.cells = Widgets.Layout(content, { variant = "flow", gap = "xl", align = "start", width = Look.WIDTH, children = cells })

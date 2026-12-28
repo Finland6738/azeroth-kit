@@ -40,7 +40,7 @@ local ABSENT = set([[
 -- The client has these, and nobody needed them here yet: the core only, not the thousands of functions of the game.
 local NOT_YET = set([[
 	require securecallmethod secureexecuterange pcallwithenv assertsafe assertf issecure issecurevariable forceinsecure
-	debuglocals setprinthandler getprinthandler tostringall strsplittable strconcat strcmputf8i getglobal setglobal nop
+	debuglocals setprinthandler getprinthandler tostringall strsplittable strconcat getglobal setglobal nop
 	fastrandom tInvert tDeleteItem GetFramerate Enum C_Secrets C_RestrictedActions
 	C_FunctionContainers dropsecretaccess C_Timer.NewTimedSignalMap PlaySound SOUNDKIT Settings SettingsPanel SlashCmdList
 	DEFAULT_CHAT_FRAME ReloadUI C_Texture C_UI SetCursor GetBindingKey HideUIPanel InterfaceOptions_AddCategory WorldFrame
@@ -257,6 +257,19 @@ end
 
 function G.strlenutf8(text)
 	return select(2, gsub(needText(text, 1, "strlenutf8"), "[^\128-\191]", ""))
+end
+
+-- E14: two texts whatever their case, letters of UTF-8 taken whole. That an accented letter comes by its number, after its small
+-- letter, is our guess. Not `lower`: by the language of the computer it may change a byte of a letter of two.
+local function small(text)
+	text = text:gsub("[A-Z]", function(one) return string.char(one:byte() + 32) end)
+	return (text:gsub("\195([\128-\158])", function(second)
+		if second ~= "\151" then return "\195" .. string.char(second:byte() + 32) end   -- \151 is the sign of multiplication
+	end))
+end
+function G.strcmputf8i(a, b)
+	local x, y = small(needText(a, 1, "strcmputf8i")), small(needText(b, 2, "strcmputf8i"))
+	return x < y and -1 or x > y and 1 or 0
 end
 
 -- Tables --------------------------------------------------------------------------------------------------------------

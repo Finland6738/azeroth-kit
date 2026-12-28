@@ -282,7 +282,7 @@ local function read()
 end
 
 local function refresh(_, key)
-	if key ~= nil and not D.choices[key] then return end   -- the place of a window
+	if key ~= nil and not D.choices[key] then return end   -- the place of a window, the order of a table
 	local changed = read()
 	if not changed then return end
 	mixed = {}

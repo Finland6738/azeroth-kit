@@ -69,6 +69,10 @@ local function seen(widget)
 		-- in the game the opacity of SetVertexColor and SetAlpha are one value (Theme.Ink); here they are two
 		local looks = CopyTable(Mock.Look(one))
 		if looks.vertexColor and looks.vertexColor[4] == one:GetAlpha() then looks.vertexColor[4] = 1 end
+		-- what the end of a line is anchored to is a frame of this thing, and another one in another thing
+		for _, key in ipairs({ "startPoint", "endPoint" }) do
+			if looks[key] then looks[key][2] = "anchored" end
+		end
 		out[#out + 1] = ("%d %s %.2f x %.2f alpha %.2f at %s: %s %s"):format(depth, one:GetObjectType(), one:GetWidth(), one:GetHeight(),
 			one:GetAlpha(), table.concat(points, ", "), said(looks), one.GetText and tostring(one:GetText()) or "")
 		if one.GetRegions then

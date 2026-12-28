@@ -225,7 +225,11 @@ local function press(self, button)
 	if button == "LeftButton" and States.CanClick(self) then States.Put(self, "pressed", true) end
 end
 local function editDown(edit, button) press(edit.kitOwner, button) end
-local function editUp(edit) States.Put(edit.kitOwner, "pressed", false) end
+-- `kit.whole`: a click leaves the whole text chosen, not a place of the cursor (a box to copy).
+local function editUp(edit)
+	if edit.kitOwner.kit.whole then edit:HighlightText() end
+	States.Put(edit.kitOwner, "pressed", false)
+end
 
 -- The scripts of the frame around the box: a press on the room around it goes into it.
 Field.scripts = {
@@ -359,7 +363,7 @@ function Field.Clear(self)
 	Field.Write(self, "")
 	kit.edit:SetMaxLetters(0)
 	kit.edit:SetEnabled(true)
-	kit.text, kit.over, kit.within = nil, {}, nil
+	kit.text, kit.over, kit.within, kit.whole = nil, {}, nil, nil
 	Theme.SetText(kit.hint, nil)
 	Theme.SetText(kit.counter, nil)
 end

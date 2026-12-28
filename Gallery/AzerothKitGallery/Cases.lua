@@ -43,6 +43,29 @@ local function full(words)
 	return out
 end
 
+-- The columns of a table and its data: a text, a number at the end and, under the first, two rows of a tree.
+local function columns(words)
+	return { { id = "text", title = words.text }, { id = "number", title = "%", width = 56, align = "end" } }
+end
+
+local function data(words)
+	local out = {}
+	for i, number in ipairs({ 1280, 34, 512 }) do
+		out[i] = { id = "row" .. i, text = words.text .. " " .. i, number = number }
+	end
+	out[1].under = { { id = "row1a", text = words.text .. " a", number = 7 }, { id = "row1b", text = words.text .. " b", number = 19 } }
+	return out
+end
+
+local function tree(_, datum) return datum.under end
+
+-- The lines of a chart: two, over five days, one with a hole and one below zero.
+local function series(words)
+	local points = {}
+	for i, value in ipairs({ 20, 34, 30, 52, 60 }) do points[i] = { y = value, text = words.text:sub(1, 1) .. i } end
+	return { { text = words.text .. " 1", points = points }, { text = words.text .. " 2", points = { 50, 46, false, -12, 8 } } }
+end
+
 -- What a tooltip says: a title, a line and a line of a kind.
 local function lines(words) return { title = words.text, words.text, { text = words.text, token = "warn" } } end
 
@@ -50,6 +73,13 @@ local function lines(words) return { title = words.text, words.text, { text = wo
 local function samples(component, name, spec, words)
 	if NAMED[name] then return { NAMED[name] } end
 	if name == "choices" then return { choices(words), full(words) } end
+	if name == "series" then return { series(words), {} } end
+	if component.options.columns then
+		if name == "columns" then return { columns(words) } end
+		if name == "rows" then return { data(words) } end
+		if name == "sort" then return { { column = "number", descending = true } } end
+		if name == "tree" then return { tree } end
+	end
 	if name == "rows" then return { choices(words) } end
 	if name == "menu" then return { full(words) } end
 	if name == "value" and component.options.choices then return { "two" } end
@@ -83,6 +113,11 @@ function Cases.Of(component, words)
 	if component.options.seconds then needed.seconds = 0 end
 	-- what takes rows or choices shows some
 	if component.options.rows and component.options.choices then needed.choices = choices(words) end
+	if component.options.series then needed.series = series(words) end
+	if component.options.columns then
+		needed.columns, needed.rows = columns(words), data(words)
+		needed.tree = component.options.tree and tree or nil
+	end
 	local function add(label, options, state)
 		for name, value in pairs(needed) do
 			if options[name] == nil then options[name] = value end

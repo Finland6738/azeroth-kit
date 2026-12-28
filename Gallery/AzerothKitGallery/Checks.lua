@@ -242,4 +242,8 @@ ns.Checks = {
 	{ n = 57, mode = "auto", ids = { "W20" }, wait = 0.1, unknown = { "W20" },
 		code = [[/run local C=CreateFrame local a=C("Frame")local b=C("Frame",nil,a)local c=C("Frame",nil,b)c:SetFrameLevel(60)a:SetFrameLevel(500)print("W20",b:GetFrameLevel(),c:GetFrameLevel())]],
 		expected = [[nobody knows. `W20 501 560`: what is in a frame moves with its level. Another number: the kit moves it by itself, as it does now]] },
+	{ n = 58, mode = "auto", ids = { "E14" }, wait = 0.1,
+		code = [[/run print("E14",strcmputf8i("a","B")<0,strcmputf8i("é","É"),strcmputf8i("é","z")<0)]],
+		expected = [[`E14 true 0 false`: whatever the case, and an accented letter after `z`. `true` at the end: it is next to its letter, and only the mock client is corrected]],
+		want = { "E14 true 0 false" } },
 }

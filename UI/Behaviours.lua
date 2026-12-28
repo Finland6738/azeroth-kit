@@ -222,6 +222,15 @@ Behaviours.focusable = {
 	end,
 }
 
+-- To the end of its form: for Tab, after what it holds that came into the form later (the search field of a table).
+function Behaviours.Again(widget)
+	local kit = widget.kit
+	if not kit.form then return end
+	kit.form:Remove(widget)
+	kit.form = nil
+	Behaviours.focusable.fill(widget, kit.options, { form = true })
+end
+
 -- --- selectable -------------------------------------------------------------------------------------------------------------
 
 -- What is chosen is drawn as the state `selected`, a quiet ground, or as `on`, a full one: `chosenAs` in the description says it.

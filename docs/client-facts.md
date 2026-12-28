@@ -61,6 +61,7 @@ For the widgets, from [Widgets](#widgets) on, the same day: A at `8100e0e3`, the
 | E11 | `strsplit` divides at each byte of its first argument, with a limit; `strtrim` takes the bytes to remove | U L have none | as the fact | wiki, its examples | read |
 | E12 | `strjoin` with `nil`, a boolean or a table | A T P F write it as a text | refused; the client raises for a boolean | gallery, for a boolean: "attempt to concatenate a boolean value". `nil` and a table were not asked alone | seen |
 | E13 | `string.format` takes the place of a value in the text, as in `%2$s %1$s` | not measured | as the fact; a text that mixes places and none is left to Lua | gallery | seen |
+| E14 | `strcmputf8i(a, b)` compares two texts whatever their case, letters of UTF-8 taken whole: below 0 when `a` comes first, 0 when they are equal, else above 0 | A calls it, and lives without it; the others not measured | as the fact; an accented letter comes by its number, after its small letter: `é` after `z` | list for the function; none for the order | guessed |
 | B1 | `bit` is the old BitLib: `band bor bxor bnot lshift rshift arshift mod`, and no `ror`, `rol`, `tobit`, `tohex`, `bswap` | A has the eight; P seven, without `mod`; F has LuaBitOp; T U L none | the eight | Prestige's changelog and Accord's SPEC-07, 2026-11-29 and 30; `mod` from Accord and the wiki | seen |
 | B2 | its results go from 0 to 2^32 - 1 | F: signed, -2 for `bnot(1)` | unsigned | Prestige, 2026-11-29: `bxor(4294967295, 1)` is 4294967294 | seen |
 | B3 | a positive number over 32 bits wraps, a positive fraction is cut, a shift of 32 is one of 0, and `mod` of a negative number keeps its sign | they wrap or cut, each in its way | as the fact; a negative number out of 32 bits or with a fraction, a shift over 32 and `mod` by a negative number are refused | gallery | seen |
@@ -244,13 +245,13 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 and 54 to 57 are for the widgets and for motion, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 and 54 to 57 are for the widgets and for motion, line 58 for the tables, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
 which the game is open anyway. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. Or let [the gallery](../Gallery/README.md#in-the-game) run them, with `/kitg auto`, `/kitg bars` and `/kitg eye`: it
 writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
 
-The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51, 52 and 54 to 57. A different answer is not a fault: it corrects the table, the mock client and the test, together.
+The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51, 52 and 54 to 58. A different answer is not a fault: it corrects the table, the mock client and the test, together.
 
 | No. | Line | Expected |
 |---|---|---|
@@ -311,6 +312,7 @@ The third column is what the game answered on 2026-12-27, and what the mock clie
 | 55 | `/run local e=CreateFrame("EditBox")e:SetFontObject(GameFontNormal)e:SetFocus()print("I20",GetCurrentKeyBoardFocus()==e)e:Hide()print("I20",GetCurrentKeyBoardFocus())` | `I20 true`, then `I20 nil` |
 | 56 | `/run local C,s=CreateFrame,"SecureActionButtonTemplate"local a,b=C("Frame"),C("Frame")local c=C("Button",nil,a,s)print("K8",a:IsProtected(),b:IsProtected())c:SetPoint("CENTER",b)print("K8",b:IsProtected())` | `K8 true false false`, then `K8 true false`: the first is what holds a secure button, the second what one is anchored to |
 | 57 | `/run local C=CreateFrame local a=C("Frame")local b=C("Frame",nil,a)local c=C("Frame",nil,b)c:SetFrameLevel(60)a:SetFrameLevel(500)print("W20",b:GetFrameLevel(),c:GetFrameLevel())` | nobody knows. `W20 501 560`: what is in a frame moves with its level. Another number: the kit moves it by itself, as it does now |
+| 58 | `/run print("E14",strcmputf8i("a","B")<0,strcmputf8i("é","É"),strcmputf8i("é","z")<0)` | `E14 true 0 false`: whatever the case, and an accented letter after `z`. `true` at the end: it is next to its letter, and only the mock client is corrected |
 
 ### What the answers on the bars change
 

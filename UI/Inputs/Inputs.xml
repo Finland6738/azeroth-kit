@@ -4,4 +4,5 @@
 	<!-- components -->
 	<Script file="TextBox.lua"/>
 	<Script file="TextArea.lua"/>
+	<Script file="CopyBox.lua"/>
 </Ui>

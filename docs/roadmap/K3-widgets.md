@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.7 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.8 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search.*
 
 The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
@@ -84,7 +84,8 @@ change of theme while it is visible, a secret value where a text can come from t
 - Scope: Table, Sheet, CopyBox, LineChart.
 - Proposed: Sonnet, high effort.
 - Done when:
-  - [ ] A table of 1,000 rows makes only the rows it shows, and sorting it is measured.
+  - [x] A table of 1,000 rows makes only the rows it shows, and sorting it is measured. On the mock client, not in the game ([ADR 0006](../adr/0006-how-the-code-is-built.md), point 37).
+- A Sheet is a text that is read, as the approved page shows it, not cells that are written in. For the owner's answer: [the data](../components.md#not-there-yet).
 
 ### K3.9 — Compositions and pieces of the game
 - Depends on: K3.8, and [K2.8](K2-look.md) for the colours and the signs of a bar

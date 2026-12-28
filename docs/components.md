@@ -174,7 +174,6 @@ them as any option it does not have; the step that brings them takes its line aw
 
 | Option | Components | Step |
 |---|---|---|
-| `menu` | Table | K3.8 |
 | `onOpen` | Menu, Dialog, SidePanel, Window | the owner's answer |
 | `choices` | Chip | the owner's answer |
 | `multiple` | Chip | the owner's answer |
@@ -203,6 +202,19 @@ them as any option it does not have; the step that brings them takes its line aw
 - **A Navigation has no groups and no levels**: [the catalogue](catalogue.md) names groups, the tables above have no word for them. Proposed: a choice with `header = true`, as for a menu.
 - **Between a Navigation and the page there is no line**: who wants one puts a Divider there.
 - **`id` takes a text or a number**, as the `id` of a choice.
+
+**The data (K3.8), proposed, for the owner's answer.**
+
+- **A column can also say `minWidth`**, the least it is when it has no `width` (48 points without it). It is the only new word of a column.
+- **Columns are shown or hidden by the ones given**: the tables above have no option for the player to hide or resize them. A button with a `menu` of ticks can change `columns`.
+- **A click on a header sorts, another turns the order**; `onSort` is `(widget, column, descending)`. With `id` the order is kept under the setting `table.<id>`.
+- **The `menu` of a Table is that of a row**, at the right button, after `onRowClick`; a choice's `onClick` is `(widget, id, datum)`, one argument more than elsewhere.
+- **`value` of a Table is chosen only with `onChange`**, as the rows of a List; a click chooses one.
+- **A tree starts closed**, and right and left of the keyboard open and close it. **The numbers of a column at the `end`** are in the font of numbers.
+- **`makeRow` and `fillRow` draw over the cells**; `fillRow` also gets `places`, where each column is: `places[id] = { left, width }`.
+- **A Sheet is a text that is read**, as the approved page and the catalogue say, not a grid of cells that are written in (an editable table is for later in the catalogue). A row is a text, `{ title }`, `{ text, token }` or `{ text, value }`.
+- **A CopyBox asks two more texts**: `KIT_COPY` for the tooltip of its button and `KIT_COPY_ALL` for the button of many lines.
+- **A point of a LineChart** is a number, or `{ x, y, text }`, `text` the words under the axis; `false` is a hole. There is no option for the words under the axis.
 
 **A menu has no separators and no headers.** The approved page has none; three addons have headers today. They need a name. Proposed: a choice with `header = true`, when the first addon that needs it is moved.
 
@@ -359,6 +371,22 @@ Family Actions; variants `text`, `icon`; sizes `sm`, `md`; states `disabled`, `f
 | `value` | ids | — |
 | `wrap` | flag | `true` |
 
+### LineChart
+
+Family Charts; variants `one-or-more-lines`; sizes `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `one-or-more-lines` | `one-or-more-lines` |
+| `size` | `md` | `md` |
+| `empty` | text | — |
+| `format` | call | — |
+| `height` | number from 0 | — |
+| `max` | number | — |
+| `min` | number | — |
+| `series` | list | — |
+| `width` | number from 0 | — |
+
 ### TextBox
 
 Family Inputs; variants `text`, `number`, `search`, `with-prefix-or-suffix`; sizes `sm`, `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `readonly`.
@@ -406,6 +434,20 @@ Family Inputs; variants `text`, `read-only`; sizes `md`; states `disabled`, `err
 | `onFocus` | call | — |
 | `placeholder` | text | — |
 | `readonly` | flag | `false` |
+| `value` | text | — |
+| `width` | number from 0 | — |
+
+### CopyBox
+
+Family Inputs; variants `one-line`, `text`; sizes `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `one-line`, `text` | `one-line` |
+| `size` | `md` | `md` |
+| `form` | form | — |
+| `height` | number from 0 | — |
+| `text` | text | — |
 | `value` | text | — |
 | `width` | number from 0 | — |
 
@@ -558,6 +600,51 @@ Family Content; variants `plain`, `with-icons`; sizes `sm`, `md`; states `disabl
 | `onRowClick` | call | — |
 | `rowHeight` | number from 1 | — |
 | `rows` | list | — |
+| `value` | ids | — |
+| `visibleRows` | number from 1 | — |
+| `width` | number from 0 | — |
+
+### Sheet
+
+Family Content; variants `text`, `list`, `name-and-value`; sizes `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `text`, `list`, `name-and-value` | `text` |
+| `size` | `md` | `md` |
+| `height` | number from 0 | — |
+| `rows` | list | — |
+| `text` | text | — |
+| `width` | number from 0 | — |
+| `wrap` | flag | `true` |
+
+### Table
+
+Family Data; variants `plain`, `tree`; sizes `sm`, `md`; states `disabled`, `loading`, `focus`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `plain`, `tree` | `plain` |
+| `size` | `sm`, `md` | `md` |
+| `align` | `start`, `center`, `end` | `start` |
+| `columns` | list | — |
+| `disabled` | flag | `false` |
+| `empty` | text | — |
+| `fillRow` | call | — |
+| `form` | form | — |
+| `height` | number from 0 | — |
+| `id` | id | — |
+| `loading` | flag | `false` |
+| `makeRow` | call | — |
+| `menu` | list | — |
+| `onChange` | call | — |
+| `onRowClick` | call | — |
+| `onSort` | call | — |
+| `rowHeight` | number from 1 | — |
+| `rows` | list | — |
+| `search` | flag | `false` |
+| `sort` | list | — |
+| `tree` | call | — |
 | `value` | ids | — |
 | `visibleRows` | number from 1 | — |
 | `width` | number from 0 | — |

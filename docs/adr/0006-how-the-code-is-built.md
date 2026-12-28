@@ -139,6 +139,16 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
     works with the mouse; Escape closes it together with what the game closes.
 35. **The life of an object is its table of options** (`kit.options`, new at each use). Who calls the addon and then goes on compares it first: a component let go inside `onChange` may already be another one's.
 
+### What K3.8 taught
+
+36. **A sort makes the value of each row once, and compares those**, never the data: what the game hides, a number that is not one and a missing value are a key of their own that goes last both ways, and equal values keep the order
+    the addon gave. Texts are compared by `Client.Compare`, the game's `strcmputf8i` where there is one.
+37. **A table of 1,000 rows costs what its rows in sight cost, and the sort.** On the mock client, on the owner's computer with other programs running (not the times of the game), 5 runs: made in 4.5 to 4.8 ms with 10 row frames
+    (11 once scrolled), rows given again in 3.4 to 3.6 ms, sorted by a text in 26 ms (most of it the mock's `strcmputf8i`, which the game has in its own code), by a number in 12 ms, given again while sorted in 12 ms, one jump of the
+    scroll in 0.8 ms.
+38. **The order the player chose in a table is a setting of its own** (`table.<id>`), as the place of a window is (`window.<id>`): the two can have the same `id`.
+39. **Lines are pooled like rows.** A chart with more points than its width has room for draws the least and the greatest of each two points of it, so a peak is never lost and the lines are never more than the width.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

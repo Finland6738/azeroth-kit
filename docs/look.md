@@ -671,8 +671,10 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_CHOSEN` | a Select with more than one chosen; `%d` is how many | %d chosen | the names, one after the other |
 | `KIT_SEARCH` | the field over the choices of a menu, while it is empty | Search | nothing |
 | `KIT_NOTHING_FOUND` | a search that finds nothing | Nothing found | an empty line |
+| `KIT_COPY` | the tooltip of the button of a copy box | Copy | no tooltip |
+| `KIT_COPY_ALL` | the button of a copy box of many lines | Copy all | its icon alone |
 
-*Proposed (K3.4): these four keys.*
+*Proposed (K3.4): the first four keys; (K3.8): the last two.*
 
 ### What the player chooses
 
@@ -689,8 +691,9 @@ The keys the kit asks to `get` and `set`. The values are in `choices` in the dat
 | `textSize` | 100, 115, 130 % | 100 |
 | `scale` | 80 to 150 %, by 10 | 100 |
 | `window.<id>` | place and size of a window, as the player left it: `{ x, y, width, height }`, the last two only if the player pulled it ([ADR 0008](adr/0008-where-a-window-is.md)) | — |
+| `table.<id>` | the order the player chose in a table: `{ column, descending }`, the `id` of the column and yes or no | — |
 
-The addon keeps the look **for the whole account**, and the places of the windows **for each character**.
+The addon keeps the look **for the whole account**, and the places of the windows and the orders of the tables **for each character**.
 
 ## Every value
 

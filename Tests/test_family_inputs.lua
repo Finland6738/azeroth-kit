@@ -1,12 +1,14 @@
 -- The family Inputs: TextBox and TextArea, what each does beside what every component does (test_components.lua).
 local ns, Kit, W, choose, prefixes = nil, nil, nil, nil, 0
 
+local words = {}   -- the texts of the addon the kit asks
+
 local function load(style)
 	prefixes = prefixes + 1
 	local saved = {}
 	ns = { KitSettings = { name = "Example Addon", prefix = "ExampleInputs" .. prefixes, style = style, path = "Interface\\AddOns\\ExampleAddon\\",
 		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end, watch = function() end,
-		text = function() end } }
+		text = function(key) return words[key] end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
 	Mock.LoadList("UI/Inputs/Inputs.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
@@ -537,6 +539,114 @@ describe("a text area", function()
 		truthy(issecretvalue(text(one)))
 		falsy(one.kit.pane.bar:IsShown())
 		one:Set("value", lines(30))
+		deepEq(Mock.errors, {})
+	end)
+end)
+
+describe("a copy box", function()
+	before_boot(function()
+		words.KIT_COPY, words.KIT_COPY_ALL = "Copy", "Copy all"
+		load()
+	end)
+
+	local LINK = "https://ko-fi.com/example"
+
+	local function selected(field)
+		local highlight = Mock.Look(field.kit.edit).highlight
+		return highlight[1] == 0 and highlight[2] == -1
+	end
+
+	it("is a box that cannot be written with a button beside it, which chooses the whole text", function()
+		local one = put(W.CopyBox(UIParent, { value = LINK }))
+		local field, button = one.kit.field, one.kit.button
+		eq(one:GetWidth(), 260)
+		eq(field:Get("value"), LINK)
+		truthy(field.kit.flags.readonly)
+		eq(button.kit.component.name, "IconButton")
+		eq(button:Get("icon"), "content_copy")
+		eq(button:Get("tooltip"), "Copy")
+		truthy(field:GetRight() < button:GetLeft())
+		near(button:GetRight(), one:GetRight(), 0.01)
+		Mock.Click(button)
+		truthy(field.kit.edit:HasFocus())
+		truthy(selected(field))
+		Mock.Type("x")
+		eq(field.kit.edit:GetText(), LINK, "what is typed is put back")
+		truthy(selected(field))
+		field.kit.edit:HighlightText(2, 4)
+		Mock.Click(button)
+		truthy(selected(field), "also when the player is in it already")
+	end)
+
+	it("chooses all again at a click in the box", function()
+		local one = put(W.CopyBox(UIParent, { value = LINK }))
+		local edit = one.kit.field.kit.edit
+		edit:SetFocus()
+		edit:HighlightText(3, 3)   -- where the client puts the cursor at a press
+		Mock.MouseDown(edit)
+		Mock.MouseUp(edit)
+		truthy(selected(one.kit.field))
+		-- another field, pooled from the same box, has not the habit
+		one:Release()
+		local box = put(W.TextBox(UIParent, { value = LINK }))
+		box.kit.edit:SetFocus()
+		box.kit.edit:HighlightText(3, 3)
+		Mock.MouseDown(box.kit.edit)
+		Mock.MouseUp(box.kit.edit)
+		falsy(selected(box))
+	end)
+
+	it("of many lines has the button under it, and is as high as it says", function()
+		local report = string.rep("a line of a report\n", 300)
+		local one = put(W.CopyBox(UIParent, { variant = "text", value = report, text = "Send this", width = 300 }))
+		local field, button = one.kit.field, one.kit.button
+		eq(field.kit.component.name, "TextArea")
+		eq(button.kit.component.name, "Button")
+		eq(button:Get("text"), "Copy all")
+		eq(field.kit.edit:GetText(), report)
+		truthy(one.kit.label:GetBottom() >= field:GetTop())
+		truthy(button:GetTop() < field:GetBottom())
+		near(button:GetRight(), one:GetRight(), 0.01)
+		eq(one:GetWidth(), 300)
+		near(field:GetHeight(), 160, 0.01)
+		one:Set("height", 120)
+		eq(one:GetHeight(), 120)
+		near(button:GetBottom(), one:GetBottom(), 0.01)
+		Mock.Click(button)
+		truthy(selected(field))
+	end)
+
+	it("says nothing of its own: without the words of the addon the button is an icon", function()
+		words.KIT_COPY, words.KIT_COPY_ALL = nil, nil
+		local one = put(W.CopyBox(UIParent, { variant = "text", value = "x" }))
+		eq(one.kit.button.kit.component.name, "IconButton")
+		isNil(one.kit.button:Get("tooltip"))
+		words.KIT_COPY, words.KIT_COPY_ALL = "Copy", "Copy all"
+	end)
+
+	it("takes another value, another variant and a hidden one, and begins anew after a release", function()
+		local parent = CreateFrame("Frame", nil, UIParent)
+		local form = Kit.Keys.Form(parent)
+		local one = put(W.CopyBox(UIParent, { value = "first", form = form }))
+		one:Set("value", "second")
+		eq(one.kit.field.kit.edit:GetText(), "second")
+		truthy(form:Focus())
+		truthy(one.kit.field.kit.flags.focus)
+		Mock.Key("TAB")
+		truthy(one.kit.button.kit.flags.focus, "the box, then the button")
+		Mock.Key("ENTER")
+		truthy(one.kit.field.kit.edit:HasFocus())
+		one:Set("variant", "text")
+		eq(one.kit.field.kit.edit:GetText(), "second")
+		local secret = Mock.Secret("hidden")
+		one:Set("value", secret)
+		truthy(issecretvalue(one.kit.field.kit.edit:GetText()))
+		one:Release()
+		local again = put(W.CopyBox(UIParent))
+		eq(again, one)
+		eq(again.kit.field.kit.edit:GetText(), "")
+		isNil(again.kit.label:GetText())
+		falsy(again.kit.label:IsShown())
 		deepEq(Mock.errors, {})
 	end)
 end)

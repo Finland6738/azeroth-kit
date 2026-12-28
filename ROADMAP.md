@@ -17,7 +17,8 @@ each milestone.
   text boxes, text areas, scroll areas and lists (K3.5, not seen in the game);
   tabs, menus and selects (K3.4, not seen in the game);
   tooltips, dialogs, side panels, messages, toasts, notices and empty states (K3.6, not seen in the game);
-  windows with their title bar, and the pages at their side (K3.7, not seen in the game).
+  windows with their title bar, and the pages at their side (K3.7, not seen in the game);
+  tables, sheets of text, copy boxes and line charts (K3.8, not seen in the game).
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved, with the colours of a player's bars. The page of the bars and their signs was approved the same day (K2.8).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
@@ -25,8 +26,8 @@ each milestone.
   the structure has a place for all of them: 136 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
-- **Next:** K3.8. For the owner, in the game: the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. Then the tags `v0.1.0` and `v0.2.0`, each with the owner's yes.
-- **Everything else is proposed.** Order and content may change until a step starts. Most of the [57 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game; the widgets of the kit were not drawn there yet.
+- **Next:** K3.9. For the owner, in the game: the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. Then the tags `v0.1.0` and `v0.2.0`, each with the owner's yes.
+- **Everything else is proposed.** Order and content may change until a step starts. Most of the [58 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game; the widgets of the kit were not drawn there yet.
 
 ## Milestones
 

@@ -72,10 +72,10 @@ local function allowed(choice, value)
 	return type(value) == "number" and value >= choice.least and value <= choice.most and (value - choice.least) % choice.step == 0
 end
 
--- The choice of this name; nil for the place of a window, which has no list of values.
+-- The choice of this name; nil for the place of a window and for what a table keeps, which have no list of values.
 local function choiceOf(key)
 	local choice = Data.choices[key]
-	if not choice and not (type(key) == "string" and key:find("^window%.")) then
+	if not choice and not (type(key) == "string" and (key:find("^window%.") or key:find("^table%."))) then
 		error("no setting of this name: " .. tostring(key), 3)
 	end
 	return choice

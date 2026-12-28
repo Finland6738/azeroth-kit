@@ -5,4 +5,5 @@
 	<Script file="Card.lua"/>
 	<Script file="Disclosure.lua"/>
 	<Script file="List.lua"/>
+	<Script file="Sheet.lua"/>
 </Ui>
