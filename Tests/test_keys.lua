@@ -468,6 +468,23 @@ describe("a form", function()
 		deepEq(Mock.errors, {})
 	end)
 
+	it("does not take the keyboard to what is not in it", function()
+		local Keys = load()
+		local window = thing(Keys)
+		local form = Keys.Form(window)
+		local out = CreateFrame("Button", nil, window)
+		out:SetSize(80, 20)
+		out:SetPoint("CENTER")
+		falsy(form:Focus(out))
+		form:Add(out, { keys = { SPACE = hide } })
+		truthy(form:Focus(out))
+		form:Remove(out)
+		falsy(form:Focus(out))
+		press("SPACE")
+		truthy(out:IsShown())
+		deepEq(Mock.errors, {})
+	end)
+
 	-- A window with a field, a control, a text of several lines and a button. `log` tells what happened.
 	local function form(Keys)
 		local window, log = thing(Keys), {}

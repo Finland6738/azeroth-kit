@@ -1,0 +1,7 @@
+<!-- The family Feedback: what tells the player how things are. Its components of today need no other family. -->
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- components -->
+	<Script file="Badge.lua"/>
+	<Script file="Chip.lua"/>
+	<Script file="ProgressBar.lua"/>
+</Ui>

@@ -4,6 +4,7 @@
 --   usual     the value when nobody says one. Without it the component decides: the entry of its variant, or its content
 --   needed    true when the component shows nothing without it
 --   values    of a "choice": the list; `least` and `most` of a "number"
+--   hidden    true for a number that may be hidden by the game, and then is not looked at
 local _, ns = ...
 local Kit = ns.Kit
 local D, Client = Kit.ThemeData, Kit.Client
@@ -14,7 +15,8 @@ Kit.Options = Options
 local function is(kind) return function(value) return type(value) == kind end end
 local function frame(value) return type(value) == "table" and type(value.GetObjectType) == "function" end
 
--- kind -> { whether a value is one, how the message calls it }. Only a text may be a value the game hides: the others are looked at.
+-- kind -> { whether a value is one, how the message calls it }. Only a text, and an option with `hidden`, may be a value the game hides:
+-- the others are looked at.
 local kinds = {
 	text = { function(value) return type(value) == "string" or type(value) == "number" end, "a text" },
 	number = { function(value, spec)
@@ -54,7 +56,7 @@ function Options.Has(kind) return kinds[kind] ~= nil end
 function Options.Wrong(spec, value)
 	local kind = kinds[spec.kind]
 	if Client.IsSecret(value) then
-		if spec.kind == "text" then return end
+		if spec.kind == "text" or spec.hidden then return end
 		return "a value that is not hidden by the game"
 	end
 	if kind[1](value, spec) then return end

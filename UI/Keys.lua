@@ -364,7 +364,7 @@ end
 
 function Form:Focus(widget)
 	if not widget then return self:Move() end
-	if not self:Takes(widget) then return false end
+	if not (self.items[widget] and self:Takes(widget)) then return false end
 	if focus.widget ~= widget then letGo() end
 	if widget:GetObjectType() == "EditBox" then
 		widget:SetFocus()

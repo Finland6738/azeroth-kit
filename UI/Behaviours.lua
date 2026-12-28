@@ -6,10 +6,19 @@
 --   build     fn(widget), once, before that of the component
 --   methods   added to the class                           scripts   script -> fn(widget, ...); the base puts them together, one for each script
 --   fill      fn(widget, options, changed), before that of the component             clear   fn(widget), when it is released
+--   gate      fn(widget), at each click, of the mouse or of a key: false stops it
 --
 --   pressable    the mouse over it, a press, a click. Only for a component whose kind is "Button"
 --   focusable    the keyboard: a place in a form (Keys.Form), the ring, Space and Enter
 --   selectable   the addon says that it is the chosen one
+--   confirm      the option `confirm`: the first click arms it and shows those words, the second one acts. For a pressable one only. The
+--                component draws the armed face in `how.armed(widget)`, where `widget.kit.armed` says it
+--
+-- A key that is held down does not confirm: it relies on I16 of docs/client-facts.md (seen in the game), a held key runs OnKeyDown once. The
+-- guard of 0.4 s alone would not stop a repeat that began after it.
+--
+-- A description with `still = true` does not shrink when it is pressed: what holds other things (a header of a Disclosure). One with
+-- `plainWithoutClick = true` answers to the pointer, and is in its form, only when it has `onClick` (a Card).
 local _, ns = ...
 local Kit = ns.Kit
 local Client, Motion, States = Kit.Client, Kit.Motion, Kit.States
@@ -41,10 +50,16 @@ local function onEnabled(widget)
 	widget:Set("disabled", not widget:IsEnabled())
 end
 
+-- A component with `plainWithoutClick` (a card) is pressed only when it has `onClick`: without it, it does not answer to the pointer.
+local function deaf(widget) return widget.kit.component.plainWithoutClick and not widget.kit.options.onClick end
+
 -- A click, of the mouse or of a key. A component that does something by itself has `how.click`; the others tell the addon.
 local function click(widget, button)
 	if not States.CanClick(widget) then return end
 	local kit = widget.kit
+	for _, behaviour in ipairs(kit.component.behaviours) do
+		if behaviour.gate and not behaviour.gate(widget) then return end
+	end
 	local own, onClick = kit.component.how.click, kit.options.onClick
 	if own then own(widget, button) elseif onClick then onClick(widget, button) end
 end
@@ -56,11 +71,13 @@ Behaviours.pressable = {
 	options = { onClick = { kind = "call" } },
 	states = { "hover", "pressed", "disabled" },
 	scripts = {
-		OnEnter = function(widget) States.Put(widget, "hover", true) end,
+		OnEnter = function(widget)
+			if not deaf(widget) then States.Put(widget, "hover", true) end
+		end,
 		OnLeave = function(widget) States.Put(widget, "hover", false) end,
 		OnMouseDown = function(widget, button)
-			if button ~= "LeftButton" or not States.CanClick(widget) then return end
-			Motion.Press(widget)
+			if button ~= "LeftButton" or not States.CanClick(widget) or deaf(widget) then return end
+			if not widget.kit.component.still then Motion.Press(widget) end
 			States.Put(widget, "pressed", true)
 		end,
 		OnMouseUp = function(widget)
@@ -82,6 +99,7 @@ Behaviours.pressable = {
 	build = function(widget) widget:SetMotionScriptsWhileDisabled(true) end,   -- a tooltip says why it is disabled
 	fill = function(widget)
 		tellClient(widget)
+		if deaf(widget) then widget.kit.flags.hover, widget.kit.flags.pressed = nil, nil end
 		if not States.CanClick(widget) and widget.kit.flags.pressed then
 			widget.kit.flags.pressed = nil
 			Motion.Release(widget)
@@ -102,14 +120,16 @@ Behaviours.focusable = {
 	options = { form = { kind = "form" } },
 	states = { "focus" },
 	fill = function(widget, options, changed)
-		if not changed.form then return end
+		if not (changed.form or changed.onClick) then return end
 		local kit = widget.kit
-		if kit.form == options.form then return end
+		-- what does nothing is not a stop of Tab: out of the form, and the ring with it
+		local form = not deaf(widget) and options.form or nil
+		if kit.form == form then return end
 		if kit.form then kit.form:Remove(widget) end
-		kit.form = options.form
+		kit.form = form
 		-- a component with other keys (a slider, a menu) has them in `how.keys`
 		local keys = kit.component.how.keys
-		if kit.form then kit.form:Add(widget, keys and { focus = inForm.focus, keys = keys } or inForm) end
+		if form then form:Add(widget, keys and { focus = inForm.focus, keys = keys } or inForm) end
 	end,
 	clear = function(widget)
 		local kit = widget.kit
@@ -123,4 +143,66 @@ Behaviours.focusable = {
 -- What is chosen is drawn as the state `selected`, a quiet ground, or as `on`, a full one: `chosenAs` in the description says it.
 Behaviours.selectable = {
 	options = { chosen = { kind = "flag", usual = false } },
+}
+
+-- --- confirm ----------------------------------------------------------------------------------------------------------------
+
+-- A click that comes this soon after the one that armed it, or after one that was not taken, is the second of a double click: not taken
+-- (the guard of 0.4 s of Azeroth Accord, UI-03; same owner, GPL-3.0). After STAYS seconds without a click it is as before (8 s is what
+-- Accord and Threatwarden wait today).
+local GUARD, STAYS = 0.4, 8
+
+local function redraw(widget)
+	local show = widget.kit.component.how.armed
+	if show then show(widget) end
+	States.Draw(widget)
+end
+
+local function disarm(widget)
+	local kit = widget.kit
+	if not kit.armed then return end
+	kit.armed = nil
+	redraw(widget)
+end
+
+local function gate(widget)
+	local kit = widget.kit
+	if not kit.options.confirm then return true end
+	local now = GetTime()
+	if kit.armed then
+		if now - kit.armed < GUARD then
+			kit.armed = now
+			return false
+		end
+		disarm(widget)
+		return true
+	end
+	kit.armed, kit.arms = now, (kit.arms or 0) + 1
+	local arms = kit.arms
+	redraw(widget)
+	Client.After(STAYS, function()
+		if kit.arms == arms then disarm(widget) end
+	end)
+	return false
+end
+
+-- What the second click would do is no longer the same, or nothing can click it: it is as before.
+local DISARM = { "confirm", "text", "onClick" }
+
+Behaviours.confirm = {
+	options = { confirm = { kind = "text" } },
+	gate = gate,
+	scripts = { OnHide = disarm },
+	fill = function(widget, _, changed)
+		local kit = widget.kit
+		if not kit.armed then return end
+		if not States.CanClick(widget) then kit.armed = nil end
+		for _, option in ipairs(DISARM) do
+			if changed[option] then kit.armed = nil end
+		end
+	end,
+	clear = function(widget)
+		local kit = widget.kit
+		kit.armed, kit.arms = nil, (kit.arms or 0) + 1
+	end,
 }

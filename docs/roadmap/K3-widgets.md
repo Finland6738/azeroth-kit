@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 is written, not seen in the game; the others are proposed.*
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 and K3.2 are written, not seen in the game; the others are proposed.*
 
 The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -28,11 +28,12 @@ change of theme while it is visible, a secret value where a text can come from t
 
 ### K3.2 — Buttons, badges, cards
 - Depends on: K3.1
-- Scope: Button, IconButton, Badge, Chip, Card, Disclosure, ProgressBar.
+- Scope: Button, IconButton, Badge, Chip, Card, Disclosure, ProgressBar. What waits for a later step (the tooltip, the menu, the choices of a Chip) is in
+  [the page of the components](../components.md#not-there-yet).
 - Proposed: Sonnet, high effort. The look is approved and the names are fixed.
 - Done when:
-  - [ ] The common tests pass, and the gallery shows them.
-  - [ ] A double click does not pass a confirmation that asks for two clicks.
+  - [x] The common tests pass, and the gallery shows them.
+  - [x] A double click does not pass a confirmation that asks for two clicks.
 
 ### K3.3 — Choices
 - Depends on: K3.1, K2.6

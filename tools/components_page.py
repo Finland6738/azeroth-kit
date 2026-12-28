@@ -1,5 +1,6 @@
 """The list of the components in docs/components.md, made from what they say of themselves: name, family, variants, sizes, states and
-options. The tables of the names above it are written by hand, and are compared with the components here.
+options. The tables of the names above it are written by hand, and are compared with the components here; an option that waits for a later
+step is in the table "Not there yet".
 
 Usage: python -X utf8 tools/components_page.py [--check] [--root <folder of the kit>]
   --check   writes nothing: exit code 1 when the page is not the one it would write, or a name does not agree
@@ -112,11 +113,30 @@ def names(page):
     return out
 
 
-def compare(components, table):
-    """What does not agree between the components and the tables of the names."""
+def waiting(page):
+    """{option: (components, step)} from the table of what is not there yet: "all", or the components."""
+    part = page.partition("## Not there yet")[2].split("\n## ")[0]
+    out = {}
+    for line in part.splitlines():
+        cells = [c.strip() for c in line.split("|")[1:-1]]
+        if len(cells) == 3 and re.fullmatch(r"`\w+`", cells[0]):
+            out[cells[0].strip("`")] = (cells[1], cells[2])
+    return out
+
+
+def compare(components, table, later=None):
+    """What does not agree between the components and the tables of the names. `later` is what waits for a step (waiting)."""
+    later = later or {}
+
+    def waits(name, option):
+        who = later.get(option, ("", ""))[0]
+        return who == "all" or name in who.split(", ")
+
     problems = []
     for one in components:
         for option, spec in one["options"].items():
+            if waits(one["name"], option):
+                problems.append(f"{one['name']}: it has the option {option}: take it out of what {PAGE} says is not there yet")
             if option not in table:
                 problems.append(f"{one['name']}: the option {option} is in no table of {PAGE}: use the name that is there, or add it")
                 continue
@@ -126,7 +146,7 @@ def compare(components, table):
             if not who.startswith("all") and one["name"] not in who.split(", "):
                 problems.append(f"{one['name']}: it has the option {option}, and {PAGE} does not name it there")
         for option, (_, who) in table.items():
-            if one["name"] in who.split(", ") and option not in one["options"]:
+            if one["name"] in who.split(", ") and option not in one["options"] and not waits(one["name"], option):
                 problems.append(f"{one['name']}: {PAGE} gives it the option {option}, and it does not have it")
     return problems
 
@@ -140,7 +160,9 @@ def run(root, check):
     if page.count(BEGIN) != 1 or page.count(END) != 1:
         raise repo.ToolError(f"{PAGE}: the two marks of the list are not there")
     components = loaded(root)
-    problems = compare(components, names(page))
+    table, later = names(page), waiting(page)
+    problems = compare(components, table, later)
+    problems += [f"{PAGE}: what is not there yet names the option {option}, which is in no table" for option in later if option not in table]
     made = page[:page.index(BEGIN) + len(BEGIN)] + "\n" + listed(components) + page[page.index(END):]
     if made != page:
         if check:

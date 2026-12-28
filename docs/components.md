@@ -156,6 +156,18 @@ The first thing they receive is the component, then what is new.
 | `iconOnly`, `noCheck`, `bare`, `framed` | variants |
 | `wheelStep`, `noScrollbar`, `scrollbar`, `headerHeight`, `pool`, `maxPool` | the same for all, in the kit |
 
+## Not there yet
+
+Options of the tables above that a component here does not have yet, because what they need comes with a later step. Until then it refuses
+them as any option it does not have; the step that brings them takes its line away.
+
+| Option | Components | Step |
+|---|---|---|
+| `tooltip` | all | K3.6 |
+| `menu` | all | K3.4 |
+| `choices` | Chip | K3.3 |
+| `multiple` | Chip | K3.3 |
+
 ## What is built
 
 <!-- begin: tools/components_page.py -->
@@ -238,6 +250,118 @@ Family Base; variants `ring`; sizes `sm`, `md`; no state.
 | `variant` | `ring` | `ring` |
 | `size` | `sm`, `md` | `md` |
 | `token` | token | `control-active` |
+
+### Button
+
+Family Actions; variants `secondary`, `primary`, `outline`, `text`, `danger`; sizes `sm`, `md`, `lg`; states `disabled`, `loading`, `focus`, `pressed`, `hover`, `on`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `secondary`, `primary`, `outline`, `text`, `danger` | `secondary` |
+| `size` | `sm`, `md`, `lg` | `md` |
+| `chosen` | flag | `false` |
+| `confirm` | text | — |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `icon` | icon | — |
+| `loading` | flag | `false` |
+| `minWidth` | number from 0 | — |
+| `onClick` | call | — |
+| `text` | text | needed |
+| `width` | number from 0 | — |
+
+### IconButton
+
+Family Actions; variants `plain`, `filled`, `close`; sizes `sm`, `md`; states `disabled`, `focus`, `pressed`, `hover`, `on`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `plain`, `filled`, `close` | `plain` |
+| `size` | `sm`, `md` | `md` |
+| `chosen` | flag | `false` |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `icon` | icon | needed |
+| `onClick` | call | — |
+
+### Card
+
+Family Content; variants `plain`, `outlined`, `with-title`, `with-number`; states `disabled`, `focus`, `pressed`, `hover`, `selected`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `plain`, `outlined`, `with-title`, `with-number` | `plain` |
+| `actions` | list | — |
+| `children` | children | — |
+| `chosen` | flag | `false` |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `height` | number from 0 | — |
+| `icon` | icon | — |
+| `note` | text | — |
+| `onClick` | call | — |
+| `padding` | space | `card` |
+| `texture` | text | — |
+| `title` | text | — |
+| `width` | number from 0 | — |
+
+### Disclosure
+
+Family Content; variants `one`, `accordion`; states `disabled`, `focus`, `pressed`, `hover`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `one`, `accordion` | `one` |
+| `children` | children | — |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `onClose` | call | — |
+| `onOpen` | call | — |
+| `open` | flag | `false` |
+| `title` | text | needed |
+
+### Badge
+
+Family Feedback; variants `neutral`, `accent`, `ok`, `warn`, `err`, `number`, `dot`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `neutral`, `accent`, `ok`, `warn`, `err`, `number`, `dot` | `neutral` |
+| `size` | `sm`, `md` | `md` |
+| `count` | number from 0 | — |
+| `icon` | icon | — |
+| `text` | text | — |
+
+### Chip
+
+Family Feedback; variants `choice`, `filter`, `label`; sizes `sm`, `md`; states `disabled`, `focus`, `pressed`, `hover`, `on`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `choice`, `filter`, `label` | `choice` |
+| `size` | `sm`, `md` | `md` |
+| `chosen` | flag | `false` |
+| `closable` | flag | `false` |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `icon` | icon | — |
+| `onClick` | call | — |
+| `onClose` | call | — |
+| `text` | text | needed |
+
+### ProgressBar
+
+Family Feedback; variants `accent`, `ok`, `warn`, `err`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `accent`, `ok`, `warn`, `err` | `accent` |
+| `size` | `sm`, `md` | `md` |
+| `format` | call | — |
+| `max` | number from 0 | `100` |
+| `token` | token | — |
+| `value` | number | `0` |
+| `width` | number from 0 | — |
 
 <!-- end -->
 

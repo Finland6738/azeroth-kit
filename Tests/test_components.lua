@@ -229,7 +229,8 @@ for _, name in ipairs(names) do
 			local before = seen(widget)
 			if component.has.hover then
 				Mock.Hover(widget)
-				Mock.MouseDown(widget)
+				-- what is pressed only with `onClick` takes no mouse without it
+				if not component.plainWithoutClick then Mock.MouseDown(widget) end
 				Mock.Advance(0.05)
 			end
 			widget:Hide()
@@ -272,7 +273,12 @@ for _, name in ipairs(names) do
 					case.options[option] = WORDS.long
 					if component.options.width then case.options.width = 100 end
 					local widget = made(component, case, window())
-					if component.options.width then near(widget:GetWidth(), 100, 0.01, option) end
+					-- some are never narrower than their words
+					if component.widthIsLeast then
+						truthy(widget:GetWidth() >= 100, option)
+					elseif component.options.width then
+						near(widget:GetWidth(), 100, 0.01, option)
+					end
 					widget:Set(option, Mock.Secret(WORDS.long))
 					truthy(widget:GetWidth() > 0 and widget:GetHeight() > 0, option)
 					if component.options.width then widget:Set("width", nil) end
@@ -282,7 +288,7 @@ for _, name in ipairs(names) do
 					choose("textSize", 115)
 					widget:Release()
 					choose("textSize", 100)
-				elseif spec.kind ~= "error" then
+				elseif spec.kind ~= "error" and not spec.hidden then
 					local widget = made(component, first(component), window())
 					raises(function() widget:Set(option, Mock.Secret(1)) end, "hidden", option)
 				end
@@ -313,12 +319,15 @@ for _, name in ipairs(names) do
 			local parent, clicks = window(), 0
 			local case = first(component)
 			local widget = made(component, case, parent)
+			-- one that clicks by itself may tell it with other words than onClick
 			local own = component.how.click ~= nil
-			widget:Set("onClick", function(who, button)
-				eq(who, widget)
-				eq(button, "LeftButton")
-				clicks = clicks + 1
-			end)
+			if component.options.onClick then
+				widget:Set("onClick", function(who, button)
+					eq(who, widget)
+					eq(button, "LeftButton")
+					clicks = clicks + 1
+				end)
+			end
 			Mock.Click(widget)
 			if not own then eq(clicks, 1, "one click") end
 			local form = has(component, "focusable") and Kit.Keys.Form(parent)

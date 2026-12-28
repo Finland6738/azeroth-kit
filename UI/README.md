@@ -21,9 +21,12 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | 3, base of the components | `Pool.lua` | `ns.Kit.Pool`: what is used again |
 | | `Options.lua` | `ns.Kit.Options`: the kinds of value an option takes, and what is wrong with one |
 | | `States.lua` | `ns.Kit.States`: the flags of a component, and what they draw |
-| | `Behaviours.lua` | `ns.Kit.Behaviours`: pressable, focusable, selectable |
+| | `Behaviours.lua` | `ns.Kit.Behaviours`: pressable, focusable, selectable, confirm |
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
 | 4, components | `Base/` | Text, Icon, Divider, Layout, Skeleton, Spinner. One folder for each family, with one list, `<Family>/<Family>.xml` |
+| | `Actions/` | Button, IconButton |
+| | `Feedback/` | Badge, Chip, ProgressBar |
+| | `Content/` | Card, Disclosure |
 
 ## A component
 
@@ -45,6 +48,10 @@ How one is used, and the name of every option, is in [the page of the components
 | know how large a thing is | `Registry.Size(thing)`, `Registry.Room(self)`: never `GetWidth` alone, which is hidden for what hangs on a hidden value ([V13](../docs/client-facts.md)) |
 | hold other components | `Registry.Hold(self, child)`, and `how.arrange`, `how.drop` |
 | do something at a click | `how.click`; else the addon hears `onClick`. Neither is called when it is disabled or waits |
+| ask for a second click | the behaviour `confirm`, which brings the option; the component draws its armed face in `how.armed` |
+| be pressed only when the addon wants it | `plainWithoutClick = true` in the description: without `onClick` it does not answer to the pointer |
+| not shrink when pressed | `still = true` in the description |
+| not take an option of a behaviour | `name = false` in the options of the description |
 
 - **The `kind` of a pressable one is `"Button"`.** Nobody sets a script on a component: they go in `how.scripts`, put together with those of the behaviours.
 - **`clear` leaves nothing for the next one.** The common tests make each case out of each other one and compare it with a new one.

@@ -32,7 +32,8 @@ def first_version():
         if len(cells) == 5:
             for name in re.findall(r"\*\*(\w+)\*\*", cells[0]):
                 sizes = ["sm", "md"] if cells[3] == "by role" else [s for s in re.split(r"[,\s]+", cells[3]) if s not in ("", "—")]
-                out[name] = (re.split(r"[,;]\s*", cells[1]), sizes)
+                # a variant of more than one word is written with hyphens in the code, without its article: "with a number" is with-number
+                out[name] = ([v.replace(" a ", " ").replace(" ", "-") for v in re.split(r"[,;]\s*", cells[1])], sizes)
     return out
 
 
@@ -72,6 +73,19 @@ class ThePage(unittest.TestCase):
         said = "\n".join(components_page.compare([lamp], table))
         for words in ("Lamp: text takes number", "Lamp: it has the option width", "the option label is in no table", "gives it the option gap"):
             self.assertIn(words, said)
+
+    def test_what_waits_for_a_step_is_not_missing(self):
+        table = {"gap": ("space", "Lamp, Desk"), "menu": ("list", "Lamp")}
+        later = components_page.waiting("## Not there yet\n\n| Option | Components | Step |\n|---|---|---|\n| `gap` | Lamp | K9.1 |\n| `menu` | all | K9.2 |\n\n## After\n| `no` | all | K9.3 |\n")
+        self.assertEqual(later, {"gap": ("Lamp", "K9.1"), "menu": ("all", "K9.2")})
+        lamp = {"name": "Lamp", "options": {}}
+        desk = {"name": "Desk", "options": {}}
+        said = components_page.compare([lamp, desk], table, later)
+        self.assertEqual(len(said), 1)
+        self.assertIn("Desk: docs/components.md gives it the option gap", said[0])
+        # an option that has arrived is taken out of the table
+        said = components_page.compare([{"name": "Lamp", "options": {"gap": {"kind": "space"}}}], table, later)
+        self.assertIn("take it out", "\n".join(said))
 
 
 # A family nobody wrote anything for: a lamp that is pressed, held by a stand of the family Base.

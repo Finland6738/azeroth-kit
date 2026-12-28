@@ -120,6 +120,11 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   options for all the 46 components, with what each is called today in the five addons, were approved by the owner on 2026-12-28. Nothing of it was seen in the game.
 - Under the components: `Motion.Turn`, `Theme.Icon`, `Keys.Form(...):Remove` and `Client.Wrong`; the mock client loads what a `.toc` or an XML names (`Mock.LoadList`), and hides the size of what
   hangs on a hidden fill, as the game does.
+- Seven more components (K3.2): Button, IconButton, Badge, Chip, Card, Disclosure and ProgressBar, in the families `Actions`, `Feedback` and `Content`
+  ([the page](docs/components.md)). A button can ask for a second click (`confirm`): a double click does not pass, and it is as before after 8 seconds, or when it is
+  hidden, disabled or released. A card answers to the pointer, and is a stop of Tab, only when it has `onClick`; its buttons are in its form. A progress bar takes a value the game hides. The tooltip and the menu of
+  these, and the choices of a chip, [come with later steps](docs/components.md#not-there-yet). Nothing was seen in the game.
+  `Keys.Form(...):Focus(widget)` of a widget that is not in the form answers false, in place of an error.
 
 **What an addon must do** (when it uses the components): include the list of each family after `Kit.xml`, as `UI\Base\Base.xml`. A family includes those it needs.
 

@@ -6,7 +6,8 @@
 --   description.variants[n].look[state]     only that variant          { fill = "accent-hover", layer = 0 }
 --   description.look[state]                 the whole component        { fill = false }: here this state says nothing of the ground
 --   ThemeData.states[state]                 every component
--- and at rest the entry of the variant itself: fill, text, ink (an icon), line, lineWidth, fillOpacity, textOpacity.
+-- and at rest the entry of the variant itself: fill, text, ink (an icon), line, lineWidth, fillOpacity, textOpacity. `noLine = true` in a
+-- state takes the line of the variant away (a chosen chip).
 --
 -- What is painted is in `frame.kit.parts`, each part only if the component has it:
 --   ground, layer    textures in the shape of the component          States.Box makes them
@@ -51,14 +52,15 @@ end
 
 -- --- the parts --------------------------------------------------------------------------------------------------------------
 
--- Gives a component the box its states are drawn on: `shape` is a kind of thing (ThemeData.radius), `height` that of a round one.
-function States.Box(widget, shape, height)
+-- Gives a component the box its states are drawn on: `shape` is a kind of thing (ThemeData.radius), `height` that of a round one. The box
+-- is as large as the component, or as `area`, a region of it (the header of a Disclosure): the ground, the layer and the ring are there.
+function States.Box(widget, shape, height, area)
 	local parts = widget.kit.parts
-	parts.shape, parts.height = shape, height
+	parts.shape, parts.height, parts.area = shape, height, area
 	parts.ground = widget:CreateTexture(nil, "BACKGROUND")
 	parts.layer = widget:CreateTexture(nil, "BORDER")
 	for _, texture in ipairs({ parts.ground, parts.layer }) do
-		texture:SetAllPoints()
+		texture:SetAllPoints(area)
 		Theme.Shape(texture, "fill", shape, height)
 	end
 	Theme.Ink(parts.layer, "text-1")
@@ -95,7 +97,7 @@ end
 -- A disabled box has a ground and no line, but for the one of an error.
 local function drawEdge(widget, parts, ground)
 	local line, state = States.Pick(widget, "line")
-	if ground == "disabled" and state ~= "error" then line = nil end
+	if ground == "disabled" and state ~= "error" or States.Pick(widget, "noLine") then line = nil end
 	if not line then
 		if parts.edge then parts.edge:Hide() end
 		return
@@ -128,8 +130,9 @@ local function drawRing(widget, parts)
 	parts.out = out
 	parts.ring = Theme.Edge(widget, parts.shape, focus.ring, pixels, parts.height and parts.height + 2 * out)
 	parts.ring:ClearAllPoints()
-	parts.ring:SetPoint("TOPLEFT", -out, out)
-	parts.ring:SetPoint("BOTTOMRIGHT", out, -out)
+	local area = parts.area or widget
+	parts.ring:SetPoint("TOPLEFT", area, "TOPLEFT", -out, out)
+	parts.ring:SetPoint("BOTTOMRIGHT", area, "BOTTOMRIGHT", out, -out)
 end
 
 local NONE = {}

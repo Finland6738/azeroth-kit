@@ -1,0 +1,7 @@
+<!-- The family Actions: what the player presses to do something. It needs Base: a waiting button turns a Spinner. -->
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Include file="..\Base\Base.xml"/>
+	<!-- components -->
+	<Script file="Button.lua"/>
+	<Script file="IconButton.lua"/>
+</Ui>

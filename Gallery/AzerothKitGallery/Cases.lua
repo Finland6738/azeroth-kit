@@ -6,8 +6,15 @@ local Cases = {}
 ns.Cases = Cases
 
 -- A value for each kind of option (UI/Options.lua). A number has one for its name, or one between its limits.
-local NUMBERS = { width = 160, height = 40, maxLines = 1, perRow = 2 }
+local NUMBERS = { width = 160, height = 40, maxLines = 1, perRow = 2, minWidth = 200, count = 3, value = 64, max = 100 }
 local VALUES = { flag = true, error = true, token = "accent", font = "title-large", icon = "info", space = "lg" }
+
+-- An option that a value of its kind would not show: a function that does nothing, or a list of what it wants.
+local function nothing() end
+local NAMED = {
+	texture = "Interface\\Icons\\INV_Misc_QuestionMark",   -- a picture of the game, in the game
+	format = function(value) return value .. " %" end,
+}
 
 -- What a thing that holds others holds here: boxes that differ in height, the last with a longer word. `parent` is where they are made.
 local function children(parent, words)
@@ -20,6 +27,8 @@ end
 
 -- The values to show of one option: none when a sample says nothing (a function, a form).
 local function samples(name, spec, words)
+	if NAMED[name] then return { NAMED[name] } end
+	if name == "actions" then return { { { text = words.text, variant = "primary" }, { text = words.text } } } end
 	if spec.kind == "choice" then return spec.values end
 	if spec.kind == "text" then return { words.text } end
 	if spec.kind == "number" then
@@ -55,6 +64,8 @@ function Cases.Of(component, words)
 			for _, state in ipairs(component.states) do add(label .. " " .. state, { variant = variant.id, size = size or nil }, state) end
 		end
 	end
+	-- what is not pressed without it answers to the pointer only with it
+	if component.plainWithoutClick then add("onClick", { onClick = nothing }) end
 	for _, name in ipairs(sorted(component.options)) do
 		local spec = component.options[name]
 		if name ~= "variant" and name ~= "size" and not component.has[component.stateOf[name] or name] then

@@ -18,7 +18,9 @@
 --     behaviours = { "pressable" },        names of Behaviours.lua
 --     chosenAs = "on",                     for a selectable one: "selected" when it is not said
 --     look = { disabled = { fill = false } },   what a state changes here (States.lua)
---     options = { text = { kind = "text", needed = true }, ... },   (Options.lua)
+--     options = { text = { kind = "text", needed = true }, ... },   (Options.lua). `name = false` takes away an option a behaviour brings
+--     still = true,                        it does not shrink when pressed (Behaviours.lua)
+--     widthIsLeast = true,                 its `width` is a minimum: what is in it may need more
 --   }, methods, how)
 -- `methods` are public, copied on the frame. `how` are the functions the base calls, and nobody else sees; each only if it is needed:
 --   build(widget)                        once, when the frame is made: its textures and texts, in widget.kit
@@ -28,6 +30,7 @@
 --   arrange(widget, child)               a thing it holds (Registry.Hold) has another size, or was shown or hidden
 --   drop(widget, child)                  a thing it held was released, or went to another one
 --   click(widget, button), keys          what it does at a click, and its keys (Behaviours.lua)
+--   armed(widget)                        for the behaviour `confirm`: it was armed, or is as before
 --   scripts = { OnSizeChanged = fn }     put together with those of the behaviours. Nobody else sets a script of a component
 --   clear(widget)                        it is released: what the next one must not find
 local _, ns = ...
@@ -235,6 +238,17 @@ function Registry.Size(widget)
 	return Client.Plain(widget:GetWidth(), kit and kit.width or WIDTH), Client.Plain(widget:GetHeight(), kit and kit.height or HEIGHT)
 end
 
+-- The things for a column of a container: what takes a width and is not pressed (a text, a bar) fills the line, the rest keeps its own
+-- size. An entry that says its own place stays as it is.
+function Registry.Stretched(list)
+	local out = {}
+	for i, one in ipairs(list) do
+		local component = one.kit and one.kit.component
+		if component and component.options.width and not component.has.hover then out[i] = { one, align = "stretch" } else out[i] = one end
+	end
+	return out
+end
+
 -- --- a component ------------------------------------------------------------------------------------------------------------
 
 -- One function for each script, for all the objects of the component.
@@ -334,6 +348,9 @@ function Registry.Add(description, methods, how)
 		end
 	end
 	copy(description.options, component.options)
+	for option, spec in pairs(component.options) do
+		if spec == false then component.options[option] = nil end
+	end
 
 	local usual = {}
 	for option, spec in pairs(component.options) do usual[option] = spec.usual end
