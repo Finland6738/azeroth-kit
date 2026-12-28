@@ -171,6 +171,8 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   a SidePanel takes `text` and has no `side`; Menu, Dialog, SidePanel and Window have no `onOpen` in the names. Not seen in the game.
 - The names of Bootstrap (K3.12): `Drawer`, `Range`, `ButtonGroup`, `Progress`, `Placeholder`, `Alert`, `Accordion`, `Field` and `Nav`; the outcomes `success`, `warning` and `danger`;
   the options `backdrop` and `placement` ([old and new](docs/components.md)). No look and no behaviour changed; nothing was released, so no addon has anything to do. Not seen in the game.
+- A [page to choose more icons and fonts](docs/media-choices.html) (K3.15), made by `tools/media_choice_page.py` from pinned sources. The owner
+  [chose on 2026-12-28](docs/roadmap/K3-widgets.md#k315--more-icons-and-fonts). Nothing of it is in the kit yet.
 
 **What an addon must do** (when it uses AppearanceForm or a required FormField): give the words of the page of the look and `KIT_REQUIRED`, of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
 Without them there are no labels.

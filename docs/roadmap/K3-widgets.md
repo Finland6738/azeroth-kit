@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 and K3.12 are written too; K3.13 to K3.15 are not written. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11, K3.12 and K3.15 are written too (K3.15 is a page and the owner's choice); K3.13 and K3.14 are not written. K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
 boxes stay open until the owner ran the list in the game: nothing of it was seen there.*
 
@@ -163,7 +163,16 @@ change of theme while it is visible, a secret value where a text can come from t
 - Scope: a page with proposed icons and fonts, in the three themes and with their weight, for the owner to choose from. Sources: Google's Material Symbols first, Bootstrap Icons (MIT) for what Google lacks, Google Fonts; the licence of each file is checked. Nothing enters before the owner's yes.
 - Proposed: Sonnet, high effort. Looking, measuring and checking licences; the choice is the owner's.
 - Done when:
-  - [ ] The owner saw the page and chose.
+  - [x] The owner saw the page and chose.
+
+**Chosen on 2026-12-28**, on [the page](../media-choices.html):
+
+- the 42 recommended icons, in way A (the two sheets twice as high);
+- F1 Atkinson Hyperlegible Next as the readable choice of the setting `font`;
+- F6 Roboto Condensed for narrow tables;
+- no Bootstrap icon and no fantasy font.
+
+They enter in a step of its own, K3.16. Nothing was put in the kit here.
 
 ### K3.R — Release
 - Depends on: K3.10 to K3.15

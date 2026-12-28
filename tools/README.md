@@ -22,6 +22,7 @@
 | `run_tests.py` | runs the tests of the kit or of an addon, divided among the cores: [below](#run_testspy-the-tests) |
 | `look_page.py` | the page on which the owner approves the look, made from `UI/ThemeData.lua`: [below](#look_pagepy-the-page-of-the-look) |
 | `bars_page.py` | the page on which the owner approves the bars of who is on the screen: [below](#bars_pagepy-the-page-of-the-bars) |
+| `media_choice_page.py` | the page from which the owner chose more icons and fonts, [docs/media-choices.html](../docs/media-choices.html) (K3.15), from the pinned sources of `media_choice_data.py`: `python -X utf8 tools/media_choice_page.py`; needs `lupa` and fontTools |
 | `make_fonts.py`, `make_icons.py`, `make_shapes.py` | make the files of `Media/`: [below](#the-makers-of-the-media) |
 | `media_sources.py`, `own_glyphs.py` | used by the makers: the pinned sources with their SHA-256, and the owner's drawings |
 | `local.example.ini` | copy it to `local.ini` (never committed) for the folder of the game, the names to look for, and where the fonts of the page are |
