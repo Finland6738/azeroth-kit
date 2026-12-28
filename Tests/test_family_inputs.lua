@@ -75,6 +75,26 @@ describe("a text box", function()
 		eq(one:Get("value"), "no")
 	end)
 
+	it("inside another component gives it Escape and the arrows, and keeps the letters", function()
+		local got = {}
+		local one = put(W.TextBox(UIParent, {}))
+		local function hear(key) return function(who) got[#got + 1] = key eq(who, one) end end
+		Kit.Field.Within(one, { ESCAPE = hear("ESCAPE"), UP = hear("UP"), DOWN = hear("DOWN") })
+		Kit.Field.Focus(one)
+		truthy(edit(one):HasFocus())
+		Mock.Type("a")
+		for _, key in ipairs({ "UP", "DOWN", "ESCAPE" }) do Mock.Key(key) end
+		deepEq(got, { "UP", "DOWN", "ESCAPE" })
+		eq(text(one), "a")
+		falsy(edit(one):HasFocus())
+		one:Release()
+		local again = put(W.TextBox(UIParent, {}))
+		eq(again, one)
+		Kit.Field.Focus(again)
+		Mock.Key("ESCAPE")
+		eq(#got, 3, "another one's keys")
+	end)
+
 	it("keeps the cursor of who writes when the addon sets the same text again", function()
 		local one = put(W.TextBox(UIParent, { value = "abcd" }))
 		edit(one):SetFocus()

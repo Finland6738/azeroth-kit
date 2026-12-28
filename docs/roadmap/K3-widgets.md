@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.3 and K3.5 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.5 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search.*
 
 The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
@@ -49,8 +49,9 @@ change of theme while it is visible, a secret value where a text can come from t
 - Scope: Tabs, Menu, Select.
 - Proposed: Opus, high effort. Mouse, keyboard, screen edges and combat meet here, and today no copy has all of it right.
 - Done when:
-  - [ ] The common tests pass, and the gallery shows them.
-  - [ ] A menu stays inside the screen, scrolls when it is long, and closes alone when its window closes or a fight starts.
+  - [x] The common tests pass, and the gallery shows them.
+  - [x] A menu stays inside the screen, scrolls when it is long, and closes alone when its window closes or a fight starts. On the mock client, at three scales of the interface and of the window.
+- For the owner's answer: [the words of a choice in a menu](../components.md#what-the-player-chooses-or-writes), the `onOpen` of a Menu and [the headers of a menu](../components.md#not-there-yet).
 
 ### K3.5 — Texts and lists
 - Depends on: K3.1, K2.6

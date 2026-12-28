@@ -1,12 +1,13 @@
--- The family Choices: Checkbox, RadioGroup, Switch and Slider, what each does beside what every component does (test_components.lua).
-local ns, Kit, W, choose, prefixes = nil, nil, nil, nil, 0
+-- The family Choices: Checkbox, RadioGroup, Switch, Slider and Select, what each does beside what every component does (test_components.lua).
+local ns, Kit, W, choose, prefixes, words = nil, nil, nil, nil, 0, {}
 
 local function load(style)
 	prefixes = prefixes + 1
 	local saved = {}
+	words = {}
 	ns = { KitSettings = { name = "Example Addon", prefix = "ExampleChoices" .. prefixes, style = style, path = "Interface\\AddOns\\ExampleAddon\\",
 		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end, watch = function() end,
-		text = function() end } }
+		text = function(key) return words[key] end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
 	Mock.LoadList("UI/Choices/Choices.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
@@ -616,6 +617,196 @@ describe("a slider", function()
 		one:Set("suffix", Mock.Secret("% of the gold"))
 		eq(one:GetWidth(), 100)
 		truthy(one.kit.unit:GetRight() <= one:GetRight() + 0.01)
+		deepEq(Mock.errors, {})
+	end)
+end)
+
+describe("a select", function()
+	before_boot(function() load() end)
+
+	local GRADES = { { id = "officer", text = "Officer" }, { id = "member", text = "Member" }, { id = "guest", text = "Guest" } }
+	local function select_(options, parent)
+		local out = { choices = GRADES }
+		for key, value in pairs(options or {}) do out[key] = value end
+		return put(W.Select(parent or UIParent, out))
+	end
+	local function panel()
+		for _, child in ipairs({ UIParent:GetChildren() }) do
+			if child.kit and child.kit.rows and child:IsShown() then return child end
+		end
+	end
+	local function row(i) return panel().kit.rows:Of(i) end
+	local function written(one) return one.kit.label:GetText() end
+	local function edgeOf(one) return colour(one.kit.parts.edge.kit.sides[1]) end
+	local function press(key)
+		Mock.Key(key)
+		Mock.NextFrame()
+	end
+
+	it("opens under itself, as wide as it is, and gives what the player takes, once", function()
+		local heard = {}
+		local one = select_({ placeholder = "Pick one", onChange = function(who, value) heard[#heard + 1] = value eq(who:Get("open"), false) end,
+			onOpen = function() heard[#heard + 1] = "open" end, onClose = function() heard[#heard + 1] = "close" end })
+		eq(one:GetWidth(), 200)
+		eq(written(one), "Pick one")
+		painted(Mock.Look(one.kit.label).textColor, "text-3")
+		painted(edgeOf(one), "outline")
+		Mock.Click(one)
+		eq(one:Get("open"), true)
+		eq(panel():GetWidth(), 200)
+		near(panel():GetTop(), one:GetBottom() - 4, 0.01)
+		painted(edgeOf(one), "control-active")
+		near(Mock.Look(one.kit.arrow).rotation, math.pi, 1e-6)
+		Mock.Click(row(2))
+		isNil(panel())
+		eq(written(one), "Member")
+		painted(Mock.Look(one.kit.label).textColor, "text-1")
+		painted(edgeOf(one), "text-2")   -- the pointer is still on it, for the mock
+		deepEq(heard, { "open", "close", "member" })
+		Mock.Click(one)
+		truthy(row(2).kit.sign:IsShown())
+		Mock.Click(row(2))
+		deepEq(heard, { "open", "close", "member", "open", "close" }, "the same one is no change")
+	end)
+
+	it("is opened and closed by a Set too, which tells nobody", function()
+		local function heard() fail("it was told") end
+		local one = select_({ onOpen = heard, onClose = heard, onChange = heard })
+		one:Set("open", true)
+		notNil(panel())
+		one:Set("value", "guest")
+		eq(written(one), "Guest")
+		truthy(row(3).kit.flags.selected)
+		one:Set("open", false)
+		isNil(panel())
+		one:Set("open", true)
+		one:Set("disabled", true)
+		isNil(panel())
+		eq(one:Get("open"), false)
+		one:Set({ disabled = false, choices = {}, open = true })
+		eq(one:Get("open"), false, "without choices it does not open")
+	end)
+
+	it("with more than one stays open, and writes how many", function()
+		local heard = {}
+		words.KIT_CHOSEN = "%d chosen"
+		local one = select_({ variant = "more-than-one", value = { "guest" }, onChange = function(_, value) heard[#heard + 1] = value end })
+		eq(written(one), "Guest")
+		Mock.Click(one)
+		truthy(row(3).kit.box.mark:IsShown())
+		falsy(row(1).kit.box.mark:IsShown())
+		falsy(row(3).kit.sign:IsShown() or row(3).kit.parts.ground:IsShown())
+		Mock.Click(row(1))
+		notNil(panel())
+		eq(written(one), "2 chosen")
+		truthy(row(1).kit.box.mark:IsShown())
+		Mock.Click(row(3))
+		Mock.Click(row(1))
+		deepEq(heard, { { "officer", "guest" }, { "officer" }, {} })
+		words.KIT_CHOSEN = nil
+		one:Set("value", { "officer", "guest" })
+		eq(written(one), "Officer, Guest", "no word of the kit")
+		-- one chosen by the option `multiple` is the same
+		local two = select_({ multiple = true, value = "guest" })
+		eq(written(two), "Guest")
+	end)
+
+	it("writes a value that is not among the choices as it is, and keeps it", function()
+		local heard
+		local one = select_({ value = "bard" })
+		eq(written(one), "bard")
+		painted(Mock.Look(one.kit.label).textColor, "text-2")
+		Mock.Click(one)
+		notNil(panel())
+		Mock.Click(one)
+		one:Set({ multiple = true, value = { "bard", "guest" }, onChange = function(_, value) heard = value end })
+		Mock.Click(one)
+		Mock.Click(row(1))
+		deepEq(heard, { "officer", "guest", "bard" })
+	end)
+
+	it("choices given again while it is open leave it open", function()
+		local many = {}
+		for i = 1, 30 do many[i] = { id = i, text = "Grade " .. i } end
+		local one = select_({ choices = many, value = 25, visibleRows = 5 })
+		Mock.Click(one)
+		eq(panel():GetHeight(), 5 * 32 + 8)
+		notNil(row(25), "it opens on the chosen one")
+		local offset = panel().kit.pane:Offset()
+		many[25] = { id = 25, text = "Another" }
+		one:Set("choices", many)
+		eq(panel().kit.pane:Offset(), offset)
+		eq(written(one), "Another")
+		eq(one:Get("open"), true)
+	end)
+
+	it("searches in its choices", function()
+		local one = select_({ variant = "with-search", form = Kit.Keys.Form(UIParent) })
+		one:Get("form"):Focus()
+		press("ENTER")
+		truthy(panel().kit.field.kit.edit:HasFocus())
+		Mock.Type("gue")
+		eq(#panel().kit.shown, 1)
+		press("ENTER")
+		eq(one:Get("value"), "guest")
+		isNil(panel())
+		truthy(one.kit.flags.focus, "the keyboard is on it again")
+		-- with more than one the player goes on writing
+		one:Set({ multiple = true, value = {} })
+		press("ENTER")
+		Mock.Type("mem")
+		press("ENTER")
+		notNil(panel())
+		truthy(panel().kit.field.kit.edit:HasFocus())
+		deepEq(one:Get("value"), { "member" })
+		press("ESCAPE")
+		isNil(panel())
+	end)
+
+	it("says what is wrong under it, where it is not pressed, and the menu is under the box", function()
+		local one = select_({ error = "The grade is missing" })
+		painted(edgeOf(one), "err")
+		truthy(one:GetHeight() > 40)
+		eq(Mock.Look(one).hitInsets and Mock.Look(one).hitInsets[4] or one:GetHeight() - 32, one:GetHeight() - 32)
+		Mock.Click(one)
+		near(panel():GetTop(), one:GetTop() - 36, 0.01)
+		painted(edgeOf(one), "err")
+		one:Set("error", false)
+		eq(one:GetHeight(), 32)
+		painted(edgeOf(one), "control-active")
+	end)
+
+	it("does not raise for words the game hides, and cuts long ones", function()
+		local list = { { id = 1, text = Mock.Secret("Hidden") }, { id = 2, text = LONG } }
+		local one = select_({ choices = list, value = 1, width = 120 })
+		Mock.Click(one)
+		one:Set({ multiple = true, value = { 1, 2 } })
+		eq(written(one), "2")
+		one:Set("value", { 2 })
+		truthy(one.kit.label:GetRight() <= one.kit.arrow:GetLeft())
+		truthy(panel():GetWidth() > 120, "the menu is as wide as its words")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("let go of while it is open, from its own onChange or onClose, ends well", function()
+		for _, name in ipairs({ "onChange", "onClose" }) do
+			local one = select_({ [name] = function(who) who:Release() end })
+			Mock.Click(one)
+			Mock.Click(row(1))
+			isNil(panel())
+			truthy(one.kit.released)
+		end
+		local one = select_({ multiple = true, onChange = function(who) who:Release() end })
+		Mock.Click(one)
+		Mock.Click(row(1))
+		isNil(panel())
+		one = select_({ onChange = function() fail("it is another one") end })
+		Mock.Click(one)
+		one:Release()
+		isNil(panel())
+		local again = select_()
+		eq(again, one)
+		eq(again:Get("open"), false)
 		deepEq(Mock.errors, {})
 	end)
 end)

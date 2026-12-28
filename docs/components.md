@@ -83,6 +83,15 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `menu` | list | what a button opens | Button, IconButton, Table | A U P `menu` |
 
 Of a choice, a RadioGroup draws `text` and SegmentedButtons `text` or `icon`; both pass over one with `disabled`. `note`, `badge` and `new` are kept and not drawn by these two.
+A Menu, a Select and the `menu` of a button draw all of it: `note` is a second line, and for one with `disabled` it says why. Tabs draw `text`, `icon`, `badge` and `new`, and all of it for those in the menu at the end.
+
+**Proposed, for the owner's answer (K3.4): three more words of a choice**, only where it is in a menu. A menu has no `value` and no `onChange`, because its choices are things to do, so each says these by itself:
+
+| Word | What it is | Where the same name is already |
+|---|---|---|
+| `onClick` | what it does: `(widget, id)`; `widget` is the Menu or the button | an option of a Button |
+| `chosen` | it is marked: a check, or the arrow of a menu for sorting | an option of a Button |
+| `descending` | `false`: the arrow of a menu for sorting goes up | `sort` of a Table |
 
 ### How it is now
 
@@ -166,9 +175,15 @@ them as any option it does not have; the step that brings them takes its line aw
 | Option | Components | Step |
 |---|---|---|
 | `tooltip` | all | K3.6 |
-| `menu` | all | K3.4 |
+| `menu` | Table | K3.8 |
+| `onOpen` | Menu | the owner's answer |
 | `choices` | Chip | the owner's answer |
 | `multiple` | Chip | the owner's answer |
+
+**A Menu does not say that it was opened.** Only the addon opens one, with `Set("open", true)`, and `Set` tells nobody: there is no other moment to tell. The menu of a button tells `onClick` before it opens.
+Proposed: take `onOpen` away from Menu in the table above.
+
+**A menu has no separators and no headers.** The approved page has none; three addons have headers today. They need a name. Proposed: a choice with `header = true`, when the first addon that needs it is moved.
 
 **A Chip with choices is not there.** It would be a row of chips and not one chip: its own words would no longer be needed, and `chosen`, `closable` and `onClick` would say nothing of it. K3.3 left it out.
 Proposed: a component of its own for a row of chips (a new name), or a Chip that becomes such a row when it has `choices`.
@@ -282,6 +297,7 @@ Family Actions; variants `secondary`, `primary`, `outline`, `text`, `danger`; si
 | `form` | form | — |
 | `icon` | icon | — |
 | `loading` | flag | `false` |
+| `menu` | list | — |
 | `minWidth` | number from 0 | — |
 | `onClick` | call | — |
 | `text` | text | needed |
@@ -299,6 +315,7 @@ Family Actions; variants `plain`, `filled`, `close`; sizes `sm`, `md`; states `d
 | `disabled` | flag | `false` |
 | `form` | form | — |
 | `icon` | icon | needed |
+| `menu` | list | — |
 | `onClick` | call | — |
 
 ### SegmentedButtons
@@ -317,6 +334,55 @@ Family Actions; variants `text`, `icon`; sizes `sm`, `md`; states `disabled`, `f
 | `perRow` | number from 1 | — |
 | `value` | ids | — |
 | `wrap` | flag | `true` |
+
+### TextBox
+
+Family Inputs; variants `text`, `number`, `search`, `with-prefix-or-suffix`; sizes `sm`, `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `readonly`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `text`, `number`, `search`, `with-prefix-or-suffix` | `text` |
+| `size` | `sm`, `md` | `md` |
+| `disabled` | flag | `false` |
+| `error` | error | `false` |
+| `form` | form | — |
+| `icon` | icon | — |
+| `max` | number | — |
+| `maxBytes` | number from 0 | — |
+| `maxLetters` | number from 0 | — |
+| `min` | number | — |
+| `onChange` | call | — |
+| `onCommit` | call | — |
+| `onFocus` | call | — |
+| `placeholder` | text | — |
+| `prefix` | text | — |
+| `readonly` | flag | `false` |
+| `step` | number from 1e-06 | `1` |
+| `stepButtons` | flag | `false` |
+| `suffix` | text | — |
+| `value` | text | — |
+| `width` | number from 0 | — |
+
+### TextArea
+
+Family Inputs; variants `text`, `read-only`; sizes `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `readonly`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `text`, `read-only` | `text` |
+| `size` | `md` | `md` |
+| `disabled` | flag | `false` |
+| `error` | error | `false` |
+| `form` | form | — |
+| `height` | number from 0 | — |
+| `maxBytes` | number from 0 | — |
+| `maxLetters` | number from 0 | — |
+| `onChange` | call | — |
+| `onFocus` | call | — |
+| `placeholder` | text | — |
+| `readonly` | flag | `false` |
+| `value` | text | — |
+| `width` | number from 0 | — |
 
 ### Checkbox
 
@@ -382,6 +448,29 @@ Family Choices; variants `free`, `with-steps`; sizes `sm`, `md`; states `disable
 | `stepButtons` | flag | `false` |
 | `suffix` | text | — |
 | `value` | number | — |
+| `width` | number from 0 | — |
+
+### Select
+
+Family Choices; variants `one`, `more-than-one`, `with-search`; sizes `sm`, `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `one`, `more-than-one`, `with-search` | `one` |
+| `size` | `sm`, `md` | `md` |
+| `choices` | list | needed |
+| `disabled` | flag | `false` |
+| `error` | error | `false` |
+| `form` | form | — |
+| `multiple` | flag | `false` |
+| `onChange` | call | — |
+| `onClose` | call | — |
+| `onOpen` | call | — |
+| `open` | flag | `false` |
+| `placeholder` | text | — |
+| `search` | flag | `false` |
+| `value` | ids | — |
+| `visibleRows` | number from 1 | — |
 | `width` | number from 0 | — |
 
 ### Card
@@ -487,54 +576,39 @@ Family Feedback; variants `accent`, `ok`, `warn`, `err`; sizes `sm`, `md`; no st
 | `value` | number | `0` |
 | `width` | number from 0 | — |
 
-### TextBox
+### Menu
 
-Family Inputs; variants `text`, `number`, `search`, `with-prefix-or-suffix`; sizes `sm`, `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `readonly`.
+Family Navigation; variants `from-button`, `from-right-click`, `for-sorting`; sizes `sm`, `md`; states `disabled`, `focus`.
 
 | Option | Takes | Usual |
 |---|---|---|
-| `variant` | `text`, `number`, `search`, `with-prefix-or-suffix` | `text` |
+| `variant` | `from-button`, `from-right-click`, `for-sorting` | `from-button` |
 | `size` | `sm`, `md` | `md` |
+| `choices` | list | needed |
 | `disabled` | flag | `false` |
-| `error` | error | `false` |
 | `form` | form | — |
-| `icon` | icon | — |
-| `max` | number | — |
-| `maxBytes` | number from 0 | — |
-| `maxLetters` | number from 0 | — |
-| `min` | number | — |
-| `onChange` | call | — |
-| `onCommit` | call | — |
-| `onFocus` | call | — |
-| `placeholder` | text | — |
-| `prefix` | text | — |
-| `readonly` | flag | `false` |
-| `step` | number from 1e-06 | `1` |
-| `stepButtons` | flag | `false` |
-| `suffix` | text | — |
-| `value` | text | — |
+| `onClose` | call | — |
+| `open` | flag | — |
+| `search` | flag | `false` |
+| `side` | `left`, `right`, `top`, `bottom` | — |
+| `visibleRows` | number from 1 | — |
 | `width` | number from 0 | — |
 
-### TextArea
+### Tabs
 
-Family Inputs; variants `text`, `read-only`; sizes `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `readonly`.
+Family Navigation; variants `text`, `icon`, `second-level`; sizes `sm`, `md`; states `disabled`, `focus`.
 
 | Option | Takes | Usual |
 |---|---|---|
-| `variant` | `text`, `read-only` | `text` |
-| `size` | `md` | `md` |
+| `variant` | `text`, `icon`, `second-level` | `text` |
+| `size` | `sm`, `md` | `md` |
+| `choices` | list | needed |
 | `disabled` | flag | `false` |
-| `error` | error | `false` |
 | `form` | form | — |
-| `height` | number from 0 | — |
-| `maxBytes` | number from 0 | — |
-| `maxLetters` | number from 0 | — |
 | `onChange` | call | — |
-| `onFocus` | call | — |
-| `placeholder` | text | — |
-| `readonly` | flag | `false` |
-| `value` | text | — |
+| `value` | ids | — |
 | `width` | number from 0 | — |
+| `wrap` | flag | `false` |
 
 <!-- end -->
 

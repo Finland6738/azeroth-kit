@@ -264,10 +264,12 @@ for _, name in ipairs(names) do
 				eq(again, widget, "another object was made")
 				eq(again:GetParent(), other)
 				Mock.Advance(1)
+				-- before the new one is made: only one menu is open at a time, so that one closes this one's
+				local used = seen(again)
 				-- in a window of its own: beside another of its kind a component may draw more (the line between two accordions)
 				local new = made(component, next_, window())
 				Mock.Advance(1)
-				same(seen(again), seen(new), case.label .. ", then " .. next_.label)
+				same(used, seen(new), case.label .. ", then " .. next_.label)
 				again:Release()
 			end
 			deepEq(Mock.errors, {})

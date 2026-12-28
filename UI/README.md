@@ -23,16 +23,20 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `States.lua` | `ns.Kit.States`: the flags of a component, and what they draw |
 | | `Drag.lua` | `ns.Kit.Drag`: what is dragged, the line of a slider and the thumb of what scrolls |
 | | `Scroll.lua` | `ns.Kit.Scroll`: what scrolls, with its bar; `Scroll.Reveal` brings into sight what the keyboard goes on |
-| | `Rows.lua` | `ns.Kit.Rows`: rows of which only those in sight are made, for a list and a table |
+| | `Rows.lua` | `ns.Kit.Rows`: rows of which only those in sight are made, for a list, a menu and a table |
 | | `Behaviours.lua` | `ns.Kit.Behaviours`: pressable, focusable, selectable, confirm, disableable; and `Part`, a pressed part of a component |
 | | `Field.lua` | `ns.Kit.Field`: what a field where the player writes does, around an edit box |
+| | `Place.lua` | `ns.Kit.Place`: where a thing goes that opens over the page beside another, inside the screen at every scale |
+| | `MenuPanel.lua` | `ns.Kit.MenuPanel`: the choices of a menu, with their keys and their search |
+| | `Popup.lua` | `ns.Kit.Popup`: the one menu that is open over the page, and how it closes; the behaviour `opensMenu`, the option `menu` of a button |
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
 | 4, components | `Base/` | Text, Icon, Divider, Layout, Skeleton, Spinner, ScrollArea. One folder for each family, with one list, `<Family>/<Family>.xml` |
 | | `Actions/` | Button, IconButton, SegmentedButtons |
-| | `Choices/` | Checkbox, RadioGroup, Switch, Slider |
+| | `Choices/` | Checkbox, RadioGroup, Switch, Slider, Select |
 | | `Feedback/` | Badge, Chip, ProgressBar |
 | | `Content/` | Card, Disclosure, List |
 | | `Inputs/` | TextBox, TextArea |
+| | `Navigation/` | Menu, Tabs |
 
 ## A component
 
@@ -59,8 +63,11 @@ How one is used, and the name of every option, is in [the page of the components
 | know how large a thing is | `Registry.Size(thing)`, `Registry.Room(self)`: never `GetWidth` alone, which is hidden for what hangs on a hidden value ([V13](../docs/client-facts.md)) |
 | hold other components | `Registry.Hold(self, child)`, and `how.arrange`, `how.drop` |
 | scroll a part of it | `Kit.Scroll.New(self)` in `build`, then `pane:Place` and `pane:Length`: what is scrolled goes on `pane.content`. `pane:Rest` in `clear` |
-| show many rows | `Kit.Rows.New(self, pane, make, fill)`, `rows:Set(count, height)`; `Kit.Rows.Next` for the keyboard |
-| have a field to write in | `Kit.Field.Build(self, edit, hooks)`, with `Field.states`, `Field.options`, `Field.look`, `Field.scripts`; or put a `TextBox` inside |
+| show many rows | `Kit.Rows.New(self, pane, make, fill)`, `rows:Set(count, height)`, with a list of heights when they differ; `Kit.Rows.Next` for the keyboard |
+| open a menu | `Kit.Popup.Show(self, spec)`, `Popup.Shut(self, told)`, `Popup.Of(self)`: it closes by itself, and `spec.turned(self, on)` says when. For a button, the behaviour `opensMenu` |
+| put something else over the page, beside a thing | `Kit.Place.Beside(...)`, in the units `Place.Of(region, scale)` gives. The frame is a child of `UIParent` with the scale of the thing, and is never anchored to it |
+| say a word that is the same everywhere | `Kit.Settings.Text("KIT_MORE")`, or nothing when the addon has none: [the keys](../docs/look.md#the-texts-the-kit-asks) |
+| have a field to write in | `Kit.Field.Build(self, edit, hooks)`, with `Field.states`, `Field.options`, `Field.look`, `Field.scripts`; or put a `TextBox` inside, and `Field.Within(field, keys)` for its Escape and arrows |
 | do something at a click | `how.click`; else the addon hears `onClick`. Neither is called when it is disabled or waits |
 | ask for a second click | the behaviour `confirm`, which brings the option; the component draws its armed face in `how.armed` |
 | be pressed only when the addon wants it | `plainWithoutClick = true` in the description: without `onClick` it does not answer to the pointer |
@@ -104,8 +111,9 @@ How it works, and what is different in a fight, is in [ADR 0007](../docs/adr/000
 |---|---|
 | say that something is open, over the rest | `Keys.Opened(frame, close)`, each time it is shown: Escape calls `close(frame)`, which hides it or opens a question over it |
 | hear other keys while it is the topmost | `Keys.Opened(menu, close, { UP = fn, DOWN = fn })`: `fn(menu)`. Out of a fight only |
-| say that it goes away with a fade | `Keys.Closed(frame)`. When it is hidden at once, nothing |
+| say that it goes away with a fade | `Keys.Closed(frame)`. When it is hidden at once, nothing. `Keys.Closed(frame, true)` when a click elsewhere closed it: no control gets the keyboard back |
 | give a window its order of Tab | `local form = Keys.Form(window, confirm)`, then `form:Add(widget, options)` in order. The component keeps `form` in its private values |
+| know that a key opened it, and not a click | `Keys.On()`: a control has the keyboard |
 | begin | `form:Focus()`, or `form:Focus(widget)`. Without it Tab stays the game's |
 
 - For a control that is not a field, `options.focus(widget, on)` draws the focus and `options.keys` are its keys: a box `{ SPACE = fn }`, a button `{ SPACE = fn, ENTER = fn }`. Enter confirms the form when the control does not take it.

@@ -118,6 +118,7 @@ local function entered(edit)
 end
 
 local function arrow(edit, key)
+	if Field.Give(edit.kitOwner, key) then return end
 	if key == "UP" then step(edit.kitOwner, 1) elseif key == "DOWN" then step(edit.kitOwner, -1) end
 end
 

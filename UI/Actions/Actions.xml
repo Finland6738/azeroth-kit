@@ -1,4 +1,5 @@
-<!-- The family Actions: what the player presses to do something. It needs Base: a waiting button turns a Spinner. -->
+<!-- The family Actions: what the player presses to do something. It needs Base: a waiting button turns a Spinner. The menu of a
+     button is of the base (UI\Popup.lua), so that this family needs no Navigation, which needs this one. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Include file="..\Base\Base.xml"/>
 	<!-- components -->

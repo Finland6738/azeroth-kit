@@ -7,6 +7,7 @@
 --   methods   added to the class                           scripts   script -> fn(widget, ...); the base puts them together, one for each script
 --   fill      fn(widget, options, changed), before that of the component             clear   fn(widget), when it is released
 --   gate      fn(widget), at each click, of the mouse or of a key: false stops it
+--   clicked   fn(widget, button), after a click was told
 --
 --   pressable    the mouse over it, a press, a click. Only for a component whose kind is "Button"
 --   focusable    the keyboard: a place in a form (Keys.Form), the ring, Space and Enter
@@ -15,6 +16,7 @@
 --                component draws the armed face in `how.armed(widget)`, where `widget.kit.armed` says it
 --   disableable  the state `disabled` for what is not pressed as a whole (a group, a slider): a Button of the client, so that Keys.Form
 --                does not stop on it. The component says with Behaviours.Enable whether anything in it answers
+--   opensMenu    the option `menu`: a click opens a menu beside it. It is in Popup.lua, which it needs
 --
 -- Behaviours.Part is not a behaviour: it makes a part of a component that is pressed by itself (one choice of a group).
 --
@@ -64,8 +66,13 @@ local function click(widget, button)
 	for _, behaviour in ipairs(kit.component.behaviours) do
 		if behaviour.gate and not behaviour.gate(widget) then return end
 	end
-	local own, onClick = kit.component.how.click, kit.options.onClick
+	local options = kit.options
+	local own, onClick = kit.component.how.click, options.onClick
 	if own then own(widget, button) elseif onClick then onClick(widget, button) end
+	for _, behaviour in ipairs(kit.component.behaviours) do
+		if kit.options ~= options then return end   -- who heard the click released it
+		if behaviour.clicked then behaviour.clicked(widget, button) end
+	end
 end
 
 -- For a component with keys of its own (`how.keys`): what Space and Enter do in the others.

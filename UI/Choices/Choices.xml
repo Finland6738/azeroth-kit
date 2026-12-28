@@ -1,9 +1,11 @@
-<!-- The family Choices: what the player sets. It needs Actions, and so Base: a slider may have a button for less and one for more. -->
+<!-- The family Choices: what the player sets. It needs Inputs, for the search of a Select, and with it Actions and Base: a slider
+     may have a button for less and one for more. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Include file="..\Actions\Actions.xml"/>
+	<Include file="..\Inputs\Inputs.xml"/>
 	<!-- components -->
 	<Script file="Checkbox.lua"/>
 	<Script file="RadioGroup.lua"/>
 	<Script file="Switch.lua"/>
 	<Script file="Slider.lua"/>
+	<Script file="Select.lua"/>
 </Ui>

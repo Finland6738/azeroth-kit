@@ -4,7 +4,9 @@
 --
 --   Keys.Opened(frame, close, keys)   `frame` is open, over all that was: Escape calls close(frame), which hides it. `keys` = { UP = fn }:
 --                                     fn(frame) for other keys, while nothing is over it. Called again, the frame is the newest again
---   Keys.Closed(frame)                it is no longer open. Not needed when it is hidden: only for one that takes time to go away
+--   Keys.Closed(frame, gone)          it is no longer open. Not needed when it is hidden: only for one that takes time to go away. `gone`: the
+--                                     player went on without the keyboard (a click elsewhere), so no control has it again
+--   Keys.On()                         whether the keyboard is on a control: what opens now was opened by a key, and not by a click
 --   Keys.Form(frame, confirm)         the order of Tab, and confirm(frame) for Enter
 --     form:Add(widget, options)       the next one. An edit box after its scripts and SetMultiLine. For the others `options.focus(widget, on)`
 --                                     draws the focus and `options.keys` = { SPACE = fn, ENTER = fn } are its keys, fn(widget)
@@ -296,11 +298,14 @@ function Keys.Opened(frame, close, keys)
 	refresh()
 end
 
-function Keys.Closed(frame)
+function Keys.Closed(frame, gone)
 	if not pile[frame] then return end
+	if gone then pile[frame].back = nil end
 	leave(frame)
 	refresh()
 end
+
+function Keys.On() return focus.widget ~= nil end
 
 -- --- a form ------------------------------------------------------------------------------------------------------------------------------
 

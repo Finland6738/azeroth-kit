@@ -1,0 +1,9 @@
+<!-- The family Navigation: where the player goes, and what he can do there. It needs Inputs, for the search of a Menu, and Feedback, for the
+     number on a tab. -->
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Include file="..\Inputs\Inputs.xml"/>
+	<Include file="..\Feedback\Feedback.xml"/>
+	<!-- components -->
+	<Script file="Menu.lua"/>
+	<Script file="Tabs.lua"/>
+</Ui>

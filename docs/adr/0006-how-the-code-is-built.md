@@ -128,6 +128,17 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 30. **A list of 10,000 rows costs what 11 rows cost, and the copy of its data.** On the mock client, on the owner's computer (not the times of the game): made in 10 to 35 ms, given again in 10 to 35 ms (`rows` are copied
     by their reference, `choices` one table each), a notch of the wheel 0.4 to 0.5 ms, a jump from one end to the other about 1.5 ms. 11 row frames are made for 10 rows in sight.
 
+### What K3.4 taught
+
+31. **What a Menu and a Select share is in the base, in three files**: where it goes (`Kit.Place`, which a tooltip will use too), what is in it (`Kit.MenuPanel`), and how it opens and closes (`Kit.Popup`). So the option `menu` of a button is a
+    behaviour, `opensMenu`, and the family Actions does not include Navigation, which includes it through Inputs: a circle otherwise. The base names no component: who wants a search gives `Widgets.TextBox` as a value.
+32. **One panel for the addon, a child of `UIParent`.** Only one menu is open at a time, so there is one panel, filled again at each opening. It has the scale of what it hangs on and is **placed by numbers, never anchored to it**: the
+    thing may be of a kind the game protects, or in a place the game hides. At each frame while it is open it looks where the thing is.
+33. **A press outside is heard, never taken.** `GLOBAL_MOUSE_DOWN` closes the menu and the click does its work where it falls: there is no invisible frame over the screen. A press on the button of the menu is left to its click, which closes it.
+34. **A menu closes when a fight starts**, as in Unspoken today, and gives every key back. What opened it is one click away, so little is lost ([ADR 0007](0007-escape-and-the-keyboard.md) left it to the component). One opened during a fight
+    works with the mouse; Escape closes it together with what the game closes.
+35. **The life of an object is its table of options** (`kit.options`, new at each use). Who calls the addon and then goes on compares it first: a component let go inside `onChange` may already be another one's.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

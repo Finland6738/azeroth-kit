@@ -97,6 +97,11 @@ L["TOGGLE_highContrast"] = "High contrast: %s"
 L["TOGGLE_animations"] = "Animations: %s"
 L["ON"] = "yes"
 L["OFF"] = "no"
+-- the words the kit asks (docs/look.md of the kit, "The texts the kit asks")
+L["KIT_MORE"] = "More"
+L["KIT_CHOSEN"] = "%d chosen"
+L["KIT_SEARCH"] = "Search"
+L["KIT_NOTHING_FOUND"] = "Nothing found"
 
 L["SAMPLE_AA"] = "Aa"
 L["FONT_KIT"] = "Fonts of the kit"

@@ -12,6 +12,10 @@
 --   after(widget)         the text changed: what follows it (a counter is followed here already)
 --   lost(widget)          the player left the field
 --
+-- A field inside another component (the search of a menu) keeps the letters, and gives that one the keys it has no use for:
+--   Kit.Field.Within(field, { ESCAPE = fn, UP = fn, DOWN = fn })   fn(field), after Escape left the field
+--   Kit.Field.Focus(field)                                         the player writes in it now
+--
 -- onChange hears what the player types and nothing else, never a Set; a Set with the text the field has does not move the cursor. A text the
 -- game hides is put in the box if the client takes it, and nothing is compared with it.
 local _, ns = ...
@@ -198,7 +202,20 @@ local function over(self, part, on)
 	States.Put(self, "hover", next(kit.over) ~= nil)
 end
 
-local function escape(edit) edit:ClearFocus() end
+function Field.Within(self, keys) self.kit.within = keys end
+function Field.Focus(self) self.kit.edit:SetFocus() end
+
+-- Gives a key to what holds the field. Whether it took it.
+function Field.Give(self, key)
+	local fn = self.kit.within and self.kit.within[key]
+	if fn then fn(self) end
+	return fn ~= nil
+end
+
+local function escape(edit)
+	edit:ClearFocus()
+	Field.Give(edit.kitOwner, "ESCAPE")
+end
 local function editEnter(edit) over(edit.kitOwner, "edit", true) end
 local function editLeave(edit) over(edit.kitOwner, "edit", false) end
 
@@ -340,7 +357,7 @@ function Field.Clear(self)
 	Field.Write(self, "")
 	kit.edit:SetMaxLetters(0)
 	kit.edit:SetEnabled(true)
-	kit.text, kit.over = nil, {}
+	kit.text, kit.over, kit.within = nil, {}, nil
 	Theme.SetText(kit.hint, nil)
 	Theme.SetText(kit.counter, nil)
 end

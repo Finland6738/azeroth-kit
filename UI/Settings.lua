@@ -47,6 +47,13 @@ Settings.prefix = given.prefix
 -- The size a component has when it does not say its own.
 Settings.size = given.style == "compact" and "sm" or "md"
 
+-- A text of the kit in the language of the player, by its key: the addon has it (docs/look.md, "The texts the kit asks"). Nothing when it
+-- has none: the kit writes no words of its own.
+function Settings.Text(key)
+	local text = given.text(key)
+	if type(text) == "string" and text ~= "" then return text end
+end
+
 -- --- what the player chose --------------------------------------------------------------------------------------------------
 
 local function has(list, value)

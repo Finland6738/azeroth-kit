@@ -1,6 +1,7 @@
 -- Component: a button of an icon alone (family Actions). Lua 5.1. GPL-3.0. Written for the kit, from the icon button of Azeroth Accord and
 -- Azeroth Unspoken, same owner, GPL-3.0. It is not a kind of Button: both are pressable.
--- A chosen one is drawn full, with the filled form of its icon.
+-- A chosen one is drawn full, with the filled form of its icon. With `menu` a click opens the menu under it, after `onClick` was told; its icon says
+-- what is in it (`more_vert`), so it has no arrow.
 local _, ns = ...
 local Kit = ns.Kit
 local Registry, States, Theme = Kit.Registry, Kit.States, Kit.Theme
@@ -13,7 +14,7 @@ Registry.Add({
 		{ id = "close", ink = "text-1" },
 	},
 	sizes = { "sm", "md" },
-	behaviours = { "pressable", "focusable", "selectable" },
+	behaviours = { "pressable", "focusable", "selectable", "opensMenu" },
 	chosenAs = "on",
 	options = { icon = { kind = "icon", needed = true } },
 }, {}, {

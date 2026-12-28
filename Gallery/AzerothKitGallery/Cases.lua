@@ -35,10 +35,20 @@ local function choices(words)
 	return out
 end
 
+-- The same with all that a choice can say: what is chosen, a number, something new, a second line, why it cannot be taken.
+local function full(words)
+	local out = choices(words)
+	out[1].badge, out[2].chosen, out[2].note, out[3].new = "3", true, words.text, true
+	out[4] = { id = "four", text = words.text .. " 4", icon = "lock", disabled = true, note = words.text }
+	return out
+end
+
 -- The values to show of one option: none when a sample says nothing (a function, a form).
 local function samples(component, name, spec, words)
 	if NAMED[name] then return { NAMED[name] } end
-	if name == "choices" or name == "rows" then return { choices(words) } end
+	if name == "choices" then return { choices(words), full(words) } end
+	if name == "rows" then return { choices(words) } end
+	if name == "menu" then return { full(words) } end
 	if name == "value" and component.options.choices then return { "two" } end
 	if name == "actions" then return { { { text = words.text, variant = "primary" }, { text = words.text } } } end
 	if spec.kind == "choice" then return spec.values end
@@ -83,8 +93,9 @@ function Cases.Of(component, words)
 	for _, name in ipairs(sorted(component.options)) do
 		local spec = component.options[name]
 		if name ~= "variant" and name ~= "size" and not component.has[component.stateOf[name] or name] then
-			for _, value in ipairs(samples(component, name, spec, words)) do
+			for i, value in ipairs(samples(component, name, spec, words)) do
 				local said = type(value) ~= "function" and type(value) ~= "table" and " = " .. tostring(value) or ""
+				if type(value) == "table" and i > 1 then said = " " .. i end
 				add(name .. said, { [name] = value })
 			end
 			if spec.kind == "text" then add(name .. ", long", { [name] = words.long, width = component.options.width and 160 or nil }) end

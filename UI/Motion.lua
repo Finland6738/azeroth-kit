@@ -381,8 +381,9 @@ end
 function Motion.Rotate(texture, radians, speed)
 	local duration = seconds(speed, "slow")
 	follow()
-	drop(texture, "rotate")
+	if angles[texture] == radians then return false end   -- there, or on its way: a component says it at each drawing
 	local from = angles[texture] or 0
+	drop(texture, "rotate")
 	angles[texture] = radians
 	texture:SetRotation(radians)
 	if not animates(texture) or from == radians then return false end

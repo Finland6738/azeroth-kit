@@ -5,10 +5,11 @@
 -- It is as large as its label, at least `minWidth` (64, or 32 in `sm`), and never narrower than `width`: a longer label makes it wider. Held by
 -- its anchors from two sides it is as wide as they say, and the label is cut. While it waits (`loading`) a ring takes the place of the icon, or
 -- of the words, and the width does not change. When it asks for the second click it is drawn as `danger` with the words of `confirm`, and it
--- only grows: it does not move from under the pointer.
+-- only grows: it does not move from under the pointer. With `menu` it has an arrow after the words, and a click opens the menu under it, after
+-- `onClick` was told (Popup.lua).
 local _, ns = ...
 local Kit = ns.Kit
-local Client, Registry, States, Theme, Widgets = Kit.Client, Kit.Registry, Kit.States, Kit.Theme, Kit.Widgets
+local Client, Motion, Registry, States, Theme, Widgets = Kit.Client, Kit.Motion, Kit.Registry, Kit.States, Kit.Theme, Kit.Widgets
 
 local HIDDEN = 120                -- as wide as a label the game hides
 local LEAST = { sm = 32 }         -- the least width in points, unless `minWidth` or `width` say: 64 in the other sizes
@@ -34,7 +35,8 @@ local function layout(self)
 	-- the face it has at rest says the paddings also when it is armed
 	local variant = kit.component.byId[options.variant]
 	local lead = (options.icon or variant.flat) and measures.paddingIcon or measures.padding
-	local trail = variant.flat and measures.paddingIcon or measures.padding
+	local trail = (kit.menu or variant.flat) and measures.paddingIcon or measures.padding
+	local tail = kit.menu and measures.gap + measures.icon or 0
 	local room = (Registry.Room(self))
 	kit.room = room
 
@@ -46,18 +48,18 @@ local function layout(self)
 		said = said and asked and math.max(said, asked) or said or asked
 	end
 	local side = options.icon and measures.icon + (words ~= nil and measures.gap or 0) or 0
-	local natural = lead + side + (said or HIDDEN) + trail
+	local natural = lead + side + (said or HIDDEN) + tail + trail
 	local width = room or math.max(natural, options.width or options.minWidth or LEAST[options.size] or OTHERWISE, options.minWidth or 0)
 	if not said then width = room or options.width or math.max(natural, options.minWidth or 0) end
 
 	-- the words that do not fit are cut, and so are those nobody can measure
-	local free = math.max(width - lead - side - trail, 1)
+	local free = math.max(width - lead - side - tail - trail, 1)
 	Theme.SetText(label, "")
 	label:SetWidth(0)
 	if Client.IsSecret(words) or (said or 0) > free then label:SetWidth(free) end
 	Theme.SetText(label, words)
 	label:ClearAllPoints()
-	label:SetPoint("CENTER", self, "CENTER", (side + lead - trail) / 2, 0)
+	label:SetPoint("CENTER", self, "CENTER", (side + lead - tail - trail) / 2, 0)
 
 	local loading = options.loading
 	label:SetShown(not (loading and not options.icon))
@@ -70,6 +72,12 @@ local function layout(self)
 		else
 			icon:SetPoint("RIGHT", label, "LEFT", -measures.gap, 0)
 		end
+	end
+	if kit.arrow then kit.arrow:SetShown(kit.menu ~= nil and label:IsShown()) end
+	if kit.menu then
+		Theme.Icon(kit.arrow, "expand_more", measures.icon)
+		kit.arrow:ClearAllPoints()
+		kit.arrow:SetPoint("LEFT", label, "RIGHT", measures.gap, 0)
 	end
 	if kit.spinner then
 		kit.spinner:ClearAllPoints()
@@ -90,7 +98,7 @@ Registry.Add({
 	},
 	sizes = { "sm", "md", "lg" },
 	states = { "loading" },
-	behaviours = { "pressable", "focusable", "selectable", "confirm" },
+	behaviours = { "pressable", "focusable", "selectable", "confirm", "opensMenu" },
 	chosenAs = "on",
 	look = { on = { noLine = true } },
 	widthIsLeast = true,
@@ -120,6 +128,10 @@ Registry.Add({
 			kit.spinner:Release()
 			kit.spinner = nil
 		end
+		if kit.menu and not kit.arrow then
+			kit.arrow = self:CreateTexture(nil, "ARTWORK")
+			kit.parts.icons[2] = kit.arrow
+		end
 		if kit.armed then kit.variant = ASKS end
 		layout(self)
 	end,
@@ -131,6 +143,8 @@ Registry.Add({
 	paint = function(self)
 		local spinner = self.kit.spinner
 		if spinner then spinner:Set("token", (States.Pick(self, "text"))) end
+		local arrow = self.kit.arrow
+		if arrow then Motion.Rotate(arrow, self.kit.opened and math.pi or 0) end
 	end,
 	look = layout,
 	scripts = {
@@ -143,5 +157,9 @@ Registry.Add({
 		if kit.spinner then kit.spinner:Release() end
 		kit.spinner = nil
 		Theme.SetText(kit.label, nil)
+		if kit.arrow then
+			Motion.Rotate(kit.arrow, 0)
+			Motion.Finish(kit.arrow)
+		end
 	end,
 })

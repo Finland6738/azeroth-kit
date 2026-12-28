@@ -216,6 +216,16 @@ describe("what the addon gives", function()
 		given.style = "compact"
 		eq(load(given).Settings.size, "sm")
 	end)
+
+	it("gives the words it has, and nothing for those it has not: the kit has none of its own", function()
+		local given = addon({})
+		given.text = function(key) return ({ KIT_MORE = "More", KIT_SEARCH = "", KIT_CHOSEN = 3 })[key] end
+		local Settings = load(given).Settings
+		eq(Settings.Text("KIT_MORE"), "More")
+		isNil(Settings.Text("KIT_SEARCH"))
+		isNil(Settings.Text("KIT_CHOSEN"))
+		isNil(Settings.Text("KIT_NOTHING"))
+	end)
 end)
 
 describe("what the player chose", function()

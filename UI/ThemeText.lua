@@ -91,6 +91,7 @@ end
 -- A text in capitals: the letters of the Latin languages and the Cyrillic ones; the others stay as they are. string.upper knows a to z
 -- only. Character by character: two bytes in the middle of a Korean letter look like a small Latin one. A Turkish title comes in capitals from the addon: its small "i" has another one.
 local function capitals(text) return (text:gsub(CHARACTER, capital)) end
+Theme.Capitals = capitals   -- for who compares two texts whatever their case (the search of a menu)
 
 local titles = setmetatable({}, { __mode = "k" })   -- fontString -> { kind, size, text, strong }: those in a font with a list
 

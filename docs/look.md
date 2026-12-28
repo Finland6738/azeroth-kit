@@ -654,12 +654,25 @@ The addon writes one table, `ns.KitSettings`, before it loads the kit ([ADR 0001
 | `get(key)` | the value the player chose, or nothing | yes |
 | `set(key, value)` | keeps a value | yes |
 | `watch(callback)` | the addon calls `callback(key)` when a value changes without the kit: another profile, a command, a reset. Without a key it means that anything may have changed. It is called once, when the kit is first used | yes |
-| `text(key)` | the text in the language of the player, or nothing: then the kit shows the English one | yes |
+| `text(key)` | [the text the kit asks](#the-texts-the-kit-asks), in the language of the player, or nothing | yes |
 | `style` | `"full"` (as when it is missing) or `"compact"`: the size `md` or `sm` when a component does not say its own | no |
 | `logo` | path of the logo for the title of the window | no |
 | `alphabets` | folder of the fonts of the other alphabets | no |
 
 The message names all that is wrong at once. An addon gives no theme, colour, font or icon.
+
+### The texts the kit asks
+
+Words that are the same everywhere are not an option of each component: the kit asks them to `text`. **It writes none of its own**: without one, what stands in the last column is shown.
+
+| Key | Where | In English | Without it |
+|---|---|---|---|
+| `KIT_MORE` | the last tab, which opens a menu with those that do not fit | More | its arrow alone |
+| `KIT_CHOSEN` | a Select with more than one chosen; `%d` is how many | %d chosen | the names, one after the other |
+| `KIT_SEARCH` | the field over the choices of a menu, while it is empty | Search | nothing |
+| `KIT_NOTHING_FOUND` | a search that finds nothing | Nothing found | an empty line |
+
+*Proposed (K3.4): these four keys.*
 
 ### What the player chooses
 
