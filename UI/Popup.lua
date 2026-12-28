@@ -10,6 +10,7 @@
 -- `spec` is what a MenuPanel shows, and:
 --   at        what it hangs on, a region: the owner when it is not said. fn(owner) when that may change
 --   by        the button whose click opens and closes it: the owner when it is not said
+--   area      the part of `by` that its click takes, a region: all of it when it is not said (words under a box are not part of it)
 --   side      "bottom" when it is not said; pointer = true: where the pointer is
 --   pick      fn(owner, choice, button)           turned   fn(owner, on), at each opening and closing           closed   fn(owner)
 --
@@ -24,7 +25,7 @@
 local _, ns = ...
 local Kit = ns.Kit
 local D, Behaviours, Client, Keys, MenuPanel = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Keys, Kit.MenuPanel
-local Motion, Options, Place, States, Theme = Kit.Motion, Kit.Options, Kit.Place, Kit.States, Kit.Theme
+local Motion, Options, Place, States, Theme, Tip = Kit.Motion, Kit.Options, Kit.Place, Kit.States, Kit.Theme, Kit.Tip
 
 local Popup = {}
 Kit.Popup = Popup
@@ -115,7 +116,7 @@ local function pressed(_, button)
 	local one = open
 	if not one or over(panel) then return end
 	local by = opener(one)
-	if button == "LeftButton" and not one.spec.pointer and by:GetObjectType():find("Button$") and over(by) then return end
+	if button == "LeftButton" and not one.spec.pointer and by:GetObjectType():find("Button$") and over(one.spec.area or by) then return end
 	shut(true, true)
 end
 
@@ -159,6 +160,7 @@ end
 -- --- opened and closed ------------------------------------------------------------------------------------------------------
 
 function Popup.Of(owner) return open ~= nil and open.owner == owner end
+Tip.silent = Popup.Of   -- what has its menu open says nothing under the pointer
 
 function Popup.Shut(owner, told)
 	if Popup.Of(owner) then shut(told) end
@@ -191,6 +193,7 @@ function Popup.Show(owner, spec)
 	place()
 	panel:Seen()
 	Motion.FadeIn(panel, "fast")
+	Tip.Hide()   -- a menu covers what the tooltip explains
 	Keys.Opened(panel, close, KEYS)
 	if not Client.InCombat() then
 		if spec.field then panel:Write() elseif byKey then panel:Begin() end

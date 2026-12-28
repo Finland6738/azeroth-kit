@@ -1131,6 +1131,41 @@ describe("the page of the components", function()
 		eq(made, 0)
 	end)
 
+	it("opens over the window what would cover the page, only at a click, and takes it away again", function()
+		command("look components")
+		local page = ns.ComponentsPage
+		for _, name in ipairs(Kit.Registry.Names()) do
+			local component = Kit.Registry.Get(name)
+			if component.options.veil then
+				page.Show(name)
+				eq(page.opened, nil, name .. ": nothing is open before the click")
+				local buttons = {}
+				for _, item in ipairs(page.cells:Get("children")) do
+					for _, inner in ipairs(item[1]:Get("children")) do
+						if inner[1].kit.component.name == "Button" then buttons[#buttons + 1] = inner[1] end
+					end
+				end
+				truthy(#buttons >= #component.variants, name)
+				for _, button in ipairs(buttons) do
+					if button:Get("variant") == "primary" and button:Get("text") == ns.L["SHOW_OVER"] then
+						Mock.Click(button)
+						local widget = page.opened
+						truthy(widget and widget:Get("open"), name .. ": open")
+						Mock.Advance(1)
+						Mock.Key("ESCAPE")
+						if widget:Get("variant") == "question-with-text" then Mock.Key("ESCAPE") end   -- the first one leaves the field
+						eq(page.opened, nil, name .. ": gone at Escape")
+						truthy(widget.kit.released, name)
+					end
+				end
+				Mock.Click(buttons[1])
+				page.Show("Button")
+				eq(page.opened, nil, name .. ": gone with the page of another")
+			end
+		end
+		deepEq(Mock.errors, {})
+	end)
+
 	it("opens in a fight, and changes component there", function()
 		Mock.EnterCombat()
 		command("look components")

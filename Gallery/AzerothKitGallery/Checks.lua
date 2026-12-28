@@ -231,4 +231,8 @@ ns.Checks = {
 		code = [[/run local e=CreateFrame("EditBox")e:SetFontObject(GameFontNormal)e:SetAutoFocus(false)print("I17",pcall(e.SetText,e,secretwrap("x")),issecretvalue(e:GetText()))e:Hide()]],
 		expected = [[`I17 true true`. `I17 false` and a message: the box refuses a secret, and the kit shows nothing there]],
 		want = { "I17 true true" } },
+	{ n = 55, mode = "auto", ids = { "I20" }, wait = 0.1,
+		code = [[/run local e=CreateFrame("EditBox")e:SetFontObject(GameFontNormal)e:SetFocus()print("I20",GetCurrentKeyBoardFocus()==e)e:Hide()print("I20",GetCurrentKeyBoardFocus())]],
+		expected = [[`I20 true`, then `I20 nil`]],
+		want = { "I20 true", "I20 nil" } },
 }

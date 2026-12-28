@@ -130,6 +130,17 @@ function Theme.TextGlow(fontString, token)
 	return letters:Set(fontString, LETTERS, token or "accent", true)
 end
 
+-- The soft shadow under what is over the page: a window, a dialog, a tooltip, a toast, a side panel (docs/look.md, "Shapes"). A texture of
+-- `parent`, under its ground; the picture is wider than the thing, and more below than above, as the approved page draws it.
+function Theme.Shadow(parent)
+	local texture = parent:CreateTexture(nil, "BACKGROUND", nil, -8)
+	texture:SetPoint("TOPLEFT", parent, "TOPLEFT", -24, 16)
+	texture:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 24, -32)
+	Theme.Shape(texture, "shadow")
+	Theme.Tint(texture, "scrim")
+	return texture
+end
+
 -- --- lines of real pixels ----------------------------------------------------------------------------------------------------
 
 local flat, upright = setmetatable({}, { __mode = "k" }), setmetatable({}, { __mode = "k" })   -- texture -> its real pixels

@@ -43,6 +43,9 @@ local function full(words)
 	return out
 end
 
+-- What a tooltip says: a title, a line and a line of a kind.
+local function lines(words) return { title = words.text, words.text, { text = words.text, token = "warn" } } end
+
 -- The values to show of one option: none when a sample says nothing (a function, a form).
 local function samples(component, name, spec, words)
 	if NAMED[name] then return { NAMED[name] } end
@@ -50,6 +53,9 @@ local function samples(component, name, spec, words)
 	if name == "rows" then return { choices(words) } end
 	if name == "menu" then return { full(words) } end
 	if name == "value" and component.options.choices then return { "two" } end
+	-- what would open over its window is closed here: the page is not covered (PageComponents.lua has a button for it)
+	if name == "open" and component.options.veil then return { false } end
+	if spec.kind == "tip" then return { words.text, lines(words) } end
 	if name == "actions" then return { { { text = words.text, variant = "primary" }, { text = words.text } } } end
 	if spec.kind == "choice" then return spec.values end
 	if spec.kind == "text" then return { words.text } end
@@ -73,6 +79,8 @@ function Cases.Of(component, words)
 	for name, spec in pairs(component.options) do
 		if spec.needed then needed[name] = samples(component, name, spec, words)[1] end
 	end
+	-- what goes away by itself stays, in the page of the components
+	if component.options.seconds then needed.seconds = 0 end
 	-- what takes rows or choices shows some
 	if component.options.rows and component.options.choices then needed.choices = choices(words) end
 	local function add(label, options, state)
@@ -98,7 +106,7 @@ function Cases.Of(component, words)
 				if type(value) == "table" and i > 1 then said = " " .. i end
 				add(name .. said, { [name] = value })
 			end
-			if spec.kind == "text" then add(name .. ", long", { [name] = words.long, width = component.options.width and 160 or nil }) end
+			if spec.kind == "text" or spec.kind == "tip" then add(name .. ", long", { [name] = words.long, width = component.options.width and 160 or nil }) end
 		end
 	end
 	return out

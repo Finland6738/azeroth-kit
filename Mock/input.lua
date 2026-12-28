@@ -183,6 +183,9 @@ function Mock.Modifiers(down)
 	end
 	modifiers = down or {}
 end
+-- The edit box that has the keyboard of the client, nil without one (I20).
+function G.GetCurrentKeyBoardFocus() return ui.focus and ui.focus.object or nil end
+
 function G.IsShiftKeyDown() return modifiers.shift and true or false end
 function G.IsControlKeyDown() return modifiers.control and true or false end
 function G.IsAltKeyDown() return modifiers.alt and true or false end

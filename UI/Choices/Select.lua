@@ -118,7 +118,7 @@ local function content(self)
 	local options, chosen = kit.options, {}
 	for _, id in ipairs(ids(self)) do chosen[id] = true end
 	return { choices = kit.choices, chosen = chosen, size = options.size, ticks = several(self), visibleRows = options.visibleRows,
-		least = kit.wide, field = (options.search or kit.variant.id == "with-search") and Widgets.TextBox or nil, at = kit.box,
+		least = kit.wide, field = (options.search or kit.variant.id == "with-search") and Widgets.TextBox or nil, at = kit.box, area = kit.box,
 		pick = take, turned = turned, closed = closed }
 end
 
@@ -136,7 +136,7 @@ Registry.Add({
 	variants = { variant("one"), variant("more-than-one"), variant("with-search") },
 	sizes = { "sm", "md" },
 	states = { "error" },
-	behaviours = { "pressable", "focusable" },
+	behaviours = { "pressable", "focusable", "tooltip" },
 	look = { hover = { line = "text-2" }, pressed = { line = "text-1", layer = D.states.hover.layer } },
 	still = true,
 	options = {

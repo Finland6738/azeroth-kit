@@ -64,7 +64,7 @@ describe("the gallery", function()
 	end)
 
 	it("has each line of the document once, with a text for who has to do something", function()
-		eq(#ns.Checks, 54)
+		eq(#ns.Checks, 55)
 		for n, check in ipairs(ns.Checks) do
 			eq(check.n, n)
 			if check.mode == "eye" then

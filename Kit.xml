@@ -30,6 +30,7 @@
 	<Script file="UI\Behaviours.lua"/>
 	<Script file="UI\Field.lua"/>
 	<Script file="UI\Place.lua"/>
+	<Script file="UI\Tip.lua"/>
 	<Script file="UI\MenuPanel.lua"/>
 	<Script file="UI\Popup.lua"/>
 	<Script file="UI\Registry.lua"/>

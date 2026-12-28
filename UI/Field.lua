@@ -180,6 +180,7 @@ local function gained(edit)
 	Field.Hint(self)
 	States.Draw(self)
 	Scroll.Reveal(self)
+	if kit.focusTold then kit.focusTold(self, true) end
 	if kit.options.onFocus then kit.options.onFocus(self, true) end
 end
 
@@ -193,6 +194,7 @@ local function lost(edit)
 	if kit.hooks.lost then kit.hooks.lost(self) end
 	Field.Hint(self)
 	States.Draw(self)
+	if kit.focusTold then kit.focusTold(self, false) end
 	if kit.options.onFocus then kit.options.onFocus(self, false) end
 end
 

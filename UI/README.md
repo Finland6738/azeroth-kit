@@ -27,16 +27,18 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Behaviours.lua` | `ns.Kit.Behaviours`: pressable, focusable, selectable, confirm, disableable; and `Part`, a pressed part of a component |
 | | `Field.lua` | `ns.Kit.Field`: what a field where the player writes does, around an edit box |
 | | `Place.lua` | `ns.Kit.Place`: where a thing goes that opens over the page beside another, inside the screen at every scale |
+| | `Tip.lua` | `ns.Kit.Tip`: the one tooltip over the page, and the behaviour `tooltip`, the option of the components |
 | | `MenuPanel.lua` | `ns.Kit.MenuPanel`: the choices of a menu, with their keys and their search |
 | | `Popup.lua` | `ns.Kit.Popup`: the one menu that is open over the page, and how it closes; the behaviour `opensMenu`, the option `menu` of a button |
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
 | 4, components | `Base/` | Text, Icon, Divider, Layout, Skeleton, Spinner, ScrollArea. One folder for each family, with one list, `<Family>/<Family>.xml` |
 | | `Actions/` | Button, IconButton, SegmentedButtons |
 | | `Choices/` | Checkbox, RadioGroup, Switch, Slider, Select |
-| | `Feedback/` | Badge, Chip, ProgressBar |
+| | `Feedback/` | Badge, Chip, ProgressBar, Tooltip, Message, Toast, Notice, EmptyState; under them `Passing.lua`, what goes away by itself |
 | | `Content/` | Card, Disclosure, List |
 | | `Inputs/` | TextBox, TextArea |
 | | `Navigation/` | Menu, Tabs |
+| | `Windows/` | Dialog, SidePanel; under them `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw |
 
 ## A component
 
@@ -66,6 +68,8 @@ How one is used, and the name of every option, is in [the page of the components
 | show many rows | `Kit.Rows.New(self, pane, make, fill)`, `rows:Set(count, height)`, with a list of heights when they differ; `Kit.Rows.Next` for the keyboard |
 | open a menu | `Kit.Popup.Show(self, spec)`, `Popup.Shut(self, told)`, `Popup.Of(self)`: it closes by itself, and `spec.turned(self, on)` says when. For a button, the behaviour `opensMenu` |
 | put something else over the page, beside a thing | `Kit.Place.Beside(...)`, in the units `Place.Of(region, scale)` gives. The frame is a child of `UIParent` with the scale of the thing, and is never anchored to it |
+| say something under the pointer | the behaviour `tooltip`; for a part that takes the mouse by itself, `Kit.Tip.Part(self, region)` in `build`, after its own scripts |
+| cover its window, with the keyboard inside | `Kit.Overlay.New(self, hooks)` in `build`, then `Overlay.Open(layer, veiled)`, `Overlay.Keyboard(layer, target, wanted)` and `Overlay.Close(layer)` |
 | say a word that is the same everywhere | `Kit.Settings.Text("KIT_MORE")`, or nothing when the addon has none: [the keys](../docs/look.md#the-texts-the-kit-asks) |
 | have a field to write in | `Kit.Field.Build(self, edit, hooks)`, with `Field.states`, `Field.options`, `Field.look`, `Field.scripts`; or put a `TextBox` inside, and `Field.Within(field, keys)` for its Escape and arrows |
 | do something at a click | `how.click`; else the addon hears `onClick`. Neither is called when it is disabled or waits |

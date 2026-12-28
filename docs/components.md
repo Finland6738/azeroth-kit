@@ -27,7 +27,7 @@ title:Release()                                       -- hidden, and used again 
 
 ## The options
 
-*Takes* is a kind of `UI/Options.lua`: `space` is a distance, a name such as `"sm"` or a number of points; `flag` is true or false; `call` is a function; `ids` is the `id` of a choice, or a list of them. *Today* says how the same thing is called now: A Accord, T Threatwarden, U Unspoken,
+*Takes* is a kind of `UI/Options.lua`: `space` is a distance, a name such as `"sm"` or a number of points; `flag` is true or false; `call` is a function; `ids` is the `id` of a choice, or a list of them; `tip` is what a tooltip says: a text, or a list of lines, each a text or `{ text, token }`, with `title` when it has one. *Today* says how the same thing is called now: A Accord, T Threatwarden, U Unspoken,
 P Prestige, F FDCP; "by place" is an argument without a name.
 
 ### How it looks
@@ -50,7 +50,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `text` | text | the main words: of a button, beside a box, over a field | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Notice, EmptyState, Tooltip, Dialog, FormField, StatusBar, Sheet, CopyBox | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
+| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Notice, EmptyState, Tooltip, Dialog, FormField, StatusBar, Sheet, CopyBox | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
 | `title` | text | the words over other words | Card, Disclosure, Tooltip, Dialog, SidePanel, EmptyState, TitleBar, Window, Notice | A T U P F `title` |
 | `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
 | `hint` | text | the help under a field | FormField | U `desc` |
@@ -61,7 +61,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `prefix` | text | before what is written | TextBox | none |
 | `suffix` | text | after it: a unit | TextBox, Slider | A `unit` |
 | `format` | call | a number into words | Slider, ProgressBar, StatusBar, LineChart | T `format`; A `yText` |
-| `tooltip` | text | what the pointer reads; a table for a title and lines | Button, IconButton, Chip, Checkbox, Switch, SegmentedButtons, Select, TextBox, Slider, IconSlot | A P `tooltip`; A U `tip` |
+| `tooltip` | tip | what the pointer reads, also of a disabled one, and what is read with the keyboard on it | Button, IconButton, Chip, Checkbox, Switch, SegmentedButtons, Select, TextBox, Slider, IconSlot | A P `tooltip`; A U `tip` |
 | `actions` | list | the buttons at the end: `{ text, variant, onClick }` | Card, Dialog, SidePanel, Notice, EmptyState, Message, Toast | `SetActions` (A P); A U `emptyAction`; U `buttons`; A `act` |
 | `children` | children | the things in it | Layout, Card, Disclosure, ScrollArea, Dialog, SidePanel, Window, FormField, Form, Toolbar | `items` of `Flow` (A U), by place |
 
@@ -174,14 +174,23 @@ them as any option it does not have; the step that brings them takes its line aw
 
 | Option | Components | Step |
 |---|---|---|
-| `tooltip` | all | K3.6 |
 | `menu` | Table | K3.8 |
-| `onOpen` | Menu | the owner's answer |
+| `onOpen` | Menu, Dialog, SidePanel | the owner's answer |
 | `choices` | Chip | the owner's answer |
 | `multiple` | Chip | the owner's answer |
 
-**A Menu does not say that it was opened.** Only the addon opens one, with `Set("open", true)`, and `Set` tells nobody: there is no other moment to tell. The menu of a button tells `onClick` before it opens.
-Proposed: take `onOpen` away from Menu in the table above.
+**A Menu, a Dialog and a SidePanel do not say that they were opened.** Only the addon opens one, with `Set("open", true)`, and `Set` tells nobody: there is no other moment to tell. The menu of a button tells `onClick` before it opens.
+Proposed: take `onOpen` away from the three in the table above.
+
+**What appears over the page (K3.6), proposed, for the owner's answer.**
+
+- **A Tooltip has one method, `Attach(frame)`**: it becomes the tooltip of that frame. For a component of the kit the option `tooltip` is enough.
+- **A Toast has no `title`** (the table has none for it): the first of several lines of `text` is the title.
+- **A Toast made on `UIParent`** is in the pile at the bottom left of the screen, three at most, and the kit releases it when it is gone. Made on anything else it lies there.
+- **A Notice does not go away by itself** (the table gives `seconds` only to Toast and Message, and the approved page shows it in the page).
+- **A Dialog with no `closable`** has no cross and closes with Escape; `true` adds the cross; `false` leaves only its buttons. A button closes it unless its `onClick` gives `false`; a button of a SidePanel leaves it open.
+- **A SidePanel has no `text`** (the table does not give it one): what it says is in its `children`. Proposed: give it `text`, as a Dialog has.
+- **`side` of a SidePanel says the same as its variants** `left` and `right`. Proposed: take `side` away from it.
 
 **A menu has no separators and no headers.** The approved page has none; three addons have headers today. They need a name. Proposed: a choice with `header = true`, when the first addon that needs it is moved.
 
@@ -301,6 +310,7 @@ Family Actions; variants `secondary`, `primary`, `outline`, `text`, `danger`; si
 | `minWidth` | number from 0 | — |
 | `onClick` | call | — |
 | `text` | text | needed |
+| `tooltip` | tip | — |
 | `width` | number from 0 | — |
 
 ### IconButton
@@ -317,6 +327,7 @@ Family Actions; variants `plain`, `filled`, `close`; sizes `sm`, `md`; states `d
 | `icon` | icon | needed |
 | `menu` | list | — |
 | `onClick` | call | — |
+| `tooltip` | tip | — |
 
 ### SegmentedButtons
 
@@ -332,6 +343,7 @@ Family Actions; variants `text`, `icon`; sizes `sm`, `md`; states `disabled`, `f
 | `multiple` | flag | `false` |
 | `onChange` | call | — |
 | `perRow` | number from 1 | — |
+| `tooltip` | tip | — |
 | `value` | ids | — |
 | `wrap` | flag | `true` |
 
@@ -360,6 +372,7 @@ Family Inputs; variants `text`, `number`, `search`, `with-prefix-or-suffix`; siz
 | `step` | number from 1e-06 | `1` |
 | `stepButtons` | flag | `false` |
 | `suffix` | text | — |
+| `tooltip` | tip | — |
 | `value` | text | — |
 | `width` | number from 0 | — |
 
@@ -398,6 +411,7 @@ Family Choices; variants `with-text`; sizes `sm`, `md`; states `disabled`, `erro
 | `indeterminate` | flag | `false` |
 | `onChange` | call | — |
 | `text` | text | — |
+| `tooltip` | tip | — |
 | `value` | flag | `false` |
 
 ### RadioGroup
@@ -427,6 +441,7 @@ Family Choices; variants `with-words`; sizes `sm`, `md`; states `disabled`, `foc
 | `form` | form | — |
 | `onChange` | call | — |
 | `text` | text | — |
+| `tooltip` | tip | — |
 | `value` | flag | `false` |
 
 ### Slider
@@ -447,6 +462,7 @@ Family Choices; variants `free`, `with-steps`; sizes `sm`, `md`; states `disable
 | `step` | number from 0.001 | `1` |
 | `stepButtons` | flag | `false` |
 | `suffix` | text | — |
+| `tooltip` | tip | — |
 | `value` | number | — |
 | `width` | number from 0 | — |
 
@@ -469,6 +485,7 @@ Family Choices; variants `one`, `more-than-one`, `with-search`; sizes `sm`, `md`
 | `open` | flag | `false` |
 | `placeholder` | text | — |
 | `search` | flag | `false` |
+| `tooltip` | tip | — |
 | `value` | ids | — |
 | `visibleRows` | number from 1 | — |
 | `width` | number from 0 | — |
@@ -561,6 +578,7 @@ Family Feedback; variants `choice`, `filter`, `label`; sizes `sm`, `md`; states 
 | `onClick` | call | — |
 | `onClose` | call | — |
 | `text` | text | needed |
+| `tooltip` | tip | — |
 
 ### ProgressBar
 
@@ -575,6 +593,72 @@ Family Feedback; variants `accent`, `ok`, `warn`, `err`; sizes `sm`, `md`; no st
 | `token` | token | — |
 | `value` | number | `0` |
 | `width` | number from 0 | — |
+
+### Tooltip
+
+Family Feedback; variants `text`, `title-and-lines`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `text`, `title-and-lines` | `text` |
+| `maxLines` | number from 1 | — |
+| `side` | `left`, `right`, `top`, `bottom` | — |
+| `text` | tip | needed |
+| `title` | text | — |
+| `width` | number from 0 | — |
+
+### Message
+
+Family Feedback; variants `info`, `ok`, `warn`, `err`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `info`, `ok`, `warn`, `err` | `info` |
+| `actions` | list | — |
+| `seconds` | number from 0 | — |
+| `text` | text | needed |
+
+### Toast
+
+Family Feedback; variants `info`, `ok`, `warn`, `err`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `info`, `ok`, `warn`, `err` | `info` |
+| `actions` | list | — |
+| `closable` | flag | `true` |
+| `onClose` | call | — |
+| `seconds` | number from 0 | — |
+| `text` | text | needed |
+
+### Notice
+
+Family Feedback; variants `info`, `ok`, `warn`, `err`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `info`, `ok`, `warn`, `err` | `info` |
+| `actions` | list | — |
+| `closable` | flag | `true` |
+| `form` | form | — |
+| `onClose` | call | — |
+| `text` | text | needed |
+| `title` | text | — |
+
+### EmptyState
+
+Family Feedback; variants `empty`, `error`, `offline`, `no-permission`; states `loading`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `empty`, `error`, `offline`, `no-permission` | `empty` |
+| `actions` | list | — |
+| `form` | form | — |
+| `icon` | icon | — |
+| `loading` | flag | `false` |
+| `note` | text | — |
+| `text` | text | — |
+| `title` | text | — |
 
 ### Menu
 
@@ -609,6 +693,43 @@ Family Navigation; variants `text`, `icon`, `second-level`; sizes `sm`, `md`; st
 | `value` | ids | — |
 | `width` | number from 0 | — |
 | `wrap` | flag | `false` |
+
+### Dialog
+
+Family Windows; variants `message`, `confirmation`, `question-with-text`, `without-veil`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `message`, `confirmation`, `question-with-text`, `without-veil` | `message` |
+| `size` | `sm`, `md` | `md` |
+| `actions` | list | — |
+| `children` | children | — |
+| `closable` | flag | — |
+| `height` | number from 0 | — |
+| `movable` | flag | `false` |
+| `onClose` | call | — |
+| `open` | flag | — |
+| `text` | text | — |
+| `title` | text | — |
+| `veil` | flag | — |
+| `width` | number from 0 | — |
+
+### SidePanel
+
+Family Windows; variants `right`, `left`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `right`, `left` | `right` |
+| `actions` | list | — |
+| `children` | children | — |
+| `closable` | flag | `true` |
+| `onClose` | call | — |
+| `open` | flag | — |
+| `side` | `left`, `right` | — |
+| `title` | text | — |
+| `veil` | flag | `false` |
+| `width` | number from 0 | — |
 
 <!-- end -->
 

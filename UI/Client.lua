@@ -62,6 +62,12 @@ end
 -- `fn()` runs at the next frame.
 function Client.NextFrame(fn) Client.After(0, fn) end
 
+-- The edit box the keys of the player go to now, one of the kit or not; nothing when there is none.
+function Client.Focused()
+	local fn = _G.GetCurrentKeyBoardFocus
+	return fn and fn() or nil
+end
+
 -- --- who -------------------------------------------------------------------------------------------------------------------------
 
 local SECOND = { "UnitFullName", "UnitNameUnmodified", "UnitName" }

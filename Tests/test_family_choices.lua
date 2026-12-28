@@ -636,6 +636,23 @@ describe("a select", function()
 		end
 	end
 	local function row(i) return panel().kit.rows:Of(i) end
+
+	it("closes its menu at a press on its words of error, which are not its box", function()
+		local one = select_({ error = "Choose one of them", width = 200 })
+		one:ClearAllPoints()
+		one:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 10, 10)   -- no room under it: the menu opens upwards
+		Mock.Click(one)
+		truthy(panel())
+		local left, bottom = one:GetRect()
+		local _, box = one.kit.box:GetRect()
+		truthy(bottom < box, "the words are under the box")
+		truthy(select(2, panel():GetRect()) > box, "the menu is over the box")
+		Mock.MoveMouse(left + 5, bottom + 2)
+		Mock.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+		falsy(panel())
+		eq(one:Get("open"), false)
+		one:Release()
+	end)
 	local function written(one) return one.kit.label:GetText() end
 	local function edgeOf(one) return colour(one.kit.parts.edge.kit.sides[1]) end
 	local function press(key)

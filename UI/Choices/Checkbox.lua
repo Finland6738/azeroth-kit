@@ -88,7 +88,7 @@ Registry.Add({
 	variants = { { id = "with-text", text = "text-1" } },
 	sizes = { "sm", "md" },
 	states = { "on", "indeterminate", "error" },
-	behaviours = { "pressable", "focusable" },
+	behaviours = { "pressable", "focusable", "tooltip" },
 	still = true,
 	-- the row says nothing of these: the box does
 	look = { on = { fill = false, text = false }, indeterminate = { fill = false, text = false }, disabled = { fill = false },

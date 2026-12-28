@@ -47,6 +47,10 @@ local kinds = {
 		return true
 	end, "a list of frames" },
 	list = { function(value) return type(value) == "table" and not frame(value) end, "a list" },
+	-- what a tooltip says: a text, or a list of lines, with `title` when it has one (UI/Tip.lua)
+	tip = { function(value)
+		return type(value) == "string" or type(value) == "number" or type(value) == "table" and not frame(value)
+	end, "a text, or a list of lines" },
 	-- the id of a choice, or a list of them where more than one can be chosen
 	ids = { function(value)
 		if type(value) ~= "table" then return id(value) end

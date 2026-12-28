@@ -180,12 +180,19 @@ end
 
 -- --- focusable --------------------------------------------------------------------------------------------------------------
 
-local function onKey(widget) click(widget, "LeftButton") end
+-- `kit.heldUntil`: a key pressed before that time does nothing: what just opened is not answered by the key that was on its way (a dialog).
+local function onKey(widget)
+	local held = widget.kit.heldUntil
+	if held and GetTime() < held then return end
+	click(widget, "LeftButton")
+end
 
 -- What the keyboard goes on comes into sight in the areas that hold it.
 local function focused(widget, on)
 	States.Put(widget, "focus", on)
 	if on then Scroll.Reveal(widget) end
+	local told = widget.kit.focusTold   -- its tooltip
+	if told then told(widget, on) end
 end
 
 local inForm = {

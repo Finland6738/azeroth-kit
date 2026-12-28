@@ -1,0 +1,11 @@
+<!-- The family Windows: what a window is made of and what opens over it. A Dialog and a SidePanel hold buttons of the family Actions, and use
+     the texts and the layout of the family Base, which Actions includes. -->
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Include file="..\Actions\Actions.xml"/>
+	<!-- base -->
+	<Script file="Overlay.lua"/>
+	<Script file="Sheet.lua"/>
+	<!-- components -->
+	<Script file="Dialog.lua"/>
+	<Script file="SidePanel.lua"/>
+</Ui>

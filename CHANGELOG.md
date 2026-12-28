@@ -141,6 +141,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   disabled choice why it is so. Tabs that do not fit go in a menu at the end, with the chosen one always on the line, or on more lines with `wrap`. A Select writes how many are chosen, and keeps a value that is no longer among the
   choices. Under them: `Kit.Place`, `Kit.MenuPanel`, `Kit.Popup`; `Kit.Rows` with rows of different heights; `Field.Within`, `Keys.On`, `Settings.Text`. An arrow that turns no longer stops when the component is drawn again. The kit writes
   no word of its own: [four keys](docs/look.md#the-texts-the-kit-asks) are asked to the addon. Nothing was seen in the game.
+- Seven more components (K3.6): Tooltip, Message, Toast, Notice and EmptyState in `Feedback`, Dialog and SidePanel in the new family `Windows`; and the option `tooltip` of the components ([the page](docs/components.md)).
+  A tooltip stays inside the screen, never takes the mouse, and is seen also on a disabled control and on what the keyboard is on. Under a dialog with its veil nothing answers to the mouse or the wheel, Tab stays inside, Escape
+  closes it only, and the keyboard goes back where it was; a Select in it opens over it; higher than its window, its text scrolls and its buttons stay in sight. A side panel slides in from its side. Toasts made on `UIParent` are a
+  pile of three at the bottom left, the others wait; their time stops under the pointer, and the same one said twice is one. In a fight none of them takes a key. A menu now also closes at a press on the words of error under
+  its Select, and a thing that closes takes the keyboard off a control in it. Under them: `Kit.Tip`, `Kit.Passing`, `Kit.Overlay`, `Kit.Sheet`, `Theme.Shadow`, the kind of option `tip`; one more
+  [check for the game](docs/client-facts.md#checks-for-the-game). Nothing was seen in the game.
 
 **What an addon must do** (when it uses menus, tabs or a Select): give the four words of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks) in `KitSettings.text`. The family `Choices` now includes `Inputs`.
 

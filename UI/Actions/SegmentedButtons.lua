@@ -11,7 +11,7 @@
 local _, ns = ...
 local Kit = ns.Kit
 local D, Behaviours, Client, Motion, Options = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Motion, Kit.Options
-local Registry, States, Theme = Kit.Registry, Kit.States, Kit.Theme
+local Registry, States, Theme, Tip = Kit.Registry, Kit.States, Kit.Theme, Kit.Tip
 
 local BETWEEN = D.space.md   -- between two lines of them
 local HIDDEN = 60
@@ -132,6 +132,7 @@ local function clickSegment(part) take(part:GetParent(), part.kit.index) end
 
 local function make(self, i)
 	local part = Behaviours.Part(self, LOOK, paintSegment, clickSegment)
+	Tip.Part(self, part)
 	local kit = part.kit
 	kit.index = i
 	kit.fill, kit.layer, kit.opacity = pieces(part, "BACKGROUND"), pieces(part, "BORDER"), 0
@@ -308,7 +309,7 @@ Registry.Add({
 	name = "SegmentedButtons", family = "Actions", kind = "Button",
 	variants = { { id = "text" }, { id = "icon" } },
 	sizes = { "sm", "md" },
-	behaviours = { "disableable", "focusable" },
+	behaviours = { "disableable", "focusable", "tooltip" },
 	options = {
 		choices = { kind = "list", needed = true },
 		value = { kind = "ids" },

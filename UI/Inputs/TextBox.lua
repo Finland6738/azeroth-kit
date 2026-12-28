@@ -15,7 +15,7 @@
 local _, ns = ...
 local Kit = ns.Kit
 local D, Behaviours, Client, Field, Registry = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Field, Kit.Registry
-local States, Theme, Widgets = Kit.States, Kit.Theme, Kit.Widgets
+local States, Theme, Tip, Widgets = Kit.States, Kit.Theme, Kit.Tip, Kit.Widgets
 
 local DEFAULT, NUMBER, HIDDEN = 200, 120, 40
 local GAP = D.space.sm
@@ -149,6 +149,7 @@ local function cross(self)
 		part.kit.icon = part:CreateTexture(nil, "ARTWORK")
 		part.kit.icon:SetPoint("CENTER")
 		part.kit.parts.icons = { part.kit.icon }
+		Tip.Part(self, part)
 		part:SetFrameLevel(kit.edit:GetFrameLevel() + 1)
 		kit.cross = part
 	end
@@ -303,6 +304,7 @@ Registry.Add({
 		{ id = "with-prefix-or-suffix", fill = "surface-1", line = "outline" },
 	},
 	sizes = { "sm", "md" },
+	behaviours = { "tooltip" },
 	states = Field.states,
 	look = Field.look,
 	options = options,
@@ -313,6 +315,7 @@ Registry.Add({
 		Field.Build(self, edit, hooks)
 		edit:SetScript("OnEnterPressed", entered)
 		edit:SetScript("OnArrowPressed", arrow)
+		Tip.Part(self, edit)
 		States.Box(self, "field", Theme.Size("control", "md").height, edit)
 		kit.icon = self:CreateTexture(nil, "ARTWORK")
 		kit.before, kit.after = self:CreateFontString(nil, "ARTWORK"), self:CreateFontString(nil, "ARTWORK")

@@ -1,4 +1,5 @@
--- The family Feedback: Badge, Chip and ProgressBar, what each does beside what every component does (test_components.lua).
+-- The family Feedback: what each of its components does beside what every component does (test_components.lua), and the tooltip of all the
+-- components (UI/Tip.lua).
 local ns, Kit, W, choose, prefixes = nil, nil, nil, nil, 0
 
 local function load(style)
@@ -9,6 +10,8 @@ local function load(style)
 		text = function() end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
 	Mock.LoadList("UI/Feedback/Feedback.xml", "ExampleAddon", ns)
+	Mock.LoadList("UI/Choices/Choices.xml", "ExampleAddon", ns)
+	Mock.LoadList("UI/Inputs/Inputs.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
 	W, choose = Kit.Widgets, function(key, value) Kit.Settings.Set(key, value) end
 end
@@ -284,5 +287,588 @@ describe("a progress bar", function()
 		one:Set("format", function() return words end)
 		truthy(one.kit.figure:IsShown())
 		deepEq(Mock.errors, {})
+	end)
+end)
+
+-- --- the tooltip --------------------------------------------------------------------------------------------------------------------
+
+-- The one tooltip over the page, when it is seen.
+local function tip()
+	for _, child in ipairs({ UIParent:GetChildren() }) do
+		if child.kitTip and child:IsShown() and child:GetFrameStrata() == "TOOLTIP" then return child end
+	end
+end
+
+local function lines()
+	local out = {}
+	for _, one in ipairs(tip().kitTip.texts) do
+		if one:IsShown() then out[#out + 1] = one:GetText() end
+	end
+	return table.concat(out, "|")
+end
+
+local function onScreen(region)
+	local by = region:GetEffectiveScale() / UIParent:GetEffectiveScale()
+	local left, bottom, width, height = region:GetRect()
+	return left * by, bottom * by, (left + width) * by, (bottom + height) * by
+end
+
+local function inside(region, what)
+	local left, bottom, right, top = onScreen(region)
+	truthy(left >= 0 and bottom >= 0 and right <= UIParent:GetWidth() + 0.5 and top <= UIParent:GetHeight() + 0.5, what)
+end
+
+describe("the tooltip of a component", function()
+	before_boot(function() load() end)
+
+	local function button(options, parent)
+		local out = { text = "Send", tooltip = "Sends the order", onClick = function() end }
+		for key, value in pairs(options or {}) do out[key] = value end
+		return put(W.Button(parent or UIParent, out))
+	end
+
+	it("is seen under the pointer, goes with it, and never takes the mouse", function()
+		local one = button()
+		isNil(tip())
+		Mock.Hover(one)
+		local seen = tip()
+		truthy(seen)
+		eq(lines(), "Sends the order")
+		eq(seen:GetParent(), UIParent)
+		falsy(select(2, seen:GetPoint(1)) == one, "it is not anchored to its thing")
+		local left, bottom, right, top = onScreen(seen)
+		falsy(Mock.Under((left + right) / 2, (bottom + top) / 2, "mouse") == seen)
+		Mock.Unhover(one)
+		isNil(tip())
+		one:Release()
+	end)
+
+	it("says a title and lines, a line of a kind with its icon", function()
+		local one = button({ tooltip = { title = "Send", "To the guild", { text = "Nobody is online", token = "warn" } } })
+		Mock.Hover(one)
+		eq(lines(), "Send|To the guild|Nobody is online")
+		local mark = tip().kitTip.marks[3]
+		truthy(mark:IsShown())
+		painted(Mock.Look(mark).vertexColor, "warn")
+		painted(Mock.Look(tip().kitTip.texts[1]).textColor, "text-1")
+		one:Release()
+		isNil(tip())
+	end)
+
+	it("is said by a disabled one too, and changes and goes with a Set", function()
+		local one = button({ disabled = true })
+		Mock.Hover(one)
+		eq(lines(), "Sends the order")
+		one:Set("tooltip", "Not for your rank")
+		eq(lines(), "Not for your rank")
+		one:Set("tooltip", nil)
+		isNil(tip())
+		one:Release()
+	end)
+
+	it("is seen with the keyboard on it, also when the pointer leaves", function()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetSize(300, 100)
+		frame:SetPoint("CENTER")
+		local form = Kit.Keys.Form(frame)
+		local one = button({ form = form }, frame)
+		form:Focus(one)
+		eq(lines(), "Sends the order")
+		Mock.Hover(one)
+		Mock.Unhover(one)
+		eq(lines(), "Sends the order")
+		Mock.Fire("GLOBAL_MOUSE_DOWN", "LeftButton")
+		isNil(tip())
+		one:Release()
+	end)
+
+	it("is said by a component used again, which was released with one", function()
+		local one = button()
+		one:Release()
+		local again = button({ tooltip = "New words" })
+		eq(again, one)
+		Mock.Hover(again)
+		eq(lines(), "New words")
+		again:Release()
+		isNil(tip())
+	end)
+
+	it("is one at a time: the last said wins", function()
+		local first, second = button(), button({ tooltip = "Another" })
+		second:ClearAllPoints()
+		second:SetPoint("CENTER")
+		Mock.Hover(first)
+		Mock.Hover(second)
+		eq(lines(), "Another")
+		first:Release()
+		eq(lines(), "Another")
+		second:Release()
+		isNil(tip())
+	end)
+
+	it("goes when its thing is hidden, with its window or released, and comes back with none of it", function()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetSize(300, 100)
+		frame:SetPoint("CENTER")
+		local one = button(nil, frame)
+		Mock.Hover(one)
+		frame:Hide()
+		isNil(tip())
+		frame:Show()
+		Mock.NextFrame()
+		isNil(tip())
+		Mock.Unhover(one)
+		one:Release()
+		local again = put(W.Button(frame, { text = "Send", onClick = function() end }))
+		eq(again, one, "the same object, used again")
+		Mock.Hover(again)
+		isNil(tip())
+		again:Release()
+	end)
+
+	it("goes when a menu opens over it, and what has its menu open says nothing", function()
+		local one = put(W.Select(UIParent, { choices = { { id = 1, text = "One" } }, tooltip = "Which rank" }))
+		Mock.Hover(one)
+		eq(lines(), "Which rank")
+		Mock.Click(one)
+		isNil(tip())
+		Mock.Unhover(one)
+		Mock.Hover(one)
+		isNil(tip())
+		one:Set("open", false)
+		Mock.Unhover(one)
+		Mock.Hover(one)
+		eq(lines(), "Which rank")
+		one:Release()
+	end)
+
+	it("is inside the screen beside a thing at a corner, at three scales", function()
+		for _, scale in ipairs({ 0.64, 1, 1.5 }) do
+			local frame = CreateFrame("Frame", nil, UIParent)
+			frame:SetSize(100, 40)
+			frame:SetScale(scale)
+			frame:SetPoint("BOTTOMRIGHT")
+			local one = button({ tooltip = LONG }, frame)
+			one:ClearAllPoints()
+			one:SetPoint("BOTTOMRIGHT")
+			Mock.Hover(one)
+			inside(tip(), "at scale " .. scale)
+			local _, low = onScreen(tip())
+			local _, _, _, high = onScreen(one)
+			truthy(low >= high, "over its thing, where there is room")
+			near(tip():GetScale(), scale, 0.001)
+			one:Release()
+			frame:Hide()
+		end
+	end)
+
+	it("is seen over the box a player writes in, and over the track of a slider", function()
+		local box = put(W.TextBox(UIParent, { tooltip = "A name" }))
+		Mock.Hover(box.kit.edit)
+		eq(lines(), "A name")
+		Mock.Unhover(box.kit.edit)
+		isNil(tip())
+		box:Release()
+		local slider = put(W.Slider(UIParent, { tooltip = "How loud" }))
+		Mock.Hover(slider.kit.area)
+		eq(lines(), "How loud")
+		slider:Release()
+		isNil(tip())
+	end)
+
+	it("is said by the parts of a row of choices and by the cross of a chip", function()
+		local row = put(W.SegmentedButtons(UIParent, { choices = { { id = 1, text = "One" }, { id = 2, text = "Two" } }, tooltip = "Which" }))
+		local part
+		for _, child in ipairs({ row:GetChildren() }) do
+			if child.kit and child.kit.index == 2 then part = child end
+		end
+		Mock.Hover(part)
+		eq(lines(), "Which")
+		row:Release()
+		local chip = put(W.Chip(UIParent, { text = "Ore", closable = true, tooltip = "A filter" }))
+		Mock.Hover(chip.kit.close)
+		eq(lines(), "A filter")
+		chip:Release()
+		isNil(tip())
+	end)
+
+	it("shows a text the game hides without reading it", function()
+		local one = button({ tooltip = Mock.Secret("hidden words") })
+		Mock.Hover(one)
+		truthy(tip())
+		deepEq(Mock.errors, {})
+		one:Release()
+	end)
+
+	it("goes when its thing moves out of the sight of what scrolls it", function()
+		local one = button()
+		Mock.Hover(one)
+		one:ClearAllPoints()
+		one:SetPoint("TOPLEFT", 10, -200)
+		Mock.NextFrame()
+		local _, _, _, top = onScreen(one)
+		local _, _, _, high = onScreen(tip())
+		truthy(high < top, "it follows its thing")
+		one:Release()
+	end)
+end)
+
+describe("a tooltip in the page", function()
+	before_boot(function() load() end)
+
+	it("lies where it is put, and cuts at the lines it may have", function()
+		local one = put(W.Tooltip(UIParent, { text = { "One", "Two", "Three" }, title = "Head", maxLines = 2 }))
+		truthy(one:GetWidth() > 1 and one:GetHeight() > 1)
+		falsy(one.kitTip.texts[4]:IsShown())
+		truthy(one.kitTip.texts[3]:IsShown())
+		one:Release()
+	end)
+
+	it("takes its first line as its title in title and lines", function()
+		local one = put(W.Tooltip(UIParent, { variant = "title-and-lines", text = "Head\nBody" }))
+		eq(one.kitTip.texts[1]:GetText(), "Head")
+		eq(one.kitTip.texts[2]:GetText(), "Body")
+		painted(Mock.Look(one.kitTip.texts[1]).textColor, "text-1")
+		one:Release()
+	end)
+
+	it("attached to a frame it is its tooltip, until it is detached or released", function()
+		local row = CreateFrame("Frame", nil, UIParent)
+		row:SetSize(100, 20)
+		row:SetPoint("CENTER")
+		row:EnableMouse(true)
+		local one = W.Tooltip(UIParent, { text = "Of the row" })
+		one:Attach(row)
+		falsy(one:IsShown())
+		Mock.Hover(row)
+		eq(lines(), "Of the row")
+		one:Set("text", "Changed")
+		eq(lines(), "Changed")
+		one:Release()
+		isNil(tip())
+		Mock.Unhover(row)
+		Mock.Hover(row)
+		isNil(tip())
+	end)
+end)
+
+-- --- what goes away by itself ---------------------------------------------------------------------------------------------
+
+describe("a message", function()
+	before_boot(function() load() end)
+
+	local function message(options)
+		local out = { text = "Sent" }
+		for key, value in pairs(options or {}) do out[key] = value end
+		return put(W.Message(UIParent, out))
+	end
+
+	it("goes away after 4 seconds, after 6 when it is long, and never with 0", function()
+		local short, long, stays = message(), message({ text = LONG .. " " .. LONG }), message({ seconds = 0 })
+		Mock.Advance(3.8)
+		truthy(short:IsShown())
+		Mock.Advance(0.4)
+		falsy(short:IsShown())
+		falsy(short.kit.released)
+		truthy(long:IsShown())
+		Mock.Advance(2.2)
+		falsy(long:IsShown())
+		Mock.Advance(60)
+		truthy(stays:IsShown())
+		short:Release()
+		long:Release()
+		stays:Release()
+	end)
+
+	it("waits while the pointer is on it, and begins its time again when it leaves", function()
+		local one = message()
+		Mock.Advance(3)
+		Mock.Hover(one)
+		Mock.Advance(10)
+		truthy(one:IsShown())
+		Mock.Unhover(one)
+		Mock.MoveMouse(0, 0)
+		Mock.Advance(3)
+		truthy(one:IsShown(), "the time began again")
+		Mock.Advance(1.3)
+		falsy(one:IsShown())
+		one:Show()
+		Mock.Advance(3)
+		truthy(one:IsShown(), "shown again, its time is full")
+		one:Release()
+	end)
+
+	it("can be released from its own word", function()
+		local one
+		one = message({ actions = { { text = "Undo", onClick = function() one:Release() end } } })
+		Mock.Click(one.kit.actions[1])
+		truthy(one.kit.released)
+		local again = message()
+		truthy(again:IsShown())
+		Mock.Advance(4.2)
+		falsy(again:IsShown())
+		again:Release()
+		deepEq(Mock.errors, {})
+	end)
+
+	it("does what a word of it says and goes, unless that gives false", function()
+		local heard, stay = {}, true
+		local one = message({ actions = { { text = "Undo", onClick = function(widget, button)
+			heard[#heard + 1] = { widget, button }
+			if stay then return false end
+		end } } })
+		Mock.Click(one.kit.actions[1])
+		eq(heard[1][1], one)
+		eq(heard[1][2], "LeftButton")
+		truthy(one:IsShown())
+		stay = false
+		Mock.Click(one.kit.actions[1])
+		falsy(one:IsShown())
+		one:Release()
+	end)
+end)
+
+describe("a toast", function()
+	before_boot(function() load() end)
+
+	local made = {}
+	local function toast(text, options)
+		local out = { text = text }
+		for key, value in pairs(options or {}) do out[key] = value end
+		local one = W.Toast(nil, out)
+		made[#made + 1] = one
+		return one
+	end
+	local function none()
+		for _, one in ipairs(made) do
+			if not one.kit.released then one:Release() end
+		end
+		made = {}
+		Mock.MoveMouse(0, 0)
+		Mock.NextFrame()
+	end
+	local function bottom(one) return select(2, onScreen(one)) end
+
+	it("is in a pile at the bottom left of the screen, the newest farthest, three at most", function()
+		local a, b, c, d = toast("One"), toast("Two"), toast("Three"), toast("Four")
+		near(onScreen(a), 32, 0.5)
+		near(bottom(a), 300, 0.5)
+		truthy(bottom(b) > bottom(a) and bottom(c) > bottom(b))
+		falsy(d:IsShown())
+		eq(a:GetFrameStrata(), "DIALOG")
+		Mock.Advance(6.2)
+		truthy(a.kit.released and b.kit.released and c.kit.released, "gone after their time, released by the kit")
+		truthy(d:IsShown(), "its turn")
+		near(bottom(d), 300, 0.5)
+		Mock.Advance(5.5)
+		truthy(d:IsShown(), "its time began when it was seen")
+		Mock.Advance(0.8)
+		truthy(d.kit.released)
+		none()
+	end)
+
+	it("keeps its time while the pointer is on it, and none moves from under it", function()
+		local a, b = toast("One"), toast("Two")
+		Mock.Hover(b)
+		local at = bottom(b)
+		Mock.Advance(6.5)
+		truthy(a.kit.released)
+		falsy(b.kit.released, "the time of the one under the pointer stops")
+		near(bottom(b), at, 0.5, "it did not move")
+		Mock.Unhover(b)
+		Mock.MoveMouse(0, 0)
+		Mock.NextFrame()
+		near(bottom(b), 300, 0.5)
+		Mock.Advance(1)
+		falsy(b.kit.released, "it goes on where it was")
+		none()
+	end)
+
+	it("said twice is one, with its time again", function()
+		local a = toast("The event begins", { variant = "warn" })
+		local other = toast("Another")
+		Mock.Advance(4)
+		local again = toast("The event begins", { variant = "warn" })
+		truthy(a.kit.released)
+		near(bottom(again), 300, 0.5, "in the place of the first")
+		Mock.Advance(3)
+		falsy(again.kit.released)
+		truthy(other.kit.released)
+		none()
+	end)
+
+	it("tells onClose at its cross, not when its time ends", function()
+		local list = {}
+		local function onClose(widget) list[#list + 1] = widget end
+		local a, b = toast("One", { onClose = onClose }), toast("Two", { onClose = onClose, seconds = 1 })
+		Mock.Advance(1.2)
+		truthy(b.kit.released)
+		eq(#list, 0)
+		Mock.Click(a.kit.cross)
+		eq(list[1], a)
+		truthy(a.kit.released)
+		none()
+	end)
+
+	it("does what a word of it says, then closes, unless that gives false", function()
+		local list, stay = {}, true
+		local one = toast("Invite", { onClose = function() list[#list + 1] = "closed" end, actions = { { text = "View", onClick = function()
+			list[#list + 1] = "view"
+			if stay then return false end
+		end } } })
+		Mock.Click(one.kit.actions[1])
+		falsy(one.kit.released)
+		stay = false
+		Mock.Click(one.kit.actions[1])
+		deepEq(list, { "view", "view", "closed" })
+		truthy(one.kit.released)
+		none()
+	end)
+
+	it("can be released from its own words and from onClose", function()
+		local one
+		one = toast("One", { actions = { { text = "Go", onClick = function() one:Release() end } } })
+		Mock.Click(one.kit.actions[1])
+		truthy(one.kit.released)
+		local two
+		two = toast("Two", { onClose = function(widget) widget:Release() end })
+		Mock.Click(two.kit.cross)
+		truthy(two.kit.released)
+		deepEq(Mock.errors, {})
+		none()
+	end)
+
+	it("leaves the pile when the addon hides it, and is released at the next frame", function()
+		local a, b, c, d = toast("One"), toast("Two"), toast("Three"), toast("Four")
+		b:Hide()
+		truthy(d:IsShown())
+		Mock.NextFrame()
+		truthy(b.kit.released)
+		falsy(a.kit.released or c.kit.released)
+		UIParent:Hide()
+		UIParent:Show()
+		falsy(a.kit.released, "the whole interface hidden closes nothing")
+		truthy(a:IsShown())
+		none()
+	end)
+
+	it("released while it waits, never comes", function()
+		local a, b, c, d = toast("One"), toast("Two"), toast("Three"), toast("Four")
+		d:Release()
+		a:Release()
+		falsy(d:IsShown())
+		truthy(b:IsShown() and c:IsShown())
+		none()
+	end)
+
+	it("lies in a window it is made on: no time runs, and the cross hides it", function()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetSize(400, 300)
+		frame:SetPoint("CENTER")
+		local one = put(W.Toast(frame, { text = "Head\nBody" }))
+		Mock.Advance(60)
+		truthy(one:IsShown())
+		eq(one:GetParent(), frame)
+		eq(one.kit.title:GetText(), "Head")
+		eq(one.kit.text:GetText(), "Body")
+		Mock.Click(one.kit.cross)
+		falsy(one:IsShown())
+		falsy(one.kit.released)
+		one:Release()
+	end)
+
+	it("takes no key, also in a fight", function()
+		Mock.EnterCombat()
+		local one = toast("Attention")
+		eq(Mock.Key("ESCAPE"), "game")
+		eq(Mock.Key("SPACE"), "game")
+		Mock.LeaveCombat()
+		deepEq(Mock.blocked, {})
+		none()
+	end)
+end)
+
+describe("a notice", function()
+	before_boot(function() load() end)
+
+	local function notice(options)
+		local out = { text = "No data yet" }
+		for key, value in pairs(options or {}) do out[key] = value end
+		return put(W.Notice(UIParent, out))
+	end
+
+	it("stays until its cross, which tells onClose; its buttons leave it", function()
+		local list, pressed = {}, 0
+		local one = notice({ onClose = function(widget) list[#list + 1] = widget end,
+			actions = { { text = "Retry", onClick = function() pressed = pressed + 1 end } } })
+		Mock.Advance(60)
+		truthy(one:IsShown())
+		local action = one.kit.buttons[1]
+		eq(action:Get("variant"), "text")
+		Mock.Click(action)
+		eq(pressed, 1)
+		truthy(one:IsShown())
+		Mock.Click(one.kit.cross)
+		falsy(one:IsShown())
+		eq(list[1], one)
+		one:Release()
+		truthy(action.kit.released, "its buttons go with it")
+	end)
+
+	it("can be released from its button, as an empty state", function()
+		local one, other
+		one = notice({ actions = { { text = "Retry", onClick = function() one:Release() end } } })
+		Mock.Click(one.kit.buttons[1])
+		truthy(one.kit.released)
+		other = put(W.EmptyState(UIParent, { title = "None", actions = { { text = "New", onClick = function() other:Release() end } } }))
+		Mock.Click(other.kit.buttons[1])
+		truthy(other.kit.released)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("has no cross with closable false, and puts its buttons under the words where there is no room", function()
+		local one = notice({ closable = false, actions = { { text = "Retry" } } })
+		falsy(one.kit.cross)
+		local wide = one:GetHeight()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetSize(170, 200)
+		frame:SetPoint("CENTER")
+		local narrow = W.Notice(frame, { text = "No data yet", closable = false, actions = { { text = "Retry" } } })
+		narrow:SetPoint("TOPLEFT")
+		narrow:SetPoint("TOPRIGHT")
+		Mock.NextFrame()
+		truthy(narrow:GetHeight() > wide)
+		one:Release()
+		narrow:Release()
+	end)
+end)
+
+describe("an empty state", function()
+	before_boot(function() load() end)
+
+	it("has the icon of its variant, and a spinner while it is loading, with its buttons off", function()
+		local pressed = 0
+		local one = put(W.EmptyState(UIParent, { variant = "offline", title = "Offline", text = "No answer",
+			actions = { { text = "Retry", onClick = function() pressed = pressed + 1 end } } }))
+		truthy(one.kit.icon:IsShown())
+		eq(one:GetWidth(), 280)
+		local action = one.kit.buttons[1]
+		eq(action:Get("variant"), "secondary")
+		one:Set("loading", true)
+		falsy(one.kit.icon:IsShown())
+		local spinner = one.kit.spinner
+		truthy(spinner and spinner:IsShown())
+		Mock.Click(action)
+		eq(pressed, 0)
+		eq(one.kit.buttons[1], action, "the buttons are the same ones")
+		one:Set("loading", false)
+		truthy(one.kit.icon:IsShown())
+		truthy(spinner.kit.released)
+		Mock.Click(action)
+		eq(pressed, 1)
+		one:Set("loading", true)
+		local second = one.kit.spinner
+		one:Release()
+		truthy(action.kit.released and second.kit.released)
 	end)
 end)

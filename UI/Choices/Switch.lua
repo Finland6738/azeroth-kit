@@ -85,7 +85,7 @@ Registry.Add({
 		look = { on = { fill = "control-active", noLine = true, text = false } } } },
 	sizes = { "sm", "md" },
 	states = { "on" },
-	behaviours = { "pressable", "focusable" },
+	behaviours = { "pressable", "focusable", "tooltip" },
 	still = true,
 	options = {
 		text = { kind = "text" },

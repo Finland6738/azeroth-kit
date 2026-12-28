@@ -10,7 +10,7 @@
 local _, ns = ...
 local Kit = ns.Kit
 local D, Behaviours, Client, Drag, Registry = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Drag, Kit.Registry
-local States, Theme, Widgets = Kit.States, Kit.Theme, Kit.Widgets
+local States, Theme, Tip, Widgets = Kit.States, Kit.Theme, Kit.Tip, Kit.Widgets
 
 local DEFAULT, HIDDEN = 200, 40
 local MARKS = 50                 -- more marks than this would be one thick line
@@ -289,7 +289,7 @@ Registry.Add({
 	variants = { { id = "free", text = "text-1" }, { id = "with-steps", text = "text-1" } },
 	sizes = { "sm", "md" },
 	states = { "hover", "pressed", "dragged" },
-	behaviours = { "disableable", "focusable" },
+	behaviours = { "disableable", "focusable", "tooltip" },
 	options = {
 		width = { kind = "number", least = 0 },
 		min = { kind = "number", usual = 0 },
@@ -332,6 +332,7 @@ Registry.Add({
 		kit.area:SetScript("OnMouseDown", press)
 		kit.area:SetScript("OnMouseUp", release)
 		kit.area:SetScript("OnHide", hidden)
+		Tip.Part(self, kit.area)
 	end,
 	fill = function(self, options, changed)
 		local kit = self.kit

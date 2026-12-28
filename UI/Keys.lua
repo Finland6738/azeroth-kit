@@ -100,8 +100,17 @@ local function edited()
 	end
 end
 
+-- Whether `frame` is held by `holder`.
+local function heldBy(frame, holder)
+	local up = frame:GetParent()
+	while up and up ~= holder do up = up:GetParent() end
+	return up == holder
+end
+
 -- Out of the list. The control that had the focus when it was opened has it again; when something is over it, only after that.
+-- One that is in what closes loses it first, or it would stay on it.
 local function leave(frame)
+	if focus.widget and heldBy(focus.widget, frame) then letGo() end
 	local entry = pile[frame]
 	pile[frame] = nil
 	local top, n = topmost()
@@ -124,13 +133,6 @@ local function onHide(frame)
 		end
 	end
 	refresh()
-end
-
--- Whether `frame` is held by `holder`.
-local function heldBy(frame, holder)
-	local up = frame:GetParent()
-	while up and up ~= holder do up = up:GetParent() end
-	return up == holder
 end
 
 -- What comes back with its window is over it again. The client shows what a window holds before the window itself, so what came

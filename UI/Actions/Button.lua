@@ -98,7 +98,7 @@ Registry.Add({
 	},
 	sizes = { "sm", "md", "lg" },
 	states = { "loading" },
-	behaviours = { "pressable", "focusable", "selectable", "confirm", "opensMenu" },
+	behaviours = { "pressable", "focusable", "selectable", "confirm", "opensMenu", "tooltip" },
 	chosenAs = "on",
 	look = { on = { noLine = true } },
 	widthIsLeast = true,

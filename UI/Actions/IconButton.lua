@@ -14,7 +14,7 @@ Registry.Add({
 		{ id = "close", ink = "text-1" },
 	},
 	sizes = { "sm", "md" },
-	behaviours = { "pressable", "focusable", "selectable", "opensMenu" },
+	behaviours = { "pressable", "focusable", "selectable", "opensMenu", "tooltip" },
 	chosenAs = "on",
 	options = { icon = { kind = "icon", needed = true } },
 }, {}, {

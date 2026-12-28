@@ -7,6 +7,7 @@
 local _, ns = ...
 local Kit = ns.Kit
 local D, Behaviours, Client, Registry, States, Theme = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Registry, Kit.States, Kit.Theme
+local Tip = Kit.Tip
 
 local HIDDEN = 80
 
@@ -109,7 +110,7 @@ Registry.Add({
 		{ id = "label", line = "border-strong", text = "text-1", look = { on = { noLine = true } } },
 	},
 	sizes = { "sm", "md" },
-	behaviours = { "pressable", "focusable", "selectable" },
+	behaviours = { "pressable", "focusable", "selectable", "tooltip" },
 	chosenAs = "on",
 	options = {
 		text = { kind = "text", needed = true },
@@ -146,6 +147,7 @@ Registry.Add({
 		kit.close:SetScript("OnLeave", function() kit.over:SetAlpha(0) end)
 		kit.close:SetScript("OnHide", function() kit.over:SetAlpha(0) end)
 		kit.close:SetScript("OnClick", function(button) close(button:GetParent()) end)
+		Tip.Part(self, kit.close)
 	end,
 	fill = function(self, options, changed)
 		if changed.size or changed.variant then Theme.Font(self.kit.label, Theme.Size("control", options.size).font, options.size) end
