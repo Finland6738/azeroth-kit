@@ -188,7 +188,7 @@ them as any option it does not have; the step that brings them takes its line aw
 **A Menu, a Dialog, a Drawer and a Window have no `onOpen`** (approved by the owner, 2026-12-28). Only the addon opens one, with `Set("open", true)` or `window:Open()`: there is no other moment to tell. The menu of a button tells
 `onClick` before it opens.
 
-**What appears over the page (K3.6), proposed, for the owner's answer.**
+**What appears over the page (K3.6), approved by the owner, 2026-12-28.**
 
 - **A Tooltip has one method, `Attach(frame)`** (approved by the owner, 2026-12-28): it becomes the tooltip of that frame. For a component of the kit the option `tooltip` is enough.
 - **A Toast has no `title`** (the table has none for it): the first of several lines of `text` is the title.
@@ -198,7 +198,7 @@ them as any option it does not have; the step that brings them takes its line aw
 - **A Drawer has `text`** (approved by the owner, 2026-12-28), as a Dialog has: words over its `children`, on more lines when they are long.
 - **A Drawer has no `placement`** (approved by the owner, 2026-12-28): its variants `left` and `right` say it.
 
-**The window (K3.7), proposed, for the owner's answer.**
+**The window (K3.7), approved by the owner, 2026-12-28.**
 
 - **A Window has methods, not only options** (approved by the owner, 2026-12-28): `Open`, `Close`, `IsOpen`, `Content`, `Above`, `TitleBar`, `Form`. A TitleBar has `Add`, `Remove`, `Arrange`.
 - **It is a real window only on `UIParent`.** In a page it lies as a part of it, as the gallery shows it.
@@ -210,7 +210,7 @@ them as any option it does not have; the step that brings them takes its line aw
 - **Between a Nav and the page there is no line**: who wants one puts a Divider there.
 - **`id` takes a text or a number**, as the `id` of a choice.
 
-**The data (K3.8), proposed, for the owner's answer.**
+**The data (K3.8), approved by the owner, 2026-12-28.**
 
 - **A column can also say `minWidth`** (approved by the owner, 2026-12-28), the least it is when it has no `width` (48 points without it). It is the only new word of a column.
 - **Columns are shown or hidden by the ones given** (approved by the owner, 2026-12-28): in the first version only the addon does it, not the player, who cannot resize them either. A button with a `menu` of ticks can change `columns`.
@@ -223,7 +223,7 @@ them as any option it does not have; the step that brings them takes its line aw
 - **A CopyBox asks two more texts** (approved by the owner, 2026-12-28): `KIT_COPY` for the tooltip of its button and `KIT_COPY_ALL` for the button of many lines.
 - **A point of a LineChart** is a number, or `{ x, y, text }`, `text` the words under the axis; `false` is a hole. There is no option for the words under the axis.
 
-**Compositions and pieces of the game (K3.9), proposed, for the owner's answer.**
+**Compositions and pieces of the game (K3.9), approved by the owner, 2026-12-28.**
 
 - **`width` for Field, Form and Toolbar** (approved by the owner, 2026-12-28), added in the table above.
 - **The variant of Field, Form, Toolbar and AppearanceForm is `plain`**: [the catalogue](catalogue.md) gives them none.
@@ -244,7 +244,7 @@ them as any option it does not have; the step that brings them takes its line aw
 
 **A menu has no separators**: the approved page has none, and [a title](#what-the-player-chooses-or-writes) parts its choices.
 
-**The marks along the health (K3.14).** The option `marks` of a StatusBar was approved by the owner on 2026-12-28, with [the look and the scale of the marks](look.md#the-bars-of-who-is-on-the-screen). The rest here is proposed, for the owner's answer.
+**The marks along the health (K3.14).** The option `marks` of a StatusBar was approved by the owner on 2026-12-28, with [the look and the scale of the marks](look.md#the-bars-of-who-is-on-the-screen), and so was the rest here.
 
 - **`marks` draws short and long marks along the health**, also when the game hides `max`: then the game places them itself, a frame or more later, and nobody reads the value. The bar draws none for a variant that is not `health`, for a `min` that is not 0, and without `max`.
 - **What the smallest mark is worth is under the bar, at its left**, because a StatusBar has no square with the level. So the bar is higher by 17 points in `md` and 15 in `sm`; always when `max` is hidden, because nobody knows whether there are marks.
@@ -253,11 +253,11 @@ them as any option it does not have; the step that brings them takes its line aw
 - **Give `max` when it changes, not together with each `value`.** Nobody can say whether a hidden `max` is the one of before, so each one takes the marks away until the game has placed them again.
 - **Two texts**, `KIT_WORTH_THOUSANDS` and `KIT_WORTH_MILLIONS`, for "2k" and "2m" ([the texts the kit asks](look.md#the-texts-the-kit-asks)).
 
-**A row of chips, and the words of a field at its left (K3.13).** The component `ChipGroup` and the variant `horizontal` of a Field were approved by the owner on 2026-12-28. The rest here is proposed, for the owner's answer.
+**A row of chips, and the words of a field at its left (K3.13).** The component `ChipGroup` and the variant `horizontal` of a Field were approved by the owner on 2026-12-28, and so was the rest here.
 
 - **A ChipGroup** is one [Chip](#chip) for each choice, `choice` or `filter`, in a row that goes to a new line where it has no room. It is as wide as `width` says or its anchors, else all on one line; a chip wider than that is cut, and a `badge` that does not fit in it is not shown. Without `multiple` a click on the chosen one leaves it chosen, as in a RadioGroup. It is one stop of Tab, as a ButtonGroup.
 - **A choice cannot be taken away** from a ChipGroup: that would need a new option. A chip of its own with `closable` does it.
-- **Proposed: `badge` and `error` of a Chip**, which the group needs: the number of a choice after its words, and the red line of a group with `error` (a `filter` chip has no line: its square turns red).
+- **`badge` and `error` of a Chip**, which the group needs: the number of a choice after its words, and the red line of a group with `error` (a `filter` chip has no line: its square turns red).
 - **A `horizontal` Field** has its label at the left, and the control with the hint and the error at the right; where there is no room for both, the label goes over. In a Form the labels of the `horizontal` fields have one column, as wide as the widest of them, also of a row that is hidden now. A word of a required field goes under the label when the column has no room for both.
 - **The AppearanceForm keeps its own layout**: its controls are at the right edge of the page, each with its words and its note at the left of it and in the middle. A Field would put them after the column of the labels, with the note under the control: another look.
 

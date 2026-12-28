@@ -169,7 +169,7 @@ Corrected with the measures, on the page beside what was there:
 
 ### The fonts that take the place of others
 
-The owner chose two more families on 2026-12-28 ([K3.16](../roadmap/K3-widgets.md#k316--the-icons-and-fonts-the-owner-chose)). How they are used is proposed (K3.16):
+The owner chose two more families on 2026-12-28 ([K3.16](../roadmap/K3-widgets.md#k316--the-icons-and-fonts-the-owner-chose)). How they are used was approved by the owner the same day (K3.16):
 
 23. **Atkinson Hyperlegible Next is a third value of the player's `font`, `readable`**, for texts, labels and titles, in every theme, also over a theme's own font. **Numbers stay in JetBrains Mono**: the digits of Atkinson do
     not have one width, and a column would move. The sizes are the same.

@@ -185,10 +185,10 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   A text with a letter its font lacks is written whole in the usual font. The [media](Media/README.md) are about 20.5 MB in each addon, 11.4
   without the other alphabets (5.7 MB and 0.7 MB zipped). Not seen in the game.
 - A row of chips, and a field with its words at the left (K3.13): the component [`ChipGroup`](docs/components.md#chipgroup) in `Choices`, one Chip for each of its `choices`, one chosen or with `multiple`
-  more, on more lines where there is no room; and the variant `horizontal` of a Field, whose labels have one column in a Form. A Chip takes `badge` and `error`, proposed. The AppearanceForm keeps its
+  more, on more lines where there is no room; and the variant `horizontal` of a Field, whose labels have one column in a Form. A Chip takes `badge` and `error`. The AppearanceForm keeps its
   own layout. `Choices` now includes the Chip and the Badge. The common tests and those of the two pass on the mock client, and the gallery shows them. Not seen in the game.
 - The marks along the health in the status bar (K3.14): the option `marks` of a [`StatusBar`](docs/components.md#statusbar), and under the bar what the smallest one is worth; also when the game hides the
-  greatest health, up to 100,000, and with the option `large` (proposed) up to 1,000,000. They are those of the gallery, moved into the kit as `ns.Kit.Marks` ([what is in it](UI/README.md)): the bars of
+  greatest health, up to 100,000, and with the option `large` up to 1,000,000. They are those of the gallery, moved into the kit as `ns.Kit.Marks` ([what is in it](UI/README.md)): the bars of
   the gallery now use them. The marks of a hidden health are about 100 StatusBars for each bar, made once and filled about 2 ms a frame ([the cost](docs/adr/0006-how-the-code-is-built.md#what-k314-taught),
   on the mock client). Without the option a StatusBar makes nothing more. Not seen in the game in a StatusBar.
 

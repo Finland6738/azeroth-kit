@@ -69,7 +69,7 @@ change of theme while it is visible, a secret value where a text can come from t
 - Done when:
   - [x] The common tests pass, and the gallery shows them.
   - [x] What is under a dialog does not answer to the mouse or the keyboard. On the mock client: the veil takes the mouse and the wheel, Tab stays inside. In a fight the kit takes no key, so only the mouse is stopped then.
-- For the owner's answer: [what appears over the page](../components.md#not-there-yet).
+- Approved by the owner, 2026-12-28: [what appears over the page](../components.md#not-there-yet).
 
 ### K3.7 — The window
 - Depends on: K3.6
@@ -78,7 +78,7 @@ change of theme while it is visible, a secret value where a text can come from t
 - Done when:
   - [x] A saved place from a larger screen brings the window back inside the screen. On the mock client; the place itself stays as it was.
   - [x] Tests cover scale, resolution, resizing to the limits, and a fight.
-- Decided in [ADR 0008](../adr/0008-where-a-window-is.md). For the owner's answer: [the window](../components.md#not-there-yet).
+- Decided in [ADR 0008](../adr/0008-where-a-window-is.md). Approved by the owner, 2026-12-28: [the window](../components.md#not-there-yet).
 
 ### K3.8 — Data
 - Depends on: K3.7
@@ -86,7 +86,7 @@ change of theme while it is visible, a secret value where a text can come from t
 - Proposed: Sonnet, high effort.
 - Done when:
   - [x] A table of 1,000 rows makes only the rows it shows, and sorting it is measured. On the mock client, not in the game ([ADR 0006](../adr/0006-how-the-code-is-built.md), point 37).
-- A Sheet is a text that is read, as the approved page shows it, not cells that are written in. For the owner's answer: [the data](../components.md#not-there-yet).
+- A Sheet is a text that is read, as the approved page shows it, not cells that are written in. Approved by the owner, 2026-12-28: [the data](../components.md#not-there-yet).
 
 ### K3.9 — Compositions and pieces of the game
 - Depends on: K3.8, and [K2.8](K2-look.md) for the colours and the signs of a bar
@@ -96,7 +96,7 @@ change of theme while it is visible, a secret value where a text can come from t
   - [x] AppearanceForm changes theme, palette, contrast, size of the text, animations and font with the window open. On the mock client, not in the game.
   - [x] StatusBar shows a value the game keeps secret without reading it. On the mock client, which raises when a hidden value is read; not in the game.
   - [x] The relation of a bar (yourself, friend, neutral, enemy) can change while it is shown, and all its colours change together. In every theme and palette, on the mock client.
-- New words and choices of this step, for the owner's answer (those approved on 2026-12-28 say so): [compositions and pieces of the game](../components.md#not-there-yet).
+- New words and choices of this step, approved by the owner on 2026-12-28: [compositions and pieces of the game](../components.md#not-there-yet).
 
 ### K3.10 — The complete gallery
 - Depends on: K3.2 to K3.9
@@ -141,7 +141,7 @@ change of theme while it is visible, a secret value where a text can come from t
 - Proposed: Sonnet, high effort. The table is approved: the work is mechanical and wide.
 - Done when:
   - [x] No old name is left but in the history and in the table above.
-  - [ ] The tests pass with the same count or more.
+  - [x] The tests pass with the same count or more. 1,740 passed before and after.
 
 ### K3.13 — A row of chips, and a field with its words at the left
 - Depends on: K3.12
@@ -158,7 +158,7 @@ change of theme while it is visible, a secret value where a text can come from t
   - [x] The common tests pass, and the gallery shows them.
   - [x] The cost of the marks of one bar is measured. On [the mock client](../adr/0006-how-the-code-is-built.md#what-k314-taught); the report of the gallery has a line for the one of the game.
 - Nothing of it was seen in the game in a StatusBar. The owner saw these marks there on the bars of the gallery, which now use the same code.
-- For the owner's answer: [the option `large`, where the worth is, and the two texts](../components.md#not-there-yet).
+- Approved by the owner, 2026-12-28: [the option `large`, where the worth is, and the two texts](../components.md#not-there-yet).
 
 ### K3.15 — More icons and fonts
 - Depends on: K3.12
@@ -184,7 +184,7 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
   - [x] Each icon has its line in the rules of the look and its place inside both sheets.
   - [x] The choice of the font reaches every kind of text, also with a window open. On the mock client, not in the game.
 - Nothing was seen in the game: [part 6 of the check of the components](../../Gallery/README.md#the-check-of-the-components-in-order) has a step for each new font.
-- For the owner's answer: the value `readable` and its text `KIT_FONT_READABLE`, and [how the two fonts are used](../adr/0004-the-rules-of-the-look.md#the-fonts-that-take-the-place-of-others).
+- Approved by the owner, 2026-12-28: the value `readable` and its text `KIT_FONT_READABLE`, and [how the two fonts are used](../adr/0004-the-rules-of-the-look.md#the-fonts-that-take-the-place-of-others).
 
 ### K3.R — Release
 - Depends on: K3.10 to K3.16
