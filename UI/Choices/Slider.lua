@@ -9,7 +9,7 @@
 -- It is as wide as `width` says or its anchors, else DEFAULT.
 local _, ns = ...
 local Kit = ns.Kit
-local D, Behaviours, Client, Registry = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Registry
+local D, Behaviours, Client, Drag, Registry = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Drag, Kit.Registry
 local States, Theme, Widgets = Kit.States, Kit.Theme, Kit.Widgets
 
 local DEFAULT, HIDDEN = 200, 40
@@ -101,11 +101,9 @@ local function follow(self)
 end
 
 -- The drag ends: the last value is told, once, when it was another one.
-local function finish(self)
+local function ended(area)
+	local self = area:GetParent()
 	local kit = self.kit
-	if not kit.dragging then return end
-	kit.dragging = nil
-	kit.area:SetScript("OnUpdate", nil)
 	kit.flags.pressed, kit.flags.dragged = nil, nil
 	local moved = kit.moved
 	kit.moved, kit.told = nil, nil
@@ -114,20 +112,21 @@ local function finish(self)
 	if moved then tell(self, "onCommit") end
 end
 
+local function finish(self) Drag.Stop(self.kit.area) end
+
 local function ticking(area)
 	local self = area:GetParent()
-	if not Client.MouseHeld("LeftButton") then return finish(self) end
 	local before = self.kit.told
 	follow(self)
-	if self.kit.dragging and self.kit.told ~= before then States.Put(self, "dragged", true) end
+	if Drag.Going(area) and self.kit.told ~= before then States.Put(self, "dragged", true) end
 end
 
 local function press(area, button)
 	local self = area:GetParent()
 	if button ~= "LeftButton" or not States.CanClick(self) then return end
-	self.kit.dragging, self.kit.moved, self.kit.told = true, nil, nil
+	self.kit.moved, self.kit.told = nil, nil
 	States.Put(self, "pressed", true)
-	area:SetScript("OnUpdate", ticking)
+	Drag.Start(area, ticking, ended)
 	follow(self)
 end
 

@@ -21,13 +21,18 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | 3, base of the components | `Pool.lua` | `ns.Kit.Pool`: what is used again |
 | | `Options.lua` | `ns.Kit.Options`: the kinds of value an option takes, and what is wrong with one |
 | | `States.lua` | `ns.Kit.States`: the flags of a component, and what they draw |
+| | `Drag.lua` | `ns.Kit.Drag`: what is dragged, the line of a slider and the thumb of what scrolls |
+| | `Scroll.lua` | `ns.Kit.Scroll`: what scrolls, with its bar; `Scroll.Reveal` brings into sight what the keyboard goes on |
+| | `Rows.lua` | `ns.Kit.Rows`: rows of which only those in sight are made, for a list and a table |
 | | `Behaviours.lua` | `ns.Kit.Behaviours`: pressable, focusable, selectable, confirm, disableable; and `Part`, a pressed part of a component |
+| | `Field.lua` | `ns.Kit.Field`: what a field where the player writes does, around an edit box |
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
-| 4, components | `Base/` | Text, Icon, Divider, Layout, Skeleton, Spinner. One folder for each family, with one list, `<Family>/<Family>.xml` |
+| 4, components | `Base/` | Text, Icon, Divider, Layout, Skeleton, Spinner, ScrollArea. One folder for each family, with one list, `<Family>/<Family>.xml` |
 | | `Actions/` | Button, IconButton, SegmentedButtons |
 | | `Choices/` | Checkbox, RadioGroup, Switch, Slider |
 | | `Feedback/` | Badge, Chip, ProgressBar |
-| | `Content/` | Card, Disclosure |
+| | `Content/` | Card, Disclosure, List |
+| | `Inputs/` | TextBox, TextArea |
 
 ## A component
 
@@ -53,6 +58,9 @@ How one is used, and the name of every option, is in [the page of the components
 | be as large as its content | `Registry.Resize(self, width, height)`: who holds it hears of it |
 | know how large a thing is | `Registry.Size(thing)`, `Registry.Room(self)`: never `GetWidth` alone, which is hidden for what hangs on a hidden value ([V13](../docs/client-facts.md)) |
 | hold other components | `Registry.Hold(self, child)`, and `how.arrange`, `how.drop` |
+| scroll a part of it | `Kit.Scroll.New(self)` in `build`, then `pane:Place` and `pane:Length`: what is scrolled goes on `pane.content`. `pane:Rest` in `clear` |
+| show many rows | `Kit.Rows.New(self, pane, make, fill)`, `rows:Set(count, height)`; `Kit.Rows.Next` for the keyboard |
+| have a field to write in | `Kit.Field.Build(self, edit, hooks)`, with `Field.states`, `Field.options`, `Field.look`, `Field.scripts`; or put a `TextBox` inside |
 | do something at a click | `how.click`; else the addon hears `onClick`. Neither is called when it is disabled or waits |
 | ask for a second click | the behaviour `confirm`, which brings the option; the component draws its armed face in `how.armed` |
 | be pressed only when the addon wants it | `plainWithoutClick = true` in the description: without `onClick` it does not answer to the pointer |

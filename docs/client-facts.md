@@ -192,6 +192,9 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | I14 | of the frames that hear the keyboard, the one above hears a key first: strata, then level | not measured | as the fact | wiki, `EnableKeyboard` and `SetPropagateKeyboardInput` | read |
 | I15 | `GLOBAL_MOUSE_DOWN` comes at every press of the mouse, with the button | not measured | before the `OnMouseDown` of the widget: that order is our guess, and nothing of the kit needs it | Blizzard's documentation in its code; wiki | read |
 | I16 | a key that is held down runs `OnKeyDown` once | not measured | `Mock.Key` is one press | gallery | seen |
+| I17 | `SetText` of an edit box takes a secret text, and `GetText` gives it back | not measured | as the fact; the kit also lives with a client that refuses it | none: as a status bar (W15) | guessed |
+| I18 | `GetCursorPosition` of an edit box gives where the cursor is, in bytes | A U P: in bytes | as the fact | wiki, `EditBox:GetCursorPosition` | read |
+| I19 | a click and the wheel go to the frame above under the pointer that takes them: strata, then level | not measured | `Mock.Under` says which one; what a scroll frame cuts off is not left out | wiki, `EnableMouse` and `Frame Strata` | read |
 
 ## Animations
 
@@ -238,13 +241,13 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 are for the widgets and for motion, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 and 54 are for the widgets and for motion, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
 which the game is open anyway. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. Or let [the gallery](../Gallery/README.md#in-the-game) run them, with `/kitg auto`, `/kitg bars` and `/kitg eye`: it
 writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
 
-The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51 and 52. A different answer is not a fault: it corrects the table, the mock client and the test, together.
+The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51, 52 and 54. A different answer is not a fault: it corrects the table, the mock client and the test, together.
 
 | No. | Line | Expected |
 |---|---|---|
@@ -301,6 +304,7 @@ The third column is what the game answered on 2026-12-27, and what the mock clie
 | 51 | `/run C_Timer.After(9,function()local u,s="target",issecretvalue local a=C_UnitAuras.GetAuraDataByIndex(u,1,"HARMFUL")print("V6",s(UnitArmor(u)),s(UnitResistance(u,2)),s(UnitArmor("player")),a and s(a.spellId))end)` | paste it, then hit the creature with something that leaves an effect on it, within 9 seconds: `V6 true true false true` |
 | 52 | `/run local t,C=UIParent:CreateTexture(),C_LossOfControl t:SetSize(64,64)t:SetPoint("CENTER")C_Timer.After(9,function()local d=C.GetActiveLossOfControlDataByUnit("target",1)print("V7",d.priority,issecretvalue(d.locType))t:SetTexture(d.iconTexture)end)` | only a character with a spell that stops a creature (sheep, stun, root, fear, slow): paste it and use the spell within 9 seconds. `V7`, a number, `true`; then the icon of the spell at the centre. An error means that there was no control |
 | 53 | `/run local f=CreateFrame("Frame")for _,e in ipairs({"UNIT_FACTION","PLAYER_FLAGS_CHANGED"})do f:RegisterUnitEvent(e,"player")end f:SetScript("OnEvent",function(_,e)print("V9",e)end)print("V9",issecretvalue(UnitIsPVP("target")))` | in a town of yours, where no enemy can reach you, with another player as the target: `V9 false`. Then type `/pvp`: a line `V9` with the event, or two. Type `/pvp` again after: the flag goes away some minutes later |
+| 54 | `/run local e=CreateFrame("EditBox")e:SetFontObject(GameFontNormal)e:SetAutoFocus(false)print("I17",pcall(e.SetText,e,secretwrap("x")),issecretvalue(e:GetText()))e:Hide()` | `I17 true true`. `I17 false` and a message: the box refuses a secret, and the kit shows nothing there |
 
 ### What the answers on the bars change
 

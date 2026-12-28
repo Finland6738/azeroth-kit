@@ -166,6 +166,12 @@ function Client.CursorX(frame)
 	return x / frame:GetEffectiveScale()
 end
 
+-- Where the pointer is up the screen, in the units of `frame`, as its GetTop.
+function Client.CursorY(frame)
+	local _, y = GetCursorPosition()
+	return y / frame:GetEffectiveScale()
+end
+
 -- Whether the player holds that button of the mouse down, wherever the pointer is.
 function Client.MouseHeld(button) return IsMouseButtonDown(button) end
 

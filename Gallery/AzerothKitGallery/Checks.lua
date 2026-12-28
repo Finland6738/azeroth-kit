@@ -227,4 +227,8 @@ ns.Checks = {
 	{ n = 53, mode = "eye", ids = { "V9" }, group = "bars",
 		code = [[/run local f=CreateFrame("Frame")for _,e in ipairs({"UNIT_FACTION","PLAYER_FLAGS_CHANGED"})do f:RegisterUnitEvent(e,"player")end f:SetScript("OnEvent",function(_,e)print("V9",e)end)print("V9",issecretvalue(UnitIsPVP("target")))]],
 		expected = [[in a town of yours, where no enemy can reach you, with another player as the target: `V9 false`. Then type `/pvp`: a line `V9` with the event, or two. Type `/pvp` again after: the flag goes away some minutes later]] },
+	{ n = 54, mode = "auto", ids = { "I17" }, wait = 0.1,
+		code = [[/run local e=CreateFrame("EditBox")e:SetFontObject(GameFontNormal)e:SetAutoFocus(false)print("I17",pcall(e.SetText,e,secretwrap("x")),issecretvalue(e:GetText()))e:Hide()]],
+		expected = [[`I17 true true`. `I17 false` and a message: the box refuses a secret, and the kit shows nothing there]],
+		want = { "I17 true true" } },
 }

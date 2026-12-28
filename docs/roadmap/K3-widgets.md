@@ -4,7 +4,8 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.3 are written, not seen in the game; the others are proposed.*
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.3 and K3.5 are written, not seen in the game; the others are proposed. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+field to search.*
 
 The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -44,7 +45,7 @@ change of theme while it is visible, a secret value where a text can come from t
   - [x] A value set by the addon does not come back as a choice of the player.
 
 ### K3.4 — Menus
-- Depends on: K3.1, K2.6
+- Depends on: K3.1, K2.6, K3.5 (done before it: a long menu scrolls, and a Select has a field to search)
 - Scope: Tabs, Menu, Select.
 - Proposed: Opus, high effort. Mouse, keyboard, screen edges and combat meet here, and today no copy has all of it right.
 - Done when:
@@ -53,11 +54,11 @@ change of theme while it is visible, a secret value where a text can come from t
 
 ### K3.5 — Texts and lists
 - Depends on: K3.1, K2.6
-- Scope: TextBox, TextArea, ScrollArea, List.
+- Scope: TextBox, TextArea, ScrollArea, List. It comes before K3.4, which needs its scrolling and its field.
 - Proposed: Sonnet, high effort.
 - Done when:
-  - [ ] The common tests pass, and the gallery shows them.
-  - [ ] A list stays still under a dialog.
+  - [x] The common tests pass, and the gallery shows them.
+  - [x] A list stays still under a dialog. There is no Dialog yet: it was proved with a frame opened over the list, which takes the mouse, the wheel and the keys. K3.6 keeps it true with the Dialog.
 
 ### K3.6 — What appears over the page
 - Depends on: K3.2 to K3.5

@@ -24,6 +24,10 @@
 	<Script file="UI\Pool.lua"/>
 	<Script file="UI\Options.lua"/>
 	<Script file="UI\States.lua"/>
+	<Script file="UI\Drag.lua"/>
+	<Script file="UI\Scroll.lua"/>
+	<Script file="UI\Rows.lua"/>
 	<Script file="UI\Behaviours.lua"/>
+	<Script file="UI\Field.lua"/>
 	<Script file="UI\Registry.lua"/>
 </Ui>

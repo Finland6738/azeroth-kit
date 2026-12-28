@@ -5,8 +5,8 @@
 -- UISpecialFrames. Facts I1 to I16 of docs/client-facts.md.
 --
 -- For the tests: Mock.Hover, Mock.Unhover, Mock.MouseDown, Mock.MouseUp, Mock.Click, Mock.MoveMouse, Mock.Drag, Mock.Wheel,
--- Mock.Slide, Mock.Key, Mock.Type, Mock.Link, Mock.Modifiers. A helper that acts on a widget the player could not reach is an
--- error of the test.
+-- Mock.Slide, Mock.Key, Mock.Type, Mock.Link, Mock.Modifiers, Mock.Under. A helper that acts on a widget the player could not reach
+-- is an error of the test.
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, ipairs, pairs, tostring, select = lua.type, lua.error, lua.ipairs, lua.pairs, lua.tostring, lua.select
@@ -195,22 +195,41 @@ end
 
 G.UISpecialFrames = {}
 
+-- Whether `x` is drawn over `y`: strata, then level (I14).
+local function above(x, y)
+	local a, b = ui.strataRank[ui.strata(x.object)], ui.strataRank[ui.strata(y.object)]
+	if a ~= b then return a > b end
+	a, b = ui.level(x.object), ui.level(y.object)
+	if a ~= b then return a > b end
+	a, b = x.raised or 0, y.raised or 0
+	if a ~= b then return a > b end
+	return x.made > y.made
+end
+
 -- The frames that hear the keyboard, the one above first (I14).
 local function listeners()
 	local list = {}
 	for _, record in pairs(records) do
 		if record.keyboard and ui.visible(record.object) then list[#list + 1] = record end
 	end
-	tsort(list, function(x, y)
-		local a, b = ui.strataRank[ui.strata(x.object)], ui.strataRank[ui.strata(y.object)]
-		if a ~= b then return a > b end
-		a, b = ui.level(x.object), ui.level(y.object)
-		if a ~= b then return a > b end
-		a, b = x.raised or 0, y.raised or 0
-		if a ~= b then return a > b end
-		return x.made > y.made
-	end)
+	tsort(list, above)
 	return list
+end
+
+-- The frame the client gives a click ("mouse") or a notch of the wheel ("wheel") at this point of the screen, in screen units: the
+-- one above of those that take it (I19). Nothing when none does. What a scroll frame cuts off is not left out here.
+function Mock.Under(x, y, kind)
+	if kind ~= "mouse" and kind ~= "wheel" then error('Mock.Under: "mouse" or "wheel"', 2) end
+	local top
+	for _, record in pairs(records) do
+		if record[kind] and ui.visible(record.object) then
+			local left, bottom, width, height = ui.rect(record.object)
+			if left and x >= left and x <= left + width and y >= bottom and y <= bottom + height and (not top or above(record, top)) then
+				top = record
+			end
+		end
+	end
+	return top and top.object
 end
 
 -- The game's own function: every shown frame of the list is hidden at once (I8). Game code is not stopped by the protection.

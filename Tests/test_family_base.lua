@@ -1,14 +1,14 @@
 -- The family Base: Text, Icon, Divider, Layout, Skeleton and Spinner, what each does beside what every component does (test_components.lua).
 local ns, Kit, W, choose, prefixes = nil, nil, nil, nil, 0
 
-local function load(style)
+local function load(style, family)
 	prefixes = prefixes + 1
 	local saved = {}
 	ns = { KitSettings = { name = "Example Addon", prefix = "ExampleFamily" .. prefixes, style = style, path = "Interface\\AddOns\\ExampleAddon\\",
 		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end, watch = function() end,
 		text = function() end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
-	Mock.LoadList("UI/Base/Base.xml", "ExampleAddon", ns)
+	Mock.LoadList(family or "UI/Base/Base.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
 	W, choose = Kit.Widgets, function(key, value) Kit.Settings.Set(key, value) end
 end
@@ -475,5 +475,157 @@ describe("a layout", function()
 		one:Add(box(10, 10))
 		eq(#list, 1)
 		eq(#one:Get("children"), 2)
+	end)
+end)
+
+describe("a scroll area", function()
+	before_boot(function() load(nil, "UI/Actions/Actions.xml") end)
+
+	local function rows(n)
+		local list = {}
+		for i = 1, n do
+			list[i] = CreateFrame("Frame", nil, UIParent)
+			list[i]:SetSize(80, 20)
+		end
+		return list
+	end
+
+	local function area(n, options)
+		options = options or {}
+		options.children = rows(n)
+		options.width, options.height = options.width or 200, options.height or 100
+		local one = put(W.ScrollArea(UIParent, options))
+		return one, one.kit.pane
+	end
+
+	-- The pointer at `y` points under the top of the bar.
+	local function point(pane, y)
+		local scale = pane.bar:GetEffectiveScale()
+		Mock.MoveMouse((pane.bar:GetLeft() + 1) * scale, (pane.bar:GetTop() - y) * scale)
+	end
+
+	local function holder()
+		local heard = {}
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetSize(300, 300)
+		frame:SetPoint("TOPLEFT")
+		frame:EnableMouseWheel(true)
+		frame:SetScript("OnMouseWheel", function(_, way) heard[#heard + 1] = way end)
+		return frame, heard
+	end
+
+	it("has no bar when all is seen, and the wheel goes on to what holds it", function()
+		local frame, heard = holder()
+		local one, pane = area(2)
+		one:SetParent(frame)
+		falsy(pane.bar:IsShown())
+		Mock.Wheel(pane.content, -1)
+		deepEq(heard, { -1 })
+		eq(one:Offset(), 0)
+	end)
+
+	it("scrolls with the wheel, and keeps the wheel at its ends", function()
+		local frame, heard = holder()
+		local one, pane = area(10)
+		one:SetParent(frame)
+		truthy(pane.bar:IsShown())
+		Mock.Wheel(pane.content, 1)
+		eq(one:Offset(), 0)
+		Mock.Wheel(pane.content, -1)
+		eq(one:Offset(), 48)
+		eq(pane.view:GetVerticalScroll(), 48)
+		for _ = 1, 20 do Mock.Wheel(pane.content, -1) end
+		local most = pane.length - pane.high
+		eq(one:Offset(), most)
+		deepEq(heard, {}, "nothing reaches what is under it")
+	end)
+
+	it("goes a page at a click on the track, towards the pointer", function()
+		local one, pane = area(30)
+		point(pane, 95)
+		Mock.MouseDown(pane.bar)
+		Mock.MouseUp(pane.bar)
+		eq(one:Offset(), 100)
+		point(pane, 1)
+		Mock.MouseDown(pane.bar)
+		Mock.MouseUp(pane.bar)
+		eq(one:Offset(), 0)
+	end)
+
+	it("follows the thumb while it is held, and lets it go when the button is up or it is hidden", function()
+		local one, pane = area(30)
+		point(pane, 2)
+		Mock.MouseDown(pane.bar)
+		painted(Mock.Look(pane.thumb).vertexColor, "control-active")
+		point(pane, 40)
+		Mock.NextFrame()
+		local half = one:Offset()
+		truthy(half > 0)
+		point(pane, 500)
+		Mock.NextFrame()
+		eq(one:Offset(), pane.length - pane.high, "not past the end")
+		Mock.MouseUp(pane.bar)
+		point(pane, 2)
+		Mock.NextFrame()
+		eq(one:Offset(), pane.length - pane.high, "let go")
+		point(pane, 98)
+		Mock.MouseDown(pane.bar)
+		one:Hide()
+		one:Show()
+		point(pane, 2)
+		Mock.NextFrame()
+		eq(one:Offset(), pane.length - pane.high, "hidden in the middle of a drag")
+		falsy(Kit.Drag.Going(pane.bar))
+		deepEq(Mock.errors, {})
+	end)
+
+	it("stays at a right place when what it holds becomes shorter or longer", function()
+		local list = rows(20)
+		local one = put(W.ScrollArea(UIParent, { width = 200, height = 100, children = list }))
+		one:ScrollTo(10000)
+		local far = one:Offset()
+		truthy(far > 200)
+		for i = 9, 20 do list[i]:Hide() end
+		one:Arrange()
+		truthy(one:Offset() < far)
+		eq(one:Offset(), one.kit.pane.length - 100)
+		for i = 3, 8 do list[i]:Hide() end
+		one:Arrange()
+		eq(one:Offset(), 0)
+		falsy(one.kit.pane.bar:IsShown())
+		for i = 3, 20 do list[i]:Show() end
+		one:Arrange()
+		eq(one:Offset(), 0)
+		truthy(one.kit.pane.bar:IsShown())
+	end)
+
+	it("brings into sight what gets the keyboard in it", function()
+		local list = {}
+		for i = 1, 8 do list[i] = W.Button(UIParent, { text = "Button " .. i }) end
+		local one = put(W.ScrollArea(UIParent, { width = 200, height = 100, children = list }))
+		local form = Kit.Keys.Form(one)
+		for i = 1, 8 do list[i]:Set("form", form) end
+		form:Focus(list[1])
+		eq(one:Offset(), 0)
+		form:Focus(list[6])
+		local top = one.kit.pane.view:GetTop()
+		truthy(list[6]:GetTop() <= top and list[6]:GetBottom() >= top - 100, "it is seen")
+		form:Focus(list[1])
+		eq(one:Offset(), 0)
+		one:Reveal(list[8])
+		truthy(list[8]:GetBottom() >= top - 100)
+	end)
+
+	it("releases the components it holds, and is used again from the top", function()
+		local child = W.Button(UIParent, { text = "In it" })
+		local one = put(W.ScrollArea(UIParent, { height = 20, children = { child } }))
+		one:ScrollTo(8)
+		truthy(one:Offset() > 0)
+		one:Release()
+		truthy(child.kit.released)
+		local again = put(W.ScrollArea(UIParent, { height = 20, children = rows(1) }))
+		eq(again, one)
+		eq(again:Offset(), 0)
+		deepEq(Mock.errors, {})
 	end)
 end)

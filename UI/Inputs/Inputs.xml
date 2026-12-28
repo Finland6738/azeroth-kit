@@ -1,0 +1,7 @@
+<!-- The family Inputs: what the player writes in. It needs Actions, for the buttons of a number, and with it Base. -->
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<Include file="..\Actions\Actions.xml"/>
+	<!-- components -->
+	<Script file="TextBox.lua"/>
+	<Script file="TextArea.lua"/>
+</Ui>

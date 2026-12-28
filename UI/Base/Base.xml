@@ -8,4 +8,5 @@
 	<Script file="Layout.lua"/>
 	<Script file="Skeleton.lua"/>
 	<Script file="Spinner.lua"/>
+	<Script file="ScrollArea.lua"/>
 </Ui>

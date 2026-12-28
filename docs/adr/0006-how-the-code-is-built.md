@@ -117,7 +117,16 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
     states (`Behaviours.Part`), made as they are needed and put away when there are fewer. They have no options and are in no list: nobody outside sees them.
 25. **What is disabled as a whole is still a `Button` of the client**, so that `Keys.Form` can ask it `IsEnabled` (behaviour `disableable`).
 26. **A component is marked released before it is hidden**: a script of hiding may end something (a drag of a slider) and would tell the addon of what it has just released.
-27. The drag stays in the slider. It becomes the behaviour `draggable` of point 5 when a second thing drags (point 8).
+27. The drag stays in the slider. It becomes the behaviour `draggable` of point 5 when a second thing drags (point 8). It did with K3.5: point 28.
+
+### What K3.5 taught
+
+28. **The second thing that drags is the thumb of what scrolls**, so `draggable` is `UI/Drag.lua`: start, stop, and a step at each frame while the button is held. The slider and the scroll pane use it.
+29. **What scrolls is a part a component holds, not a behaviour copied on it** (`scrollable` of point 5): `Kit.Scroll.New(owner)` gives a pane, a plain class (point 4), so a component can have one beside other things, and two
+    if it needs them. It is in the base, not a component: a list, a text area, a scroll area and later a table, a menu and a window put it inside themselves. `Kit.Rows` is the object pool of rows on a pane, and `Kit.Field`
+    what a field does around its edit box: both for more than one component.
+30. **A list of 10,000 rows costs what 11 rows cost, and the copy of its data.** On the mock client, on the owner's computer (not the times of the game): made in 10 to 35 ms, given again in 10 to 35 ms (`rows` are copied
+    by their reference, `choices` one table each), a notch of the wheel 0.4 to 0.5 ms, a jump from one end to the other about 1.5 ms. 11 row frames are made for 10 rows in sight.
 
 ## Alternatives considered
 

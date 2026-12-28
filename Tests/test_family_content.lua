@@ -422,3 +422,386 @@ describe("the lines of an accordion", function()
 		deepEq(Mock.errors, {})
 	end)
 end)
+
+describe("a list", function()
+	before_boot(function() load() end)
+
+	local function many(n, extra)
+		local list = {}
+		for i = 1, n do
+			list[i] = { id = "id" .. i, text = "Row " .. i }
+			if extra then extra(list[i], i) end
+		end
+		return list
+	end
+
+	local function list(options)
+		options.width = options.width or 200
+		local one = put(W.List(UIParent, options))
+		return one, one.kit.pane
+	end
+
+	local function row(one, index) return one.kit.rows:Of(index) end
+
+	local function shownRows(one)
+		local count = 0
+		one.kit.rows:Each(function() count = count + 1 end)
+		return count
+	end
+
+	local function made(one) return #one.kit.rows.frames end
+
+	local function press(key)
+		Mock.Key(key)
+		Mock.NextFrame()
+	end
+
+	-- The list in a form of an open window, with the keyboard.
+	local function keyboard(options)
+		local window = CreateFrame("Frame", nil, UIParent)
+		window:SetSize(400, 400)
+		window:SetPoint("CENTER")
+		Kit.Keys.Opened(window, function(frame) frame:Hide() end)
+		local form = Kit.Keys.Form(window)
+		options.width, options.form = 200, form
+		local one = W.List(window, options)
+		one:SetPoint("TOPLEFT")
+		form:Focus(one)
+		return one, one.kit.pane, window
+	end
+
+	it("makes only the rows in sight, and uses them again while it scrolls", function()
+		local one, pane = list({ choices = many(10000), visibleRows = 6 })
+		eq(one:GetHeight(), 6 * 32)
+		eq(shownRows(one), 6)
+		truthy(made(one) <= 7)
+		truthy(pane.bar:IsShown())
+		for _ = 1, 40 do Mock.Wheel(row(one, math.floor(pane:Offset() / 32) + 2), -1) end
+		truthy(made(one) <= 7, "no more are made")
+		eq(pane:Offset(), 40 * 48)
+		truthy(row(one, 61), "the rows are those of the place")
+		eq(row(one, 61).kit.label:GetText(), "Row 61")
+		isNil(row(one, 1))
+		pane:To(1000000)
+		eq(row(one, 10000).kit.label:GetText(), "Row 10000")
+		near(row(one, 10000):GetBottom(), one:GetBottom(), 1e-6, "the last one ends at the bottom")
+	end)
+
+	it("has no bar and takes no wheel when all is seen", function()
+		local one, pane = list({ choices = many(3) })
+		falsy(pane.bar:IsShown())
+		raises(function() Mock.Wheel(row(one, 1), -1) end, "takes the wheel")
+		near(row(one, 1):GetWidth(), 200, 1e-6)
+		one:Set("choices", many(30))
+		near(row(one, 1):GetWidth(), 200 - Kit.Scroll.LANE, 1e-6, "room for the bar")
+	end)
+
+	it("takes a row at a click and tells it once, never at a Set", function()
+		local heard, onChange = {}, nil
+		onChange = function(_, value) heard[#heard + 1] = value end
+		local one = list({ choices = many(4), onChange = onChange })
+		Mock.Click(row(one, 2))
+		Mock.Click(row(one, 2))
+		deepEq(heard, { "id2" })
+		eq(one:Get("value"), "id2")
+		painted(Mock.Look(row(one, 2).kit.parts.ground).vertexColor, "secondary-container")
+		painted(Mock.Look(row(one, 2).kit.label).textColor, "on-secondary-container")
+		one:Set("value", "id3")
+		deepEq(heard, { "id2" })
+		truthy(row(one, 3).kit.flags.selected)
+		falsy(row(one, 2).kit.flags.selected)
+	end)
+
+	it("takes and leaves many with multiple, and gives a copy", function()
+		local heard = {}
+		local one = list({ choices = many(4), multiple = true, onChange = function(_, value) heard[#heard + 1] = value end })
+		Mock.Click(row(one, 1))
+		Mock.Click(row(one, 3))
+		Mock.Click(row(one, 1))
+		deepEq(heard, { { "id1" }, { "id1", "id3" }, { "id3" } })
+		heard[3][1] = "changed by the addon"
+		deepEq(one:Get("value"), { "id3" })
+		truthy(row(one, 3).kit.flags.selected)
+	end)
+
+	it("passes over a disabled row, with the pointer and with the keyboard", function()
+		local data = many(5, function(item, i) item.disabled = i == 1 or i == 3 or nil end)
+		local one = keyboard({ choices = data, onChange = function() end })
+		Mock.Click(row(one, 3))
+		isNil(one:Get("value"))
+		one:Get("form"):Focus(one)   -- a click takes the keyboard away, as for every control
+		press("DOWN")
+		press("SPACE")
+		eq(one:Get("value"), "id4", "from the second, down passes the third")
+		press("UP")
+		press("ENTER")
+		eq(one:Get("value"), "id2")
+		press("HOME")
+		press("SPACE")
+		eq(one:Get("value"), "id2", "the first that can be taken")
+		press("END")
+		press("SPACE")
+		eq(one:Get("value"), "id5")
+		painted(Mock.Look(row(one, 1).kit.label).textColor, "text-1")
+		near(Mock.Look(row(one, 1).kit.label).textColor[4], 0.55, 1e-6)
+	end)
+
+	it("is one stop of Tab, and moves with the arrows, the pages, Home and End", function()
+		local one, pane = keyboard({ choices = many(100), visibleRows = 5 })
+		truthy(row(one, 1).kit.flags.focus, "the ring is on the first row")
+		truthy(row(one, 1).kit.parts.ring:IsShown())
+		press("DOWN")
+		eq(one.kit.cursor, 2)
+		isNil(one:Get("value"), "moving takes nothing")
+		press("PAGEDOWN")
+		eq(one.kit.cursor, 6)
+		truthy(pane:Offset() > 0)
+		press("PAGEUP")
+		eq(one.kit.cursor, 2)
+		press("END")
+		eq(one.kit.cursor, 100)
+		truthy(row(one, 100).kit.flags.focus)
+		eq(pane:Offset(), 100 * 32 - pane.high)
+		press("HOME")
+		eq(one.kit.cursor, 1)
+		eq(pane:Offset(), 0)
+		press("UP")
+		eq(one.kit.cursor, 1)
+		pane:To(1000)
+		press("DOWN")
+		truthy(row(one, 2), "the cursor comes back into sight")
+		Mock.Key("TAB")
+		Mock.NextFrame()
+		eq(one.kit.cursor, 2)
+	end)
+
+	it("starts the keyboard on what is chosen", function()
+		local one, pane = keyboard({ choices = many(100), value = "id50", visibleRows = 5 })
+		eq(one.kit.cursor, 50)
+		truthy(row(one, 50), "in sight")
+		truthy(pane:Offset() > 0)
+	end)
+
+	it("keeps the place and the choice when the data are given again", function()
+		local data = many(100)
+		local one, pane = list({ choices = data, value = "id40", visibleRows = 5 })
+		pane:To(1200)
+		one:Set("choices", many(100))
+		eq(pane:Offset(), 1200)
+		eq(one:Get("value"), "id40")
+		truthy(row(one, 40).kit.flags.selected)
+		-- a row more at the top: the choice goes with its row
+		table.insert(data, 1, { id = "new", text = "New" })
+		one:Set("choices", data)
+		truthy(row(one, 41).kit.flags.selected)
+		one:Set("choices", many(10))
+		eq(pane:Offset(), 10 * 32 - pane.high, "not past the end")
+		eq(one:Get("value"), "id40", "the addon's value stays")
+		one:Set("choices", {})
+		eq(pane:Offset(), 0)
+		eq(shownRows(one), 0)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("keeps the keyboard on its row when the data change under it", function()
+		local one = keyboard({ choices = many(10) })
+		press("DOWN")
+		press("DOWN")
+		local data = many(10)
+		table.insert(data, 1, { id = "new", text = "New" })
+		one:Set("choices", data)
+		eq(one.kit.cursor, 4)
+		one:Set("choices", many(2))
+		eq(one.kit.cursor, 2)
+		press("DOWN")
+		eq(one.kit.cursor, 2)
+		one:Set("choices", {})
+		press("DOWN")
+		press("SPACE")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("stays at a right place when the data change while the thumb is held", function()
+		local one, pane = list({ choices = many(100), visibleRows = 5 })
+		local scale = pane.bar:GetEffectiveScale()
+		local function point(y) Mock.MoveMouse((pane.bar:GetLeft() + 1) * scale, (pane.bar:GetTop() - y) * scale) end
+		point(2)
+		Mock.MouseDown(pane.bar)
+		point(150)
+		Mock.NextFrame()
+		one:Set("choices", many(8))
+		Mock.NextFrame()
+		truthy(pane:Offset() <= 8 * 32 - pane.high)
+		truthy(row(one, 8))
+		one:Set("choices", many(2))
+		point(100)
+		Mock.NextFrame()
+		eq(pane:Offset(), 0)
+		Mock.MouseUp(pane.bar)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("says when it is empty", function()
+		local one = list({ choices = {}, empty = "Nobody yet" })
+		truthy(one.kit.empty:IsShown())
+		eq(one.kit.empty:GetText(), "Nobody yet")
+		falsy(one:IsEnabled(), "nothing for the keyboard")
+		one:Set("choices", many(1))
+		falsy(one.kit.empty:IsShown())
+		truthy(one:IsEnabled())
+	end)
+
+	it("waits with a spinner, and comes back where it was", function()
+		local one, pane = list({ choices = many(50), visibleRows = 5 })
+		pane:To(320)
+		one:Set("loading", true)
+		falsy(pane.frame:IsShown())
+		truthy(one.kit.spinner)
+		falsy(one:IsEnabled())
+		one:Set("loading", false)
+		isNil(one.kit.spinner)
+		eq(pane:Offset(), 320)
+		truthy(pane.frame:IsShown())
+	end)
+
+	it("answers to nothing when it is disabled", function()
+		local told = 0
+		local one, pane = list({ choices = many(50), disabled = true, onChange = function() told = told + 1 end })
+		Mock.Click(row(one, 1))
+		eq(told, 0)
+		raises(function() Mock.Wheel(row(one, 1), -1) end, "takes the wheel")
+		one:Set("disabled", false)
+		Mock.Click(row(one, 1))
+		eq(told, 1)
+	end)
+
+	it("cuts a long row to one line, inside its width", function()
+		local one = list({ choices = { { id = 1, text = LONG, badge = "12", note = LONG } }, width = 120 })
+		local part = row(one, 1)
+		eq(part:GetHeight(), 44, "two lines")
+		for _, words in ipairs({ part.kit.label, part.kit.note, part.kit.ending }) do
+			truthy(words:GetWidth() <= part:GetWidth())
+			truthy(words:GetRight() <= part:GetRight() + 1e-6)
+		end
+	end)
+
+	it("has the icons only in its variant", function()
+		local data = { { id = 1, text = "One", icon = "check" } }
+		local one = list({ choices = data })
+		falsy(row(one, 1).kit.icon:IsShown())
+		local two = list({ choices = data, variant = "with-icons" })
+		truthy(row(two, 1).kit.icon:IsShown())
+	end)
+
+	it("lets the addon draw its rows, made once and filled for each datum", function()
+		local frames, filled, pressed = 0, {}, {}
+		local data = many(50)
+		local one = list({ rows = data, rowHeight = 20, visibleRows = 4,
+			makeRow = function(_, frame)
+				frames = frames + 1
+				frame.words = frame:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+				frame.words:SetPoint("LEFT")
+			end,
+			fillRow = function(_, frame, datum, index)
+				frame.words:SetText(datum.text)
+				filled[#filled + 1] = index
+			end,
+			onRowClick = function(_, datum, button) pressed[#pressed + 1] = datum.id .. " " .. button end })
+		eq(one:GetHeight(), 80)
+		eq(frames, 4)
+		deepEq(filled, { 1, 2, 3, 4 })
+		filled = {}
+		one.kit.pane:To(20)
+		deepEq(filled, { 5 }, "one row more is filled")
+		truthy(frames <= 5)
+		Mock.Click(row(one, 2))
+		Mock.Click(row(one, 3), "RightButton")
+		deepEq(pressed, { "id2 LeftButton", "id3 RightButton" })
+		isNil(one:Get("value"), "rows that only are pressed are not chosen")
+		eq(one:Get("rows"), data)
+		eq(row(one, 2).kit.content.words:GetText(), "Row 2")
+	end)
+
+	it("chooses rows of the addon when it hears the change", function()
+		local heard = {}
+		local one = list({ rows = many(5), onChange = function(_, value) heard[#heard + 1] = value end,
+			onRowClick = function(self) heard[#heard + 1] = "row " .. self:Get("value") end })
+		Mock.Click(row(one, 2))
+		Mock.Click(row(one, 3), "RightButton")
+		deepEq(heard, { "id2", "row id2", "row id2" })
+	end)
+
+	it("takes data that are texts, and hidden ones", function()
+		local one = list({ rows = { "one", Mock.Secret("two"), { id = 3, text = Mock.Secret("three"), badge = Mock.Secret(9),
+			note = Mock.Secret("note"), icon = "check" } }, variant = "with-icons", empty = Mock.Secret("none") })
+		eq(row(one, 1).kit.label:GetText(), "one")
+		truthy(issecretvalue(row(one, 2).kit.label:GetText()))
+		truthy(issecretvalue(row(one, 3).kit.ending:GetText()))
+		one:Set("rows", {})
+		one:Set("rows", { "again" })
+		deepEq(Mock.errors, {})
+	end)
+
+	it("stays still under what is opened over it: neither the wheel nor the keys move it", function()
+		local one, pane, window = keyboard({ choices = many(100), visibleRows = 5 })
+		press("DOWN")
+		local scale = one:GetEffectiveScale()
+		local x, y = (one:GetLeft() + 20) * scale, (one:GetBottom() + 20) * scale
+		local over = Mock.Under(x, y, "wheel")
+		eq(over, pane.frame, "the list takes the wheel")
+
+		-- what a dialog is: a frame over the window that takes the mouse, the wheel and the keys
+		local veil = CreateFrame("Frame", nil, UIParent)
+		veil:SetAllPoints(UIParent)
+		veil:SetFrameStrata("DIALOG")
+		veil:EnableMouse(true)
+		veil:EnableMouseWheel(true)
+		veil:SetScript("OnMouseWheel", function() end)
+		Kit.Keys.Opened(veil, function(frame) frame:Hide() end)
+
+		eq(Mock.Under(x, y, "wheel"), veil)
+		eq(Mock.Under(x, y, "mouse"), veil)
+		local offset, cursor = pane:Offset(), one.kit.cursor
+		Mock.Wheel(Mock.Under(x, y, "wheel"), -1)
+		for _, key in ipairs({ "DOWN", "PAGEDOWN", "END", "SPACE" }) do press(key) end
+		eq(pane:Offset(), offset)
+		eq(one.kit.cursor, cursor)
+		isNil(one:Get("value"))
+		falsy(row(one, cursor).kit.flags.focus, "no ring under a dialog")
+
+		press("ESCAPE")
+		falsy(veil:IsShown())
+		truthy(window:IsShown())
+		press("DOWN")
+		eq(one.kit.cursor, cursor + 1, "the keyboard is back")
+	end)
+
+	it("is there when a fight starts while it has the keyboard", function()
+		local one, pane = keyboard({ choices = many(50) })
+		Mock.EnterCombat()
+		Mock.Wheel(row(one, 2), -1)
+		Mock.Click(row(one, 3))
+		one:Set("choices", many(60))
+		press("DOWN")
+		Mock.LeaveCombat()
+		truthy(pane:Offset() > 0)
+		deepEq(Mock.errors, {})
+		deepEq(Mock.blocked, {})
+	end)
+
+	it("is used again as a new one", function()
+		local one, pane = list({ choices = many(100), value = "id3", multiple = true, visibleRows = 4 })
+		pane:To(500)
+		Mock.Hover(row(one, 17))
+		one:Release()
+		local again = list({ choices = many(100) })
+		eq(again, one)
+		eq(again.kit.pane:Offset(), 0)
+		isNil(again:Get("value"))
+		again.kit.rows:Each(function(part)
+			falsy(part.kit.flags.selected)
+			falsy(part.kit.flags.hover)
+		end)
+		deepEq(Mock.errors, {})
+	end)
+end)

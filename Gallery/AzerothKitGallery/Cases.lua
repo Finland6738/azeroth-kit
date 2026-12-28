@@ -6,7 +6,8 @@ local Cases = {}
 ns.Cases = Cases
 
 -- A value for each kind of option (UI/Options.lua). A number has one for its name, or one between its limits.
-local NUMBERS = { width = 160, height = 40, maxLines = 1, perRow = 2, minWidth = 200, count = 3, value = 64, max = 100, step = 5 }
+local NUMBERS = { width = 160, height = 40, maxLines = 1, perRow = 2, minWidth = 200, count = 3, value = 64, max = 100, step = 5,
+	rowHeight = 40, visibleRows = 4, maxLetters = 20, maxBytes = 40 }
 local VALUES = { flag = true, error = true, token = "accent", font = "title-large", icon = "info", space = "lg" }
 
 -- An option that a value of its kind would not show: a function that does nothing, or a list of what it wants.
@@ -37,7 +38,7 @@ end
 -- The values to show of one option: none when a sample says nothing (a function, a form).
 local function samples(component, name, spec, words)
 	if NAMED[name] then return { NAMED[name] } end
-	if name == "choices" then return { choices(words) } end
+	if name == "choices" or name == "rows" then return { choices(words) } end
 	if name == "value" and component.options.choices then return { "two" } end
 	if name == "actions" then return { { { text = words.text, variant = "primary" }, { text = words.text } } } end
 	if spec.kind == "choice" then return spec.values end
@@ -62,6 +63,8 @@ function Cases.Of(component, words)
 	for name, spec in pairs(component.options) do
 		if spec.needed then needed[name] = samples(component, name, spec, words)[1] end
 	end
+	-- what takes rows or choices shows some
+	if component.options.rows and component.options.choices then needed.choices = choices(words) end
 	local function add(label, options, state)
 		for name, value in pairs(needed) do
 			if options[name] == nil then options[name] = value end

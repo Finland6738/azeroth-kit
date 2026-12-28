@@ -183,6 +183,11 @@ for _, name in ipairs(names) do
 					end
 				end
 			end
+			-- what a case needs to show something, though the description does not: a list its choices
+			for option, value in pairs(first(component).options) do
+				local spec = component.options[option]
+				if option ~= "variant" and option ~= "size" and not spec.needed and type(value) ~= "function" then widget:Set(option, value) end
+			end
 			local usual = made(component, first(component), parent)
 			if component.sizes then usual:Set("size", nil) end
 			same(seen(widget), seen(usual), "all the options taken away")

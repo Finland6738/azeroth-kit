@@ -101,7 +101,7 @@ end
 
 -- OnCursorChanged(x, y, width, height): where the cursor is, with the measure of the mock client (X5).
 local function cursorMoved(record)
-	if not ui.has(record.object, "OnCursorChanged") then return end
+	if G.issecretvalue(record.text) or not ui.has(record.object, "OnCursorChanged") then return end
 	local set = ui.fontValue(record, "font")
 	local size = set and set[2] or 0
 	local before = sub(record.text, 1, record.cursor)
@@ -131,14 +131,21 @@ end
 
 function e.SetText(self, value)
 	local record = ui.rec(self, "SetText")
+	if G.issecretvalue(value) then   -- I17: kept, and nothing of it can be read or cut
+		record.text, record.cursor = value, 0
+		ui.run(self, "OnTextSet")
+		ui.run(self, "OnTextChanged", false)
+		return
+	end
 	value = ui.text(value, "SetText")
 	change(record, value, #value, false)
 end
 function e.GetText(self) return ui.rec(self, "GetText").text end
 function e.HasText(self) return ui.rec(self, "HasText").text ~= "" end
+function e.GetCursorPosition(self) return ui.rec(self, "GetCursorPosition").cursor end   -- I18
 function e.SetCursorPosition(self, at)
 	local record = ui.rec(self, "SetCursorPosition")
-	record.cursor = max(0, min(floor(ui.number(at, "SetCursorPosition")), #record.text))
+	record.cursor = max(0, min(floor(ui.number(at, "SetCursorPosition")), G.issecretvalue(record.text) and 0 or #record.text))
 	cursorMoved(record)
 end
 

@@ -4,4 +4,5 @@
 	<!-- components -->
 	<Script file="Card.lua"/>
 	<Script file="Disclosure.lua"/>
+	<Script file="List.lua"/>
 </Ui>

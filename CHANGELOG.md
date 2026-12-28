@@ -130,6 +130,11 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   mouse, the wheel and the keys, counts with decimals, and a drag ends when it is hidden or disabled. The choices of a Chip are [not there](docs/components.md#not-there-yet).
   The line under an item of an accordion is drawn only when another item follows it. New in the base: `Behaviours.Part` and `disableable`, `States.Under`, the kind of option `ids`, and `how.placed` of a Layout.
   A component is marked released before it is hidden, so what it would tell at hiding it does not. Nothing was seen in the game.
+- Four more components (K3.5, before K3.4 because a long menu scrolls and a Select has a field to search): TextBox and TextArea in the new family `Inputs`, ScrollArea in `Base`, List in `Content`
+  ([the page](docs/components.md)). A field tells only what the player writes, never a `Set`; a limit in bytes never cuts a letter in half; a read-only field can be copied and keeps nothing that is typed; Enter leaves a field, and
+  Escape leaves it before it closes the window. A number has its limits, its step and two buttons. A scroll area keeps the wheel at its ends, and brings into sight what gets the keyboard in it. A list of 10,000 rows makes the rows it
+  shows, keeps its place and its choice when the data are given again, and is one stop of Tab. Under them: `Kit.Scroll`, `Kit.Rows`, `Kit.Field`, and `Kit.Drag`, which the slider uses too. A part of a component is told the mouse
+  button. The mock client has `Mock.Under`, the cursor of an edit box and a hidden text in it; one more [check for the game](docs/client-facts.md#checks-for-the-game). Nothing was seen in the game.
 
 **What an addon must do** (when it uses the components): include the list of each family after `Kit.xml`, as `UI\Base\Base.xml`. A family includes those it needs.
 

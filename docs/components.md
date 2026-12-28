@@ -256,6 +256,18 @@ Family Base; variants `ring`; sizes `sm`, `md`; no state.
 | `size` | `sm`, `md` | `md` |
 | `token` | token | `control-active` |
 
+### ScrollArea
+
+Family Base; variants `with-its-bar`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `with-its-bar` | `with-its-bar` |
+| `children` | children | needed |
+| `height` | number from 0 | — |
+| `padding` | space | `xs` |
+| `width` | number from 0 | — |
+
 ### Button
 
 Family Actions; variants `secondary`, `primary`, `outline`, `text`, `danger`; sizes `sm`, `md`, `lg`; states `disabled`, `loading`, `focus`, `pressed`, `hover`, `on`.
@@ -408,6 +420,30 @@ Family Content; variants `one`, `accordion`; states `disabled`, `focus`, `presse
 | `open` | flag | `false` |
 | `title` | text | needed |
 
+### List
+
+Family Content; variants `plain`, `with-icons`; sizes `sm`, `md`; states `disabled`, `loading`, `focus`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `plain`, `with-icons` | `plain` |
+| `size` | `sm`, `md` | `md` |
+| `choices` | list | — |
+| `disabled` | flag | `false` |
+| `empty` | text | — |
+| `fillRow` | call | — |
+| `form` | form | — |
+| `loading` | flag | `false` |
+| `makeRow` | call | — |
+| `multiple` | flag | `false` |
+| `onChange` | call | — |
+| `onRowClick` | call | — |
+| `rowHeight` | number from 1 | — |
+| `rows` | list | — |
+| `value` | ids | — |
+| `visibleRows` | number from 1 | — |
+| `width` | number from 0 | — |
+
 ### Badge
 
 Family Feedback; variants `neutral`, `accent`, `ok`, `warn`, `err`, `number`, `dot`; sizes `sm`, `md`; no state.
@@ -449,6 +485,55 @@ Family Feedback; variants `accent`, `ok`, `warn`, `err`; sizes `sm`, `md`; no st
 | `max` | number from 0 | `100` |
 | `token` | token | — |
 | `value` | number | `0` |
+| `width` | number from 0 | — |
+
+### TextBox
+
+Family Inputs; variants `text`, `number`, `search`, `with-prefix-or-suffix`; sizes `sm`, `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `readonly`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `text`, `number`, `search`, `with-prefix-or-suffix` | `text` |
+| `size` | `sm`, `md` | `md` |
+| `disabled` | flag | `false` |
+| `error` | error | `false` |
+| `form` | form | — |
+| `icon` | icon | — |
+| `max` | number | — |
+| `maxBytes` | number from 0 | — |
+| `maxLetters` | number from 0 | — |
+| `min` | number | — |
+| `onChange` | call | — |
+| `onCommit` | call | — |
+| `onFocus` | call | — |
+| `placeholder` | text | — |
+| `prefix` | text | — |
+| `readonly` | flag | `false` |
+| `step` | number from 1e-06 | `1` |
+| `stepButtons` | flag | `false` |
+| `suffix` | text | — |
+| `value` | text | — |
+| `width` | number from 0 | — |
+
+### TextArea
+
+Family Inputs; variants `text`, `read-only`; sizes `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `readonly`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `text`, `read-only` | `text` |
+| `size` | `md` | `md` |
+| `disabled` | flag | `false` |
+| `error` | error | `false` |
+| `form` | form | — |
+| `height` | number from 0 | — |
+| `maxBytes` | number from 0 | — |
+| `maxLetters` | number from 0 | — |
+| `onChange` | call | — |
+| `onFocus` | call | — |
+| `placeholder` | text | — |
+| `readonly` | flag | `false` |
+| `value` | text | — |
 | `width` | number from 0 | — |
 
 <!-- end -->

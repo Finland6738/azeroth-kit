@@ -1,4 +1,4 @@
--- The base of the components: what several of them do (ADR 0006, point 5). Lua 5.1. GPL-3.0. Written for the kit. After States.lua.
+-- The base of the components: what several of them do (ADR 0006, point 5). Lua 5.1. GPL-3.0. Written for the kit. After Scroll.lua.
 --
 -- A component names its behaviours in its description, and nobody inherits from another: an icon button is not a kind of button, both are
 -- pressable. A behaviour is a table, and each field is there only if it is needed:
@@ -25,7 +25,7 @@
 -- `plainWithoutClick = true` answers to the pointer, and is in its form, only when it has `onClick` (a Card).
 local _, ns = ...
 local Kit = ns.Kit
-local Client, Motion, States = Kit.Client, Kit.Motion, Kit.States
+local Client, Motion, States, Scroll = Kit.Client, Kit.Motion, Kit.States, Kit.Scroll
 
 local Behaviours = {}
 Kit.Behaviours = Behaviours
@@ -144,13 +144,13 @@ end
 local function partEnter(part) States.Put(part, "hover", true) end
 local function partLeave(part) States.Put(part, "hover", false) end
 local function partUp(part) States.Put(part, "pressed", false) end
-local function partClick(part)
-	if States.CanClick(part) then part.kit.click(part) end
+local function partClick(part, button)
+	if States.CanClick(part) then part.kit.click(part, button) end
 end
 
 -- A button inside a component: it answers to the pointer and is drawn by States as a component is, but it is none: it has no options, and
 -- the component says what it shows. `look` is what a variant is (States.Pick), `paint(part)` what States does not draw by itself, and
--- `onClick(part)` runs at a click it can take. Both are one function for all the parts: what differs is in `part.kit`.
+-- `onClick(part, button)` runs at a click it can take. Both are one function for all the parts: what differs is in `part.kit`.
 function Behaviours.Part(owner, look, paint, onClick)
 	local part = CreateFrame("Button", nil, owner)
 	part.kit = { options = {}, flags = {}, parts = {}, variant = look, click = onClick,
@@ -175,8 +175,14 @@ end
 
 local function onKey(widget) click(widget, "LeftButton") end
 
+-- What the keyboard goes on comes into sight in the areas that hold it.
+local function focused(widget, on)
+	States.Put(widget, "focus", on)
+	if on then Scroll.Reveal(widget) end
+end
+
 local inForm = {
-	focus = function(widget, on) States.Put(widget, "focus", on) end,
+	focus = focused,
 	keys = { SPACE = onKey, ENTER = onKey },
 }
 
