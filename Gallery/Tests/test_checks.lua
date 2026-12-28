@@ -22,6 +22,8 @@ local function load(broken)
 	Mock.LoadList(ADDON .. "/" .. ADDON .. ".toc", ADDON, ns)
 	if type(broken) == "string" then CallErrorHandler(broken) end
 	Mock.Fire("PLAYER_LOGIN")
+	-- the measures that "auto" takes after its lines have tests of their own (test_parts.lua), and take long here
+	ns.Measures.Run = function(done) done() end
 	-- the font proof asks again for some seconds (FontTries.lua): its last copy now, and time for all, so no timer of its own is left
 	ns.FontTries.Ask(#ns.FontTries.MOMENTS)
 	Mock.Advance(20)
@@ -64,7 +66,7 @@ describe("the gallery", function()
 	end)
 
 	it("has each line of the document once, with a text for who has to do something", function()
-		eq(#ns.Checks, 58)
+		eq(#ns.Checks, 59)
 		for n, check in ipairs(ns.Checks) do
 			eq(check.n, n)
 			if check.mode == "eye" then
@@ -99,12 +101,16 @@ describe("the gallery", function()
 	end)
 
 	it("leaves nothing shown, waiting or ticking", function()
+		-- what the kit makes once for its windows stays: it is made by the first
+		command("report")
+		ns.Panel.Close()
 		local before = select("#", UIParent:GetChildren())
 		runAll()
 		eq(Mock.PendingTimers(), 0)
 		local shown = {}
 		for i, frame in ipairs({ UIParent:GetChildren() }) do
-			if i > before and frame:IsShown() and frame:GetName() ~= "AzerothKitGalleryReport" then shown[#shown + 1] = frame:GetName() or "?" end
+			local _, box = ns.Panel.Shown()
+			if i > before and frame:IsShown() and frame ~= box then shown[#shown + 1] = frame:GetName() or "?" end
 		end
 		deepEq(shown, {})
 	end)
@@ -127,12 +133,11 @@ describe("the gallery", function()
 		eq(mark(15), "ok")
 	end)
 
-	it("shows the report in a box, selected, with the client, the errors and the answers, and no name", function()
+	it("shows the report in a box to copy, with the client, the errors and the answers, and no name", function()
 		ns.Checks[15].code = [[/run print("W3",true,"W16",UnitName("player"),GetRealmName(),GetGuildInfo("player"))]]
 		runAll()
-		local box = AzerothKitGalleryReport
+		local text, box = ns.Panel.Shown()
 		truthy(box:IsShown())
-		local text = box.edit:GetText()
 		contains(text, "WoW 1.60.1, build 71619, interface 16001, enUS")
 		contains(text, "errors while loading: none")
 		contains(text, "what the kit wrote in its report: none")
@@ -146,12 +151,11 @@ describe("the gallery", function()
 		end
 		contains(text, "got: W3 true W16 <name>")
 		eq(AzerothKitGalleryDB.report, text)
-		deepEq(Mock.Look(box.edit).highlight, { 0, -1 })
 	end)
 
 	it("shows the lines to paste alone", function()
 		command("paste")
-		contains(AzerothKitGalleryReport.edit:GetText(), "7. E1 E10 -- paste this line in the chat: /run print")
+		contains(ns.Panel.Shown(), "7. E1 E10 -- paste this line in the chat: /run print")
 	end)
 end)
 
@@ -186,7 +190,7 @@ describe("the checks that need the owner", function()
 		eq(mark(46), "ok")
 		eq(mark(47), "ok")
 		eq(mark(52), "skipped")
-		local text = AzerothKitGalleryReport.edit:GetText()
+		local text = ns.Panel.Shown()
 		contains(text, "45. V1 -- ok, owner: yes")
 		contains(text, "52. V7 -- skipped, owner: skip")
 		eq(Mock.PendingTimers(), 0)
@@ -264,7 +268,7 @@ describe("what goes wrong", function()
 		CallErrorHandler("Interface/AddOns/Other/Core.lua:1: not ours")
 		Mock.ClearErrors()
 		command("report")
-		local text = AzerothKitGalleryReport.edit:GetText()
+		local text = ns.Panel.Shown()
 		contains(text, "errors while loading: 1\n  Interface/AddOns/AzerothKitGallery/Libs/AzerothKit/UI/Theme.lua:1: broken")
 		contains(text, "errors of other addons: 1")
 		truthy(text:find("errors while loading", 1, true) < text:find("result: ", 1, true))

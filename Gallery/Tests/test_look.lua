@@ -302,7 +302,7 @@ describe("the walk", function()
 		falsy(walkPanel():IsShown())
 		falsy(window():IsShown())
 
-		local report = AzerothKitGalleryReport.edit:GetText()
+		local report = ns.Panel.Shown()
 		contains(report, "1. colours, nebula, standard: as on the page")
 		contains(report, "2. texts, nebula, standard: not as on the page\n     note: <name> says so")
 		contains(report, "3. icons, nebula, standard: skipped")
@@ -329,7 +329,7 @@ describe("the walk", function()
 		falsy(walkPanel():IsShown())
 		eq(Kit.Theme.Now("theme"), "nebula")
 		command("report")
-		contains(AzerothKitGalleryReport.edit:GetText(), "18. keys, nebula, standard: not seen")
+		contains(ns.Panel.Shown(), "18. keys, nebula, standard: not seen")
 		command("walk 40")
 		contains(table.concat(Mock.output, "\n"), "no stop of this number")
 		command("walk")
@@ -339,7 +339,7 @@ describe("the walk", function()
 
 	it("says in the report that nobody walked", function()
 		command("report")
-		contains(AzerothKitGalleryReport.edit:GetText(), "the look: not walked (/kitg walk)")
+		contains(ns.Panel.Shown(), "the look: not walked (/kitg walk)")
 	end)
 end)
 
@@ -396,7 +396,7 @@ end
 
 local function report()
 	command("report")
-	return AzerothKitGalleryReport.edit:GetText()
+	return ns.Panel.Shown()
 end
 
 -- (the tables of the units are made again by before_boot of each group)

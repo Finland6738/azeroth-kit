@@ -19,7 +19,9 @@ each milestone.
   tooltips, dialogs, side panels, messages, toasts, notices and empty states (K3.6, not seen in the game);
   windows with their title bar, and the pages at their side (K3.7, not seen in the game);
   tables, sheets of text, copy boxes and line charts (K3.8, not seen in the game);
-  form fields, forms, toolbars, the page of the look, status bars and icon slots (K3.9, not seen in the game): the last of the 46.
+  form fields, forms, toolbars, the page of the look, status bars and icon slots (K3.9, not seen in the game): the last of the 46;
+  [the complete gallery](Gallery/README.md#the-check-of-the-components-in-order) (K3.10, not seen in the game): the window of the components, a walk
+  through them in six parts and one report. Its two boxes stay open until the owner ran the list.
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved, with the colours of a player's bars. The page of the bars and their signs was approved the same day (K2.8).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
@@ -27,8 +29,10 @@ each milestone.
   the structure has a place for all of them: 136 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
-- **Next:** K3.10, the complete gallery and its checks in the game. For the owner, in the game: the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. Then the tags `v0.1.0` and `v0.2.0`, each with the owner's yes.
-- **Everything else is proposed.** Order and content may change until a step starts. Most of the [58 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game; the widgets of the kit were not drawn there yet.
+- **Next:** for the owner, in the game, about 50 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
+  which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
+  steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.
+- **Everything else is proposed.** Order and content may change until a step starts. Most of the [59 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game; the widgets of the kit were not drawn there yet.
 
 ## Milestones
 

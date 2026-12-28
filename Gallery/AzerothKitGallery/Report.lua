@@ -167,13 +167,6 @@ local function client()
 	return ("WoW %s, build %s, interface %s, %s"):format(words(version), words(build), words(interface), words((call("GetLocale"))))
 end
 
-local function version()
-	local metadata = _G.C_AddOns and _G.C_AddOns.GetAddOnMetadata or _G.GetAddOnMetadata
-	if type(metadata) ~= "function" then return "?" end
-	local ok, found = pcall(metadata, addonName, "Version")
-	return ok and words(found) or "?"
-end
-
 local function title(check, mark, answer)
 	local ids = #check.ids > 0 and table.concat(check.ids, " ") or "(no fact)"
 	local said = answer and (", owner: " .. answer) or ""
@@ -182,13 +175,13 @@ local function title(check, mark, answer)
 	return ("%d. %s -- %s%s%s"):format(check.n, ids, mark, said, new)
 end
 
-local function lines(out)
+local function lines(out, short)
 	local Runner, total, rest = ns.Runner, {}, {}
 	for _, check in ipairs(ns.Checks) do
 		local result = Runner.results[check.n]
 		local mark = result and Runner.Mark(result) or (check.mode == "paste" and "to paste" or "not run")
 		total[mark] = (total[mark] or 0) + 1
-		if result then
+		if result and not (short and mark == "ok") then
 			rest[#rest + 1] = title(check, mark, result.answer)
 			rest[#rest + 1] = "   expected: " .. check.expected
 			if #result.lines == 0 then rest[#rest + 1] = "   got: nothing printed" end
@@ -224,6 +217,68 @@ local function walked(out)
 	out[#out + 1] = "  a fight during the walk: " .. (Walk.fight and "yes" or "no")
 end
 
+local SHOULD = { yes = "as it should be", no = "NOT as it should be", skip = "skipped" }
+
+-- What the owner said at each stop of the walk through the components (/kitg part), and what the gallery saw meanwhile.
+local function parts(out)
+	local Tour, any = ns.Tour, false
+	for _, part in ipairs(ns.Stops) do any = any or Tour.Done(part) > 0 end
+	if not any then
+		out[#out + 1] = "the components: no part walked (/kitg part)"
+		return
+	end
+	out[#out + 1] = "the components, walked with /kitg part:"
+	for p, part in ipairs(ns.Stops) do
+		local said, missing, count = {}, {}, { yes = 0, no = 0, skip = 0 }
+		for n, stop in ipairs(part.stops) do
+			local result = Tour.Result(part, stop)
+			if result then
+				count[result.mark] = count[result.mark] + 1
+				local other = result.version ~= ns.Version() and ", with " .. words(result.version) or ""
+				said[#said + 1] = ("    %d.%d %s: %s (%s%s)"):format(p, n, stop.id, SHOULD[result.mark], words(result.day), other)
+				if result.note ~= "" then said[#said + 1] = "        note: " .. result.note end
+				for _, line in ipairs(result.got or {}) do said[#said + 1] = "        seen: " .. line end
+			else
+				missing[#missing + 1] = p .. "." .. n .. " " .. stop.id
+			end
+		end
+		out[#out + 1] = ("  part %d, %s: %d as it should, %d not, %d skipped, %d not seen"):format(p, part.id, count.yes, count.no,
+			count.skip, #missing)
+		for _, line in ipairs(said) do out[#out + 1] = line end
+		if #missing > 0 and #said > 0 then out[#out + 1] = "    not seen: " .. table.concat(missing, ", ") end
+	end
+end
+
+local function ms(value) return value and ("%.0f ms"):format(value) or "?" end
+
+local function kilobytes(value) return value and ("%.0f"):format(value) or "?" end
+
+-- What Measures.lua found, as numbers of this computer: no judgement.
+local function measures(out)
+	local found = ns.Saved().measures
+	if not found then
+		out[#out + 1] = "measures: not taken (/kitg auto, or /kitg measure)"
+		return
+	end
+	out[#out + 1] = ("measures, taken %s with %s:"):format(words(found.day), words(found.version))
+	local page, rows = found.page, found.table
+	if page then
+		out[#out + 1] = ("  the largest page of components (%s, %d cases, %d frames, textures and texts): made in %s over %d frames, the "
+			.. "longest %s"):format(page.name, page.cases, page.objects, ms(page.total), page.frames, ms(page.longest))
+	end
+	out[#out + 1] = "  a change of theme with that page open: " .. ms(found.theme)
+	if rows then
+		out[#out + 1] = ("  a table of 1000 rows: made in %s, sorted by a number in %s, by words in %s"):format(ms(rows.made),
+			ms(rows.number), ms(rows.words))
+	end
+	if not found.before then
+		out[#out + 1] = "  memory of the gallery: the client does not say"
+		return
+	end
+	out[#out + 1] = ("  memory of the gallery in KB: %s before, %s after every page was opened and closed once, %s after twice"):format(
+		kilobytes(found.before), kilobytes(found.first), kilobytes(found.second))
+end
+
 local function paste(out)
 	for _, check in ipairs(ns.Checks) do
 		if check.mode == "paste" then
@@ -233,32 +288,104 @@ local function paste(out)
 	end
 end
 
--- The whole report, as a text.
-function Report.Text()
-	local out = { "Azeroth Kit gallery: the checks of docs/client-facts.md" }
+-- --- what a /reload would lose ----------------------------------------------------------------------------------------------
+
+-- The lines that ran, the answers of the walk through the look, the errors and the components that raised are kept in the saved variable,
+-- for this version of the gallery, so that one report has what was seen before a /reload and on other days. The answers of the walk through
+-- the components are kept by Tour.lua.
+local earlier = {}   -- the errors of the gallery in earlier sessions
+
+local function errors()
+	local out, seen = {}, {}
+	for _, list in ipairs({ earlier, ns.Errors.loading, ns.Errors.later }) do
+		for _, one in ipairs(list) do
+			if not seen[one] and #out < 20 then
+				seen[one] = true
+				out[#out + 1] = one
+			end
+		end
+	end
+	return out
+end
+
+function Report.Keep()
+	local memory = { version = ns.Version(), lines = {}, errors = errors(), failed = ns.Showcase.failed }
+	for n, result in pairs(ns.Runner.results) do
+		memory.lines[n] = { lines = result.lines, answer = result.answer, failed = result.failed }
+	end
+	local Walk = ns.Walk
+	if Walk.started then memory.walk = { results = Walk.results, scale = Walk.scale, fight = Walk.fight } end
+	ns.Saved().memory = memory
+end
+
+-- At the entry. What another version saw is left out: it may have been put right since.
+function Report.Recall()
+	local memory = ns.Saved().memory
+	if type(memory) ~= "table" or memory.version ~= ns.Version() then return end
+	for n, result in pairs(memory.lines or {}) do
+		local check = ns.Checks[n]
+		if check then
+			ns.Runner.results[n] = { check = check, lines = result.lines, answer = result.answer, failed = result.failed }
+		end
+	end
+	earlier = memory.errors or {}
+	for _, one in ipairs(memory.failed or {}) do ns.Showcase.failed[#ns.Showcase.failed + 1] = one end
+	local Walk, walk = ns.Walk, memory.walk
+	if walk then Walk.results, Walk.scale, Walk.fight, Walk.started = walk.results, walk.scale, walk.fight, true end
+end
+
+-- What can be copied and pasted in one go. A longer report leaves out what says least: what the client answers for a font, and the lines
+-- that answered as expected.
+local LIMIT = 30000
+
+local function whole(short)
+	local out = { "Azeroth Kit gallery: the checks of docs/client-facts.md and of the components" }
 	local ok, wrong = pcall(function()
 		out[#out + 1] = "client: " .. client()
-		out[#out + 1] = "addon: " .. addonName .. " " .. version()
+		out[#out + 1] = "addon: " .. addonName .. " " .. ns.Version()
 		out[#out + 1] = "the lines ran as the code of the addon, not typed with /run"
+		if short then out[#out + 1] = "shortened to be copied: no font probes, and no line that answered as expected" end
 		if not ns.Errors.heard then out[#out + 1] = "the errors of the game could not be heard" end
 		listed(out, "errors while loading", ns.Errors.loading)
 		listed(out, "errors of the gallery after loading, outside a check", ns.Errors.later)
+		listed(out, "errors of the gallery before a /reload or a logout", earlier)
 		out[#out + 1] = "errors of other addons: " .. ns.Errors.others
+		listed(out, "components that raised an error", ns.Showcase.failed)
+		parts(out)
+		walked(out)
+		measures(out)
 		out[#out + 1] = "fonts of the kit: " .. fonts()
 		listed(out, "what the kit wrote in its report", ns.Kit.Report)
-		walked(out)
-		answers(out)
-		ns.FontTries.Lines(out)
-		ns.Trace.Lines(out)
-		lines(out)
+		if not short then
+			answers(out)
+			ns.FontTries.Lines(out)
+			ns.Trace.Lines(out)
+		end
+		lines(out, short)
 		out[#out + 1] = ""
 		paste(out)
 	end)
 	if not ok then out[#out + 1] = "the report could not be made whole: " .. words(wrong) end
-	local text = scrub(table.concat(out, "\n"))
+	return scrub(table.concat(out, "\n"))
+end
+
+-- The whole report, as a text.
+function Report.Text()
+	local text = whole()
+	if #text > LIMIT then text = whole(true) end
+	-- cut at the end of a line, so that no half letter is left
+	if #text > LIMIT then text = text:sub(1, LIMIT):match("^(.*)\n") .. "\n(cut here: too long to be copied)" end
 	ns.Saved().report = text
+	Report.Keep()
 	return text
 end
+
+local events = CreateFrame("Frame")
+events:RegisterEvent("PLAYER_LOGIN")
+events:RegisterEvent("PLAYER_LOGOUT")
+events:SetScript("OnEvent", function(_, event)
+	if event == "PLAYER_LOGIN" then Report.Recall() else Report.Keep() end
+end)
 
 -- The lines to paste, alone, as the box shows them.
 function Report.Paste()

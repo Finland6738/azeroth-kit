@@ -35,6 +35,11 @@ PageBars.lua
 PageMotion.lua
 PageKeys.lua
 Cases.lua
+Showcase.lua
 PageComponents.lua
+Components.lua
 Walk.lua
+Stops.lua
+Tour.lua
+Measures.lua
 Commands.lua

@@ -1,0 +1,292 @@
+-- What the pages of the components show of one component: the buttons that open what would cover a page, an example with data for some, and
+-- every case of its description (Cases.lua) with its name over it. One copy for the window of the components (Components.lua) and for the page
+-- of the window of the look (PageComponents.lua). A component that raises is shown as such, with its name, and the others still work.
+local _, ns = ...
+local Registry, Widgets = ns.Kit.Registry, ns.Kit.Widgets
+local Cases, L = ns.Cases, ns.L
+
+local Showcase = { failed = {} }
+ns.Showcase = Showcase
+
+local MOST_FAILED = 20
+
+-- What raised, for the report: `what` is the component and the case, `message` what the error said.
+function Showcase.Failed(what, message)
+	local line = ("%s: %s"):format(what, ns.Words(message))
+	for _, one in ipairs(Showcase.failed) do
+		if one == line then return end
+	end
+	if #Showcase.failed < MOST_FAILED then Showcase.failed[#Showcase.failed + 1] = line end
+end
+
+-- `make(parent)`, protected. When it raises, what it left on `parent` is hidden and a text with the name of `what` takes its place.
+function Showcase.Build(what, parent, make)
+	local shown = {}
+	for _, child in ipairs({ parent:GetChildren() }) do shown[child] = child:IsShown() end
+	local ok, made = pcall(make, parent)
+	if ok then return made end
+	Showcase.Failed(what, made)
+	for _, child in ipairs({ parent:GetChildren() }) do
+		if not shown[child] then pcall(child.Hide, child) end
+	end
+	return Widgets.Text(parent, { variant = "body", token = "err", text = L["COMPONENT_FAILED"]:format(what) })
+end
+
+-- What opens over the page when its option says so: opened there, it would lie over the other cases.
+local POPS = { Menu = true, Select = true }
+
+-- `case` with its name over it, and, for one that opens over the page, the button that opens it.
+local function cell(parent, component, case, words)
+	local pops = POPS[component.name] and case.options.open == true
+	if pops then
+		local options = {}
+		for name, value in pairs(case.options) do options[name] = value end
+		options.open = false
+		case = { label = case.label, state = case.state, options = options }
+	end
+	local widget = Cases.Make(component, case, parent, words)
+	local things = { Widgets.Text(parent, { variant = "caption", size = "sm", text = case.label }), widget }
+	if pops then
+		things[3] = Widgets.Button(parent, { variant = "outline", text = L["SHOW_OVER"], onClick = function() widget:Set("open", true) end })
+	end
+	return Widgets.Layout(parent, { variant = "column", gap = "xs", children = things })
+end
+
+-- A component with data as an addon has them, not only words that show each option: a table with its search and its menu, a sheet, a chart and
+-- a box to copy. No name of a person, a realm or a guild.
+local function list(text)
+	local out = {}
+	for one in text:gmatch("[^|]+") do out[#out + 1] = one end
+	return out
+end
+
+local function closeWindow(page)
+	local window = page.window
+	if not window then return end
+	page.window = nil
+	if page.opened then page.opened:Release() end
+	page.opened = nil
+	for _, thing in ipairs(page.things) do thing:Release() end
+	window:Release()
+end
+
+local SHOWCASE = {}
+
+function SHOWCASE.Table(parent)
+	local rows, counts = {}, { 42, 3, 118, 16, 2, 67, 240, 9 }
+	for i, name in ipairs(list(L["DATA_ITEMS"])) do
+		rows[i] = { id = i, name = name, count = counts[i], note = counts[i] < 10 and L["DATA_LOW"] or L["DATA_ENOUGH"] }
+	end
+	return Widgets.Table(parent, { id = "sample-materials", width = 460, visibleRows = 5, search = true, onChange = function() end,
+		columns = { { id = "name", title = L["DATA_ITEM"] }, { id = "count", title = L["DATA_COUNT"], width = 90, align = "end" },
+			{ id = "note", title = L["DATA_NOTE"], width = 130 } }, rows = rows,
+		menu = { { id = "ask", text = L["DATA_WHISPER"], icon = "chat" }, { id = "hide", text = L["DATA_HIDE"], icon = "visibility_off" } } })
+end
+
+function SHOWCASE.Sheet(parent)
+	return Widgets.Sheet(parent, { variant = "name-and-value", width = 320, text = L["DATA_HOW_TEXT"], rows = { { title = L["DATA_HOW"] },
+		{ text = L["DATA_NEEDED"], value = L["DATA_NEEDED_VALUE"] }, { text = L["DATA_WHERE"], value = L["DATA_WHERE_VALUE"] } } })
+end
+
+function SHOWCASE.LineChart(parent)
+	local days, gathered, used = list(L["DATA_DAYS"]), {}, {}
+	for i, value in ipairs({ 24, 36, 31, 52, 60, 78, 66 }) do gathered[i] = { y = value, text = days[i] } end
+	for i, value in ipairs({ 18, 22, 40, 34, false, 55, 48 }) do used[i] = value end
+	return Widgets.LineChart(parent, { width = 460, height = 220, series = { { text = L["DATA_GATHERED"], points = gathered },
+		{ text = L["DATA_USED"], points = used } } })
+end
+
+function SHOWCASE.CopyBox(parent)
+	return Widgets.CopyBox(parent, { width = 320, value = "KIT-7F3C-22", text = L["DATA_COPY"] })
+end
+
+local function choicesOf(text)
+	local out = {}
+	for i, one in ipairs(list(text)) do out[i] = { id = i, text = one } end
+	return out
+end
+
+local function column(parent, gap, things)
+	return Widgets.Layout(parent, { variant = "column", gap = gap, align = "start", children = things })
+end
+
+function SHOWCASE.FormField(parent)
+	local function field(options, control)
+		options.width, options.children = 260, { control }
+		return Widgets.FormField(parent, options)
+	end
+	return column(parent, "lg", {
+		field({ text = L["DATA_HOW_MANY"], hint = L["DATA_HOW_MANY_HINT"], required = true },
+			Widgets.TextBox(parent, { variant = "number", value = "20" })),
+		field({ text = L["DATA_HOW_MANY"], hint = L["DATA_HOW_MANY_HINT"], error = L["DATA_HOW_MANY_ERROR"], required = true },
+			Widgets.TextBox(parent, { variant = "number", value = "60" })),
+		field({ text = L["DATA_NOTE"] }, Widgets.TextArea(parent, { placeholder = L["DATA_HOW_TEXT"] })) })
+end
+
+-- A form as an addon has one: two rows that are off while the notices are, a name asked only for one person, and the buttons at its end.
+function SHOWCASE.Form(parent)
+	local function field(text, control, more)
+		local options = { text = text, children = { control } }
+		for key, value in pairs(more or {}) do options[key] = value end
+		return Widgets.FormField(parent, options)
+	end
+	local notices = Widgets.Checkbox(parent, { text = L["DATA_NOTICES"], value = true })
+	local often = Widgets.SegmentedButtons(parent, { choices = choicesOf(L["DATA_OFTEN_CHOICES"]), value = 1 })
+	local sound = Widgets.Switch(parent, { text = L["DATA_SOUND"] })
+	local who = Widgets.Select(parent, { choices = choicesOf(L["DATA_WHO_CHOICES"]), value = 1 })
+	local buttons = Widgets.Layout(parent, { variant = "row", gap = "sm", justify = "end", children = {
+		Widgets.Button(parent, { variant = "outline", text = L["DATA_CANCEL"] }), Widgets.Button(parent, { variant = "primary", text = L["DATA_SEND"] }) } })
+	return Widgets.Form(parent, { width = 360, children = { notices, { field(L["DATA_OFTEN"], often), needs = notices },
+		{ sound, needs = notices }, field(L["DATA_WHO"], who),
+		{ field(L["DATA_WHO_NAME"], Widgets.TextBox(parent, {}), { required = true }), needs = who, is = 3, hide = true }, buttons } })
+end
+
+function SHOWCASE.Toolbar(parent)
+	return Widgets.Toolbar(parent, { width = 520, children = { Widgets.TextBox(parent, { variant = "search", width = 200 }),
+		Widgets.Select(parent, { choices = choicesOf(L["DATA_FILTER_CHOICES"]), value = 1, width = 180 }),
+		Widgets.Button(parent, { variant = "primary", text = L["DATA_NEW"] }), Widgets.IconButton(parent, { icon = "refresh" }),
+		Widgets.IconButton(parent, { icon = "settings" }) } })
+end
+
+-- The page of the look, which acts on the gallery itself; in a window of the kit too, to see the scale.
+function SHOWCASE.AppearanceForm(parent, page)
+	local open = Widgets.Button(parent, { variant = "primary", text = L["SHOW_OVER"], onClick = function()
+		closeWindow(page)
+		local window = Widgets.Window(UIParent, { id = "sample-appearance", title = L["DATA_LOOK"], width = 620, height = 520,
+			onClose = function() closeWindow(page) end })
+		window:Set("children", { Widgets.AppearanceForm(window:Content(), { form = window:Form() }) })
+		page.window, page.things = window, {}
+	end })
+	return column(parent, "lg", { open, Widgets.AppearanceForm(parent, {}) })
+end
+
+-- Bars of every colour with the numbers an addon would write on them, and the health of the player now, which the game hides.
+function SHOWCASE.StatusBar(parent)
+	local bars = { { "health", "self", 3120, 4500, "3 120 / 4 500" }, { "health", "ally", 2040, 3000, "68 %" },
+		{ "health", "neutral", 900, 900, "900" }, { "health", "hostile", 0, 45000, "0" }, { "resource", "mana", 1210, 2200, "1 210" },
+		{ "experience", nil, 6400, 12000, "53 %" }, { "shield", nil, 300, 4500, "300" } }
+	local names, things = list(L["DATA_BARS"]), {}
+	local function line(name, options)
+		options.width = 260
+		things[#things + 1] = column(parent, "xs", { Widgets.Text(parent, { variant = "caption", text = name }),
+			Widgets.StatusBar(parent, options) })
+	end
+	for i, bar in ipairs(bars) do line(names[i], { variant = bar[1], power = bar[2], value = bar[3], max = bar[4], text = bar[5] }) end
+	line(L["DATA_HEALTH_NOW"], { value = _G.UnitHealth and _G.UnitHealth("player"), max = _G.UnitHealthMax and _G.UnitHealthMax("player"),
+		format = function(value) return value end })
+	return column(parent, "md", things)
+end
+
+function SHOWCASE.IconSlot(parent)
+	local out = {}
+	for i, slot in ipairs({ { "item", "INV_Potion_54", 20 }, { "item" }, { "ability", "Spell_Holy_FlashHeal" },
+		{ "buff", "Spell_Holy_WordFortitude" }, { "debuff", "Spell_Shadow_ShadowWordPain", 3 } }) do
+		out[i] = Widgets.IconSlot(parent, { variant = slot[1], texture = slot[2] and "Interface\\Icons\\" .. slot[2], count = slot[3],
+			tooltip = list(L["DATA_SLOTS"])[i], onClick = function() end })
+	end
+	return Widgets.Toolbar(parent, { children = out })
+end
+
+-- What opens over a window is not open in the page, which it would cover: a button opens it over the gallery, and it is released when it closes.
+local function over(page, component, variant, words, window)
+	local options = { variant = variant, title = words.text, open = true,
+		actions = { { text = words.text, variant = "outline" }, { text = words.text, variant = "primary" } } }
+	if component.options.text then options.text = words.long end
+	if component.options.children then
+		options.children = { Widgets.Text(window, { variant = "body", text = words.long, wrap = true }) }
+		if variant == "question-with-text" then
+			options.children[2] = Widgets.TextBox(window, { placeholder = words.text })
+		end
+	end
+	options.onClose = function(widget)
+		page.opened = nil
+		widget:Release()
+	end
+	page.opened = Widgets[component.name](window, options)
+end
+
+-- The same for what goes to a corner of the screen: the kit releases it when it is gone.
+local function corner(component, variant, words)
+	Widgets[component.name](nil, { variant = variant, text = words.text .. "\n" .. words.long, actions = { { text = words.text } } })
+end
+
+-- A real window over the gallery, with its pages at the side, what opens on it, and a button that locks it. It keeps its place as those of an
+-- addon do.
+local function openWindow(page, variant, words)
+	closeWindow(page)
+	local narrow = variant == "compact"
+	local window = Widgets.Window(UIParent, { variant = variant, id = "sample-" .. variant, title = words.text, note = words.long, icon = "hub",
+		onClose = function() closeWindow(page) end })
+	local content, form = window:Content(), window:Form()
+	local choices = {}
+	for i, icon in ipairs({ "home", "account_balance", "assignment", "receipt_long", "group_add", "person", "settings", "lock" }) do
+		choices[i] = { id = i, text = words.text .. " " .. i, icon = icon, badge = i == 3 and 3 or nil, new = i == 5, disabled = i == 8,
+			note = i == 8 and words.long or nil }
+	end
+	local pages = Widgets.Navigation(content, { variant = narrow and "icons-only" or "side-menu", choices = choices, value = 2, form = form,
+		width = narrow and 44 or 200 })
+	pages:SetPoint("TOPLEFT")
+	pages:SetPoint("BOTTOMLEFT")
+	local lock = Widgets.IconButton(window:TitleBar(), { icon = "lock", form = form, onClick = function(self)
+		local locked = not window:Get("locked")
+		window:Set("locked", locked)
+		self:Set("chosen", locked)
+	end })
+	window:TitleBar():Add(lock)
+	local list = { Widgets.Text(content, { variant = "body", text = words.long, wrap = true }) }
+	for i, one in ipairs({ { "Dialog", "confirmation" }, { "SidePanel", "right" } }) do
+		list[i + 1] = Widgets.Button(content, { text = one[1], form = form, onClick = function()
+			if page.opened then page.opened:Release() end
+			over(page, Registry.Get(one[1]), one[2], words, window)
+		end })
+	end
+	local area = Widgets.ScrollArea(content, { children = list })
+	area:SetPoint("TOPLEFT", pages, "TOPRIGHT", 12, 0)
+	area:SetPoint("BOTTOMRIGHT")
+	page.window, page.things = window, { pages, area }
+end
+
+-- The buttons for that, one for each variant.
+local function openers(plan, page, component, words, window)
+	local covers, piles, stands = component.options.veil, component.options.seconds and component.options.closable, component.options.resizable
+	if not (covers or piles or stands) then return end
+	for _, variant in ipairs(component.variants) do
+		plan[#plan + 1] = { component.name .. " " .. variant.id, function(parent)
+			local open = Widgets.Button(parent, { variant = "primary", text = L["SHOW_OVER"], onClick = function()
+				if piles then return corner(component, variant.id, words) end
+				if stands then return openWindow(page, variant.id, words) end
+				if page.opened then page.opened:Release() end
+				over(page, component, variant.id, words, window)
+			end })
+			return Widgets.Layout(parent, { variant = "column", gap = "xs", children = {
+				Widgets.Text(parent, { variant = "caption", size = "sm", text = variant.id }), open } })
+		end }
+	end
+end
+
+-- The things of the page of one component, in order, each as { what, make }, and its cases. `page` remembers what is opened over `window`.
+function Showcase.Plan(page, name, window)
+	local component, words = Registry.Get(name), { text = L["SAMPLE_WORD"], long = L["SAMPLE_LONG"] }
+	local plan = {}
+	openers(plan, page, component, words, window)
+	if SHOWCASE[name] then plan[#plan + 1] = { name, function(parent) return SHOWCASE[name](parent, page) end } end
+	local ok, cases = pcall(Cases.Of, component, words)
+	if not ok then
+		local message = cases
+		plan[#plan + 1] = { name, function() error(message, 0) end }
+		cases = {}
+	end
+	for _, case in ipairs(cases) do
+		plan[#plan + 1] = { name .. " " .. case.label, function(parent) return cell(parent, component, case, words) end }
+	end
+	return plan, cases
+end
+
+-- Takes away what was opened over the page.
+function Showcase.Close(page)
+	if page.opened then page.opened:Release() end
+	page.opened = nil
+	closeWindow(page)
+end
+
+Showcase.examples = SHOWCASE

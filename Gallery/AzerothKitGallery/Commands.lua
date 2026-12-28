@@ -1,28 +1,32 @@
 -- The slash command of the gallery and the list of what it can do.
 local _, ns = ...
 local Runner, Report, Panel, Look, Walk, Plates, L = ns.Runner, ns.Report, ns.Panel, ns.Look, ns.Walk, ns.Plates, ns.L
+local Components, Tour, Measures = ns.Components, ns.Tour, ns.Measures
 
 local function say(text)
 	print(L["PREFIX"]:format(text))
 end
 
-local function report()
-	Panel.Show(Report.Text())
+local function report(plain)
+	Panel.Show(Report.Text(), plain)
 	say(L["READY"])
 end
 
 local commands = {}
 
--- The windows of the look would take keys and hide what a check shows.
+-- The windows of the look and of the components would take keys and hide what a check shows, and a walk changes the settings.
 local function clear()
 	Walk.Stop()
+	Tour.Stop()
+	Measures.Stop()
+	Components.Close()
 	Look.Close()
 	Plates.Off()
 end
 
 function commands.help()
 	say(L["HELP"])
-	for i = 1, 11 do print(L["HELP_" .. i]) end
+	for i = 1, 14 do print(L["HELP_" .. i]) end
 end
 
 function commands.look(rest)
@@ -31,8 +35,32 @@ function commands.look(rest)
 	Look.Open(rest ~= "" and rest:lower() or nil)
 end
 
+-- "part" lists the parts of the walk through the components, "part 2" begins or takes up the second.
+function commands.part(rest)
+	if rest == "" then return Tour.List() end
+	Runner.Stop()
+	Measures.Stop()
+	Plates.Off()
+	local n = tonumber(rest)
+	if not (n and Tour.Start(n)) then say(L["NO_PART"]:format(#ns.Stops)) end
+end
+
 function commands.walk(rest)
+	local part = rest:lower():match("^components%s*(.-)$")
+	if part then return commands.part(part) end
+	Measures.Stop()
 	if rest ~= "" and not tonumber(rest) or not Walk.Start(tonumber(rest)) then say(L["NO_STOP"]:format(#Walk.Stops)) end
+end
+
+function commands.components(rest)
+	Panel.Close()
+	Runner.Stop()
+	Measures.Stop()
+	Walk.Stop()
+	Tour.Stop()
+	local name = rest ~= "" and Components.Find(rest) or nil
+	if rest ~= "" and not name then return say(L["NO_COMPONENT"]:format(rest)) end
+	Components.Open(name)
 end
 
 -- "plates" opens the page of the bars; "plates on", "plates on small" and "plates off" are the bars over the real units.
@@ -52,39 +80,50 @@ function commands.plates(rest)
 	end
 end
 
+-- The measures alone, again: they are taken after the lines of "auto" too.
+function commands.measure()
+	clear()
+	Runner.Stop()
+	Panel.Close()
+	say(L["MEASURE_BEGINS"])
+	Measures.Run(function() report() end)
+end
+
 function commands.auto()
 	clear()
 	Panel.Close()
 	say(L["AUTO_BEGINS"])
-	Runner.Auto(report)
+	Runner.Auto(function() Measures.Run(function() report() end) end)
 end
 
 function commands.eye()
 	clear()
-	Runner.Eye(nil, report)
+	Runner.Eye(nil, function() report() end)
 end
 
 function commands.bars()
 	clear()
 	say(L["BARS_BEGIN"])
-	Runner.Eye("bars", report)
+	Runner.Eye("bars", function() report() end)
 end
 
 function commands.line(rest)
 	clear()
 	local n = tonumber(rest)
-	if not (n and Runner.Eye(n, report)) then say(L["NO_LINE"]) end
+	if not (n and Runner.Eye(n, function() report() end)) then say(L["NO_LINE"]:format(#ns.Checks)) end
 end
 
-commands.report = report
+-- "report plain": in the plain box, when the box of the kit does not work.
+function commands.report(rest)
+	report(rest:lower() == "plain")
+end
 
 function commands.paste()
 	Panel.Show(Report.Paste())
 end
 
 function commands.stop()
-	Walk.Stop()
-	Plates.Off()
+	clear()
 	Runner.Stop()
 	say(L["STOPPED"])
 end

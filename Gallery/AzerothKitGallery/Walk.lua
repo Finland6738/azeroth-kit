@@ -33,7 +33,33 @@ local Walk = { Stops = STOPS, results = {} }
 ns.Walk = Walk
 
 local panel
-local KEPT = { "theme", "palette", "highContrast", "textSize", "animations" }
+local mode   -- who the panel is for now: { answer, back, again, stop }
+
+-- What the player had chosen before a walk changed it, kept in the saved variable: a /reload or a logout in the middle of a walk loses
+-- nothing (Tour.lua gives it back at the next entry).
+local KEPT = { "theme", "palette", "highContrast", "effects", "animations", "font", "textSize", "scale" }
+local Kept = {}
+ns.Kept = Kept
+
+-- Remembers it, unless a walk already did: then what is chosen now is the walk's.
+function Kept.Take()
+	local saved = ns.Saved()
+	if saved.kept then return end
+	saved.kept = {}
+	for _, key in ipairs(KEPT) do saved.kept[key] = Settings.Get(key) end
+end
+
+-- Gives it back. Whether there was something to give.
+function Kept.Back()
+	local saved = ns.Saved()
+	local kept = saved.kept
+	if not kept then return false end
+	saved.kept = nil
+	for _, key in ipairs(KEPT) do
+		if kept[key] ~= nil then pcall(Settings.Set, key, kept[key]) end
+	end
+	return true
+end
 
 local function themeName(id)
 	for _, theme in ipairs(ns.Kit.ThemeData.themes) do
@@ -84,17 +110,27 @@ local function buildPanel()
 	frame.done:SetPoint("BOTTOMLEFT", caption, "TOPLEFT", 0, 4)
 
 	for i, way in ipairs({ { "yes", "AS_PAGE" }, { "no", "NOT_AS_PAGE" }, { "skip", "SKIP" } }) do
-		local button = Parts.button(frame, L[way[2]], 306, 28, function() Walk.Answer(way[1]) end)
+		local button = Parts.button(frame, L[way[2]], 306, 28, function() mode.answer(way[1]) end)
 		button:SetPoint("BOTTOMLEFT", 12, 144 - i * 34)
 		frame[way[1]] = button
 	end
-	frame.back = Parts.button(frame, L["BACK"], 90, 24, function() Walk.Go(math.max(Walk.at - 1, 1)) end)
+	frame.back = Parts.button(frame, L["BACK"], 90, 24, function() mode.back() end)
 	frame.back:SetPoint("BOTTOMLEFT", 12, 10)
-	frame.again = Parts.button(frame, L["SHOW_AGAIN"], 110, 24, function() Look.Open(STOPS[Walk.at][1]) end)
+	frame.again = Parts.button(frame, L["SHOW_AGAIN"], 110, 24, function() mode.again() end)
 	frame.again:SetPoint("BOTTOMLEFT", 110, 10)
-	frame.stop = Parts.button(frame, L["STOP"], 90, 24, function() Walk.Stop() end)
+	frame.stop = Parts.button(frame, L["STOP"], 90, 24, function() mode.stop() end)
 	frame.stop:SetPoint("BOTTOMRIGHT", -12, 10)
 	return frame
+end
+
+-- The panel, for this walk or for that of the components (Tour.lua): `who` answers its buttons, `yes` and `no` are what two of them say.
+function Walk.Panel(who, strata, yes, no)
+	panel = panel or buildPanel()
+	mode = who
+	panel:SetFrameStrata(strata)
+	panel.yes.text:SetText(yes)
+	panel.no.text:SetText(no)
+	return panel
 end
 
 local listening
@@ -139,11 +175,10 @@ end
 -- Begins the walk; with `n`, at that stop, keeping the answers given. False when there is no such stop.
 function Walk.Start(n)
 	if n and not STOPS[n] then return false end
-	if not Walk.running then
-		Walk.kept = {}
-		for _, key in ipairs(KEPT) do Walk.kept[key] = Settings.Get(key) end
-		Walk.running = true
-	end
+	ns.Tour.Stop()
+	ns.Components.Close()
+	Kept.Take()
+	Walk.running = true
 	if not n then
 		Walk.results, Walk.scale, Walk.fight = {}, nil, nil
 		Walk.fighting = Client.InCombat()
@@ -152,7 +187,7 @@ function Walk.Start(n)
 	Walk.started = true
 	ns.Panel.Close()
 	listen()
-	panel = panel or buildPanel()
+	Walk.Panel(Walk.mode, "DIALOG", L["AS_PAGE"], L["NOT_AS_PAGE"])
 	Walk.Go(n or 1)
 	return true
 end
@@ -163,7 +198,7 @@ function Walk.Stop()
 	Walk.running = false
 	panel:Hide()
 	ns.KeysSample.Close()
-	for _, key in ipairs(KEPT) do Settings.Set(key, Walk.kept[key]) end
+	Kept.Back()
 	Look.Refresh()
 end
 
@@ -180,3 +215,10 @@ function Walk.Answer(mark)
 		ns.Panel.Show(ns.Report.Text())
 	end
 end
+
+Walk.mode = {
+	answer = function(mark) Walk.Answer(mark) end,
+	back = function() Walk.Go(math.max(Walk.at - 1, 1)) end,
+	again = function() Look.Open(STOPS[Walk.at][1]) end,
+	stop = function() Walk.Stop() end,
+}

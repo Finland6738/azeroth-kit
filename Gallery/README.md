@@ -1,7 +1,8 @@
 # Gallery
 
 A small addon that loads the kit like an addon does. It asks the game the [checks of the mock client](../docs/client-facts.md#checks-for-the-game),
-and it shows [the look](#the-look) (K2.7); from K3 it shows every widget in every state.
+it shows [the look](#the-look) (K2.7), and [every component of the kit](#the-components) in a window of the kit itself, with a walk through them
+for the check in the game (K3.10).
 
 It is built and installed on the owner's computer only, **never published**. One client and one character are enough for all of it.
 
@@ -10,8 +11,8 @@ It is built and installed on the owner's computer only, **never published**. One
 | File | What it is |
 |---|---|
 | `.pkgmeta`, `kit.toml`, `tools/kit.py` | what every addon has ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)). `tools/kit.py` is a copy of the one of the kit |
-| `AzerothKitGallery/` | the addon: its `.toc`, the languages (enUS, itIT), `KitSettings.lua`, the checks, and the pages of the look. `gallery_addon.py` writes in the `.toc` one line for each family of components |
-| `Tests/test_checks.lua`, `Tests/test_look.lua` | its tests, on the mock client of the kit it fetched |
+| `AzerothKitGallery/` | the addon: its `.toc`, the languages (enUS, itIT), `KitSettings.lua`, the checks, the pages of the look, the window of the components and the walk through them. `gallery_addon.py` writes in the `.toc` one line for each family of components |
+| `Tests/test_checks.lua`, `Tests/test_look.lua`, `Tests/test_parts.lua`, `Tests/test_measures.lua` | its tests, on the mock client of the kit it fetched |
 
 `.pkgmeta` takes the kit and, as a second library, the fonts of the other alphabets (`Media/Alphabets`): the gallery shows a line in each.
 
@@ -41,6 +42,35 @@ a copy of this folder.
 
 `test` is run without `-I`, which would hide `lupa` when it is installed for one user only.
 
+## The check of the components, in order
+
+Nothing of the components was seen in the game yet. This is the whole list, in the order to do it in: about 50 minutes, with one character, in
+pieces on as many days as wanted. The report keeps what was answered, also after a `/reload` and on another day, as long as the gallery is not
+installed again from another commit (the answers of the walk through the components stay even then).
+
+| | Command | What it is | About |
+|---|---|---|---|
+| 1 | `/kitg auto` | the lines that need nobody, with lines 54 to 59, then the measures. Do not touch anything meanwhile | 1 minute |
+| 2 | `/kitg part 1` | windows: drag, pull, 80, 100 and 150 %, the place after `/reload`, the scale of the game, two windows (6 steps) | 5 minutes |
+| 3 | `/kitg part 2` | over the page: menus, lists, dialogs, veil, side panel, toasts, tooltips, Escape, Enter, Tab (8 steps) | 6 minutes |
+| 4 | `/kitg part 3` | a fight with a weak creature: a window, a menu, a dialog, a form with a protected button (2 steps) | 4 minutes |
+| 5 | `/kitg part 4` | writing and data: the keyboard, Ctrl+C, the wheel, a table of 1,000 rows, the lines of a chart, sliders and choices (8 steps) | 7 minutes |
+| 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (4 steps) | 4 minutes |
+| 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, and a look through every page (8 steps) | 6 minutes |
+| 8 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
+| 9 | `/kitg line 30`, then `50`, `51`, and `52` if a spell stops creatures | the lines still to ask that need a fight or a target | 4 minutes |
+| 10 | `/kitg paste` | line 7: select it from `/run` to its end, Ctrl+C, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
+| 11 | `/kitg report` | the report: **Copy all** ("Copia tutto"), Ctrl+C, and hand it back with the picture of line 7 | 1 minute |
+
+The parts can be done in any order; this one puts first what the rest stands on. `/kitg part` alone lists them, with what is done. A part
+started again goes on at its first step with no answer. **Stop** puts everything back; so does the end of a part, and a `/reload` in the middle:
+theme, palette, contrast, text, font, animations, glows and scale return to what they were.
+
+Each step opens by itself what is to be looked at, at the right theme and scale, says what to do and what should be seen, and takes **as it should
+be**, **not as it should be** or **skip**, with a note. `/kitg walk components` is the same as `/kitg part`.
+
+If the window of the report does not open or does not copy, `/kitg report plain` shows it in a plain box of the gallery.
+
 ## In the game
 
 Put the AddOns folder of the game in `tools/local.ini` of the kit ([example](../tools/local.example.ini)). Then **close the game**, install, and start it
@@ -57,25 +87,47 @@ The fonts of the kit did not show in the first runs in the game because the kit 
 
 | Command (`/kitg` is `/kitgallery`) | What it does |
 |---|---|
-| `/kitg auto` | the lines that need no eye, mouse, key or fight, by themselves, about 30 seconds; then the report |
+| `/kitg auto` | the lines that need no eye, mouse, key or fight, by themselves, then [the measures](#the-measures), about 40 seconds; then the report |
 | `/kitg bars` | lines 45 to 53, for the bars of who is on the screen, one after the other, under 5 minutes, near a neutral animal (line 53 in a town) |
 | `/kitg eye` | every line that needs you, the bars first, the one that asks a `/reload` last |
 | `/kitg line 29` | one line alone, again |
-| `/kitg report` | the report, in a box: Ctrl+C copies it |
+| `/kitg report`, `report plain` | the report, in a window of the kit with a box to copy; `plain`: in a plain box of the gallery |
 | `/kitg paste` | the lines to paste in the chat |
 | `/kitg look` | the window of [the look](#the-look) |
+| `/kitg components`, `components button` | the window of [the components](#the-components), at one of them |
+| `/kitg part`, `part 2` | the list of the parts of the walk through the components; begins or goes on with one |
+| `/kitg measure` | [the measures](#the-measures) alone, again |
 | `/kitg walk` | the walk through it, stop by stop; `/kitg walk 7` begins at the seventh |
 | `/kitg plates` | the page of [the bars](#the-bars-over-the-real-units) |
 | `/kitg plates on`, `on small`, `off` | the new bars over the real units, large or small; off at every start |
 | `/kitg stop` | stops what is running |
 | `/kitg help` | this list |
 
-Each line shown says what to do and what to look at; you answer **yes**, **no** or **skip**. The answers stay until `/reload` or the end of the session:
-copy the report before. It is also saved with the variables of the addon (`AzerothKitGalleryDB.report`), written by the game at `/reload`.
+Each line shown says what to do and what to look at; you answer **yes**, **no** or **skip**. What was answered is kept in the variables of the addon,
+also after a `/reload`, for the version of the gallery that is installed; the report is saved there too (`AzerothKitGalleryDB.report`).
 
-The report holds the client, what went wrong while loading, what the kit wrote in its own report, what the client answers when a font is set, the answers of
-the walk, and for each line what was expected and what the game said. What a line prints later, from a timer or a script it left, stays with that line. The name of the
-character, the realm, the guild and the account are taken out.
+The report holds the version, the client, what went wrong while loading, the components that raised an error, the answers and notes of the two
+walks, [the measures](#the-measures), what the kit wrote in its own report, what the client answers when a font is set, and for each line what was
+expected and what the game said. What a line prints later, from a timer or a script it left, stays with that line. The name of the character, the
+realm, the guild and the account are taken out. Over 30,000 characters it leaves out what says least (the font probes and the lines that answered as
+expected) and says so.
+
+## The components
+
+`/kitg components` opens a window made with the kit (`Window`, `List`, `ScrollArea`): the components at the left, and at the right the page of the
+one chosen, with every variant, size and state, each option, taken from its description, and examples with data for some. It follows the scale.
+**Appearance** opens a second window with the `AppearanceForm`, where theme, palette, contrast, text, font, animations and scale are changed while the
+page is seen. A large page is made a few cells at a frame. A component that raises an error is shown with its name, the others still work, and the
+report has the error. A menu or a list that opens over the page has a button for it.
+
+The page **Components** of `/kitg look` shows the same in a plain frame of the gallery, and stays for when this window fails in the game.
+
+## The measures
+
+Taken by the game itself, with no question, after the lines of `/kitg auto` or with `/kitg measure`. They are numbers of one computer: nothing
+judges them. How long the page of the component with the most cases takes to make, over how many frames and the longest of them, and how many
+frames, textures and texts it has; a change of theme with that page open; a table of 1,000 rows made, sorted by a number and by words; the memory of
+the gallery before, and after every page was opened and closed once and twice, in KB.
 
 ## The look
 
@@ -90,7 +142,7 @@ everything is painted again at once.
 | Shapes | radii with what has them, edges of one and two pixels, lines, the shadow, the glows, the gradients |
 | Bars | the bars of who is on the screen, large and small, with every relation, sign and control, on a dark, a light and a snowy ground |
 | Motion | fade, rise, slide, press, pulse, rotate, each with a button that starts it again |
-| Components | every component of the kit in every variant, size and state, and with each option, taken from its description: a new one is there by itself |
+| Components | every component of the kit in every variant, size and state, and with each option, taken from its description: a new one is there by itself. [The window of the components](#the-components) shows the same with the kit |
 | Keys | a window, a menu above it and a dialog with two edit boxes above that, for Escape, Tab and Enter |
 
 The others are plain frames of the gallery painted with the theme, not components of the kit. The bars are drawn here from the data of the kit (sizes,

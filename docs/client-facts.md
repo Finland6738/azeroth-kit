@@ -158,6 +158,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | G8 | a frame that was moved is left with one anchor, `TOPLEFT` on the screen's `BOTTOMLEFT` | A T P F keep the anchor it had | as the fact | none. Line 20: a frame that was told to move and did not move keeps its anchor. What one that was dragged is left with was not asked | guessed |
 | G9 | the alpha of a texture and the alpha of its vertex colour are one value, kept in 8 bits | A P: one; T F U: two | one, not rounded | gallery | seen |
 | G10 | when `UI_SCALE_CHANGED` comes, `GetEffectiveScale` and `GetPhysicalScreenSize` already say the new measures | not measured | as the fact | none: a line of one real pixel is measured again there. The gallery, line 38: `G10 true` three times, and once `G10 false 1`, another scale a second later: a second change of the options or a measure not new yet, not told apart | guessed |
+| G11 | `SetTexture` answers false for a file the client does not have. `IconSlot` of the kit draws its sign then | not measured | as the fact, for the files a test says it does not have (`Mock.MissingFile`) | none: line 59 asks | unknown |
 
 ## Texts and fonts
 
@@ -245,13 +246,13 @@ For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 20
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 and 54 to 57 are for the widgets and for motion, line 58 for the tables, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 and 54 to 57 are for the widgets and for motion, line 58 for the tables, line 59 for the icons, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
 which the game is open anyway. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. Or let [the gallery](../Gallery/README.md#in-the-game) run them, with `/kitg auto`, `/kitg bars` and `/kitg eye`: it
 writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
 
-The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51, 52 and 54 to 58. A different answer is not a fault: it corrects the table, the mock client and the test, together.
+The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51, 52 and 54 to 59. A different answer is not a fault: it corrects the table, the mock client and the test, together.
 
 | No. | Line | Expected |
 |---|---|---|
@@ -313,6 +314,7 @@ The third column is what the game answered on 2026-12-27, and what the mock clie
 | 56 | `/run local C,s=CreateFrame,"SecureActionButtonTemplate"local a,b=C("Frame"),C("Frame")local c=C("Button",nil,a,s)print("K8",a:IsProtected(),b:IsProtected())c:SetPoint("CENTER",b)print("K8",b:IsProtected())` | `K8 true false false`, then `K8 true false`: the first is what holds a secure button, the second what one is anchored to |
 | 57 | `/run local C=CreateFrame local a=C("Frame")local b=C("Frame",nil,a)local c=C("Frame",nil,b)c:SetFrameLevel(60)a:SetFrameLevel(500)print("W20",b:GetFrameLevel(),c:GetFrameLevel())` | nobody knows. `W20 501 560`: what is in a frame moves with its level. Another number: the kit moves it by itself, as it does now |
 | 58 | `/run print("E14",strcmputf8i("a","B")<0,strcmputf8i("é","É"),strcmputf8i("é","z")<0)` | `E14 true 0 false`: whatever the case, and an accented letter after `z`. `true` at the end: it is next to its letter, and only the mock client is corrected |
+| 59 | `/run local t,p=UIParent:CreateTexture(),"Interface\\Icons\\"print("G11",t:SetTexture(p.."INV_Misc_QuestionMark"),t:SetTexture(p.."KitNoSuchIcon"),t:GetTexture())t:Hide()` | nobody knows. `G11 true false` and what the texture holds then: a file the client does not have is refused, and `IconSlot` draws its sign. `G11 true true`: the kit cannot tell, and an empty or a green square is drawn |
 
 ### What the answers on the bars change
 

@@ -163,6 +163,10 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   room. The page of the look is the same in every addon and works with what the addon gives as `get` and `set`; the scale is applied when the slider is let go. A status bar takes a value the game keeps secret without
   reading it, and has the colours of who it is and what it measures. An icon slot has its picture and how many. The gallery shows a form, the page of the look on itself, bars and slots. Nothing was seen in the game.
 - Fixed (K3.9): a table whose `id` is given after it was made reads its rows again in the order kept for it; an open table follows the kept order after a change of profile or a reset, without telling `onSort`.
+- The complete [gallery](Gallery/README.md#the-check-of-the-components-in-order) (K3.10): `/kitg components` shows every component in a window of the
+  kit, a walk in six parts (`/kitg part`, about half an hour) takes what is seen and said in the game, the gallery measures by itself the time and
+  the memory, and one report is copied from a box of the kit. One more check, line 59, asks whether the client refuses a file it does not have.
+  Not seen in the game.
 
 **What an addon must do** (when it uses AppearanceForm or a required FormField): give the words of the page of the look and `KIT_REQUIRED`, of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
 Without them there are no labels.

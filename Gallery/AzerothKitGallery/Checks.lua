@@ -246,4 +246,7 @@ ns.Checks = {
 		code = [[/run print("E14",strcmputf8i("a","B")<0,strcmputf8i("é","É"),strcmputf8i("é","z")<0)]],
 		expected = [[`E14 true 0 false`: whatever the case, and an accented letter after `z`. `true` at the end: it is next to its letter, and only the mock client is corrected]],
 		want = { "E14 true 0 false" } },
+	{ n = 59, mode = "auto", ids = { "G11" }, wait = 0.1, unknown = { "G11" },
+		code = [[/run local t,p=UIParent:CreateTexture(),"Interface\\Icons\\"print("G11",t:SetTexture(p.."INV_Misc_QuestionMark"),t:SetTexture(p.."KitNoSuchIcon"),t:GetTexture())t:Hide()]],
+		expected = [[nobody knows. `G11 true false` and what the texture holds then: a file the client does not have is refused, and `IconSlot` draws its sign. `G11 true true`: the kit cannot tell, and an empty or a green square is drawn]] },
 }

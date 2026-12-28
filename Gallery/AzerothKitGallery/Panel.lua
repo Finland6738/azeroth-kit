@@ -1,6 +1,7 @@
--- The two plain windows of the checks, painted with the theme of the kit: the box with a text to copy, and the panel of the line that
--- needs the owner. They are not components of the kit: those come with K3. Neither hears the keyboard nor is closed by the kit: a
--- check of the keys would be disturbed. The window of the look and its pages are in Look.lua.
+-- The box with a text to copy, and the panel of the line that needs the owner. The box is a window of the kit with a CopyBox; when that
+-- fails, and with "/kitg report plain", it is a plain frame of the gallery, painted with the theme of the kit, as the panel is. Neither
+-- of those hears the keyboard nor is closed by the kit: a check of the keys would be disturbed. The window of the look and its pages are
+-- in Look.lua.
 local _, ns = ...
 local Theme = ns.Kit.Theme
 
@@ -81,8 +82,7 @@ local function buildBox()
 	return frame
 end
 
--- Shows `text` in the box, selected: Ctrl+C copies it.
-function Panel.Show(text)
+local function showPlain(text)
 	box = box or buildBox()
 	box:Show()
 	box.edit:SetText(text)
@@ -90,11 +90,53 @@ function Panel.Show(text)
 	box.scroll:SetVerticalScroll(0)
 	box.edit:SetFocus()
 	box.edit:HighlightText()
-	return box
+end
+
+-- The window of the kit with the CopyBox, while it is open: { window, copy }.
+local kit
+
+local function closeKit()
+	local open = kit
+	if not open then return end
+	kit = nil
+	if open.copy then open.copy:Release() end
+	open.window:Release()
+end
+
+local function showKit(text)
+	local Widgets = ns.Kit.Widgets
+	kit = { window = Widgets.Window(UIParent, { id = "gallery-report", title = ns.L["REPORT_WINDOW"], width = 660, height = 520,
+		onClose = closeKit }) }
+	kit.copy = Widgets.CopyBox(kit.window:Content(), { variant = "text", value = text, text = ns.L["REPORT_HOW"],
+		form = kit.window:Form() })
+	kit.copy:SetPoint("TOPLEFT")
+	kit.copy:SetPoint("BOTTOMRIGHT")
+end
+
+local shown   -- the text in the box now
+
+-- Shows `text` to be copied: in a window of the kit, or, when that fails or `plain` asks it, in the plain box, chosen already.
+function Panel.Show(text, plain)
+	Panel.Close()
+	shown = text
+	if not plain then
+		local ok, wrong = pcall(showKit, text)
+		if ok then return end
+		ns.Showcase.Failed("the box of the report", wrong)
+		pcall(closeKit)
+	end
+	showPlain(text)
+end
+
+-- The text that is shown to be copied, and the frame it is in: nothing when none is.
+function Panel.Shown()
+	if kit then return shown, kit.window, kit.copy end
+	if box and box:IsShown() then return shown, box end
 end
 
 -- The box is put away before a line runs: its text would take the keys the line asks.
 function Panel.Close()
+	closeKit()
 	if not (box and box:IsShown()) then return end
 	box.edit:ClearFocus()
 	box:Hide()
