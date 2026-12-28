@@ -211,6 +211,11 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - Scroll bars answer the mouse on 16 points and draw 6 as before, a press near an end of the thumb takes it, and a hidden measure is not reckoned with. A press
   in a field does not disturb the selection of words any more. Both are corrected on a likely cause, not a proved one. The page of the motion says of each
   movement whether it moves. In the mock client a press goes to who is there (`Mock.PressAt`), and the mouse selects words (`Mock.Select`). Not checked in the game.
+- Fixed: in the game a disabled button was white until the pointer went over it: its ground had lost its opacity. Why is not known. A colour that lets
+  see through is now put again at the next frame, and the colour is written again after each new picture of a texture. Not checked in the game.
+  What an addon must do: in its tests, let some frames pass before it counts the timers left, as the kit may have one for the next frame.
+- The owner's check of the gallery of 2026-12-28 is [written](docs/roadmap/K3-widgets.md#k310--the-complete-gallery). In a fight your own armour is
+  hidden, as that of a creature is, and the resistance of a creature is not ([V6](docs/client-facts.md)).
 
 **What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
 [this order](UI/README.md#the-families-in-an-addon). `tools/kit.py check-addon` prints the lines that are missing. In its tests, a file loaded twice for one namespace is an error: `Mock.LoadFamily` loads a family with what it needs.

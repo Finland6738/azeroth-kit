@@ -203,6 +203,8 @@ describe("the checks that need the owner", function()
 		local text = ns.Panel.Shown()
 		contains(text, "45. V1 -- ok, owner: yes")
 		contains(text, "52. V7 -- skipped, owner: skip")
+		Mock.NextFrame()   -- the kit puts a see-through colour again at the next frame,
+		Mock.NextFrame()   -- and once more for one that was painted in that frame
 		eq(Mock.PendingTimers(), 0)
 	end)
 
@@ -241,6 +243,7 @@ describe("the checks that need the owner", function()
 		command("stop")
 		falsy(guide():IsShown())
 		eq(mark(41), "skipped")
+		Mock.NextFrame()
 		eq(Mock.PendingTimers(), 0)
 		command("line 7")
 		contains(table.concat(Mock.output, "\n"), "no line of this number")
@@ -299,11 +302,8 @@ end)
 
 describe("line 51 and the errors of what runs later", function()
 	local function armour()
-		_G.UnitArmor = function(unit)
-			if unit == "target" then return secretwrap(1) end
-			return 1
-		end
-		_G.UnitResistance = function() return secretwrap(0) end
+		_G.UnitArmor = function() return secretwrap(1) end   -- V6: in a fight, also your own
+		_G.UnitResistance = function() return 0 end
 	end
 	local function run(n)
 		command("line " .. n)
@@ -317,7 +317,7 @@ describe("line 51 and the errors of what runs later", function()
 		load()
 		armour()
 		Mock.AurasSecret(true)
-		deepEq(run(51), { "V6 true true false false false" })
+		deepEq(run(51), { "V6 true false true false false" })
 		eq(mark(51), "ok")
 		eq(#Mock.errors, 0)
 	end)
@@ -326,7 +326,7 @@ describe("line 51 and the errors of what runs later", function()
 		load()
 		armour()
 		Mock.AurasSecret(false)
-		deepEq(run(51), { "V6 true true false true nil" })
+		deepEq(run(51), { "V6 true false true true nil" })
 	end)
 
 	it("an error with no place in its message stays in its line, and the client shows nothing", function()

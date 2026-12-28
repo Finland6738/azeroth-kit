@@ -25,6 +25,9 @@ end
 
 local shapes = Painter.New()
 
+-- The colour is put again after a picture: whatever the client keeps of it when the picture changes, the colour is the last thing written.
+local function coloured(texture) inside.colours:Put(texture) end
+
 -- What Media.Shape draws: a fill, a ring of one or two points, a shadow, a glow, a circle.
 local pieces = {}
 local function pieceOf(drawing)
@@ -41,7 +44,10 @@ local function pieceOf(drawing)
 				local file, margin = Media.Shape(drawing, radius, style.how)
 				style.file, style.margin = file or Client.WHITE, margin   -- a radius of 0 has no file: a plain square
 			end,
-			put = function(texture, style) Client.Slice(texture, style.file, style.margin) end,
+			put = function(texture, style)
+				Client.Slice(texture, style.file, style.margin)
+				coloured(texture)
+			end,
 		}
 		pieces[drawing] = piece
 	end
@@ -67,6 +73,7 @@ local ICON = {
 		texture:SetTexture(file)
 		texture:SetTexCoord(left, right, top, bottom)
 		texture:SetSize(points, points)
+		coloured(texture)
 	end,
 	leave = function(texture) texture:SetTexCoord(0, 1, 0, 1) end,
 }
@@ -211,6 +218,7 @@ function Edge:Reshape()
 			if kit.r then kit.ring:SetVertexColor(kit.r, kit.g, kit.b, kit.a) end
 		end
 		Client.Slice(kit.ring, Media.Shape(kit.pixels > 1 and "ring2" or "ring", kit.radius))
+		if kit.r then kit.ring:SetVertexColor(kit.r, kit.g, kit.b, kit.a) end
 	else
 		self:Measure()
 	end

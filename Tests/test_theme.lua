@@ -169,6 +169,42 @@ local function seen(of)
 	return out
 end
 
+-- What was seen in the game: a ground at .12 had lost its opacity at the first drawing, and painting it again put it right. Why is not known,
+-- so the mock client does not do it: the test takes the opacity away itself.
+describe("a colour that lets see through", function()
+	it("is put again at the next frame, whatever took its opacity", function()
+		local Kit = load()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		local ground, other = frame:CreateTexture(), frame:CreateTexture()
+		Kit.Theme.Tint(ground, "text-1", .12)
+		Kit.Theme.Fill(other, "text-1", .16)
+		ground:SetAlpha(1)
+		other:SetAlpha(1)
+		Mock.NextFrame()
+		near(ground:GetAlpha(), .12)
+		near(other:GetAlpha(), .16)
+	end)
+
+	it("is the last thing written when the picture changes", function()
+		local Kit = load()
+		local texture = CreateFrame("Frame", nil, UIParent):CreateTexture()
+		Kit.Theme.Shape(texture, "fill", "button", 32)
+		Kit.Theme.Tint(texture, "text-1", .12)
+		local last
+		for _, name in ipairs({ "SetTexture", "SetVertexColor" }) do
+			local real = texture[name]
+			texture[name] = function(...)
+				last = name
+				return real(...)
+			end
+		end
+		Kit.Theme.Shape(texture, "fill", "button", 24)
+		eq(last, "SetVertexColor")
+		Kit.Theme.Icon(texture, "close", 16)
+		eq(last, "SetVertexColor")
+	end)
+end)
+
 describe("after a change", function()
 	it("no object keeps anything old: all is as if it had been painted in the new look", function()
 		local steps = { { "theme", "aurora" }, { "palette", "red-green" }, { "highContrast", true }, { "theme", "plate" }, { "effects", false },

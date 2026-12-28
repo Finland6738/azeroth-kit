@@ -68,9 +68,9 @@ local function seen(widget)
 			points[i] = ("%s %s %.2f %.2f"):format(point, other, x, y)
 		end
 		table.sort(points)
-		-- in the game the opacity of SetVertexColor and SetAlpha are one value (Theme.Ink); here they are two
+		-- the opacity of SetVertexColor and SetAlpha are one value (G9), said by GetAlpha; the look keeps the last one of the vertex colour
 		local looks = CopyTable(Mock.Look(one))
-		if looks.vertexColor and looks.vertexColor[4] == one:GetAlpha() then looks.vertexColor[4] = 1 end
+		if looks.vertexColor then looks.vertexColor[4] = nil end
 		-- what the end of a line is anchored to is a frame of this thing, and another one in another thing
 		for _, key in ipairs({ "startPoint", "endPoint" }) do
 			if looks[key] then looks[key][2] = "anchored" end

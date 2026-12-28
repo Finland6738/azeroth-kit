@@ -182,10 +182,35 @@ local GRADIENT = {
 }
 local ways = {}   -- "to orientation" -> { to, orientation }
 
+-- In the game, on 2026-12-28, a disabled button was white until the pointer went over it: its ground had its colour and not its opacity of
+-- .12, and painting it again put it right. The kit writes nothing on it after the colour (the mock client says so), and why the client lost
+-- it is not known. So a colour that lets see through is put once more at the next frame.
+local again, asked = setmetatable({}, { __mode = "k" }), false
+
+local function putAgain()
+	asked = false
+	for texture in pairs(again) do
+		again[texture] = nil
+		colours:Put(texture)
+	end
+end
+
+local function paint(texture, way, token, opacity)
+	colours:Set(texture, way, token, opacity)
+	if colours.of[texture].a < 1 then
+		again[texture] = true
+		if not asked then
+			asked = true
+			Client.After(0, putAgain)
+		end
+	end
+	return texture
+end
+
 -- A white picture in the colour of `token`. `opacity` multiplies the one of the token.
 function Theme.Tint(texture, token, opacity)
 	need(token, 2)
-	return colours:Set(texture, TINT, token, opacity or 1)
+	return paint(texture, TINT, token, opacity or 1)
 end
 
 -- The same, for a picture whose opacity somebody else moves (SetAlpha, an animation): it keeps the one it has.
@@ -202,7 +227,7 @@ function Theme.Fill(texture, token, opacity)
 		inside.unshape(texture)
 		Client.Slice(texture, Client.WHITE, 0)
 	end
-	return colours:Set(texture, FILL, token, opacity or 1)
+	return paint(texture, FILL, token, opacity or 1)
 end
 
 -- The layer a state lays over a component (docs/look.md, "States"): `text-1` at the opacity of the state, nothing for a state without one.
