@@ -27,7 +27,7 @@ title:Release()                                       -- hidden, and used again 
 
 ## The options
 
-*Takes* is a kind of `UI/Options.lua`: `space` is a distance, a name such as `"sm"` or a number of points; `flag` is true or false; `call` is a function. *Today* says how the same thing is called now: A Accord, T Threatwarden, U Unspoken,
+*Takes* is a kind of `UI/Options.lua`: `space` is a distance, a name such as `"sm"` or a number of points; `flag` is true or false; `call` is a function; `ids` is the `id` of a choice, or a list of them. *Today* says how the same thing is called now: A Accord, T Threatwarden, U Unspoken,
 P Prestige, F FDCP; "by place" is an argument without a name.
 
 ### How it looks
@@ -69,7 +69,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `value` | text, number or flag | what is chosen, written or measured now | Checkbox, RadioGroup, Switch, SegmentedButtons, Slider, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Navigation, ProgressBar, StatusBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
+| `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, Switch, SegmentedButtons, Slider, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Navigation, ProgressBar, StatusBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
 | `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, SegmentedButtons, Tabs, Menu, Select, List, Navigation, Chip | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
 | `multiple` | flag | more than one can be chosen | Select, List, SegmentedButtons, Chip | none |
 | `min` | number | the least value | Slider, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
@@ -81,6 +81,8 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `search` | flag | a field that filters the choices | Select, Menu, Table | A U `filter` |
 | `confirm` | text | asks for a second click, with these words | Button | A `confirm`; U `ask`; F `confirm` |
 | `menu` | list | what a button opens | Button, IconButton, Table | A U P `menu` |
+
+Of a choice, a RadioGroup draws `text` and SegmentedButtons `text` or `icon`; both pass over one with `disabled`. `note`, `badge` and `new` are kept and not drawn by these two.
 
 ### How it is now
 
@@ -165,8 +167,11 @@ them as any option it does not have; the step that brings them takes its line aw
 |---|---|---|
 | `tooltip` | all | K3.6 |
 | `menu` | all | K3.4 |
-| `choices` | Chip | K3.3 |
-| `multiple` | Chip | K3.3 |
+| `choices` | Chip | the owner's answer |
+| `multiple` | Chip | the owner's answer |
+
+**A Chip with choices is not there.** It would be a row of chips and not one chip: its own words would no longer be needed, and `chosen`, `closable` and `onClick` would say nothing of it. K3.3 left it out.
+Proposed: a component of its own for a row of chips (a new name), or a Chip that becomes such a row when it has `choices`.
 
 ## What is built
 
@@ -283,6 +288,89 @@ Family Actions; variants `plain`, `filled`, `close`; sizes `sm`, `md`; states `d
 | `form` | form | — |
 | `icon` | icon | needed |
 | `onClick` | call | — |
+
+### SegmentedButtons
+
+Family Actions; variants `text`, `icon`; sizes `sm`, `md`; states `disabled`, `focus`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `text`, `icon` | `text` |
+| `size` | `sm`, `md` | `md` |
+| `choices` | list | needed |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `multiple` | flag | `false` |
+| `onChange` | call | — |
+| `perRow` | number from 1 | — |
+| `value` | ids | — |
+| `wrap` | flag | `true` |
+
+### Checkbox
+
+Family Choices; variants `with-text`; sizes `sm`, `md`; states `disabled`, `error`, `focus`, `pressed`, `hover`, `on`, `indeterminate`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `with-text` | `with-text` |
+| `size` | `sm`, `md` | `md` |
+| `disabled` | flag | `false` |
+| `error` | error | `false` |
+| `form` | form | — |
+| `indeterminate` | flag | `false` |
+| `onChange` | call | — |
+| `text` | text | — |
+| `value` | flag | `false` |
+
+### RadioGroup
+
+Family Choices; variants `group`; sizes `sm`, `md`; states `disabled`, `error`, `focus`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `group` | `group` |
+| `size` | `sm`, `md` | `md` |
+| `choices` | list | needed |
+| `disabled` | flag | `false` |
+| `error` | error | `false` |
+| `form` | form | — |
+| `onChange` | call | — |
+| `value` | text | — |
+
+### Switch
+
+Family Choices; variants `with-words`; sizes `sm`, `md`; states `disabled`, `focus`, `pressed`, `hover`, `on`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `with-words` | `with-words` |
+| `size` | `sm`, `md` | `md` |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `onChange` | call | — |
+| `text` | text | — |
+| `value` | flag | `false` |
+
+### Slider
+
+Family Choices; variants `free`, `with-steps`; sizes `sm`, `md`; states `disabled`, `focus`, `dragged`, `pressed`, `hover`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `free`, `with-steps` | `free` |
+| `size` | `sm`, `md` | `md` |
+| `disabled` | flag | `false` |
+| `form` | form | — |
+| `format` | call | — |
+| `max` | number | `100` |
+| `min` | number | `0` |
+| `onChange` | call | — |
+| `onCommit` | call | — |
+| `step` | number from 0.001 | `1` |
+| `stepButtons` | flag | `false` |
+| `suffix` | text | — |
+| `value` | number | — |
+| `width` | number from 0 | — |
 
 ### Card
 

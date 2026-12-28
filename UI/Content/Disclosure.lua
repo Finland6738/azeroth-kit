@@ -2,7 +2,8 @@
 -- they draw it by hand.
 --
 -- The whole line of the title is pressed, with the mouse or a key; the arrow turns and the things under it come with a fade, or at once with the
--- animations off. `accordion`: opening one closes the others that are under the same parent. It is as wide as its anchors say, else as its
+-- animations off. `accordion`: opening one closes the others that are under the same parent, and a line is between each and the next one seen
+-- (in the order of the Layout that holds them, else in that in which they were made). It is as wide as its anchors say, else as its
 -- content. A disclosure that is released releases the components in it.
 local _, ns = ...
 local Kit = ns.Kit
@@ -12,6 +13,35 @@ local HIDDEN = 120
 local PAD, GAP = D.space.sm, D.space.sm
 local UNDER, AFTER, IN = D.space.xs, D.space.md, D.space.xxl
 local DOWN = -math.pi / 2         -- a quarter of a turn, clockwise: the arrow that points right points down
+
+-- The accordions under `parent`, in the order they are seen: that of the Layout that holds them, else that in which they were made.
+local function accordions(parent, component)
+	local all = {}
+	if parent.kit and parent.kit.items then
+		for i, item in ipairs(parent.kit.items) do all[i] = item[1] end
+	else
+		all = { parent:GetChildren() }
+	end
+	local out = {}
+	for _, one in ipairs(all) do
+		local kit = one.kit
+		if kit and kit.component == component and not kit.released and kit.options.variant == "accordion" then out[#out + 1] = one end
+	end
+	return out
+end
+
+-- The line of an accordion is between it and the next one that is seen: never under the last one.
+local function lines(self)
+	self.kit.line:Hide()   -- and stays so for one that is not among them
+	local parent = self:GetParent()
+	if not parent then return end
+	local after = false
+	local list = accordions(parent, self.kit.component)
+	for i = #list, 1, -1 do
+		list[i].kit.line:SetShown(after)
+		if list[i]:IsShown() then after = true end
+	end
+end
 
 local function layout(self)
 	local kit = self.kit
@@ -56,10 +86,10 @@ local function layout(self)
 		body:ClearAllPoints()
 		body:SetPoint("TOPLEFT", self, "TOPLEFT", IN, -head - UNDER)
 	end
-	kit.line:SetShown(kit.variant.id == "accordion")
 	self:SetHitRectInsets(0, 0, 0, height - head)
 	Registry.Resize(self, width, height)
 	kit.busy = nil
+	lines(self)
 end
 
 -- The things under it have gone.
@@ -183,13 +213,16 @@ Registry.Add(Disclosure, {}, {
 	paint = function(self) Theme.Fill(self.kit.line, "border-subtle") end,
 	look = layout,
 	arrange = layout,
+	placed = lines,
 	drop = function(self) self.kit.body = nil end,
 	scripts = {
 		OnSizeChanged = function(self)
 			if Registry.Room(self) ~= self.kit.room then layout(self) end
 		end,
+		OnShow = function(self) lines(self) end,
 		OnHide = function(self)
 			if self.kit.body then Motion.Finish(self.kit.body) end
+			lines(self)   -- the one before may be the last one seen now
 		end,
 	},
 	clear = function(self)
@@ -202,6 +235,7 @@ Registry.Add(Disclosure, {}, {
 			body:Release()
 		end
 		kit.busy, kit.drawn = nil, nil
+		lines(self)
 		Theme.SetText(kit.title, nil)
 		self:SetHitRectInsets(0, 0, 0, 0)
 	end,

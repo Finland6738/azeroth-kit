@@ -14,6 +14,7 @@ Kit.Options = Options
 
 local function is(kind) return function(value) return type(value) == kind end end
 local function frame(value) return type(value) == "table" and type(value.GetObjectType) == "function" end
+local function id(value) return not Client.IsSecret(value) and (type(value) == "string" or type(value) == "number") end
 
 -- kind -> { whether a value is one, how the message calls it }. Only a text, and an option with `hidden`, may be a value the game hides:
 -- the others are looked at.
@@ -46,6 +47,15 @@ local kinds = {
 		return true
 	end, "a list of frames" },
 	list = { function(value) return type(value) == "table" and not frame(value) end, "a list" },
+	-- the id of a choice, or a list of them where more than one can be chosen
+	ids = { function(value)
+		if type(value) ~= "table" then return id(value) end
+		if frame(value) then return false end
+		for _, one in ipairs(value) do
+			if not id(one) then return false end
+		end
+		return true
+	end, "the id of a choice, or a list of them" },
 	form = { function(value) return type(value) == "table" and type(value.Add) == "function" and type(value.Remove) == "function" end,
 		"a form (Keys.Form)" },
 }
@@ -65,6 +75,27 @@ function Options.Wrong(spec, value)
 	if spec.least then words = words .. " from " .. spec.least end
 	if spec.most then words = words .. " to " .. spec.most end
 	return words
+end
+
+-- The choices of a list as the kit keeps them: a copy of each, with an `id` that can be read. One without it is left out, and said; so is an
+-- icon that does not exist.
+function Options.Choices(list, name)
+	local out = {}
+	for i, one in ipairs(list or {}) do
+		if type(one) == "table" and id(one.id) then
+			local copy = {}
+			for key, value in pairs(one) do copy[key] = value end
+			copy.disabled = one.disabled and true or nil
+			if copy.icon ~= nil and not Kit.IconData.places[copy.icon] then
+				Client.Wrong(("%s: there is no icon %s"):format(name, tostring(copy.icon)), 3)
+				copy.icon = nil
+			end
+			out[#out + 1] = copy
+		else
+			Client.Wrong(("%s: the choice %d has no id"):format(name, i), 3)
+		end
+	end
+	return out
 end
 
 -- The points of a "space".

@@ -1,4 +1,5 @@
--- The family Actions: Button and IconButton, what each does beside what every component does (test_components.lua). The two clicks are here.
+-- The family Actions: Button, IconButton and SegmentedButtons, what each does beside what every component does (test_components.lua). The two
+-- clicks are here.
 local ns, Kit, W, choose, prefixes = nil, nil, nil, nil, 0
 
 local function load(style)
@@ -285,5 +286,188 @@ describe("an icon button", function()
 		eq(one:Get("chosen"), true)
 		choose("theme", "aurora")
 		painted(Mock.Look(one.kit.parts.ground).vertexColor, "control-active")
+	end)
+end)
+
+describe("segmented buttons", function()
+	before_boot(function() load() end)
+
+	local CHOICES = { { id = "day", text = "Day", icon = "list" }, { id = "week", text = "Week", icon = "grid_view" },
+		{ id = "month", text = "Month", icon = "calendar_month" } }
+
+	local function segments(more, parent)
+		local options = { choices = CHOICES }
+		for k, v in pairs(more or {}) do options[k] = v end
+		return put(W.SegmentedButtons(parent or UIParent, options))
+	end
+
+	local function chosen(one)
+		local out = {}
+		for i, part in ipairs(one.kit.segments) do
+			if part:IsShown() and part.kit.flags.on then out[#out + 1] = i end
+		end
+		return out
+	end
+
+	local function key(name)
+		Mock.Key(name)
+		Mock.NextFrame()
+	end
+
+	local function window(width)
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetSize(width or 400, 300)
+		frame:SetPoint("CENTER")
+		return frame
+	end
+
+	it("has one choice, taken by a click, and tells only another one, never a Set", function()
+		local heard = {}
+		local one = segments({ value = "day", onChange = function(_, v) heard[#heard + 1] = v end })
+		Mock.Click(one.kit.segments[1])
+		Mock.Click(one.kit.segments[3])
+		deepEq(heard, { "month" })
+		deepEq(chosen(one), { 3 })
+		one:Set("value", "week")
+		deepEq(chosen(one), { 2 })
+		deepEq(heard, { "month" })
+	end)
+
+	it("does not come back to who sets it from inside onChange", function()
+		local told = 0
+		local one = segments()
+		one:Set("onChange", function(self)
+			told = told + 1
+			self:Set("value", "day")
+		end)
+		Mock.Click(one.kit.segments[2])
+		eq(told, 1)
+		deepEq(chosen(one), { 1 })
+	end)
+
+	it("takes more than one with multiple, gives them in the order of the choices, and keeps its own list", function()
+		local heard = {}
+		local given = { "month" }
+		local one = segments({ multiple = true, value = given, onChange = function(_, v) heard[#heard + 1] = v end })
+		given[1] = "day"
+		deepEq(chosen(one), { 3 })
+		Mock.Click(one.kit.segments[1])
+		deepEq(heard[1], { "day", "month" })
+		heard[1][1] = "week"   -- what it told is the addon's
+		deepEq(chosen(one), { 1, 3 })
+		Mock.Click(one.kit.segments[3])
+		deepEq(one:Get("value"), { "day" })
+		Mock.Click(one.kit.segments[1])
+		deepEq(one:Get("value"), {})
+		deepEq(chosen(one), {})
+	end)
+
+	it("is one stop of Tab: the arrows move and take, over what cannot be chosen", function()
+		local heard = {}
+		local frame = window()
+		local form = Kit.Keys.Form(frame)
+		local choices = { CHOICES[1], { id = "week", text = "Week", disabled = true }, CHOICES[3] }
+		local one = segments({ choices = choices, value = "day", form = form, onChange = function(_, v) heard[#heard + 1] = v end }, frame)
+		truthy(form:Focus())
+		truthy(one.kit.segments[1].kit.parts.ring:IsShown())
+		key("RIGHT")
+		key("RIGHT")
+		key("LEFT")
+		key("SPACE")
+		deepEq(heard, { "month", "day", "month" })
+		truthy(one.kit.segments[3].kit.parts.ring:IsShown())
+	end)
+
+	it("moves with the arrows and turns with Space when more than one can be chosen", function()
+		local heard = {}
+		local frame = window()
+		local form = Kit.Keys.Form(frame)
+		local one = segments({ multiple = true, form = form, onChange = function(_, v) heard[#heard + 1] = v end }, frame)
+		form:Focus()
+		key("RIGHT")
+		deepEq(heard, {}, "moving takes nothing")
+		truthy(one.kit.segments[2].kit.parts.ring:IsShown())
+		key("SPACE")
+		key("RIGHT")
+		key("SPACE")
+		key("SPACE")
+		deepEq(heard, { { "week" }, { "week", "month" }, { "week" } })
+	end)
+
+	it("has the check before the words of the chosen one, or the filled icon", function()
+		local one = segments({ value = "week" })
+		falsy(one.kit.segments[1].kit.icon:IsShown())
+		truthy(one.kit.segments[2].kit.icon:IsShown())
+		truthy(one.kit.segments[2]:GetWidth() > 0)
+		one:Set("variant", "icon")
+		for i = 1, 3 do
+			truthy(one.kit.segments[i].kit.icon:IsShown())
+			falsy(one.kit.segments[i].kit.label:IsShown())
+		end
+		local filled = table.concat(Mock.Look(one.kit.segments[2].kit.icon).texCoord, " ")
+		one:Set("value", "day")
+		truthy(table.concat(Mock.Look(one.kit.segments[2].kit.icon).texCoord, " ") ~= filled, "not filled any more")
+	end)
+
+	it("is round at the ends of each line only", function()
+		local one = segments({ value = "week" })
+		local first, middle, last = one.kit.segments[1].kit, one.kit.segments[2].kit, one.kit.segments[3].kit
+		falsy(middle.fill[1]:IsShown())
+		truthy(middle.fill[2]:IsShown())
+		falsy(middle.fill[3]:IsShown())
+		one:Set("value", "day")
+		truthy(first.fill[1]:IsShown() and first.fill[2]:IsShown())
+		falsy(first.fill[3]:IsShown())
+		one:Set("value", "month")
+		truthy(last.fill[3]:IsShown())
+		painted(Mock.Look(last.fill[2]).vertexColor, "control-active")
+		eq(one.kit.lines, 1)
+	end)
+
+	it("goes on more lines where they do not fit, or after perRow, and cuts the words when it may not", function()
+		local choices = {}
+		for i = 1, 4 do choices[i] = { id = i, text = "A rather long choice " .. i } end
+		local frame = window(330)
+		local one = W.SegmentedButtons(frame, { choices = choices, value = 2 })
+		one:SetPoint("TOPLEFT")
+		one:SetPoint("TOPRIGHT")
+		Mock.NextFrame()
+		truthy(one.kit.lines > 1)
+		eq(one:GetHeight(), one.kit.lines * 32 + (one.kit.lines - 1) * 12)
+		for i = 1, 4 do truthy(one.kit.segments[i]:GetRight() <= one:GetRight() + 0.01) end
+		one:Set("wrap", false)
+		eq(one.kit.lines, 1)
+		for i = 1, 4 do truthy(one.kit.segments[i]:GetRight() <= one:GetRight() + 0.01) end
+		truthy(one.kit.segments[1].kit.label:GetWidth() < 100)
+		local two = segments({ perRow = 2 })
+		eq(two.kit.lines, 2)
+		eq(two:GetHeight(), 76)
+		two:Set("perRow", nil)
+		eq(two.kit.lines, 1)
+		falsy(two.kit.lineFrames[2]:IsShown())
+	end)
+
+	it("is weaker where something cannot be chosen, and no stop when nothing can", function()
+		local frame = window()
+		local form = Kit.Keys.Form(frame)
+		local one = segments({ form = form }, frame)
+		painted(Mock.Look(one.kit.lineFrames[1].edge.kit.sides and one.kit.lineFrames[1].edge.kit.sides[1]
+			or one.kit.lineFrames[1].edge.kit.ring).vertexColor, "outline")
+		one:Set("disabled", true)
+		painted(Mock.Look(one.kit.lineFrames[1].edge.kit.ring).vertexColor, "border")
+		falsy(form:Focus(one))
+		Mock.Click(one.kit.segments[2])
+		isNil(one:Get("value"))
+		one:Set("disabled", false)
+		truthy(form:Focus(one))
+	end)
+
+	it("shows fewer choices than before, and refuses one without an id", function()
+		local one = segments()
+		one:Set("choices", { { id = "only", text = "Only" } })
+		falsy(one.kit.segments[2]:IsShown())
+		truthy(one.kit.segments[1].kit.first and one.kit.segments[1].kit.last)
+		raises(function() one:Set("choices", { { text = "no id" } }) end, "no id")
+		raises(function() one:Set("choices", { { id = "x", icon = "no-such-icon" } }) end, "no icon")
 	end)
 end)

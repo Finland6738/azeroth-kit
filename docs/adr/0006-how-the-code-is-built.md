@@ -111,6 +111,14 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 23. **A size may be hidden too** ([facts](../client-facts.md), V13): the width of what hangs on a hidden value is secret, and an addon that puts a name over a nameplate meets it. So the base asks sizes in two places only, `Registry.Room` (a hidden room is no
     room) and `Registry.Size` (the size the component took by its content, else a fixed one). A Layout there takes what it holds off its anchors, asks its size, and puts it back.
 
+### What K3.3 taught
+
+24. **A group is one component with parts, not a set of components.** A radio group or segmented buttons have one value, one `onChange` and one stop of Tab. Their choices are buttons drawn by the same
+    states (`Behaviours.Part`), made as they are needed and put away when there are fewer. They have no options and are in no list: nobody outside sees them.
+25. **What is disabled as a whole is still a `Button` of the client**, so that `Keys.Form` can ask it `IsEnabled` (behaviour `disableable`).
+26. **A component is marked released before it is hidden**: a script of hiding may end something (a drag of a slider) and would tell the addon of what it has just released.
+27. The drag stays in the slider. It becomes the behaviour `draggable` of point 5 when a second thing drags (point 8).
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

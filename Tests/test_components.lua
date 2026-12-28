@@ -195,7 +195,8 @@ for _, name in ipairs(names) do
 
 		it("refuses in the tests a variant, a size, a state and an option it does not have, and says those it has", function()
 			local widget = made(component, first(component), window())
-			matches(raises(function() widget:Set("variant", "nothing") end, name .. ".-nothing"), component.variants[1].id)
+			-- the id of a variant may have a hyphen, which a Lua pattern reads as a sign
+			matches(raises(function() widget:Set("variant", "nothing") end, name .. ".-nothing"), (component.variants[1].id:gsub("%-", "%%-")))
 			raises(function() Kit.Widgets[name](UIParent, { variant = "nothing" }) end, "nothing")
 			raises(function() widget:Set("size", "enormous") end, component.sizes and "enormous.-" .. component.sizes[1] or "no option size")
 			raises(function() Kit.States.Put(widget, "burning", true) end, "no state burning")
@@ -258,7 +259,8 @@ for _, name in ipairs(names) do
 				eq(again, widget, "another object was made")
 				eq(again:GetParent(), other)
 				Mock.Advance(1)
-				local new = made(component, next_, other)
+				-- in a window of its own: beside another of its kind a component may draw more (the line between two accordions)
+				local new = made(component, next_, window())
 				Mock.Advance(1)
 				same(seen(again), seen(new), case.label .. ", then " .. next_.label)
 				again:Release()

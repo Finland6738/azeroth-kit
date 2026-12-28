@@ -6,7 +6,7 @@ local Cases = {}
 ns.Cases = Cases
 
 -- A value for each kind of option (UI/Options.lua). A number has one for its name, or one between its limits.
-local NUMBERS = { width = 160, height = 40, maxLines = 1, perRow = 2, minWidth = 200, count = 3, value = 64, max = 100 }
+local NUMBERS = { width = 160, height = 40, maxLines = 1, perRow = 2, minWidth = 200, count = 3, value = 64, max = 100, step = 5 }
 local VALUES = { flag = true, error = true, token = "accent", font = "title-large", icon = "info", space = "lg" }
 
 -- An option that a value of its kind would not show: a function that does nothing, or a list of what it wants.
@@ -25,9 +25,20 @@ local function children(parent, words)
 	return out
 end
 
+-- The choices of a component that has them: three, each with words and an icon.
+local function choices(words)
+	local out = {}
+	for i, one in ipairs({ { "one", "list" }, { "two", "grid_view" }, { "three", "calendar_month" } }) do
+		out[i] = { id = one[1], text = words.text .. " " .. i, icon = one[2] }
+	end
+	return out
+end
+
 -- The values to show of one option: none when a sample says nothing (a function, a form).
-local function samples(name, spec, words)
+local function samples(component, name, spec, words)
 	if NAMED[name] then return { NAMED[name] } end
+	if name == "choices" then return { choices(words) } end
+	if name == "value" and component.options.choices then return { "two" } end
 	if name == "actions" then return { { { text = words.text, variant = "primary" }, { text = words.text } } } end
 	if spec.kind == "choice" then return spec.values end
 	if spec.kind == "text" then return { words.text } end
@@ -49,7 +60,7 @@ end
 function Cases.Of(component, words)
 	local out, needed = {}, {}
 	for name, spec in pairs(component.options) do
-		if spec.needed then needed[name] = samples(name, spec, words)[1] end
+		if spec.needed then needed[name] = samples(component, name, spec, words)[1] end
 	end
 	local function add(label, options, state)
 		for name, value in pairs(needed) do
@@ -69,8 +80,9 @@ function Cases.Of(component, words)
 	for _, name in ipairs(sorted(component.options)) do
 		local spec = component.options[name]
 		if name ~= "variant" and name ~= "size" and not component.has[component.stateOf[name] or name] then
-			for _, value in ipairs(samples(name, spec, words)) do
-				add(name .. (type(value) == "function" and "" or " = " .. tostring(value)), { [name] = value })
+			for _, value in ipairs(samples(component, name, spec, words)) do
+				local said = type(value) ~= "function" and type(value) ~= "table" and " = " .. tostring(value) or ""
+				add(name .. said, { [name] = value })
 			end
 			if spec.kind == "text" then add(name .. ", long", { [name] = words.long, width = component.options.width and 160 or nil }) end
 		end

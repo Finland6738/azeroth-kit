@@ -29,6 +29,7 @@
 --   look(widget, changed)                the look changed, for what a token cannot say (Theme.Changed)
 --   arrange(widget, child)               a thing it holds (Registry.Hold) has another size, or was shown or hidden
 --   drop(widget, child)                  a thing it held was released, or went to another one
+--   placed(widget)                       who holds it has placed it, with the others it holds (Layout)
 --   click(widget, button), keys          what it does at a click, and its keys (Behaviours.lua)
 --   armed(widget)                        for the behaviour `confirm`: it was armed, or is as before
 --   scripts = { OnSizeChanged = fn }     put together with those of the behaviours. Nobody else sets a script of a component
@@ -158,8 +159,8 @@ local function clean(widget)
 	local kit = widget.kit
 	local component = kit.component
 	Registry.Let(widget)
+	kit.released = true   -- before Hide: what a script of hiding would tell, it does not
 	widget:Hide()
-	kit.released = true
 	for _, behaviour in ipairs(component.behaviours) do
 		if behaviour.clear then behaviour.clear(widget) end
 	end

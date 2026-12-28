@@ -13,6 +13,10 @@
 --   selectable   the addon says that it is the chosen one
 --   confirm      the option `confirm`: the first click arms it and shows those words, the second one acts. For a pressable one only. The
 --                component draws the armed face in `how.armed(widget)`, where `widget.kit.armed` says it
+--   disableable  the state `disabled` for what is not pressed as a whole (a group, a slider): a Button of the client, so that Keys.Form
+--                does not stop on it. The component says with Behaviours.Enable whether anything in it answers
+--
+-- Behaviours.Part is not a behaviour: it makes a part of a component that is pressed by itself (one choice of a group).
 --
 -- A key that is held down does not confirm: it relies on I16 of docs/client-facts.md (seen in the game), a held key runs OnKeyDown once. The
 -- guard of 0.4 s alone would not stop a repeat that began after it.
@@ -106,6 +110,66 @@ Behaviours.pressable = {
 		end
 	end,
 }
+
+-- --- disableable ------------------------------------------------------------------------------------------------------------
+
+Behaviours.disableable = {
+	states = { "disabled" },
+	scripts = { OnEnable = onEnabled, OnDisable = onEnabled },
+}
+
+-- Whether the client takes the keyboard on it. What it answers with OnEnable and OnDisable is then not news.
+function Behaviours.Enable(widget, can)
+	if widget:IsEnabled() == can then return end
+	widget.kit.telling = true
+	widget:SetEnabled(can)
+	widget.kit.telling = nil
+end
+
+-- --- a part -----------------------------------------------------------------------------------------------------------------
+
+local ANY = setmetatable({}, { __index = function() return true end })   -- a part has every state its component gives it
+
+local function partDown(part, button)
+	if button == "LeftButton" and States.CanClick(part) then States.Put(part, "pressed", true) end
+end
+
+local function partRest(part)
+	part.kit.flags.hover, part.kit.flags.pressed = nil, nil
+	States.Draw(part)
+	local layer = part.kit.parts.layer
+	if layer then Motion.Finish(layer) end
+end
+
+local function partEnter(part) States.Put(part, "hover", true) end
+local function partLeave(part) States.Put(part, "hover", false) end
+local function partUp(part) States.Put(part, "pressed", false) end
+local function partClick(part)
+	if States.CanClick(part) then part.kit.click(part) end
+end
+
+-- A button inside a component: it answers to the pointer and is drawn by States as a component is, but it is none: it has no options, and
+-- the component says what it shows. `look` is what a variant is (States.Pick), `paint(part)` what States does not draw by itself, and
+-- `onClick(part)` runs at a click it can take. Both are one function for all the parts: what differs is in `part.kit`.
+function Behaviours.Part(owner, look, paint, onClick)
+	local part = CreateFrame("Button", nil, owner)
+	part.kit = { options = {}, flags = {}, parts = {}, variant = look, click = onClick,
+		component = { name = "part", has = ANY, states = {}, how = { paint = paint } } }
+	part:SetScript("OnEnter", partEnter)
+	part:SetScript("OnLeave", partLeave)
+	part:SetScript("OnMouseDown", partDown)
+	part:SetScript("OnMouseUp", partUp)
+	part:SetScript("OnHide", partRest)
+	part:SetScript("OnClick", partClick)
+	return part
+end
+
+-- A part that is not needed now: hidden, and nothing of the mouse or of the state stays on it.
+function Behaviours.Rest(part)
+	part:Hide()
+	for name in pairs(part.kit.flags) do part.kit.flags[name] = nil end
+	partRest(part)
+end
 
 -- --- focusable --------------------------------------------------------------------------------------------------------------
 

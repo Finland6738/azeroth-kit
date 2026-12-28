@@ -355,3 +355,70 @@ describe("a disclosure", function()
 		deepEq(Mock.errors, {})
 	end)
 end)
+
+describe("the lines of an accordion", function()
+	before_boot(function() load() end)
+
+	local function item(parent, title, variant)
+		return W.Disclosure(parent, { variant = variant or "accordion", title = title })
+	end
+
+	-- Which of them have a line under them.
+	local function lines(...)
+		local out = {}
+		for i, one in ipairs({ ... }) do out[i] = one.kit.line:IsShown() and 1 or 0 end
+		return out
+	end
+
+	local function column()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetSize(300, 400)
+		frame:SetPoint("CENTER")
+		local a, b, c = item(frame, "A"), item(frame, "B"), item(frame, "C")
+		local all = W.Layout(frame, { variant = "column", children = { a, b, c } })
+		all:SetPoint("TOPLEFT")
+		return all, a, b, c, frame
+	end
+
+	it("are between the items, never under the last one", function()
+		local all, a, b, c = column()
+		deepEq(lines(a, b, c), { 1, 1, 0 })
+		c:Hide()
+		deepEq(lines(a, b), { 1, 0 }, "the last one hidden")
+		c:Show()
+		deepEq(lines(a, b, c), { 1, 1, 0 })
+		local d = item(all, "D")
+		all:Add(d)
+		deepEq(lines(a, b, c, d), { 1, 1, 1, 0 }, "one added")
+		d:Release()
+		deepEq(lines(a, b, c), { 1, 1, 0 }, "the last one released")
+		b:Set("variant", "one")
+		deepEq(lines(a, b, c), { 1, 0, 0 }, "another variant has none")
+		c:Set("variant", "one")
+		deepEq(lines(a, b, c), { 0, 0, 0 })
+		b:Set("variant", "accordion")
+		c:Set("variant", "accordion")
+		deepEq(lines(a, b, c), { 1, 1, 0 })
+		all:Set("children", { c, a, b })
+		deepEq(lines(c, a, b), { 1, 1, 0 }, "in the order of the column")
+	end)
+
+	it("follow also the items of a window that no layout holds", function()
+		local frame = CreateFrame("Frame", nil, UIParent)
+		frame:SetSize(300, 400)
+		frame:SetPoint("CENTER")
+		local a = item(frame, "A")
+		a:SetPoint("TOPLEFT")
+		deepEq(lines(a), { 0 })
+		local b = item(frame, "B")
+		b:SetPoint("TOPLEFT", a, "BOTTOMLEFT")
+		deepEq(lines(a, b), { 1, 0 })
+		b:Hide()
+		deepEq(lines(a), { 0 })
+		b:Show()
+		deepEq(lines(a, b), { 1, 0 })
+		b:Release()
+		deepEq(lines(a), { 0 })
+		deepEq(Mock.errors, {})
+	end)
+end)

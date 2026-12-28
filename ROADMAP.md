@@ -12,7 +12,8 @@ each milestone.
   the data, the signs and the page of [the bars of who is on the screen](docs/look.md#the-bars-of-who-is-on-the-screen) (K2.8);
   [the gallery](Gallery/README.md) as an addon that uses the kit, with the checks for the game in it (K1.8, run in the game) and the pages of the look with a walk through them (K2.7, run in the game for the fonts and for the bars over the real units, not for the walk);
   [the base of the components](UI/README.md#a-component) and the first six (K3.1, not seen in the game; [the names of the options](docs/components.md) are approved);
-  buttons, badges and cards (K3.2, not seen in the game).
+  buttons, badges and cards (K3.2, not seen in the game);
+  checkboxes, radio buttons, switches, segmented buttons and sliders (K3.3, not seen in the game).
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved, with the colours of a player's bars. The page of the bars and their signs was approved the same day (K2.8).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
@@ -20,7 +21,7 @@ each milestone.
   the structure has a place for all of them: 136 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
-- **Next:** K3.3 to K3.5. For the owner, in the game: the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. Then the tags `v0.1.0` and `v0.2.0`, each with the owner's yes.
+- **Next:** K3.4 and K3.5. For the owner, in the game: the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. Then the tags `v0.1.0` and `v0.2.0`, each with the owner's yes.
 - **Everything else is proposed.** Order and content may change until a step starts. Most of the [53 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game; the widgets of the kit were not drawn there yet.
 
 ## Milestones

@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 and K3.2 are written, not seen in the game; the others are proposed.*
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.3 are written, not seen in the game; the others are proposed.*
 
 The 46 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -37,11 +37,11 @@ change of theme while it is visible, a secret value where a text can come from t
 
 ### K3.3 — Choices
 - Depends on: K3.1, K2.6
-- Scope: Checkbox, RadioGroup, Switch, SegmentedButtons, Slider.
+- Scope: Checkbox, RadioGroup, Switch, SegmentedButtons, Slider. The choices of a Chip were left out: they would make it a group of chips ([why](../components.md#not-there-yet)).
 - Proposed: Sonnet, high effort.
 - Done when:
-  - [ ] The common tests pass, and the gallery shows them.
-  - [ ] A value set by the addon does not come back as a choice of the player.
+  - [x] The common tests pass, and the gallery shows them.
+  - [x] A value set by the addon does not come back as a choice of the player.
 
 ### K3.4 — Menus
 - Depends on: K3.1, K2.6

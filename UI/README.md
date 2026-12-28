@@ -21,10 +21,11 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | 3, base of the components | `Pool.lua` | `ns.Kit.Pool`: what is used again |
 | | `Options.lua` | `ns.Kit.Options`: the kinds of value an option takes, and what is wrong with one |
 | | `States.lua` | `ns.Kit.States`: the flags of a component, and what they draw |
-| | `Behaviours.lua` | `ns.Kit.Behaviours`: pressable, focusable, selectable, confirm |
+| | `Behaviours.lua` | `ns.Kit.Behaviours`: pressable, focusable, selectable, confirm, disableable; and `Part`, a pressed part of a component |
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
 | 4, components | `Base/` | Text, Icon, Divider, Layout, Skeleton, Spinner. One folder for each family, with one list, `<Family>/<Family>.xml` |
-| | `Actions/` | Button, IconButton |
+| | `Actions/` | Button, IconButton, SegmentedButtons |
+| | `Choices/` | Checkbox, RadioGroup, Switch, Slider |
 | | `Feedback/` | Badge, Chip, ProgressBar |
 | | `Content/` | Card, Disclosure |
 
@@ -42,6 +43,11 @@ How one is used, and the name of every option, is in [the page of the components
 |---|---|
 | have a ground, a line, the layer of the pointer and the ring | `States.Box(self, "button", height)` in `build`; the colours are in the variant (`fill`, `text`, `ink`, `line`) |
 | have texts and icons that take the colour of the state | put them in `self.kit.parts.texts` and `self.kit.parts.icons` |
+| draw the ring around one part of it | `States.Box(self, "row", height, region)`; without a ground, set `parts.shape`, `parts.height` and `parts.area` |
+| say under it what is wrong | `local width, height = States.Under(self, words, top, room)` |
+| be one of several things that are pressed by themselves | `Behaviours.Part(self, look, paint, onClick)`: it is drawn by `States`, and is no component. `Behaviours.Rest` puts one away |
+| answer to nothing when disabled, without being pressed as a whole | the kind `"Button"`, the behaviour `disableable`, and `Behaviours.Enable(self, can)` in `fill` |
+| know where the things beside it are | `how.placed`, called by a Layout after it placed what it holds |
 | draw a state in another way here | `look = { disabled = { fill = false } }` in the description, or in one variant |
 | give its options to a component inside it | `Registry.Pass(options, self.kit.label, "text", "width")`. **Not `label:Set({ width = options.width })`**: when it is `nil` the table is empty, and the old width stays |
 | be as large as its content | `Registry.Resize(self, width, height)`: who holds it hears of it |

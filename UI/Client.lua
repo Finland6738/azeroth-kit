@@ -158,6 +158,17 @@ function Client.SetFont(object, file, size, flags)
 	return (pcall(object.SetFont, object, file, size, flags or ""))
 end
 
+-- --- the pointer ------------------------------------------------------------------------------------------------------------
+
+-- Where the pointer is across the screen, in the units of `frame`, as its GetLeft.
+function Client.CursorX(frame)
+	local x = GetCursorPosition()
+	return x / frame:GetEffectiveScale()
+end
+
+-- Whether the player holds that button of the mouse down, wherever the pointer is.
+function Client.MouseHeld(button) return IsMouseButtonDown(button) end
+
 -- --- pixels and pictures ----------------------------------------------------------------------------------------------------
 
 -- The side of one real pixel of the screen, in the units of `frame` (of the screen without it).

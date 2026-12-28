@@ -125,6 +125,11 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   hidden, disabled or released. A card answers to the pointer, and is a stop of Tab, only when it has `onClick`; its buttons are in its form. A progress bar takes a value the game hides. The tooltip and the menu of
   these, and the choices of a chip, [come with later steps](docs/components.md#not-there-yet). Nothing was seen in the game.
   `Keys.Form(...):Focus(widget)` of a widget that is not in the form answers false, in place of an error.
+- Five more components (K3.3): Checkbox, RadioGroup, Switch and Slider in the new family `Choices`, SegmentedButtons in `Actions` ([the page](docs/components.md)). `onChange` speaks only of the
+  player, never of a `Set`. A radio group and segmented buttons are one stop of Tab, and the arrows move in them; segmented buttons go on more lines where they do not fit. A slider takes the
+  mouse, the wheel and the keys, counts with decimals, and a drag ends when it is hidden or disabled. The choices of a Chip are [not there](docs/components.md#not-there-yet).
+  The line under an item of an accordion is drawn only when another item follows it. New in the base: `Behaviours.Part` and `disableable`, `States.Under`, the kind of option `ids`, and `how.placed` of a Layout.
+  A component is marked released before it is hidden, so what it would tell at hiding it does not. Nothing was seen in the game.
 
 **What an addon must do** (when it uses the components): include the list of each family after `Kit.xml`, as `UI\Base\Base.xml`. A family includes those it needs.
 

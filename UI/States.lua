@@ -73,8 +73,10 @@ function States.Height(widget, height)
 	local parts = widget.kit.parts
 	if parts.height == height then return end
 	parts.height = height
-	Theme.Shape(parts.ground, "fill", parts.shape, height)
-	Theme.Shape(parts.layer, "fill", parts.shape, height)
+	if parts.ground then
+		Theme.Shape(parts.ground, "fill", parts.shape, height)
+		Theme.Shape(parts.layer, "fill", parts.shape, height)
+	end
 	if parts.edge then parts.edge:SetRound(height) end
 	if parts.ring then parts.ring:SetRound(height + 2 * parts.out) end
 end
@@ -109,6 +111,7 @@ local function drawEdge(widget, parts, ground)
 		parts.edge:Show()
 	else
 		parts.edge = Theme.Edge(widget, parts.shape, line, pixels, parts.height)
+		if parts.area then parts.edge:SetAllPoints(parts.area) end
 	end
 end
 
@@ -153,13 +156,58 @@ end
 function States.Draw(widget)
 	local kit = widget.kit
 	local parts = kit.parts
-	if parts.ground then
-		drawEdge(widget, parts, (drawGround(widget, parts)))
-		drawRing(widget, parts)
-	end
+	if parts.ground then drawEdge(widget, parts, (drawGround(widget, parts))) end
+	-- a box without a ground of its own has a ring all the same: `parts.shape` says where
+	if parts.shape then drawRing(widget, parts) end
 	if parts.texts or parts.icons then drawWords(widget, parts) end
 	local paint = kit.component.how.paint
 	if paint then paint(widget, kit.options) end
+end
+
+-- The words under a component that say what is wrong (docs/look.md, "States"): the icon of the state and a line in its colour. Made at the
+-- first words. `top` points under the top of the component, in at most `room` when it is known, on more lines there. Gives how wide and how
+-- high they are: 0 and 0 without words.
+function States.Under(widget, words, top, room)
+	local parts = widget.kit.parts
+	local under = parts.under
+	if words == nil or words == "" then
+		if under then
+			under.icon:Hide()
+			under.text:Hide()
+			Theme.SetText(under.text, nil)
+		end
+		return 0, 0
+	end
+	if not under then
+		under = { icon = widget:CreateTexture(nil, "ARTWORK"), text = widget:CreateFontString(nil, "ARTWORK") }
+		under.text:SetJustifyH("LEFT")
+		under.text:SetJustifyV("TOP")
+		parts.under = under
+	end
+	local state, size = D.states.error, widget.kit.options.size
+	local side, gap = Theme.Size("badge", size).icon, D.space.xs
+	Theme.Font(under.text, "body-small", size)
+	Theme.Text(under.text, state.line)
+	Theme.Icon(under.icon, state.icon, side, true)
+	Theme.Tint(under.icon, state.line)
+	under.icon:Show()
+	under.text:Show()
+	under.text:SetWordWrap(false)
+	under.text:SetWidth(0)
+	Theme.SetText(under.text, words)
+	local wide = math.ceil(Client.Plain(under.text:GetStringWidth(), 0))
+	local free = room and math.max(room - side - gap, 1)
+	if free and wide > free then
+		under.text:SetWordWrap(true)
+		under.text:SetWidth(free)
+		wide = free
+	end
+	under.icon:ClearAllPoints()
+	under.icon:SetPoint("TOPLEFT", 0, -top)
+	under.text:ClearAllPoints()
+	under.text:SetPoint("TOPLEFT", side + gap, -top)
+	local high = math.ceil(Client.Plain(under.text:GetStringHeight(), side))
+	return side + gap + wide, math.max(side, high)
 end
 
 -- A state begins or ends. For the behaviours, and for who has to show a state without the mouse (the gallery, the tests).

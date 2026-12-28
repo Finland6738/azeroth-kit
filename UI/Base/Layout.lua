@@ -187,6 +187,11 @@ local function arrange(self)
 	end
 	for _, item in ipairs(items) do item[1]:SetPoint("TOPLEFT", self, "TOPLEFT", padding + item.x, -padding - item.y) end
 	kit.busy = nil
+	-- what looks at its neighbours (the lines of an accordion) knows now which they are, and in which order
+	for _, item in ipairs(items) do
+		local component = item[1].kit and item[1].kit.component
+		if component and component.how.placed then component.how.placed(item[1]) end
+	end
 	Registry.Resize(self, width or w + 2 * padding, height or h + 2 * padding)
 end
 

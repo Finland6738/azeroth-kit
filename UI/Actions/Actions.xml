@@ -4,4 +4,5 @@
 	<!-- components -->
 	<Script file="Button.lua"/>
 	<Script file="IconButton.lua"/>
+	<Script file="SegmentedButtons.lua"/>
 </Ui>
