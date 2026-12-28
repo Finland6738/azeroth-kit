@@ -97,7 +97,8 @@ built and was run once in the game: most answers are in, some lines are still to
   Chronicle have a mock client of their own, and take its facts.
 - Proposed: Sonnet, high effort.
 - Done when:
-  - [ ] Each file works without the others.
+  - [x] Each file works without the others (`Tests/test_mock_take.lua`). Of the data in the tooltip only the name of an item is there: the rest is
+    used by [one addon only](../mock-on-accord.md#what-only-one-addon-uses).
   - [ ] On a copy outside the repositories, the tests of Accord run on this mock client. Each one that fails shows a wrong fact here or a defect there,
     and is written down.
 

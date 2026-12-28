@@ -267,3 +267,17 @@ describe("textures", function()
 		raises(function() frame:CreateTexture(nil, "ARTWORK", "SomeTemplate") end, "no templates")
 	end)
 end)
+
+it("a long chain of frames anchored by two points is worked out at once", function()
+	local last = CreateFrame("Frame", nil, UIParent)
+	last:SetPoint("TOPLEFT", 10, -10)
+	last:SetSize(100, 50)
+	for _ = 1, 60 do
+		local next = CreateFrame("Frame", nil, last)
+		next:SetPoint("TOPLEFT", last, "TOPLEFT", 1, -1)
+		next:SetPoint("BOTTOMRIGHT", last, "BOTTOMRIGHT")
+		last = next
+	end
+	eq(last:GetWidth(), 40)
+	eq(last:GetHeight(), 0, "a size is never under zero")
+end)

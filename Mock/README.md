@@ -22,18 +22,42 @@ the real client does not have is an error here too, and what nobody knows is ref
 | `textures.lua` | textures, lines, masks, colours |
 | `fonts.lua` | font objects, font strings, the measure of a text |
 | `controls.lua` | button, check button, edit box, slider, status bar, scroll frame |
-| `special.lua` | `SimpleHTML`, message frame, cooldown, `GameTooltip` |
+| `special.lua` | `SimpleHTML`, message frame, cooldown, `GameTooltip`, and a tooltip of your own |
 | `animations.lua` | animations, moved by the clock |
 | `input.lua` | the mouse and the keyboard of the test, `UISpecialFrames` |
 | `combat.lua` | combat, secure buttons, protected calls |
 | `units.lua` | the names of the units, with the surname of a player: `Mock.Name` |
+| `domains.lua` | which names each [domain](#domains) gives, and the events it makes known |
 | `tests.lua` | not the client: `describe`, `it` and the assertions |
 
 **The widgets have what the five interfaces use, and no more.** A method that the client has and the mock client does not is an error that names it: add it here, with its source
 and a test. A field the client does not have answers `nil`, as in the game.
 
-Items, spells, units but for their names, chat, guild and group are step K1.9. So are `PlaySound`, `Settings`, the chat frame, the slash commands and the other functions of the game that are not
-widgets. The template `CommunitiesFrameTabTemplate` of the game is not here: Accord makes a plain button when it is missing.
+`PlaySound`, `Settings` and the other functions of the game that are neither widgets nor in a domain are not here yet. The template `CommunitiesFrameTabTemplate` of the
+game is not here: Accord makes a plain button when it is missing.
+
+## Domains
+
+A part that a test takes only when its code needs it, at the top of the file (or inside a `describe`, for that group):
+
+```lua
+Mock.Use("units", "guild")
+```
+
+| Domain | What it gives | Controls of the test |
+|---|---|---|
+| `units` | `UnitGUID`, `UnitClass`, `UnitHealth`, threat and reaction, class colours | `Mock.Unit(token, fields)`, `Mock.ClassColor` |
+| `group` | party and raid, roster, instance | `Mock.Group(members)`, `Mock.Instance(fields)` |
+| `chat` | addon messages with their limits, chat lines, slash commands, the chat frame | `Mock.sent`, `Mock.said`, `Mock.ChatLockdown`, `Mock.Slash`, `Mock.links` |
+| `guild` | `GetGuildInfo`, the roster, ranks, the guild's club | `Mock.Guild(fields)` |
+| `items` | `C_Item`, loot, trade, merchant, the line of an item in the tooltip | `Mock.Item`, `Mock.Equip`, `Mock.Loot`, `Mock.Trade`, `Mock.merchant` |
+| `spells` | `C_Spell`, auras, casts | `Mock.Spell`, `Mock.Auras`, `Mock.AurasSecret`, `Mock.Cast` |
+| `encoding` | `C_EncodingUtil`: CBOR, compression, Base64 | none |
+
+Each domain works without the others. What another one would say is read only if it was taken: without `guild` you are in no guild. Without its domain, a name raises and says
+which to take. What the test did not give is an error, never a value made up. Each file says at its top what it gives, and the facts are in
+[docs/client-facts.md](../docs/client-facts.md#the-domains). A domain holds what two addons or more use
+([the count](../docs/mock-on-accord.md#what-only-one-addon-uses)).
 
 ## A test
 

@@ -249,4 +249,20 @@ ns.Checks = {
 	{ n = 59, mode = "auto", ids = { "G11" }, wait = 0.1, unknown = { "G11" },
 		code = [[/run local t,p=UIParent:CreateTexture(),"Interface\\Icons\\"print("G11",t:SetTexture(p.."INV_Misc_QuestionMark"),t:SetTexture(p.."KitNoSuchIcon"),t:GetTexture())t:Hide()]],
 		expected = [[nobody knows. `G11 true false` and what the texture holds then: a file the client does not have is refused, and `IconSlot` draws its sign. `G11 true true`: the kit cannot tell, and an empty or a green square is drawn]] },
+	{ n = 60, mode = "auto", ids = { "M4", "J3" }, wait = 3.5,
+		code = [[/run C_GuildInfo.GuildRoster()C_Timer.After(3,function()local a,b=UnitName("player")for i=1,GetNumGuildMembers()do local n,s=GetGuildRosterInfo(i),a.." "..(b or "")if n==a or n==s or n==a.."-"..(b or "")then print("M4",n==s,"J3",n==a)end end end)]],
+		expected = [[`M4 true J3 false`, after 3 seconds: your own name in the roster of the guild is name, space, surname; the roster of a raid is taken to do the same. A line for each name that is yours]],
+		want = { "M4 true J3 false" } },
+	{ n = 61, mode = "auto", ids = { "O3" }, wait = 3,
+		code = [[/run local f=CreateFrame("Frame")f:SetScript("OnEvent",function(_,e,n,k)print("O3",e,n,k)end)f:RegisterEvent("ITEM_DATA_LOAD_RESULT")f:RegisterEvent("GET_ITEM_INFO_RECEIVED")local C=C_Item.RequestLoadItemDataByID C(19019)C(999999)]],
+		expected = [[`O3 ITEM_DATA_LOAD_RESULT 19019 true` and the same event for 999999 with `false`, and no `GET_ITEM_INFO_RECEIVED`]],
+		judge = function(L)   -- the server may answer in any order
+			local said = table.concat(L, "\n")
+			return #L == 2 and said:find("O3 ITEM_DATA_LOAD_RESULT 19019 true", 1, true) ~= nil
+				and said:find("O3 ITEM_DATA_LOAD_RESULT 999999 false", 1, true) ~= nil
+		end },
+	{ n = 62, mode = "auto", ids = { "H3" }, wait = 0.1,
+		code = [[/run C_ChatInfo.RegisterAddonMessagePrefix("KitH")local r=""for i=1,12 do r=r..C_ChatInfo.SendAddonMessage("KitH","x","GUILD")..","end print("H3",r)]],
+		expected = [[`H3 0,0,0,0,0,0,0,0,0,0,3,3,`: ten messages of a prefix at once, then 3]],
+		want = { "H3 0,0,0,0,0,0,0,0,0,0,3,3," } },
 }

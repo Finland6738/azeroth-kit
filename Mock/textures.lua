@@ -87,6 +87,8 @@ ui.keep(base, "SetSnapToPixelGrid", "snapToPixelGrid", ui.check.flag)
 ui.keep(base, "SetTexelSnappingBias", "texelSnappingBias", ui.check.number)
 ui.keep(base, "SetTextureSliceMargins", "sliceMargins", ui.check.numbers(4))
 ui.keep(base, "SetTextureSliceMode", "sliceMode", ui.check.number)
+-- The modes of a slice. Here for every client, so that a domain that fills `Enum` does not change what is found in it.
+Mock.Into("Enum", { UITextureSliceMode = Mock.Namespace("Enum.UITextureSliceMode", { Stretched = 0, Tiled = 1 }) })
 
 function t.SetGradient(self, orientation, from, to)
 	local look = ui.rec(self, "SetGradient").look

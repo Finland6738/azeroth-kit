@@ -95,6 +95,11 @@ function rect(widget, seen)
 	end
 	seen = seen or {}
 	if seen[widget] then return nil end
+	-- One answer for each region in one question: else two anchors to one region double the work at every step of a chain.
+	local known = seen.known or {}
+	seen.known = known
+	local at = known[widget]
+	if at then return at[1], at[2], at[3], at[4] end
 	seen[widget] = true
 	local xs, ys, eff = constraints(record, seen)
 	seen[widget] = nil
@@ -117,6 +122,7 @@ function rect(widget, seen)
 		local _, natural = naturalSize(record, width / eff)
 		return natural * eff
 	end)
+	known[widget] = { left, bottom, width, height }
 	return left, bottom, width, height
 end
 ui.rect = rect
@@ -249,18 +255,20 @@ function m.SetHeight(self, height)
 end
 
 -- V13: is it the fill of a bar that holds a secret, or does it hang on one? `record.fillOf` is written by controls.lua.
-local function onHiddenFill(record)
+local function onHiddenFill(record, seen)
+	if seen[record] then return false end   -- once each: two anchors to one region would double the work at every step
+	seen[record] = true
 	local bar = record.fillOf and records[record.fillOf]
 	if bar and (G.issecretvalue(bar.value) or G.issecretvalue(bar.minimum) or G.issecretvalue(bar.maximum)) then return true end
 	for _, p in ipairs(record.points) do
-		if p.to and onHiddenFill(records[p.to]) then return true end   -- SetPoint refuses a loop
+		if p.to and onHiddenFill(records[p.to], seen) then return true end
 	end
 	return false
 end
 -- The size as the addon hears it.
 local function told(widget)
 	local width, height = size(widget)
-	if onHiddenFill(records[widget]) then return Mock.Secret(width), Mock.Secret(height) end
+	if onHiddenFill(records[widget], {}) then return Mock.Secret(width), Mock.Secret(height) end
 	return width, height
 end
 

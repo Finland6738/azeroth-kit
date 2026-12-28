@@ -191,7 +191,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | I10 | an edit box that is hidden loses the focus | all keep it | loses it | gallery | seen |
 | I11 | `GameTooltip:SetOwner` does not hide a tooltip that is shown, and empties it | A T P F leave it shown | as the fact | gallery. That it empties it is our guess | seen |
 | I12 | a disabled button gets `OnEnter` only after `SetMotionScriptsWhileDisabled` | not measured | as the fact | gallery | seen |
-| I13 | the tooltip of an item, a spell or a link | not measured | what was asked is kept and no line is made; `GetUnit` gives nothing | the mock client has no data of the game; the domains are step K1.9 | chosen |
+| I13 | the tooltip of an item, a spell or a link | not measured | what was asked is kept and no line is made, but of an item of the domain `items`; `GetUnit` gives nothing | the mock client has no data of the game; the domain [items](#items-and-spells) makes the line of an item (O6) | chosen |
 | I14 | of the frames that hear the keyboard, the one above hears a key first: strata, then level | not measured | as the fact | wiki, `EnableKeyboard` and `SetPropagateKeyboardInput` | read |
 | I15 | `GLOBAL_MOUSE_DOWN` comes at every press of the mouse, with the button | not measured | before the `OnMouseDown` of the widget: that order is our guess, and nothing of the kit needs it | Blizzard's documentation in its code; wiki | read |
 | I16 | a key that is held down runs `OnKeyDown` once | not measured | `Mock.Key` is one press | gallery | seen |
@@ -226,33 +226,111 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 ## What an addon may know of others
 
 For the bars of who is on the screen ([K2.8](roadmap/K2-look.md)), written on 2026-12-27. "Its documentation" is Blizzard's documentation in its code (`Blizzard_APIDocumentationGenerated`), 1.60.1 build
-71619: which answers are secret, and when. The copies were not measured. The mock client has none of these functions yet, and says so when one is asked.
+71619: which answers are secret, and when. The copies were not measured. Without a [domain](#the-domains) the mock client has none of these functions, and says which domain has them when one is asked.
 
 | Id | Fact | What the copies say | Here | Source | How sure |
 |---|---|---|---|---|---|
 | V1 | `SetTexture` refuses a path made with a secret text | not measured | raises, in the client's words. A secret number is taken: nobody asked | gallery | seen |
 | V2 | a texture anchored to the end of the fill of a `StatusBar` with a secret greatest value stands where the fill ends | not measured | the mock client does not say how long the fill is | gallery: a texture anchored to the end of the fill stood there | seen |
-| V3 | `UnitHealth` is always secret. `UnitHealthMax` is secret for **every other unit**, player or creature, in a fight or not, although its documentation says it only for who is not controlled by a player. It can be read for yourself and for your pet; for your group nobody asked | not measured | absent | gallery, line 49, out of a fight; `print(issecretvalue(h),h)` of `UnitHealthMax("target")` on another player, typed by the owner on 2026-12-27: `true 9096`; the report of the gallery on 2026-12-27 (kit-7977ae8): yours and your pet's could be read; its documentation, `UnitDocumentation.lua` and `SecretPredicatesDocumentation.lua`, says less | seen |
-| V4 | level, classification, reaction, "in a fight", "already of others" and the colour of the name (`UnitLevel`, `UnitClassification`, `UnitReaction`, `UnitAffectingCombat`, `UnitIsTapDenied`, `UnitSelectionColor`) are never secret | not measured | absent | its documentation; gallery, out of a fight | seen |
-| V5 | `UnitThreatSituation("player", unit)` is generally not secret for a target, an enemy with a bar and a boss; it gives nothing when you are not on its list | not measured | absent | its documentation; that it gives nothing is from `CompactUnitFrame.lua` | read |
-| V6 | the armour of others is secret when the statistics are; their resistances when they are not of a player or of the group; the auras of anybody are secret in a fight, but for some spells | not measured | absent | its documentation; the gallery, line 51: the armour and a resistance of a creature could be read, and it is not known whether in a fight; with a bar on a creature, `GetAuraDataByIndex` raised `Auras cannot be accessed when secret while tainted by` the addon (report of kit-153ef09) | read |
+| V3 | `UnitHealth` is always secret. `UnitHealthMax` is secret for **every other unit**, player or creature, in a fight or not, although its documentation says it only for who is not controlled by a player. It can be read for yourself and for your pet; for your group nobody asked | not measured | domain `units`: the health is secret; the greatest health can be read for `player` and `pet`, and is secret for every other unit, the group too: the stricter answer, as nobody asked | gallery, line 49, out of a fight; `print(issecretvalue(h),h)` of `UnitHealthMax("target")` on another player, typed by the owner on 2026-12-27: `true 9096`; the report of the gallery on 2026-12-27 (kit-7977ae8): yours and your pet's could be read; its documentation, `UnitDocumentation.lua` and `SecretPredicatesDocumentation.lua`, says less | seen |
+| V4 | level, classification, reaction, "in a fight", "already of others" and the colour of the name (`UnitLevel`, `UnitClassification`, `UnitReaction`, `UnitAffectingCombat`, `UnitIsTapDenied`, `UnitSelectionColor`) are never secret | not measured | domain `units`: never secret. `UnitSelectionColor` is absent | its documentation; gallery, out of a fight | seen |
+| V5 | `UnitThreatSituation("player", unit)` is generally not secret for a target, an enemy with a bar and a boss; it gives nothing when you are not on its list | not measured | domain `units`: the number the test gave, and only yours | its documentation; that it gives nothing is from `CompactUnitFrame.lua` | read |
+| V6 | the armour of others is secret when the statistics are; their resistances when they are not of a player or of the group; the auras of anybody are secret in a fight, but for some spells | not measured | armour and resistances absent; domain `spells`: reading the auras raises in a fight, and with `Mock.AurasSecret` | its documentation; the gallery, line 51: the armour and a resistance of a creature could be read, and it is not known whether in a fight; with a bar on a creature, `GetAuraDataByIndex` raised `Auras cannot be accessed when secret while tainted by` the addon (report of kit-153ef09) | read |
 | V7 | the kind, the spell and the time of a control are always secret. How many there are, the `priority` of each and its `displayType` are not. The filter `CROWD_CONTROL` says which auras are controls | not measured | absent | its documentation, `LossOfControlDocumentation.lua`; `AuraUtil.lua` for the filter; the gallery, line 52: `GetActiveLossOfControlDataByUnit` gave nothing, and it is not known whether the creature was under a control then | read |
-| V8 | a neutral animal that is attacked becomes an enemy (`UnitReaction` under 4), and is neutral again after the fight | not measured | absent | none | unknown |
+| V8 | a neutral animal that is attacked becomes an enemy (`UnitReaction` under 4), and is neutral again after the fight | not measured | domain `units`: `UnitReaction` is what the test says; nothing changes by itself | none | unknown |
 | V9 | `UnitIsPVP` is secret when the identity of a unit is restricted (who is not controlled by a player and not in the party or raid); `UnitIsPVPFreeForAll` and `UnitIsPlayer` are not marked so. A region takes a secret boolean in `SetAlphaFromBoolean`. A change of the flag is told by `UNIT_FACTION` and by `PLAYER_FLAGS_CHANGED` | not measured | `SetAlphaFromBoolean` as here; the two functions absent | its documentation, `UnitDocumentation.lua`, `SecretPredicatesDocumentation.lua`, `SimpleRegionAPIDocumentation.lua`; the two events: the gallery, line 53. The secret flag was not met | read |
 | V10 | `UnitPower` is not secret for a unit that has no power of that type, although `UnitPowerMax` is for who is not controlled by a player: a value that can be read says there is no resource | not measured | absent | the rule on secrets of `UnitPower` in its documentation; the report of the gallery says what it heard | read |
 | V11 | `AbbreviateNumbers`, then `SetFormattedText`, take a secret number: a hidden health or resource can be written without being read | not measured | absent | their documentation (`LocalizationDocumentation.lua`, `SimpleFontStringAPIDocumentation.lua`); the report of kit-153ef09: health and resource taken as a text 86 times, refused 0 | seen |
-| V12 | the second result of `UnitFullName("player")` is the **surname** of the character, not a realm. The documentation calls it `unitServer` for `UnitName`, `UnitFullName` and `UnitNameUnmodified`; for yourself and a friendly player each of the three gave two texts, none hidden, and `GetRealmName` and `GetNormalizedRealmName` were empty: there is no name of a realm. An enemy player was not met | the one that asked knew it for yourself | `Mock.Name`: a surname from all three for a player, none for a creature | Accord, `Core/Compat.lua`, `Player.Surname`; Threatwarden, ADR 0007; their documentation (`UnitDocumentation.lua`); for another player, the report of kit-153ef09 on 2026-12-27 | seen |
+| V12 | the second result of `UnitFullName("player")` is the **surname** of the character, not a realm. The documentation calls it `unitServer` for `UnitName`, `UnitFullName` and `UnitNameUnmodified`; for yourself and a friendly player each of the three gave two texts, none hidden, and `GetRealmName` and `GetNormalizedRealmName` were empty: there is no name of a realm. An enemy player was not met | the one that asked knew it for yourself | `Mock.Name`: a surname from all three for a player, none for a creature; `GetRealmName` and `GetNormalizedRealmName` are empty | Accord, `Core/Compat.lua`, `Player.Surname`; Threatwarden, ADR 0007; their documentation (`UnitDocumentation.lua`); for another player, the report of kit-153ef09 on 2026-12-27 | seen |
 | V13 | the width of a frame hung on the fill of a `StatusBar` that holds a secret is a secret number: compared or counted with, it raises | not measured | a secret, and so are its height and the size of what hangs on it through others: nobody asked these two, and it is the stricter answer | the report of the gallery, kit-7977ae8 | seen |
+
+## The domains
+
+Parts of the mock client that a test takes only when it needs them, with `Mock.Use("guild")`
+([Mock/README.md](../Mock/README.md)). They hold what two addons or more use, counted on 2026-12-28 on their code and not their tests; what only one uses is listed in
+[mock-on-accord.md](mock-on-accord.md#what-only-one-addon-uses). The "copies" below are A (Accord's `Tests/mock`), U (`Tests/MockWoWAPI.lua` of Unspoken) and the others' own, at `origin/main`
+of 2026-12-28. Under a domain, a name the test did not give a value to is an error, and nothing is made up.
+
+### Taking a domain and units
+
+| Id | Fact | What the copies say | Here | Source | How sure |
+|---|---|---|---|---|---|
+| D1 | what a domain has is there only for who takes it | A U P load everything for every test | without the domain, reading a name of it raises and says which domain to take | [ADR 0005](adr/0005-how-strict-the-mock-client-is.md) | chosen |
+| D2 | a unit that is not there is nobody: `UnitClass`, `UnitRace` and `UnitCreatureType` give nothing, `UnitGUID` nil, a yes or no is no; a class has the colour the test gave it | A U: nil; U has the colours of Blizzard | as the fact | Blizzard's documentation (`UnitDocumentation.lua`, `MayReturnNothing`); wiki | read |
+| D3 | what the test did not say of a unit that is there is an error, and a yes or no is no | A U answer with a value of their own for the player | as the fact; a player is controlled by a player; you are "in a fight" when the client is; two places are the same unit with the same guid | our choice, so that no test passes by chance | chosen |
+| D4 | when the identity of a unit is restricted, its names, guid, class, race and creature type come as secrets, and `C_Secrets.ShouldUnitIdentityBeSecret` says so; its level does not | not measured | as the fact; all three results of `UnitClass` secret, the stricter answer | Blizzard's documentation in its code (`SecretWhenUnitIdentityRestricted`) | read |
+| D5 | attack, reaction and threat are said between you and another unit | A U: only what a test set | as the fact; between two others it raises | our choice: no addon of the family asks two others | chosen |
+
+### Group
+
+| Id | Fact | What the copies say | Here | Source | How sure |
+|---|---|---|---|---|---|
+| J1 | 1 is the group of your own, 2 the group of an instance; the others are `party1` to `party4`, or `raid1` to `raid40` with you among them; `GROUP_ROSTER_UPDATE` says that it changed | A: no category | as the fact | Blizzard code (`LE_PARTY_CATEGORY_HOME`, `_INSTANCE`); wiki | read |
+| J2 | `GetRaidRosterInfo` gives name, rank (2 the leader, 1 an assistant), subgroup, level, class, file of the class, zone, online, dead, role, master looter and the role in a fight | A: eleven of them, without the role in a fight | the twelve | wiki, `GetRaidRosterInfo` | read |
+| J3 | the name in the roster of a raid is the name and the surname, with a space | A: the name alone | name, space, surname | none: as the name of the guild roster (M4) and the sender of a message (H4) | guessed |
+| J4 | out of an instance `IsInInstance` gives `false, "none"` | A U the same | as the fact; `GetInstanceInfo` gives a world of the mock, `"Mock World", "none", 0, "", 0, 0, false, 0, 0`, chosen | wiki, `IsInInstance` | read |
+
+### Chat: addon messages, chat lines, slash commands
+
+| Id | Fact | What the copies say | Here | Source | How sure |
+|---|---|---|---|---|---|
+| H1 | an addon message over 255 bytes is cut to 255 and answered 0, which means success; the prefix is not counted | A: over 255 with the prefix, refused | as the fact | lib M1 | seen |
+| H2 | the codes of `SendAddonMessage` (`Enum.SendAddonMessageResult`): bad prefix 1, a zero byte in the text 2, unknown kind 4, not in the group 5, a whisper without a target 6, a channel 7, not in a guild 10, lockdown 11 | A: `GUILD` without a guild is 9 | as the fact; a channel is 7, as the mock client has none | Blizzard's documentation in its code; wiki, `C_ChatInfo.SendAddonMessage` | read |
+| H3 | ten messages of each prefix, then one a second; over that the answer is 3. A whisper outside of an instance is not counted | A: no limit | as the fact | wiki, `C_ChatInfo.SendAddonMessage` | read |
+| H4 | your own message to the guild comes back to you as `CHAT_MSG_ADDON`, with your name and surname as the sender | A: no echo | echoed for `GUILD` on the next frame; the other channels give nothing back, chosen | lib M1 (6 of 6) and lib ADR 0007 | seen |
+| H5 | `AreOutgoingAddonChatMessagesRestricted` answers true while messages go through | A: a value of the test | true | Accord's changelog, 2026-11-27; lib ADR 0007 | seen |
+| H6 | `SendChatMessage` takes at most 255 bytes, and in a lockdown nobody knows | A: keeps everything | over 255 or in a lockdown it raises | wiki for the limit; what happens to it is our choice | chosen |
+| H7 | a line `/command words` runs `SlashCmdList.NAME` of the `SLASH_NAMEn` that is the command, whatever its case, with the words trimmed; `ChatEdit_InsertLink` takes a link only into an open chat box | A: the same, without the trim at the end | as the fact | Blizzard code, `ChatFrameEditBox.lua` and `SlashCommandsRegistry.lua` | read |
+| H8 | registering a prefix of 1 to 16 bytes answers 0, again 1, a bad one 2 | A: the same | as the fact | lib M1 (0); Blizzard's documentation in its code (`RegisterAddonMessagePrefixResult`) | read |
+
+### Guild
+
+| Id | Fact | What the copies say | Here | Source | How sure |
+|---|---|---|---|---|---|
+| M1 | after a login `IsInGuild` is true while `GetGuildInfo` gives nothing, for about a second, then `PLAYER_GUILD_UPDATE` | A has a late login | `loading = true`: in a guild, and nothing else of it | lib ADR 0007 | seen |
+| M2 | `GetGuildInfo(unit)` gives guild name, rank name, rank index (0 is the leader) and the realm, which is nil | A: the same; without a guild one nil | as the fact; without a guild nothing, which of the two the client does was not checked | lib M1 (no realm); wiki | read |
+| M3 | `GetGuildRosterInfo` gives 17 values with the rank counted from 0; `GuildControlGetRankName` counts from 1; you are in the roster | A: the same | as the fact; the two values after "mobile" are not the client's | wiki, `GetGuildRosterInfo`, `GuildControlGetRankName` | read |
+| M4 | a name of the guild roster is the name and the surname, with a space | A: the name alone | name, space, surname | none: as the sender of a message to the guild (H4) | guessed |
+| M5 | the club of your guild has the name of the guild; its id is nil without a guild | not measured | as the fact | lib ADR 0007 | seen |
+| M6 | `C_GuildInfo.GuildRoster` asks the server, and `GUILD_ROSTER_UPDATE` comes later | A: on the next frame | on the next frame | wiki, `C_GuildInfo.GuildRoster`: that it comes on the next frame is ours | read |
+| M7 | what you may do with ranks and notes | A: by a number of the officer ranks | what the test says, or yes for the leader | our choice: the game reads them from the rank, which a test does not have to set | chosen |
+
+### Items and spells
+
+| Id | Fact | What the copies say | Here | Source | How sure |
+|---|---|---|---|---|---|
+| O1 | `GetItemInfo` of an item the client has not loaded gives nothing and asks for it; `GET_ITEM_INFO_RECEIVED` says when; a name finds only a loaded item | A: nothing, asks for nothing | as the fact | wiki, `C_Item.GetItemInfo` | read |
+| O2 | `RequestLoadItemDataByID` answers with `ITEM_DATA_LOAD_RESULT` on a later frame | A: the other event | as the fact | wiki, `C_Item.RequestLoadItemDataByID` | read |
+| O3 | a request fires `ITEM_DATA_LOAD_RESULT` and not `GET_ITEM_INFO_RECEIVED`, with success false for an item that does not exist | A: `GET_ITEM_INFO_RECEIVED` | as the fact | none: the documentation says only the first event | guessed |
+| O4 | `GetItemInfoInstant` does not wait for the data | A: the same | as the fact | Blizzard's documentation in its code; wiki | read |
+| O5 | the lines of the chat for what you got are the `LOOT_ITEM_*` texts | Chronicle's tests: the English ones | the English ones | Blizzard code, `GlobalStrings`, through Chronicle's `Tests/Prelude.lua` | read |
+| O6 | the tooltip of an item set by `SetItemByID` or `SetHyperlink` has a line with its name, of a loaded item | A: its own lines | as the fact, one line; of one not loaded, none | our choice, enough to see which item was asked | chosen |
+| O7 | the old global functions of items and spells are gone: `GetItemInfo`, `GetItemInfoInstant`, `GetSpellInfo`, `GetSpellTexture`, `UseContainerItem`, `CanEditOfficerNote` | U and F have some | absent | list; a public list of the functions of build 70170 | read |
+| Q1 | `C_Spell` gives nothing for a spell the client does not know; a spell is asked by number, `spell:ID`, link or name | A: by number only | as the fact | Blizzard's documentation in its code (`Returns nil if spell is not found`) | read |
+| Q2 | `GetAuraDataByIndex` counts the helpful or the harmful auras, and in a fight raises `Auras cannot be accessed when secret while tainted by '<addon>'` | not measured | as the fact | gallery, report of kit-153ef09 (V6) | seen |
+| Q3 | `UnitCastingInfo` gives nothing for who casts nothing, else name, text, texture, start, end, recipe, cast id, not interruptible, spell, bar, delay | not measured | as the fact | Blizzard's documentation in its code | read |
+
+### Encoding
+
+`C_EncodingUtil`, taken from Accord's `Tests/mock/70_encoding.lua` (same owner, GPL-3.0; its history holds only the owner) with what azeroth-lib saw in the game. The bytes of a compression are those of the computer's zlib.
+
+| Id | Fact | What the copies say | Here | Source | How sure |
+|---|---|---|---|---|---|
+| Y1 | `Gzip` ends with the CRC-32 of the text; what is compressed comes back | A: the same | as the fact | lib ADR 0013 (in the game, 2026-12-27) | seen |
+| Y2 | a damaged Base64 raises nothing and gives a short or empty text | A: raises | as the fact | lib ADR 0013 | seen |
+| Y3 | a cut Deflate or CBOR raises, a wrong sum of Zlib raises, bytes behind the end are ignored, a lying length raises, 100 tables deep are read and 101 raise, a tag or a function raises | A: most of them | as the fact | lib ADR 0013 | seen |
+| Y4 | a list is CBOR `83`, a table with names `a1`, an empty table `80`; not-a-number, infinity, holes and names come back | A: the same | as the fact | lib ADR 0013 | seen |
+| Y5 | a text is CBOR text when it is valid UTF-8, else bytes; a whole number is an integer, else a float of 8 bytes | A: the same | as the fact | our choice: what the client does between the two is not known | chosen |
 
 ## Checks for the game
 
-What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 and 54 to 57 are for the widgets and for motion, line 58 for the tables, line 59 for the icons, 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
+What only the game can tell. **One client, WoW Forever, one character, out of combat, nobody else: about 25 minutes.** Lines 15 to 44 and 54 to 57 are for the widgets and for motion, line 58 for the tables, line 59 for the icons, 60 to 62 for the [domains](#the-domains) (60 and 62 need a character in a guild), 45 to 53 for the [bars](#what-the-answers-on-the-bars-change), and these can be done alone; some ask to move the mouse or press a key, and line 30 for a fight with a weak creature. Most were answered on 2026-12-27; the others wait for a session in
 which the game is open anyway. Disable the other addons, type `/console scriptErrors 1`, then paste the lines one by one: each one prints what is
 asked, with the id of the fact. Or let [the gallery](../Gallery/README.md#in-the-game) run them, with `/kitg auto`, `/kitg bars` and `/kitg eye`: it
 writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
 
-The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51, 52 and 54 to 59. A different answer is not a fault: it corrects the table, the mock client and the test, together.
+The third column is what the game answered on 2026-12-27, and what the mock client answers where it can; lines 28, 29, 38 and 53 were answered as they expect (what line 38 added is beside fact G10); the lines still to ask are 7, 30, 50, 51, 52 and 54 to 62. A different answer is not a fault: it corrects the table, the mock client and the test, together.
 
 | No. | Line | Expected |
 |---|---|---|
@@ -315,6 +393,9 @@ The third column is what the game answered on 2026-12-27, and what the mock clie
 | 57 | `/run local C=CreateFrame local a=C("Frame")local b=C("Frame",nil,a)local c=C("Frame",nil,b)c:SetFrameLevel(60)a:SetFrameLevel(500)print("W20",b:GetFrameLevel(),c:GetFrameLevel())` | nobody knows. `W20 501 560`: what is in a frame moves with its level. Another number: the kit moves it by itself, as it does now |
 | 58 | `/run print("E14",strcmputf8i("a","B")<0,strcmputf8i("é","É"),strcmputf8i("é","z")<0)` | `E14 true 0 false`: whatever the case, and an accented letter after `z`. `true` at the end: it is next to its letter, and only the mock client is corrected |
 | 59 | `/run local t,p=UIParent:CreateTexture(),"Interface\\Icons\\"print("G11",t:SetTexture(p.."INV_Misc_QuestionMark"),t:SetTexture(p.."KitNoSuchIcon"),t:GetTexture())t:Hide()` | nobody knows. `G11 true false` and what the texture holds then: a file the client does not have is refused, and `IconSlot` draws its sign. `G11 true true`: the kit cannot tell, and an empty or a green square is drawn |
+| 60 | `/run C_GuildInfo.GuildRoster()C_Timer.After(3,function()local a,b=UnitName("player")for i=1,GetNumGuildMembers()do local n,s=GetGuildRosterInfo(i),a.." "..(b or "")if n==a or n==s or n==a.."-"..(b or "")then print("M4",n==s,"J3",n==a)end end end)` | `M4 true J3 false`, after 3 seconds: your own name in the roster of the guild is name, space, surname; the roster of a raid is taken to do the same. A line for each name that is yours |
+| 61 | `/run local f=CreateFrame("Frame")f:SetScript("OnEvent",function(_,e,n,k)print("O3",e,n,k)end)f:RegisterEvent("ITEM_DATA_LOAD_RESULT")f:RegisterEvent("GET_ITEM_INFO_RECEIVED")local C=C_Item.RequestLoadItemDataByID C(19019)C(999999)` | `O3 ITEM_DATA_LOAD_RESULT 19019 true` and the same event for 999999 with `false`, and no `GET_ITEM_INFO_RECEIVED` |
+| 62 | `/run C_ChatInfo.RegisterAddonMessagePrefix("KitH")local r=""for i=1,12 do r=r..C_ChatInfo.SendAddonMessage("KitH","x","GUILD")..","end print("H3",r)` | `H3 0,0,0,0,0,0,0,0,0,0,3,3,`: ten messages of a prefix at once, then 3 |
 
 ### What the answers on the bars change
 
@@ -357,9 +438,3 @@ Lines 45 to 52 can be pasted alone, in less than five minutes, with one characte
 **Answered on 2026-12-27**, on the right of the table for V1: every control has one sign, the chain, with the icon of the spell. Whether `SetTexture` takes a secret number, as that icon may be, was not asked.
 V2 is as expected, but its times are over the limit (2.4 ms to make 400 bars and 2.6 to give each a secret): at first only long marks on creatures, then,
 after the first look in the game, short ones too, a few bars made at each frame. The owner then found these marks right in the game. V3 and V4 are as expected. V5 to V8 wait for a fight.
-
-## Seen already, for the next steps
-
-Not in the mock client yet, and written here so that K1.9 does not look for it again. From lib M1.
-
-- An addon message over 255 bytes of text is cut to 255 and answered 0, which means success. The prefix is not counted.

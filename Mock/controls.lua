@@ -211,10 +211,10 @@ function s.SetValueStep(self, step) ui.rec(self, "SetValueStep").step = ui.numbe
 function s.SetObeyStepOnDrag(self, value) ui.rec(self, "SetObeyStepOnDrag").obeyStep = ui.boolean(value) end
 ui.keep(slider, "SetOrientation", "orientation", ui.check.one("HORIZONTAL VERTICAL"))
 
-local function part(record, field, asset)
+local function part(record, field, asset, layer)
 	local texture = record[field]
 	if not texture then
-		texture = record.object:CreateTexture(nil, "ARTWORK")
+		texture = record.object:CreateTexture(nil, layer or "ARTWORK")
 		record[field] = texture
 	end
 	if asset ~= nil then
@@ -227,6 +227,10 @@ local function part(record, field, asset)
 end
 function s.SetThumbTexture(self, asset) part(ui.rec(self, "SetThumbTexture"), "thumb", asset) end
 function s.GetThumbTexture(self) return ui.rec(self, "GetThumbTexture").thumb end
+-- LibDBIcon gives its button on the minimap one: a texture of the layer HIGHLIGHT.
+function b.SetHighlightTexture(self, asset)
+	part(ui.rec(self, "SetHighlightTexture"), "highlight", asset, "HIGHLIGHT")
+end
 
 local bar, sb = type_("StatusBar", nil, function(record) record.minimum, record.maximum, record.value = 0, 0, 0 end)
 ui.scripts(bar, "", "OnValueChanged OnMinMaxChanged")

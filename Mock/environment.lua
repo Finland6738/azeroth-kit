@@ -14,6 +14,7 @@
 --   Mock.output, Mock.ClearOutput()   the lines of print
 -- And the other parts:
 --   Mock.Namespace(name, members)   a table of the client in which a missing member is an error
+--   Mock.Into(name, members)        the same, when a second domain adds to it
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, pcall, select, pairs, ipairs, rawget, rawset = lua.type, lua.error, lua.pcall, lua.select, lua.pairs,
@@ -33,6 +34,7 @@ end
 -- The client does not have these: docs/client-facts.md, E1 to E3, E10, B1.
 local ABSENT = set([[
 	load loadfile dofile module os io debug package tCount
+	CanEditOfficerNote GetItemInfo GetItemInfoInstant GetSpellInfo GetSpellTexture UseContainerItem
 	math.randomseed math.mod string.dump
 	bit.ror bit.rol bit.tobit bit.tohex bit.bswap
 	secretunwrap C_RestrictedActions.InCombatLockdown
@@ -42,8 +44,7 @@ local NOT_YET = set([[
 	require securecallmethod secureexecuterange pcallwithenv assertsafe assertf issecure issecurevariable forceinsecure
 	debuglocals setprinthandler getprinthandler tostringall strsplittable strconcat getglobal setglobal nop
 	fastrandom tInvert tDeleteItem GetFramerate Enum C_Secrets C_RestrictedActions
-	C_FunctionContainers dropsecretaccess C_Timer.NewTimedSignalMap PlaySound SOUNDKIT Settings SettingsPanel SlashCmdList
-	DEFAULT_CHAT_FRAME ReloadUI C_Texture C_UI SetCursor GetBindingKey HideUIPanel InterfaceOptions_AddCategory WorldFrame
+	C_FunctionContainers dropsecretaccess C_Timer.NewTimedSignalMap PlaySound SOUNDKIT Settings SettingsPanel ReloadUI C_Texture C_UI SetCursor GetBindingKey HideUIPanel InterfaceOptions_AddCategory WorldFrame
 	string.concat string.contains string.endswith string.ltrim string.rtrim string.rtgsub
 	table.contains table.count table.create table.freeze table.isfrozen table.getcountinfo table.indexof table.isempty table.keys
 	table.values table.removemulti table.removeunordered table.removevalue
@@ -52,7 +53,31 @@ local NOT_YET = set([[
 
 local asked = {}   -- names that may be missing: Mock.MayAsk, Mock.Remove
 
+-- The domains that have a name, or something under it: who to take (Mock.Use).
+local function domainsOf(path)
+	local out = {}
+	for domain, has in pairs(Mock.domains) do
+		for full in gmatch(has.names, "%S+") do
+			if full == path or sub(full, 1, #path + 1) == path .. "." then
+				out[#out + 1] = domain
+				break
+			end
+		end
+	end
+	lua.table.sort(out)
+	return out
+end
+
 local function missing(name)
+	local domains = domainsOf(name)
+	if domains[1] then
+		return "the client has '" .. name .. "', and the mock client gives it to who takes it: Mock.Use(\"" ..
+			concat(domains, "\" or \"") .. "\")"
+	end
+	local head = lua.string.match(name, "^([^%.]+)%.")
+	if head and NOT_YET[head] then
+		return "the client has '" .. head .. "', the mock client only a part of it: add '" .. name .. "' to Mock/ with its source"
+	end
 	if ABSENT[name] then return "the client has no '" .. name .. "' (docs/client-facts.md)" end
 	if NOT_YET[name] then return "the client has '" .. name .. "', the mock client does not: add it to Mock/ with its source" end
 	return "nobody set '" .. name .. "': a wrong name, or something the mock client does not have. `_G` or `rawget` asks without an error"
@@ -84,6 +109,17 @@ function Mock.Namespace(name, members)
 		local path = name .. "." .. tostring(key)
 		if not asked[path] then error(missing(path), 2) end
 	end })
+end
+
+-- For the domains: members of a table of the client that two of them fill (Enum, C_Secrets).
+function Mock.Into(name, members)
+	local into = rawget(G, name)
+	if not into then
+		into = Mock.Namespace(name, {})
+		G[name] = into
+	end
+	for key, value in pairs(members) do rawset(into, key, value) end
+	return into
 end
 
 function Mock.Remove(path)

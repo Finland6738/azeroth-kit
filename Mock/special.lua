@@ -1,8 +1,8 @@
 -- Part 14: the frames that hold text or time of their own: SimpleHTML, ScrollingMessageFrame, Cooldown, GameTooltip.
 --
 -- Imitates what the interfaces use of each: a SimpleHTML (Azeroth Accord), a message frame (Azeroth Unspoken), a cooldown
--- (Azeroth Threatwarden) and the game's tooltip. Facts X5, I11, I13 and W19 of docs/client-facts.md. The data of items, spells
--- and units is not here (roadmap K1.9).
+-- (Azeroth Threatwarden) and the game's tooltip. Facts X5, I11, I13 and W19 of docs/client-facts.md. The line of an item is made
+-- by the domain "items" (domains/items.lua).
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, ipairs, tostring, floor, max, min = lua.type, lua.error, lua.ipairs, lua.tostring, lua.math.floor,
@@ -162,7 +162,8 @@ function t.SetText(self, value)
 	line(record, ui.text(value, "SetText"))
 end
 
--- I13: the mock has no data of items and spells. What was asked is kept and no line is made; a test adds the lines it needs.
+-- I13: the core has no data of items and spells. What was asked is kept and no line is made, unless the domain of items makes
+-- the line of an item (ui.tooltipData); a test adds the lines it needs.
 -- W19: no script of the tooltip speaks of an item or a unit.
 local function asked(method, field, check)
 	t[method] = function(self, value)
@@ -170,6 +171,7 @@ local function asked(method, field, check)
 		clear(record)
 		record.look.item, record.look.spell, record.look.link = nil, nil, nil
 		record.look[field] = check(value, method)
+		if ui.tooltipData then ui.tooltipData(self, field, record.look[field]) end
 	end
 end
 asked("SetItemByID", "item", ui.number)
@@ -177,6 +179,12 @@ asked("SetSpellByID", "spell", ui.number)
 asked("SetHyperlink", "link", ui.text)
 function t.GetUnit(self) ui.rec(self, "GetUnit") end
 
+-- A tooltip is hidden until it is shown, above everything. The game's is one; a library makes its own (LibDBIcon).
+local function hidden(record)
+	record.lines, record.strata, record.shown, record.reported = {}, "TOOLTIP", false, false
+	record.look.lines = record.lines
+end
+ui.types.GameTooltip = { kind = tooltip, setup = hidden }
+ui.templates.GameTooltipTemplate = { type = "GameTooltip" }
 local _, own = ui.create(tooltip, "GameTooltip", G.UIParent)
-own.lines, own.strata, own.shown, own.reported = {}, "TOOLTIP", false, false
-own.look.lines = own.lines
+hidden(own)

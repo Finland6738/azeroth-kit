@@ -50,7 +50,7 @@ installed again from another commit (the answers of the walk through the compone
 
 | | Command | What it is | About |
 |---|---|---|---|
-| 1 | `/kitg auto` | the lines that need nobody, with lines 54 to 59, then the measures. Do not touch anything meanwhile | 1 minute |
+| 1 | `/kitg auto` | the lines that need nobody, with lines 54 to 62, then the measures. Do not touch anything meanwhile | 1 minute |
 | 2 | `/kitg part 1` | windows: drag, pull, 80, 100 and 150 %, the place after `/reload`, the scale of the game, two windows (6 steps) | 5 minutes |
 | 3 | `/kitg part 2` | over the page: menus, lists, dialogs, veil, side panel, toasts, tooltips, Escape, Enter, Tab (8 steps) | 6 minutes |
 | 4 | `/kitg part 3` | a fight with a weak creature: a window, a menu, a dialog, a form with a protected button (2 steps) | 4 minutes |

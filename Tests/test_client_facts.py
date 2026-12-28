@@ -50,9 +50,11 @@ class ClientFacts(unittest.TestCase):
         self.assertEqual(sorted(tested), sorted(self.ids))
 
     def test_a_fact_named_in_the_mock_client_is_in_the_page(self):
-        for name in os.listdir(os.path.join(KIT, "Mock")):
-            if name.endswith(".lua"):
-                self.assertLessEqual(set(re.findall(r"\b[BCEGIKNRSTVWX]\d+\b", read("Mock/" + name))), set(self.ids), name)
+        for folder, _, names in os.walk(os.path.join(KIT, "Mock")):
+            for name in names:
+                if name.endswith(".lua"):
+                    path = os.path.relpath(os.path.join(folder, name), KIT).replace(os.sep, "/")
+                    self.assertLessEqual(set(re.findall(r"\b[BCDEGHIJKMNOQRSTVWXY]\d+\b", read(path))), set(self.ids), path)
 
     def test_what_is_guessed_or_unknown_is_asked_to_the_game(self):
         asked = set(re.findall(r'"([A-Z]\d+)"', " ".join(check[1] for check in self.checks)))

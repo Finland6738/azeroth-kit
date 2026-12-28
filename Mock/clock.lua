@@ -81,8 +81,10 @@ local function seconds(t)
 	local days = year * 365 + floor(year / 4) - floor(year / 100) + floor(year / 400) + floor((153 * month + 2) / 5) + t.day - 719469
 	return days * 86400 + (t.hour or 12) * 3600 + (t.min or 0) * 60 + (t.sec or 0)
 end
+-- `time` and `date` read the clock, and not `GetServerTime`: a test may take that one away.
+local function server() return floor(epoch + now / MICRO) end
 function G.time(t)
-	if t == nil then return G.GetServerTime() end
+	if t == nil then return server() end
 	if type(t) ~= "table" then error("bad argument #1 to 'time' (table expected, got " .. type(t) .. ")", 2) end
 	return seconds(t)
 end
@@ -97,6 +99,6 @@ function G.date(format, at)
 			error("date: '%" .. letter .. "' is not a conversion of standard C", 2)
 		end
 	end
-	return lua.os.date("!" .. lua.string.gsub(format, "^!", ""), at or G.GetServerTime())
+	return lua.os.date("!" .. lua.string.gsub(format, "^!", ""), at or server())
 end
 function G.difftime(a, b) return a - (b or 0) end

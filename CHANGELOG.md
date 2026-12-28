@@ -173,6 +173,13 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   the options `backdrop` and `placement` ([old and new](docs/components.md)). No look and no behaviour changed; nothing was released, so no addon has anything to do. Not seen in the game.
 - A [page to choose more icons and fonts](docs/media-choices.html) (K3.15), made by `tools/media_choice_page.py` from pinned sources. The owner
   [chose on 2026-12-28](docs/roadmap/K3-widgets.md#k315--more-icons-and-fonts). Nothing of it is in the kit yet.
+- The mock client has the [domains](Mock/README.md#domains) a test takes when it needs them (K1.9): units, group, chat, guild, items, spells and
+  `C_EncodingUtil`, with what two addons or more use. A tooltip of one's own can be made (`CreateFrame("GameTooltip", ..., "GameTooltipTemplate")`),
+  a button takes a highlight texture and a group of animations `SetToFinalAlpha` (the button of LibDBIcon on the minimap asks both),
+  `GetRealmName` answers an empty text, and `time()` and `date()` go on when a test takes `GetServerTime` away. Three more checks for the game, 60 to 62. Fixed: in the mock client, a
+  chain of frames anchored by two points took twice as long to place for each frame of the chain. Accord's tests were run on it on a copy
+  ([what came out](docs/mock-on-accord.md)). Nothing of this step was seen in the game: the new facts are read or chosen, and three are guessed.
+  What an addon must do: in its tests take the domains it uses, `Mock.Use("guild")`; without them their names raise, as every missing name.
 
 **What an addon must do** (when it uses AppearanceForm or a required FormField): give the words of the page of the look and `KIT_REQUIRED`, of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
 Without them there are no labels.

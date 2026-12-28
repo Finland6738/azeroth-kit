@@ -10,6 +10,7 @@
 --   H.read(path)   the text of a file of the repository that is tested; H.readMock(name) one of this folder
 --   H.lua          the plain Lua library, before any change (H.lua.type is the real `type`)
 --   H.prefix       what stands before the path of a file in the game's AddOns folder ("" for an addon)
+-- A domain is a part that a test takes only when it needs it (Mock.Use); domains.lua says what each adds.
 -- A part says at its top what it imitates. It uses its own locals of the plain library and never the methods of a string
 -- (`s:find()`): the methods of strings belong to the client under test.
 local H = ...
@@ -37,16 +38,37 @@ local PARTS = {
 	"units.lua",          -- the names of the units
 }
 
+local DOMAINS = lua.assert(lua.loadstring(H.readMock("domains.lua"), "@Mock/domains.lua"))()
+
 -- Builds a new client in the two tables, which are emptied first: who holds `Mock` or `_G` keeps a good reference.
 return function(Mock, G)
 	for _, t in lua.ipairs({ Mock, G }) do
 		lua.setmetatable(t, nil)
 		for key in lua.pairs(t) do t[key] = nil end
 	end
-	for _, name in lua.ipairs(PARTS) do
+	local function run(name)
 		local chunk, err = lua.loadstring(H.readMock(name), "@Mock/" .. name)
 		if not chunk then lua.error(err, 0) end
 		chunk(Mock, G, H)
+	end
+	Mock.domains = DOMAINS
+	for _, name in lua.ipairs(PARTS) do run(name) end
+
+	-- Mock.Use("guild", ...): each domain once for a client. The runner gives those of a test file to every client of its
+	-- tests (H.taken, tests.lua).
+	local taken = {}
+	function Mock.Use(...)
+		for i = 1, lua.select("#", ...) do
+			local name = lua.select(i, ...)
+			local domain = DOMAINS[name]
+			if not domain then lua.error("Mock.Use: no domain '" .. lua.tostring(name) .. "' (Mock/domains.lua has them)", 2) end
+			if not taken[name] then
+				taken[name] = true
+				for event in lua.string.gmatch(domain.events or "", "%S+") do Mock.KnowEvent(event) end
+				run("domains/" .. name .. ".lua")
+			end
+		end
+		if H.taken then H.taken(...) end
 	end
 	return Mock, G
 end

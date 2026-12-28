@@ -123,6 +123,7 @@ function m.IsPlaying(self)
 	return (record.playing and not record.paused) or false
 end
 ui.keep(group, "SetLooping", "looping", ui.check.one("NONE REPEAT BOUNCE"))
+ui.keep(group, "SetToFinalAlpha", "toFinalAlpha", ui.check.flag)   -- kept only (N4): LibDBIcon sets it
 
 function ui.animate(elapsed)
 	for _, record in ipairs({ lua.unpack(made) }) do

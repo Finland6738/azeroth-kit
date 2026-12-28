@@ -157,7 +157,8 @@ describe("the client", function()
 		-- a first result that already holds both is not written twice
 		Mock.Name("target", "Aaaa Bbbb", "Bbbb")
 		deepEq(of("target"), { "Aaaa Bbbb" })
-		-- a realm is not a surname
+		-- a realm is not a surname, on a client that has one (the mock client has none: V12)
+		_G.GetNormalizedRealmName = function() return "MockRealm" end
 		Mock.Name("target", "Aaaa", "MockRealm")
 		deepEq(of("target"), { "Aaaa" })
 	end)

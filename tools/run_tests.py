@@ -31,6 +31,7 @@ import subprocess
 import sys
 import threading
 import time
+import zlib
 
 KIT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MARK = b"\0result "   # starts the line on which a worker gives its result: no test writes a NUL there
@@ -70,6 +71,22 @@ def watch_parent():
     threading.Thread(target=wait, daemon=True).start()
 
 
+def zip_bytes(data, wbits, level):
+    """For C_EncodingUtil of the mock client (Mock/domains/encoding.lua): `wbits` says Deflate, Zlib or Gzip."""
+    pack = zlib.compressobj(level, zlib.DEFLATED, wbits)
+    return pack.compress(data) + pack.flush()
+
+
+def unzip_bytes(data, wbits):
+    """(True, bytes), or (False, b"") for a damaged or cut text. What is behind the end is not read, as in the client."""
+    unpack = zlib.decompressobj(wbits)
+    try:
+        out = unpack.decompress(data)
+    except zlib.error:
+        return False, b""
+    return (True, out) if unpack.eof else (False, b"")
+
+
 def lua_tests(root, file, wanted, clock=None):
     """Runs one test file in a new Lua state. Gives {"passed": [names], "failed": [failures], "skipped": [...], "found": number}.
     `clock` is for a measure: the tests can then read it."""
@@ -107,7 +124,7 @@ def lua_tests(root, file, wanted, clock=None):
     plain = lua.table_from({name: lua.globals()[name] for name in lua.globals() if name != b"python"})
     given = lua.table_from({
         b"lua": plain, b"read": reader(root), b"readMock": reader(os.path.join(KIT, "Mock")), b"testFile": file.encode("utf-8"),
-        b"list": listed, b"clock": clock,
+        b"list": listed, b"clock": clock, b"zip": zip_bytes, b"unzip": unzip_bytes,
         # The game has the kit inside an addon; its own files are named after its folder there.
         b"prefix": b"AzerothKit/" if os.path.samefile(root, KIT) else b"",
         b"wanted": lambda name: wanted.lower() in f"{file} > {text(name)}".lower()})

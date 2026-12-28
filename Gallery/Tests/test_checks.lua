@@ -1,17 +1,21 @@
 -- The gallery on the mock client, loaded as the game loads it: its command, every automatic check, the ones that need the owner with
 -- clicks in place of them, and the report. It says which checks the mock client cannot answer.
 
+Mock.Use("chat", "guild", "items")   -- lines 60 to 62
+
 local ADDON = "AzerothKitGallery"
 local ns
 
--- What the mock client has not yet (K1.9), set by the test. The player's name, realm and guild are there to see that no report holds them.
+-- What the mock client does not give, set by the test. The player's name, realm and guild are there to see that no report holds them.
 local function game()
 	_G.SlashCmdList = {}
 	_G.GetLocale = function() return "enUS" end
 	_G.GetBuildInfo = function() return "1.60.1", "71619", "Dec 1 2026", 16001 end
-	_G.UnitName = function() return "Zzzname Qqqsurname" end
+	_G.UnitName = function() return "Zzzname", "Qqqsurname" end   -- V12
 	_G.GetRealmName = function() return "Wwwrealm Vvv" end
 	_G.GetGuildInfo = function() return "Uuuguild" end
+	Mock.Guild({ name = "Uuuguild", ranks = { "Leader" } })   -- after the names: you are in the roster with them
+	Mock.Item(19019, { name = "Aaaa" })
 	Mock.MayAsk("AzerothKitGalleryDB")
 end
 
@@ -66,7 +70,7 @@ describe("the gallery", function()
 	end)
 
 	it("has each line of the document once, with a text for who has to do something", function()
-		eq(#ns.Checks, 59)
+		eq(#ns.Checks, 62)
 		for n, check in ipairs(ns.Checks) do
 			eq(check.n, n)
 			if check.mode == "eye" then

@@ -1,7 +1,7 @@
 -- The tests written in Lua: assertions, registration, and one run. Adapted from Azeroth Accord (Tests/lib/assert.lua and harness.lua),
 -- same owner, GPL-3.0. tools/run_tests.py runs this chunk with H (client.lua) and one test file; each test gets a new client.
 --
--- A test file sees as globals `Mock`, the client under test, and:
+-- A test file sees as globals `Mock`, the client under test (Mock.Use takes its domains, at the top of the file), and:
 --   describe(name, fn)        groups tests; may nest
 --   it(name, fn)              one test
 --   before_boot(fn)           inside a describe: fn(Mock) runs before every test of the group, on its new client
@@ -109,21 +109,23 @@ end
 
 -- Registration ------------------------------------------------------------------------------------------------------------
 
-local tests, setups, path = {}, {}, {}   -- `setups` and `path` are those of the group that is being read
+local tests, setups, path, uses = {}, {}, {}, {}   -- `setups`, `path` and `uses` are those of the group that is being read
 
 -- clock(): the seconds of the computer, and the KB of Lua. Only in what Tests/measure_components.py runs: a test never sees them.
 if H.clock then function T.clock() return H.clock(), lua.collectgarbage("count") end end
 function T.describe(name, fn)
-	local outer = #setups
+	local outer, used = #setups, #uses
 	path[#path + 1] = name
 	fn()
 	path[#path] = nil
 	for i = #setups, outer + 1, -1 do setups[i] = nil end
+	for i = #uses, used + 1, -1 do uses[i] = nil end
 end
 function T.it(name, fn)
 	if type(fn) ~= "function" then error("it(" .. tostring(name) .. "): a function is required", 2) end
 	local full = concat(path, " > ")
-	tests[#tests + 1] = { name = (full ~= "" and full .. " > " or "") .. name, fn = fn, setups = { unpack(setups) } }
+	tests[#tests + 1] = { name = (full ~= "" and full .. " > " or "") .. name, fn = fn, setups = { unpack(setups) },
+		uses = { unpack(uses) } }
 end
 function T.before_boot(fn) setups[#setups + 1] = fn end
 
@@ -181,11 +183,16 @@ end
 -- report(name, ok, file, line, words, stack); skipped(name, reason)
 return function(report, skipped)
 	build(Mock, G)
+	-- A domain taken while the file is read (not inside a test) is for every test written after it, in its group.
+	H.taken = function(...)
+		for i = 1, select("#", ...) do uses[#uses + 1] = (select(i, ...)) end
+	end
 	local err, stack = attempt(function()
 		local chunk, wrong = lua.loadstring(H.read(H.testFile), "@" .. H.testFile)
 		if not chunk then error(wrong, 0) end
 		lua.setfenv(chunk, testEnv)()
 	end)
+	H.taken = nil
 	if stack then
 		report("(the file does not load)", false, describe(err, stack))
 		return
@@ -195,6 +202,7 @@ return function(report, skipped)
 			build(Mock, G)
 			running, reason = true, nil
 			err, stack = attempt(function()
+				if test.uses[1] then Mock.Use(unpack(test.uses)) end
 				for _, setup in ipairs(test.setups) do setup(Mock) end
 				test.fn()
 			end)

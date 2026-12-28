@@ -8,6 +8,7 @@ each milestone.
 - **Built:** the foundations (K1.1): rules, folders, documentation check, and
   [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md); [the entry point of the tools](tools/README.md) (K1.2);
   [the rules of the look](docs/look.md) and their data (K2.1); the mock client with its frames, and the runner of the tests (K1.3, K1.4);
+  [the domains of the mock client](Mock/README.md#domains) a test takes when it needs them, with [what Accord's tests say of them](docs/mock-on-accord.md) (K1.9, not seen in the game);
   [fonts, icons and shapes](Media/README.md) (K2.4); [the theme engine](UI/README.md) and the ground under it (K2.3), with motion (K2.5) and Escape and the keyboard (K2.6); the simple tools (K1.5) and the larger checks, with a first package made by the packager (K1.6); the reusable workflows, tried without publishing (K1.7);
   the data, the signs and the page of [the bars of who is on the screen](docs/look.md#the-bars-of-who-is-on-the-screen) (K2.8);
   [the gallery](Gallery/README.md) as an addon that uses the kit, with the checks for the game in it (K1.8, run in the game) and the pages of the look with a walk through them (K2.7, run in the game for the fonts and for the bars over the real units, not for the walk);
@@ -34,7 +35,7 @@ each milestone.
 - **Next:** for the owner, in the game, about 50 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
   which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
   steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.
-- **Everything else is proposed.** Order and content may change until a step starts. Most of the [59 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game; the widgets of the kit were not drawn there yet.
+- **Everything else is proposed.** Order and content may change until a step starts. Most of the [62 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 60 to 62, added with K1.9); the widgets of the kit were not drawn there yet.
 
 ## Milestones
 
