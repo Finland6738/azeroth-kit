@@ -6,23 +6,25 @@ local WORDS = { text = "Ready", long = "The quick brown fox jumps over the lazy 
 
 local ns, Kit, choose, prefixes = nil, nil, nil, 0
 
-local function families()
+-- The lists of the families, and with `parts` those of their parts, as UI/Choices/Range.xml.
+local function families(parts)
 	local out = {}
 	for _, path in ipairs(Mock.List("UI")) do
 		local folder, name = path:match("^UI/([^/]+)/([^/]+)%.xml$")
-		if folder and folder == name then out[#out + 1] = path end
+		if folder and (parts or folder == name) then out[#out + 1] = path end
 	end
 	return out
 end
 
-local function load(style)
+-- `only`: one list, with what it says it needs; else every family.
+local function load(style, only)
 	prefixes = prefixes + 1
 	local saved = {}
 	ns = { KitSettings = { name = "Example Addon", prefix = "ExampleComponents" .. prefixes, style = style,
 		path = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKit\\", get = function(key) return saved[key] end,
 		set = function(key, value) saved[key] = value end, watch = function() end, text = function() end } }
 	Mock.LoadList("Kit.xml", ADDON, ns)
-	for _, path in ipairs(families()) do Mock.LoadList(path, ADDON, ns) end
+	for _, path in ipairs(only and { only } or families()) do Mock.LoadFamily(path, ADDON, ns) end
 	Mock.Load("Gallery/AzerothKitGallery/Cases.lua", ADDON, ns)
 	Kit = ns.Kit
 	choose = function(key, value) Kit.Settings.Set(key, value) end
@@ -390,3 +392,21 @@ for _, name in ipairs(names) do
 		end)
 	end)
 end
+
+describe("a list alone", function()
+	for _, path in ipairs(families(true)) do
+		it(path .. " has all its components need, with only what it says it needs", function()
+			load(nil, path)
+			for _, name in ipairs(Kit.Registry.Names()) do
+				local component = Kit.Registry.Get(name)
+				local parent = window()
+				for _, case in ipairs(ns.Cases.Of(component, WORDS)) do
+					-- the samples of what holds others are texts, of the family Base
+					if rawget(Kit.Widgets, "Text") or not case.options.children then made(component, case, parent) end
+				end
+			end
+			Mock.Advance(1)
+			deepEq(Mock.errors, {})
+		end)
+	end
+end)

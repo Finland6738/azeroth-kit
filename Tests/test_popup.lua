@@ -10,7 +10,7 @@ local function load()
 		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end, watch = function() end,
 		text = function(key) return words[key] end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
-	Mock.LoadList("UI/Inputs/Inputs.xml", "ExampleAddon", ns)
+	Mock.LoadFamily("UI/Inputs/Inputs.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
 	W = Kit.Widgets
 end

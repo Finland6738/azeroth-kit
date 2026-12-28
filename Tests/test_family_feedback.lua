@@ -9,9 +9,9 @@ local function load(style)
 		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end, watch = function() end,
 		text = function() end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
-	Mock.LoadList("UI/Feedback/Feedback.xml", "ExampleAddon", ns)
-	Mock.LoadList("UI/Choices/Choices.xml", "ExampleAddon", ns)
-	Mock.LoadList("UI/Inputs/Inputs.xml", "ExampleAddon", ns)
+	Mock.LoadFamily("UI/Feedback/Feedback.xml", "ExampleAddon", ns)
+	Mock.LoadFamily("UI/Choices/Choices.xml", "ExampleAddon", ns)
+	Mock.LoadFamily("UI/Inputs/Inputs.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
 	W, choose = Kit.Widgets, function(key, value) Kit.Settings.Set(key, value) end
 end

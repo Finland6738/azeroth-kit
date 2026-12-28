@@ -1,6 +1,6 @@
 # 0003. How a component is described
 
-- Status: Accepted (the owner's decision, 2026-12-27; points 7 to 10 added the same day). [What K3.1 fixed](#what-k31-fixed): the owner approved point 11 on 2026-12-28; points 12 to 15 were decided with its code
+- Status: Accepted (the owner's decision, 2026-12-27; points 7 to 10 added the same day). [What K3.1 fixed](#what-k31-fixed): the owner approved point 11 on 2026-12-28; points 12 to 15 were decided with its code. Point 14 was written again the same day, after the first start in the game
 - Date: 2026-12-27
 
 ## Context
@@ -34,7 +34,7 @@ five interfaces of today show where that leads: the same button has the option `
 The owner wants the project made for the whole catalogue, because many of those names may be used one day.
 
 7. **Families.** Each component belongs to one of 15 families, and a family is a folder: `UI/<Family>/<Component>.lua`, with one list of files, `UI/<Family>/<Family>.xml`. An addon loads the families it
-   uses, so a kit that grows does not weigh on an addon that does not need it. A family says which others it needs.
+   uses, so a kit that grows does not weigh on an addon that does not need it. A family says which others it needs (point 14).
 8. **A new component is only new files**: its code, its description, its tests, and one line in the list of its family. The description registers itself, and page, gallery and tests find it there. No list of components is written by
    hand in the engine, and no file of another component changes.
 9. **Tokens are named by role, never by component.** A new family that needs colours adds a group of colours, with a value in every theme and palette, like the groups of today. States and sizes are
@@ -48,8 +48,16 @@ The owner wants the project made for the whole catalogue, because many of those 
 11. **One name for each thing**, in [the page of the components](../components.md), for all the 47 components: a component takes a name from there, or adds it there first. A test compares the two.
 12. **Every option goes through `Set`**, in every component, and `Set` tells nobody: only what the player does is told. There is no `SetText` or `SetEnabled` of a component. In the comparison one `Select` told and another did not.
 13. **What is wrong is an error in the tests and nothing in the game** (point 5): there the option stays as it was, and one line enters the report of the kit, once.
-14. **What a family needs is written in one place**, the `<Include>` of its list. Two families may include the same one: a component that registers twice is not an error, the second time does nothing.
-    `Kit.xml` loads no family.
+14. **What a family needs is written in one place, and the addon loads it.** Its list has one line, `<!-- needs: Inputs, Feedback/Chip, Choices/Range -->`, and includes no other list; `Kit.xml` loads no family. The `.toc` of the addon names
+    after `Kit.xml` every family it uses and those they need, each once and after what it needs.
+    - *Why.* It was an `<Include>`, and two families could include the same one. The client loads that list again and shows the player an error, `Duplicate File Load Detected`
+      ([E15](../client-facts.md#the-lua-of-the-client)). No order of the includes avoids it, since an addon may take any of the families.
+    - **Every file is named by one list only.** What another family needs without the rest is a **part**, with a list of its own in the folder of its family: `Choices/Range` for Inputs, `Feedback/Chip` for Choices and Navigation. The
+      list of the family does not name those files again: it needs its parts, as the addon that takes it does.
+    - **A tool keeps it.** `check-structure` refuses a need that is missing, that is not used or that goes in a circle, and a file named twice; `check-addon` tells an addon which lists are missing and which are in the wrong order. In the
+      tests a list or a file loaded twice by one addon is an error.
+    - *Not chosen:* one list with everything (an addon would carry what it does not use), and a guard in each Lua file (the client would still show the error).
+    - A component that registers twice is still not an error, the second time does nothing: a second guard.
 15. **The states a component has** are those of its behaviours and those it names. `disabled`, `loading`, `error`, `readonly` and `indeterminate` bring an option of their own name; `chosen` is the option of what the addon chooses.
     What a state draws is in the data of the look, and a variant or a component may say otherwise in its description.
 

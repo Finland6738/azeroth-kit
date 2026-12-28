@@ -82,6 +82,7 @@ end)
 |---|---|
 | load a file of the repository, or read it | `Mock.Load(path, ...)`, `Mock.Read(path)` |
 | load what a `.toc` or an XML names, in its order, with what it includes | `Mock.LoadList(path, ...)`; `Mock.List(folder)` gives the files under a folder |
+| load a family of the kit after those it needs, but for what is loaded already | `Mock.LoadFamily(path, name, ns)` |
 | do as in the game with a wrong use of the kit | `_G.KIT_TESTS = nil`: the mock client sets it, and with it the kit raises an error instead of writing one line in its report |
 | let time pass | `Mock.Advance(seconds)`, `Mock.NextFrame()`, `Mock.Work(ms)` for work inside a frame, `Mock.SetServerTime(epoch)` |
 | make and read a secret | `Mock.Secret(value)`, `Mock.Reveal(secret)` |

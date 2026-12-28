@@ -1,7 +1,10 @@
 """The check of an addon, offline. What differs from one addon to another is in its kit.toml.
 
   files      what each .toc and the XML files it includes load is there, with the same capital letters, and no .lua, .xml or
-             .toc of the shipped folders is forgotten (Bindings.xml is loaded by the game by itself);
+             .toc of the shipped folders is forgotten (Bindings.xml is loaded by the game by itself). Nothing is loaded twice:
+             the client says "Duplicate File Load Detected" to the player;
+  families   the .toc names, for each family of the components of the kit it uses, those that family needs, before it
+             (the line `needs:` of its list), and all of them after Kit.xml;
   globals    no global is written, but a name that begins with the prefix of the addon and the saved variables of the .toc.
              A file that does not compile with Lua 5.1 is said here;
   colours    no colour is written as a value (a hex text, |c, numbers given to the game): the looks are in the kit. White and
@@ -34,8 +37,8 @@ import kit  # noqa: E402
 import lua_source as source  # noqa: E402
 import repo  # noqa: E402
 
-CHECKS = ("files", "globals", "colours", "texts", "languages", "links")
-ALLOWED = CHECKS + ("package",)
+CHECKS = ("files", "families", "globals", "colours", "texts", "languages", "links")
+ALLOWED = tuple(name for name in CHECKS if name != "families") + ("package",)     # a family that is missing has no exception
 LANGUAGE_FILE = re.compile(r"^[a-z]{2}[A-Z]{2}\.lua$")
 
 # The calls that show a text to the player, and the arguments (from 0) that are the text; None for all of them.
@@ -192,9 +195,9 @@ class Addon:
 def check_files(addon, problems):
     allow, loaded = addon.allow("files"), set()
     for toc in addon.settings.toc:
-        found, wrong = source.load(toc, addon.files, addon.read)
-        loaded |= found
-        for where, written, why in wrong:
+        found, wrong, twice = source.load(toc, addon.files, addon.read)
+        loaded.update(found)
+        for where, written, why in wrong + twice:
             if not covers(allow, where, written):
                 problems.append(f"{where}: loads {written}: {why}")
     for path in addon.of(".lua", ".xml"):
@@ -204,6 +207,41 @@ def check_files(addon, problems):
     for path in addon.of(".toc"):
         if path not in addon.settings.toc and not covers(allow, path):
             problems.append(f"{path}: not in `toc` of kit.toml")
+
+
+FAMILY = re.compile(r"(?:(?P<kit>.+)/)?UI/[^/]+/[^/]+\.xml")
+
+
+def check_families(addon, problems):
+    for toc in addon.settings.toc:
+        place = {path: i for i, path in enumerate(source.load(toc, addon.files, addon.read)[0])}
+        kits = {}      # the Kit.xml of a copy of the kit -> the lists of its families that are loaded
+        for path in place:
+            found = FAMILY.fullmatch(path)
+            kit_xml = f"{found['kit']}/Kit.xml" if found and found["kit"] else "Kit.xml"
+            if found and kit_xml in addon.files:
+                kits.setdefault(kit_xml, []).append(path)
+
+        def said(path, base=toc.rpartition("/")[0]):
+            """A path as a line of the .toc has it."""
+            return path.removeprefix(base + "/").replace("/", "\\")
+
+        def needs(path):
+            return source.needs(path, addon.read(path)) if path in addon.files else []
+
+        for kit_xml, lists in kits.items():
+            if kit_xml not in place:
+                problems.append(f"{toc}: lacks {said(kit_xml)}, before the families of the kit")
+            wanted = source.in_order(lists, needs)
+            for path in lists:
+                if place.get(kit_xml, -1) > place[path]:
+                    problems.append(f"{toc}: {said(path)} comes before {said(kit_xml)}")
+                problems += [f"{toc}: {said(path)} comes before {said(one)}, which it needs" for one in needs(path)
+                             if place.get(one, -1) > place[path]]
+            for path in wanted:        # in the order in which the lines are to be written
+                if path not in place:
+                    who = ", ".join(said(one) for one in wanted if path in needs(one))
+                    problems.append(f"{toc}: lacks {said(path)}, before {who}, which needs it")
 
 
 def saved_variables(addon):

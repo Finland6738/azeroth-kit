@@ -40,6 +40,9 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
    <Include file="Libs\AzerothKit\Kit.xml"/>
    ```
 
+   After `Kit.xml` it names the list of each family of components it uses, and of those they need ([ADR 0003](0003-how-a-component-is-described.md), point 14). Each file of the kit is named once:
+   the client shows the player an error for a list that is loaded twice.
+
 5. The files of the kit receive the namespace of that addon and write only in `ns.Kit`: `ns.Kit.Theme`, `ns.Kit.Motion`, `ns.Kit.Widgets`. No LibStub
    and no global, so two addons with two versions of the kit do not meet. The few frames that need a global name begin with the addon's prefix.
 6. **The kit never looks into the addon.** What differs is given in `ns.KitSettings`:

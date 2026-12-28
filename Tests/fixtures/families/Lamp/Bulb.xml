@@ -1,0 +1,4 @@
+<Ui>
+	<!-- needs: Lamp -->
+	<Script file="Bulb.lua"/>
+</Ui>

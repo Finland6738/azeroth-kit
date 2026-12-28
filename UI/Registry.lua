@@ -351,7 +351,8 @@ local function copy(from, to)
 	return to
 end
 
--- A component enters, by itself: nothing else has a list of them. The same one again, from a file that two families include, is nothing new.
+-- A component enters, by itself: nothing else has a list of them. The same one again is nothing new: no list of the kit
+-- names a file twice (ADR 0003, point 14), and an addon that does it all the same loses nothing.
 function Registry.Add(description, methods, how)
 	local name, family = description.name, description.family
 	if components[name] then

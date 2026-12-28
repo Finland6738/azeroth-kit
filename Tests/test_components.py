@@ -93,7 +93,7 @@ class ThePage(unittest.TestCase):
 # A family nobody wrote anything for: a lamp that is pressed, held by a stand of the family Base.
 FAMILY = {
     "UI/Lights/Lights.xml": """<Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Include file="..\\Base\\Base.xml"/>
+	<!-- needs: Base -->
 	<!-- components -->
 	<Script file="Lamp.lua"/>
 </Ui>

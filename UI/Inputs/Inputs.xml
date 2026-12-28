@@ -1,9 +1,8 @@
 <!-- The family Inputs: what the player writes in. It needs Actions, for the buttons of a number, and with it Base. AppearanceForm sets the
-     scale with the Range: it is of the family Choices, whose list includes this one, so only the Range is included, never that list, which
+     scale with the Range: it is of the family Choices, which needs this one, so this one needs only that part, never the whole family, which
      would be a circle. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Include file="..\Actions\Actions.xml"/>
-	<Include file="..\Choices\Range.xml"/>
+	<!-- needs: Actions, Choices/Range -->
 	<!-- components -->
 	<Script file="TextBox.lua"/>
 	<Script file="TextArea.lua"/>

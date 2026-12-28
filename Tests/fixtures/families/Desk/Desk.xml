@@ -1,0 +1,4 @@
+<Ui>
+	<!-- needs: Lamp, Lamp/Bulb -->
+	<Script file="Desk.lua"/>
+</Ui>

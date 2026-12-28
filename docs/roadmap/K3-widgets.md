@@ -186,8 +186,14 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
 - Nothing was seen in the game: [part 6 of the check of the components](../../Gallery/README.md#the-check-of-the-components-in-order) has a step for each new font.
 - Approved by the owner, 2026-12-28: the value `readable` and its text `KIT_FONT_READABLE`, and [how the two fonts are used](../adr/0004-the-rules-of-the-look.md#the-fonts-that-take-the-place-of-others).
 
+### Corrections from the check in the game
+Each in a step of its own, before the release.
+
+- [x] The client loaded the lists of the families more than once and showed an error (2026-12-28): each list is named once, by the addon ([ADR 0003](../adr/0003-how-a-component-is-described.md), point 14). Tested on the mock client.
+- [ ] The gallery starts in the game without `Duplicate File Load Detected`, and `FrameXML.log` has no such line of the kit.
+
 ### K3.R — Release
-- Depends on: K3.10 to K3.16
+- Depends on: K3.10 to K3.16, and the corrections above
 - Scope: `v0.3.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.

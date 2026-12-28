@@ -277,11 +277,39 @@ def normal(path):
     return "/".join(out)
 
 
+def needs(path, text):
+    """The lists of the kit that the one at `path`, <folder>/UI/<Family>/<List>.xml, needs, in the order it says them: `needs: Base, Choices/Range`
+    in a comment is UI/Base/Base.xml and UI/Choices/Range.xml (ADR 0003, point 14)."""
+    top, out = path.rsplit("/", 2)[0], []
+    for said in re.finditer(r"<!--\s*needs:(.*?)-->", text, re.S):
+        for name in re.split(r"[,\s]+", said[1].strip()):
+            family, _, part = name.partition("/")
+            out.append(f"{top}/{family}/{part or family}.xml")
+    return out
+
+
+def in_order(wanted, needs_of):
+    """The lists `wanted` and all those they need, each once and after what it needs. needs_of(path) gives what one says."""
+    out, seen = [], set()
+
+    def visit(path):
+        if path not in seen:
+            seen.add(path)
+            for one in needs_of(path):
+                visit(one)
+            out.append(path)
+
+    for path in wanted:
+        visit(path)
+    return out
+
+
 def load(toc, files, read):
-    """What the .toc loads, through the XML files it includes: (set of paths, [(where, written path, why)]).
+    """What the .toc loads, through the XML files it includes: ({path: the file that names it}, in the order of the client, [(where, written
+    path, why)] of what is not there, the same of what is loaded a second time).
     `toc` and the paths are relative to one root; `files` is the set of the files there are; read(path) gives their text."""
     lower = {f.lower(): f for f in files}
-    loaded, problems, done = set(), [], set()
+    loaded, problems, twice = {}, [], []
 
     def visit(where, base, names):
         for written in names:
@@ -290,13 +318,15 @@ def load(toc, files, read):
                 other = lower.get((path or "").lower())
                 problems.append((where, written, f"the file is written {other}" if other else "the file is not there"))
                 continue
-            loaded.add(path)
-            if path.lower().endswith(".xml") and path not in done:
-                done.add(path)
+            if path in loaded:
+                twice.append((where, written, f"loaded twice, {loaded[path]} loads it already"))
+                continue
+            loaded[path] = where
+            if path.lower().endswith(".xml"):
                 visit(path, path.rpartition("/")[0], xml_files(read(path)))
 
     visit(toc, toc.rpartition("/")[0], read_toc(read(toc))[1])
-    return loaded, problems
+    return loaded, problems, twice
 
 
 def walk(root, folder):

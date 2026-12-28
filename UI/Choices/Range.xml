@@ -1,8 +1,7 @@
-<!-- The Range alone, for a family that needs it and cannot include the list of Choices, which includes that family: Inputs, for the scale of
-     AppearanceForm. Choices lists the same file, and a component that registers twice is one (ADR 0003, point 14). It needs Actions, for its
-     buttons of one less and one more. -->
+<!-- A part of the family Choices, the Range alone: Inputs needs it, for the scale of AppearanceForm, and Choices needs Inputs. Only this list
+     names its file (ADR 0003, point 14). It needs Actions, for its buttons of one less and one more. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Include file="..\Actions\Actions.xml"/>
+	<!-- needs: Actions -->
 	<!-- components -->
 	<Script file="Range.lua"/>
 </Ui>

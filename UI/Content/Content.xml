@@ -1,6 +1,6 @@
 <!-- The family Content: what holds the things of a page. It needs Actions, for the buttons of a card, and with it Base. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Include file="..\Actions\Actions.xml"/>
+	<!-- needs: Actions -->
 	<!-- components -->
 	<Script file="Card.lua"/>
 	<Script file="Accordion.lua"/>

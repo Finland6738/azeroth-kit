@@ -11,7 +11,7 @@ local function load()
 		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end, watch = function() end,
 		text = function(key) return texts[key] end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
-	Mock.LoadList("UI/Game/Game.xml", "ExampleAddon", ns)
+	Mock.LoadFamily("UI/Game/Game.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
 	W, Scale, choose = Kit.Widgets, Kit.MarkScale, function(key, value) Kit.Settings.Set(key, value) end
 	choose("animations", false)

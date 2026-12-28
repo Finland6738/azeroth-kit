@@ -1,6 +1,5 @@
-<!-- The family Charts: numbers as drawings. It needs Base only. -->
+<!-- The family Charts: numbers as drawings. It needs no other family. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Include file="..\Base\Base.xml"/>
 	<!-- components -->
 	<Script file="LineChart.lua"/>
 </Ui>

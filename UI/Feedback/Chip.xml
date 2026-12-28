@@ -1,5 +1,5 @@
-<!-- The Chip alone, with the Badge it draws, for a family that needs it and not the whole Feedback: Choices, for its ChipGroup. Feedback lists
-     the same files, and a component that registers twice is one (ADR 0003, point 14). -->
+<!-- A part of the family Feedback, the Chip with the Badge it draws: Choices needs it, for its ChipGroup, and Navigation, for its numbers, and
+     not the whole Feedback. Only this list names its files (ADR 0003, point 14). It needs none. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!-- components -->
 	<Script file="Badge.lua"/>

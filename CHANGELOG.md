@@ -191,6 +191,14 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   greatest health, up to 100,000, and with the option `large` up to 1,000,000. They are those of the gallery, moved into the kit as `ns.Kit.Marks` ([what is in it](UI/README.md)): the bars of
   the gallery now use them. The marks of a hidden health are about 100 StatusBars for each bar, made once and filled about 2 ms a frame ([the cost](docs/adr/0006-how-the-code-is-built.md#what-k314-taught),
   on the mock client). Without the option a StatusBar makes nothing more. Not seen in the game in a StatusBar.
+- Fixed: the client loaded the lists of the families more than once and showed the player an error, `Duplicate File Load Detected`, seen at the first start of the gallery in the game. No list loads another now: it
+  says what it needs in one line, and the addon names all of them ([the families in an addon](UI/README.md#the-families-in-an-addon), [ADR 0003](docs/adr/0003-how-a-component-is-described.md), point 14). `check-structure`
+  keeps those lines true, `check-addon` says which list is missing, in the wrong order or loaded twice, and in the mock client a file one addon loads twice is an error
+  ([E15](docs/client-facts.md#the-lua-of-the-client)). Navigation needs only the Chip and the Badge of `Feedback`, and `Charts` needs no other family. The gallery reads the data of the kit once. No look and no behaviour changed. That the error is gone was
+  not seen in the game.
+
+**What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
+[this order](UI/README.md#the-families-in-an-addon). `tools/kit.py check-addon` prints the lines that are missing. In its tests, a file loaded twice for one namespace is an error: `Mock.LoadFamily` loads a family with what it needs.
 
 **What an addon must do** (when it uses `marks` of a StatusBar): give `KIT_WORTH_THOUSANDS` and `KIT_WORTH_MILLIONS` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks), else the numbers
 are whole. Give `max` when it changes, not together with each `value`.
@@ -203,9 +211,7 @@ Without them there are no labels.
 
 **What an addon must do** (when it uses a CopyBox or a table with a search): give `KIT_COPY` and `KIT_COPY_ALL` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks), and `KIT_SEARCH` and `KIT_NOTHING_FOUND`.
 
-**What an addon must do** (when it uses menus, tabs or a Select): give the four words of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks) in `KitSettings.text`. The family `Choices` now includes `Inputs`.
-
-**What an addon must do** (when it uses the components): include the list of each family after `Kit.xml`, as `UI\Base\Base.xml`. A family includes those it needs.
+**What an addon must do** (when it uses menus, tabs or a Select): give the four words of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks) in `KitSettings.text`.
 
 **What an addon must do** (when it adopts the workflows): call them as in [the tools' page](tools/README.md#the-workflows), rename its required
 checks, and give each comment of a `tag:` line of `.pkgmeta` a line of its own.

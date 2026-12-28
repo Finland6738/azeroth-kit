@@ -95,12 +95,31 @@ describe("Lua", function()
 
 	it("the files of a folder can be listed, and those a list names are loaded in its order", function()
 		local names = Mock.List("Tests/fixtures/list")
-		deepEq(names, { "Tests/fixtures/list/List.toc", "Tests/fixtures/list/Two.lua", "Tests/fixtures/list/inside/Inside.xml",
-			"Tests/fixtures/list/inside/One.lua" })
+		deepEq(names, { "Tests/fixtures/list/List.toc", "Tests/fixtures/list/Twice.toc", "Tests/fixtures/list/Two.lua",
+			"Tests/fixtures/list/inside/Inside.xml", "Tests/fixtures/list/inside/One.lua" })
 		local ns = {}
 		Mock.LoadList("Tests/fixtures/list/List.toc", "Name", ns)
-		deepEq(ns, { "One of Name", "Two of Name", "One of Name" })
+		deepEq(ns, { "One of Name", "Two of Name" })
 		raises(function() Mock.LoadList("../List.toc") end, "leaves the repository")
+	end)
+
+	it("E15 a list or a file that one addon loads twice is an error, and names who loads it", function()
+		local LIST, said = "Tests/fixtures/list/inside/Inside.xml", "Duplicate File Load Detected: "
+		local ns = {}
+		raises(function() Mock.LoadList("Tests/fixtures/list/Twice.toc", "Name", ns) end,
+			LIST .. ": " .. said .. "Tests/fixtures/list/Twice.toc loads it, and then Tests/fixtures/list/Twice.toc")
+		raises(function() Mock.Load("Tests/fixtures/list/inside/One.lua", "Name", ns) end, said .. LIST .. " loads it, and then the test")
+		deepEq(ns, { "One of Name", "Two of Name" })
+		Mock.LoadList(LIST, "Name", {})   -- another addon
+	end)
+
+	it("a family is loaded after those it needs, each once", function()
+		local ns = {}
+		Mock.LoadFamily("Tests/fixtures/families/Desk/Desk.xml", "Name", ns)
+		deepEq(ns, { "Lamp", "Bulb", "Desk" })
+		Mock.LoadFamily("Tests/fixtures/families/Lamp/Lamp.xml", "Name", ns)
+		eq(#ns, 3)
+		raises(function() Mock.LoadFamily("Tests/fixtures/families/Lamp/Lamp.xml") end, "the namespace")
 	end)
 
 	it("E8 an error names the file from the folder of the game", function()

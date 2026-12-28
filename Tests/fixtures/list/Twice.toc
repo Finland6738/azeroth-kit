@@ -1,0 +1,3 @@
+## Title: For test_mock_lua.lua, a list named twice
+inside\Inside.xml
+inside\Inside.xml

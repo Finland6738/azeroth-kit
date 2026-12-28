@@ -1,6 +1,6 @@
 <!-- The family Data: the data of the addon, in a table. It needs Inputs, for the search field of a table, and with it Actions and Base. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<Include file="..\Inputs\Inputs.xml"/>
+	<!-- needs: Inputs -->
 	<!-- components -->
 	<Script file="Table.lua"/>
 </Ui>

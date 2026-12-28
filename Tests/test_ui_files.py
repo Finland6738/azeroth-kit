@@ -31,7 +31,7 @@ def files():
 def families():
     """The files of the families, each after the list of its family names it."""
     out = []
-    for path in check_structure.families(ROOT):
+    for path in check_structure.lists(ROOT):
         folder = path.rpartition("/")[0]
         out += [f"{folder}/{one}" for one in source.xml_files(read(path)) if one.endswith(".lua")]
     return out
@@ -46,6 +46,10 @@ class Files(unittest.TestCase):
         there = [f"UI/{folder}/{name}" for folder in os.listdir(os.path.join(ROOT, "UI")) if os.path.isdir(os.path.join(ROOT, "UI", folder))
                  for name in os.listdir(os.path.join(ROOT, "UI", folder)) if name.endswith(".lua")]
         self.assertEqual(sorted(families()), sorted(there))
+
+    def test_the_page_gives_the_lines_of_a_toc_in_their_order(self):
+        lines = re.findall(r"^Libs\\AzerothKit\\(\S+)$", read("UI/README.md"), re.M)
+        self.assertEqual([line.replace("\\", "/") for line in lines], ["Kit.xml", *check_structure.lists(ROOT)])
 
     def test_the_tests_load_them_in_the_same_order(self):
         in_test = re.search(r"local FILES = \{(.*?)\}", read("Tests/test_theme.lua"), re.S)[1]

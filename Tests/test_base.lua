@@ -347,10 +347,14 @@ describe("the families", function()
 		load()
 		deepEq(Kit.Registry.Names(), {})
 		raises(function() return Kit.Widgets.Text end, "is its family loaded")
-		Mock.LoadList("UI/Base/Base.xml", "ExampleAddon", ns)
+		Mock.LoadFamily("UI/Base/Base.xml", "ExampleAddon", ns)
 		local names = Kit.Registry.Names()
 		for _, name in ipairs(names) do eq(Kit.Registry.Get(name).family, "Base") end
-		Mock.LoadList("UI/Base/Base.xml", "ExampleAddon", ns)   -- named by two others
+		-- the client refuses a list a second time, and so do the tests; a component that comes again all the same is nothing new
+		raises(function() Mock.LoadList("UI/Base/Base.xml", "ExampleAddon", ns) end, "Duplicate File Load Detected")
+		local text = Kit.Widgets.Text
+		loadstring(Mock.Read("UI/Base/Text.lua"))("ExampleAddon", ns)
 		deepEq(Kit.Registry.Names(), names)
+		eq(Kit.Widgets.Text, text)
 	end)
 end)

@@ -133,7 +133,7 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 ### What K3.4 taught
 
 31. **What a Menu and a Select share is in the base, in three files**: where it goes (`Kit.Place`, which a tooltip will use too), what is in it (`Kit.MenuPanel`), and how it opens and closes (`Kit.Popup`). So the option `menu` of a button is a
-    behaviour, `opensMenu`, and the family Actions does not include Navigation, which includes it through Inputs: a circle otherwise. The base names no component: who wants a search gives `Widgets.TextBox` as a value.
+    behaviour, `opensMenu`, and the family Actions does not need Navigation, which needs it through Inputs: a circle otherwise. The base names no component: who wants a search gives `Widgets.TextBox` as a value.
 32. **One panel for the addon, a child of `UIParent`.** Only one menu is open at a time, so there is one panel, filled again at each opening. It has the scale of what it hangs on and is **placed by numbers, never anchored to it**: the
     thing may be of a kind the game protects, or in a place the game hides. At each frame while it is open it looks where the thing is.
 33. **A press outside is heard, never taken.** `GLOBAL_MOUSE_DOWN` closes the menu and the click does its work where it falls: there is no invisible frame over the screen. A press on the button of the menu is left to its click, which closes it.
@@ -153,8 +153,8 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 
 ### What K3.9 taught
 
-40. **A component of another family can be included alone.** Choices includes Inputs, so Inputs cannot include Choices for the Slider of AppearanceForm: it includes `Choices/Slider.xml`, a list with that file and what it
-    needs, which is no family. Choices lists the file too, and a component that registers twice is one ([ADR 0003](0003-how-a-component-is-described.md), point 14).
+40. **A component of another family can be needed alone.** Choices needs Inputs, so Inputs cannot need Choices for the Range of AppearanceForm: it needs `Choices/Range`, a part of that family with a list of its own.
+    Only that list names the file ([ADR 0003](0003-how-a-component-is-described.md), point 14).
 41. **A value has no signal, so who depends on it asks.** A `Set` tells nobody, by design, and a Form must follow a value that the addon changes too: it asks at each frame, only while it is seen and only when a
     row needs one. Point 21 still holds for sizes.
 42. **What a component changes on another one (the form of the keyboard, `error`, `disabled`, a width) it remembers with the table of options of that life** (point 35), and takes back only from the same life,
@@ -163,7 +163,7 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 ### What K3.13 taught
 
 43. **A component can be made of others that are seen.** A ChipGroup holds a Chip for each choice, so there is one drawing of a chip. They are in no form and take no key: the group is the one stop of
-    Tab and puts the ring on a chip itself. A family that needs one component of another includes a list of it alone (point 40): `Feedback/Chip.xml`. It costs by its parts: with 20 choices about 15 ms to
+    Tab and puts the ring on a chip itself. A family that needs one component of another needs a part of it (point 40): `Feedback/Chip`. It costs by its parts: with 20 choices about 15 ms to
     make and 7 ms used again on the mock client (`Tests/measure_components.py`, one run, other programs running; not the times of the game).
 44. **A width for a part is said, not anchored.** A frame anchored by two points to one that has no place yet answers the size it was given, so nothing in it can be cut at once. `Chip:Arrange(width)`
     says it.

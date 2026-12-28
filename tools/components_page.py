@@ -31,12 +31,9 @@ def loaded(root):
     from lupa import lua51
     lua = lua51.LuaRuntime(encoding=None, unpack_returned_tuples=True)
     load, ns = lua.execute(LOAD)
-    read, done = source.reader(root), set()
+    read = source.reader(root)
 
     def visit(path):
-        if path in done:
-            return
-        done.add(path)
         folder = path.rpartition("/")[0]
         for one in source.xml_files(read(path)):
             found = source.normal(f"{folder}/{one}" if folder else one)
@@ -45,7 +42,7 @@ def loaded(root):
             else:
                 visit(found)
 
-    for path in ["Kit.xml", *check_structure.families(root)]:
+    for path in ["Kit.xml", *check_structure.lists(root)]:
         visit(path)
     registry = ns[b"Kit"][b"Registry"]
 

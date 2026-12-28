@@ -9,7 +9,7 @@ local function load(style)
 		path = "Interface\\AddOns\\ExampleAddon\\", get = function(key) return saved[key] end,
 		set = function(key, value) saved[key] = value end, watch = function() end, text = function(key) return words[key] end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
-	Mock.LoadList("UI/Navigation/Navigation.xml", "ExampleAddon", ns)
+	Mock.LoadFamily("UI/Navigation/Navigation.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
 	W, choose = Kit.Widgets, function(key, value) Kit.Settings.Set(key, value) end
 end
@@ -639,7 +639,7 @@ end)
 describe("a title in a menu", function()
 	before_boot(function()
 		load()
-		Mock.LoadList("UI/Choices/Choices.xml", "ExampleAddon", ns)   -- a list with ticks shares the rows of the menus
+		Mock.LoadFamily("UI/Choices/Choices.xml", "ExampleAddon", ns)   -- a list with ticks shares the rows of the menus
 	end)
 
 	local function title(text) return { header = true, text = text } end

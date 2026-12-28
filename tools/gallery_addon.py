@@ -43,7 +43,7 @@ def version():
 
 
 def with_families(toc, lists):
-    """The .toc of the gallery with one line for the list of each family of the kit."""
+    """The .toc of the gallery with one line for each list of the families of the kit, in the order given."""
     lines = "\n".join("Libs\\AzerothKit\\" + path.replace("/", "\\") for path in lists)
     text, count = FAMILIES.subn(lambda _: lines, toc)
     if count != 1:
@@ -66,7 +66,7 @@ def make(out):
     toc = os.path.join(out, *TOC.split("/"))
     with open(toc, "rb") as f:
         data = f.read()
-    text = with_families(data.decode("utf-8"), check_structure.families(repo.KIT))
+    text = with_families(data.decode("utf-8"), check_structure.lists(repo.KIT))
     kit.write_bytes(toc, text.replace(install_addon.VERSION, version()).encode("utf-8"))
     trial_addon.repository(out, "main")
     done = subprocess.run([sys.executable, "-I", "-X", "utf8", os.path.join(out, "tools", "kit.py"), "use", repo.KIT],

@@ -1,7 +1,7 @@
 # UI
 
 The Lua files an addon loads: theme, media, motion, keyboard, components. An addon includes [`Kit.xml`](../Kit.xml), which names them in their order: each file uses only those above it
-([the layers](../docs/adr/0006-how-the-code-is-built.md#layers)). After it, it includes the list of each family of components it uses: `UI\Base\Base.xml`.
+([the layers](../docs/adr/0006-how-the-code-is-built.md#layers)). After it, it names the list of each family of components it uses: [how](#the-families-in-an-addon).
 
 | Layer | File | What it is |
 |---|---|---|
@@ -31,24 +31,49 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `MenuPanel.lua` | `ns.Kit.MenuPanel`: the choices of a menu, with their keys and their search |
 | | `Popup.lua` | `ns.Kit.Popup`: the one menu that is open over the page, and how it closes; the behaviour `opensMenu`, the option `menu` of a button |
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
-| 4, components | `Base/` | Text, Icon, Divider, Layout, Placeholder, Spinner, ScrollArea. One folder for each family, with one list, `<Family>/<Family>.xml` |
+| 4, components | `Base/` | Text, Icon, Divider, Layout, Placeholder, Spinner, ScrollArea. One folder for each family, with its list, `<Family>/<Family>.xml` |
 | | `Actions/` | Button, IconButton, ButtonGroup, Toolbar |
-| | `Choices/` | Checkbox, RadioGroup, ChipGroup, Switch, Range, Select; it includes `Feedback/Chip.xml`, the Chip and its Badge alone |
-| | `Feedback/` | Badge, Chip, Progress, Tooltip, Message, Toast, Alert, EmptyState; under them `Passing.lua`, what goes away by itself |
+| | `Choices/` | Checkbox, RadioGroup, ChipGroup, Switch, Range, Select; the Range is a part with a list of its own, `Range.xml` |
+| | `Feedback/` | Badge, Chip, Progress, Tooltip, Message, Toast, Alert, EmptyState; the Chip with its Badge is a part with a list of its own, `Chip.xml`; under them `Passing.lua`, what goes away by itself |
 | | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
-| | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm; it includes `Choices/Range.xml`, the Range alone ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 40) |
-| | `Data/` | Table; it includes Inputs, for its search field |
+| | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm |
+| | `Data/` | Table |
 | | `Charts/` | LineChart |
 | | `Game/` | StatusBar, IconSlot; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
+
+## The families in an addon
+
+The `.toc` names each family the addon uses **and those they need, each once and after what it needs**. The client shows the player an error for a list it loads twice, so no list of the kit loads another. All of them, in a good order:
+
+```
+Libs\AzerothKit\Kit.xml
+Libs\AzerothKit\UI\Base\Base.xml
+Libs\AzerothKit\UI\Actions\Actions.xml
+Libs\AzerothKit\UI\Charts\Charts.xml
+Libs\AzerothKit\UI\Choices\Range.xml
+Libs\AzerothKit\UI\Inputs\Inputs.xml
+Libs\AzerothKit\UI\Feedback\Chip.xml
+Libs\AzerothKit\UI\Choices\Choices.xml
+Libs\AzerothKit\UI\Content\Content.xml
+Libs\AzerothKit\UI\Data\Data.xml
+Libs\AzerothKit\UI\Feedback\Feedback.xml
+Libs\AzerothKit\UI\Game\Game.xml
+Libs\AzerothKit\UI\Navigation\Navigation.xml
+Libs\AzerothKit\UI\Windows\Windows.xml
+```
+
+An addon that uses only some takes away the others: `python tools/kit.py check-addon` names each line that is missing, in the order to write them, and each that is in the wrong place. `Range.xml` and `Chip.xml` are parts of a family that
+another family needs without the rest. In a test, `Mock.LoadFamily(path, name, ns)` loads a family after those it needs.
 
 ## A component
 
 How one is used, and the name of every option, is in [the page of the components](../docs/components.md). How one is **written**:
 
 1. `UI/<Family>/<Name>.lua`, one `Kit.Registry.Add(description, methods, how)`: the head of [`Registry.lua`](Registry.lua) says each field. One line in `UI/<Family>/<Family>.xml`, under `<!-- components -->`.
-   When it uses a component of another family, that list includes the one of the other: `<Include file="..\Base\Base.xml"/>`. This is the only place that says what a family needs.
+   When it uses a component of another family, the list says so in its one line `<!-- needs: Base -->`, and never includes a list ([ADR 0003](../docs/adr/0003-how-a-component-is-described.md), point 14). It is the only place that says
+   what a family needs, and `check_structure.py` says when it is not true.
 2. The names of its options are those of the page. A new name enters its tables first.
 3. `python -X utf8 tools/components_page.py` writes its part of the page.
 4. What only it does is tested in `Tests/test_family_<family>.lua`. What every component does is tested already, and the gallery shows it already: both take their cases from the description.

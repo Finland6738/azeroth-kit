@@ -8,7 +8,7 @@ local function load(style, family)
 		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end, watch = function() end,
 		text = function() end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
-	Mock.LoadList(family or "UI/Base/Base.xml", "ExampleAddon", ns)
+	Mock.LoadFamily(family or "UI/Base/Base.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
 	W, choose = Kit.Widgets, function(key, value) Kit.Settings.Set(key, value) end
 end

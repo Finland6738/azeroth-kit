@@ -9,7 +9,7 @@ local function load()
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
 	for _, path in ipairs(Mock.List("UI")) do
 		local folder, name = path:match("^UI/([^/]+)/([^/]+)%.xml$")
-		if folder and folder == name then Mock.LoadList(path, "ExampleAddon", ns) end
+		if folder and folder == name then Mock.LoadFamily(path, "ExampleAddon", ns) end
 	end
 	Mock.Load("Gallery/AzerothKitGallery/Cases.lua", "ExampleAddon", ns)
 	return ns

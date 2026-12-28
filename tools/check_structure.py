@@ -1,8 +1,10 @@
 """The structure of the code of the kit (docs/adr/0006-how-the-code-is-built.md), offline: what a machine can see.
 
-  loaded    every file of UI/ is loaded by Kit.xml or, in a folder of UI/, by the list of that family, UI/<Family>/<Family>.xml,
-            under one of the comments that name its layer;
-  families  a component uses (`Kit.Widgets.Name`) only what is in its family and in those its list includes;
+  loaded    every file of UI/ is loaded once in all, by Kit.xml or, in a folder of UI/, by the list of that family,
+            UI/<Family>/<Family>.xml, or of a part of it, UI/<Family>/<Part>.xml, under one of the comments that name its layer;
+  families  a list names no other list: it says what it needs in one line, `needs:`, which is true. Its files use (`Kit.Widgets.Name`,
+            or a `Kit.Name` that a family defines) only what is in it and in what it needs, and it needs nothing they do not use, but
+            the parts of its own family;
   layers    a file uses (`Kit.Name`) only what its layer or one under it defines, it calls the table `Kit`, and it writes
             nothing else in the namespace of the addon;
   client    only the ground calls the client and reads _G: the others have Lua, and making a frame, a font, a colour, the time
@@ -35,19 +37,25 @@ FREE = {"CreateFrame", "CreateFont", "CreateColor", "GetTime", "UIParent"}
 
 
 def families(root):
-    """The lists of the families, UI/<Family>/<Family>.xml, in order."""
+    """The lists of the families, UI/<Family>/<Family>.xml, by name."""
     return [path for path in source.walk(root, "UI") if re.fullmatch(r"UI/([^/]+)/\1\.xml", path)]
 
 
+def lists(root):
+    """The lists of the families and those of their parts, UI/<Family>/<Part>.xml, each after those it needs: the order of a .toc."""
+    there = [path for path in source.walk(root, "UI") if re.fullmatch(r"UI/[^/]+/[^/]+\.xml", path)]
+    wanted, read = families(root), source.reader(root)
+    return source.in_order(wanted + [path for path in there if path not in wanted],
+                           lambda path: [one for one in source.needs(path, read(path)) if one in there])
+
+
 def load_list(root, problems):
-    """({path: layer} of what Kit.xml and the lists of the families load, in their order; {list of a family: what it loads, with the lists
-    it includes}). The layer of a file is the last comment above it that is a layer."""
-    out, seen, unnamed, read = {}, set(), set(), source.reader(root)
-    needs = {}
+    """({path: layer} of what Kit.xml and the lists of the families load, in their order; {path: the file that names it}).
+    The layer of a file is the last comment above it that is a layer."""
+    out, by, unnamed, read = {}, {}, set(), source.reader(root)
+    every = lists(root)
 
     def visit(path, layer):
-        seen.add(path)
-        needs[path] = set()
         folder = path.rpartition("/")[0]
         for entry in ENTRY.finditer(read(path)):
             if entry["comment"] is not None:
@@ -58,28 +66,51 @@ def load_list(root, problems):
             found = source.normal(f"{folder}/{written}" if folder else written)
             if found is None or not os.path.isfile(os.path.join(root, *found.split("/"))):
                 problems.append(f"{path}: loads {written}: the file is not there")
+            elif found in by:
+                problems.append(f"{path}: loads {found}, which {by[found]} loads already: the client would load it twice")
             elif found.lower().endswith(".xml"):
-                if found not in seen:
-                    visit(found, layer)
-                needs[path] |= {found} | needs[found]
+                if path in every:
+                    problems.append(f"{path}: loads {found}: a list says what it needs in its line `needs:`, and the addon loads it")
+                    continue
+                if found in every:
+                    problems.append(f"{path}: loads {found}: a family is loaded by the addon that uses it")
+                by[found] = path
+                visit(found, layer)
             elif layer is None:
+                by[found] = path
                 unnamed.add(found)
                 problems.append(f"{path}: {found} is under no comment that names its layer ({', '.join(LAYERS)})")
             else:
+                by[found] = path
                 out[found] = layer
-                needs[path].add(found)
 
     visit("Kit.xml", None)
-    lists = families(root)
-    for path in lists:
-        if path in seen and path in needs["Kit.xml"]:
-            problems.append(f"Kit.xml: loads {path}: a family is included by the addon that uses it")
-        elif path not in seen:
+    for path in every:
+        if path not in by:
             visit(path, None)
     for path in source.walk(root, "UI"):
-        if path.lower().endswith((".lua", ".xml")) and path not in out and path not in seen and path not in unnamed:
+        if path.lower().endswith((".lua", ".xml")) and path not in by and path not in every:
             problems.append(f"{path}: Kit.xml does not load it, and no list of a family does")
-    return out, {path: needs[path] for path in lists}
+    return out, by
+
+
+def needed(root, problems):
+    """{list: (those it says it needs, all of them with those they need, and itself)}."""
+    every, read, out = lists(root), source.reader(root), {}
+    said = {path: source.needs(path, read(path)) for path in every}
+    for path in every:
+        problems += [f"{path}: needs {one}: there is no such list" for one in said[path] if one not in said]
+        said[path] = [one for one in said[path] if one in said]
+    for path in every:
+        whole = set(source.in_order([path], said.get))
+        if any(path in source.in_order([one], said.get) for one in said[path]):
+            problems.append(f"{path}: needs itself, through what it needs: no order would do")
+        family = path.split("/")[1]
+        if path == f"UI/{family}/{family}.xml":
+            problems += [f"{path}: does not need {one}, which is a part of it" for one in every
+                         if one.split("/")[1] == family and one not in whole]
+        out[path] = (said[path], whole)
+    return out
 
 
 def names_used(tok):
@@ -122,8 +153,9 @@ REGISTERS = re.compile(r"\bRegistry\.Add\(\s*\{(.*?)\bvariants\b", re.S)
 FIELD = re.compile(r"\b(name|family)\s*=\s*\"([^\"]*)\"")
 
 
-def check_families(needs, texts, problems):
-    """A component is in the folder of its family and in a file of its name, and uses only what its list loads."""
+def check_families(needs, by, texts, shared, problems):
+    """A component is in the folder of its family and in a file of its name, and uses only what its list and those it needs load. `shared`:
+    [(path, line, name, the files of the families that define it)] of what is used of ns.Kit and only a family defines."""
     where = {}
     texts = {path: re.sub(r"--[^\n]*", "", text) for path, text in texts.items()}
     for path, text in texts.items():
@@ -133,17 +165,25 @@ def check_families(needs, texts, problems):
             where[name] = path
             if path != f"UI/{family}/{name}.lua":
                 problems.append(f"{path}: the component {name} of the family {family} is in UI/{family}/{name}.lua")
+    uses = []       # (path, line, name, the lists that have it)
     for path, text in texts.items():
-        parts = path.split("/")
-        if len(parts) != 3:
+        if by[path] not in needs:
             continue
-        family = f"UI/{parts[1]}/{parts[1]}.xml"
         for number, line in enumerate(text.splitlines(), 1):
             for name in COMPONENT.findall(line):
                 if name not in where:
                     problems.append(f"{path}:{number}: there is no component {name}")
-                elif where[name] not in needs.get(family, ()):
-                    problems.append(f"{path}:{number}: uses {name}, and {family} does not include the list of its family")
+                else:
+                    uses.append((path, number, name, {by[where[name]]}))
+    uses += [(path, line, f"Kit.{name}", {by[one] for one in files}) for path, line, name, files in shared if by[path] in needs]
+    used = {path: set() for path in needs}
+    for path, line, name, has in uses:
+        used[by[path]] |= has
+        if not has & needs[by[path]][1]:
+            problems.append(f"{path}:{line}: uses {name}, and {by[path]} does not need {' or '.join(sorted(has))}")
+    for path, (said, _) in needs.items():
+        problems += [f"{path}: needs {one}, which its files do not use" for one in said
+                     if one not in used[path] and one.split("/")[1] != path.split("/")[1]]
 
 
 def check_file(path, layer, data, problems):
@@ -177,19 +217,21 @@ def run(root):
     if not os.path.isfile(os.path.join(root, "Kit.xml")):
         raise repo.ToolError(f"no Kit.xml in {root}: this is the check of the kit")
     problems = []
-    layers, needs = load_list(root, problems)
-    files, defines, texts = {}, {}, {}
+    layers, by = load_list(root, problems)
+    needs = needed(root, problems)
+    files, defines, definers, texts = {}, {}, {}, {}
     for path, layer in layers.items():
         with open(os.path.join(root, *path.split("/")), "rb") as f:
             files[path] = f.read()
         texts[path] = files[path].decode("utf-8-sig", errors="replace")
         check_file(path, layer, files[path], problems)
-    check_families(needs, texts, problems)
     for path, layer in layers.items():
         defined, used, refused = names_used(source.tokens(files[path].decode("utf-8-sig", errors="replace")))
         files[path] = (used, refused)
         for name, _ in defined:
             defines[name] = min(layer, defines.get(name, layer))
+            definers.setdefault(name, set()).add(path)
+    shared = []
     for path, layer in layers.items():
         used, refused = files[path]
         problems += [f"{path}:{line}: {what}" for what, line in refused]
@@ -199,6 +241,9 @@ def run(root):
             elif defines[name] > layer:
                 problems.append(f"{path}:{line}: a file of the layer {LAYERS[layer]} uses Kit.{name}, of the layer "
                                 f"{LAYERS[defines[name]]} above it")
+            elif all(by[one] in needs for one in definers[name]):
+                shared.append((path, line, name, definers[name]))
+    check_families(needs, by, texts, shared, problems)
     for path in ("Kit.xml", *needs):
         xml = source.reader(root)(path)
         problems += [f"{path}:{line}: the link {link} (only Ko-fi)" for line, link in source.links(path, xml)]

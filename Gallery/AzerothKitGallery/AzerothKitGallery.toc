@@ -9,11 +9,10 @@ Errors.lua
 Locales\enUS.lua
 Locales\itIT.lua
 KitSettings.lua
-# The data of the kit, read before it: the engine forgets the rules of what lies on what, which the page of the colours shows
-Libs\AzerothKit\UI\ThemeData.lua
+# Before the kit: it keeps the rules of what lies on what, which the engine forgets and the page of the colours shows
 Contrast.lua
 Libs\AzerothKit\Kit.xml
-# @families@: tools/gallery_addon.py writes here the list of each family of the kit, so a new one is shown without a change of this file
+# @families@: tools/gallery_addon.py writes here each list of the families of the kit after those it needs, so a new one is shown without a change of this file
 Checks.lua
 Runner.lua
 Report.lua

@@ -10,7 +10,7 @@ local function load(style)
 		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end, watch = function() end,
 		text = function(key) return words[key] end } }
 	Mock.LoadList("Kit.xml", "ExampleAddon", ns)
-	Mock.LoadList("UI/Inputs/Inputs.xml", "ExampleAddon", ns)
+	Mock.LoadFamily("UI/Inputs/Inputs.xml", "ExampleAddon", ns)
 	Kit = ns.Kit
 	W, choose = Kit.Widgets, function(key, value) Kit.Settings.Set(key, value) end
 end
@@ -656,7 +656,7 @@ end)
 -- With the family Choices too, for the controls a field may hold.
 local function forms(style)
 	load(style)
-	Mock.LoadList("UI/Choices/Choices.xml", "ExampleAddon", ns)
+	Mock.LoadFamily("UI/Choices/Choices.xml", "ExampleAddon", ns)
 	choose("animations", false)
 	for key in pairs(words) do words[key] = nil end
 end

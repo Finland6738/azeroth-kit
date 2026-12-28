@@ -7,6 +7,8 @@
 --   Mock.Load(path, ...)     runs a file of the repository as the client does; `...` is what the file receives (name, namespace)
 --   Mock.Read(path)          the text of a file of the repository: for a test that loads what a .toc or an XML names
 --   Mock.LoadList(path, ...) runs every file that a .toc or an XML names, in its order, with those of the XML files it includes
+--   Mock.LoadFamily(path, ...)   the same for the list of a family of the kit, after those it says it needs, but for what is loaded already
+-- A file, a list or a .toc that one addon (one namespace) loads a second time is an error, as the client says it to the player: E15.
 --   Mock.List(folder)        the files of a folder of the repository and of those inside it, as paths, in order
 --   Mock.MayAsk(name, ...)   reading this missing name answers nil and is no error: a saved variable at the first start, another
 --                            addon, "math.randomseed" for a file that asks first and does without
@@ -349,7 +351,22 @@ end
 Mock.files = {}
 function Mock.Read(path) return H.read(path) end
 
-function Mock.Load(path, ...)
+-- For each namespace, the files it was given to, and who named each. A file without a namespace is of nobody, and is not counted.
+local loadedBy = setmetatable({}, { __mode = "k" })
+
+local function once(who, path, _, ns)
+	if type(ns) ~= "table" then return end
+	local files = loadedBy[ns] or {}
+	loadedBy[ns] = files
+	local key = lua.string.lower(path)
+	if files[key] then
+		error(path .. ": Duplicate File Load Detected: " .. files[key] .. " loads it, and then " .. who .. " (docs/client-facts.md, E15)", 0)
+	end
+	files[key] = who
+end
+
+local function load(who, path, ...)
+	once(who, path, ...)
 	local addon = ...
 	if type(addon) == "string" then Mock.addonName = addon end   -- the name a blocked call is blamed on
 	local name = "Interface/AddOns/" .. H.prefix .. path
@@ -359,6 +376,7 @@ function Mock.Load(path, ...)
 	setfenv(chunk, env)
 	return chunk(...)
 end
+function Mock.Load(path, ...) return load("the test", path, ...) end
 
 function Mock.List(folder) return H.list(folder) end
 
@@ -376,9 +394,9 @@ local function plain(path)
 	return concat(out, "/")
 end
 
--- A file that two lists name runs twice: whether the client does the same was not asked, and what is loaded has to bear it.
-function Mock.LoadList(path, ...)
+local function loadList(who, path, ...)
 	path = plain(path)
+	once(who, path, ...)
 	local folder, text = lua.string.match(path, "^(.*/)") or "", H.read(path)
 	local names = {}
 	if find(path, "%.toc$") then
@@ -391,6 +409,22 @@ function Mock.LoadList(path, ...)
 		end
 	end
 	for _, name in ipairs(names) do
-		if find(name, "%.lua$") then Mock.Load(plain(folder .. name), ...) else Mock.LoadList(folder .. name, ...) end
+		if find(name, "%.lua$") then load(path, plain(folder .. name), ...) else loadList(path, folder .. name, ...) end
 	end
+end
+function Mock.LoadList(path, ...) loadList("the test", path, ...) end
+
+-- UI/<Family>/<List>.xml of the kit, wherever its copy is. What it needs is in its line `needs:` (docs/adr/0003, point 14).
+function Mock.LoadFamily(path, name, ns)
+	path = plain(path)
+	if type(ns) ~= "table" then error("Mock.LoadFamily: it takes the namespace of the addon", 2) end
+	if loadedBy[ns] and loadedBy[ns][lua.string.lower(path)] then return end
+	local top = lua.string.match(path, "^(.*/)[^/]+/[^/]+$") or ""
+	for said in gmatch(H.read(path), "<!%-%-%s*needs:(.-)%-%->") do
+		for one in gmatch(said, "[^,%s]+") do
+			local family, part = lua.string.match(one, "^([^/]+)/?(.*)$")
+			Mock.LoadFamily(top .. family .. "/" .. (part ~= "" and part or family) .. ".xml", name, ns)
+		end
+	end
+	Mock.LoadList(path, name, ns)
 end

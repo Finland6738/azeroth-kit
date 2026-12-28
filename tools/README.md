@@ -79,7 +79,8 @@ and what its `ignore:` list keeps out. Every problem is printed with its file an
 
 | Check | What is refused |
 |---|---|
-| `files` | a file the `.toc` or an XML loads that is not there, or is written with other capital letters; a `.lua`, `.xml` or `.toc` nothing loads (but `Bindings.xml`) |
+| `files` | a file the `.toc` or an XML loads that is not there, or is written with other capital letters; a `.lua`, `.xml` or `.toc` nothing loads (but `Bindings.xml`); a file loaded twice by one `.toc`, which the client shows to the player as an error |
+| `families` | a family of the kit in the `.toc` without one it needs, or before it, or before `Kit.xml`. Each missing line is printed, in the order to write them ([the families](../UI/README.md#the-families-in-an-addon)) |
 | `globals` | a global written, also through `_G`, but a name that begins with the prefix and the saved variables of the `.toc`; a file that does not compile with Lua 5.1 |
 | `colours` | a colour written as a value: a hex text, `\|c`, numbers given to the game, a table `{ r =, g =, b = }`. White and what cannot be seen are not colours |
 | `texts` | a text the player reads, written outside the language files. The name of the addon is not a text |
@@ -112,9 +113,9 @@ runs on the zip, and a package with a problem is not left. It is for a proof on 
 
 ## check_structure.py, the structure of the kit
 
-`python -X utf8 tools/check_structure.py`, on the kit itself ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 11): every file of `UI/` is in `Kit.xml`
-under the comment of its layer, or in the list of its family, `UI/<Family>/<Family>.xml`, which `Kit.xml` does not load; a component is in the folder of its family, and uses only those of
-its family and of the families its list includes; a file uses `Kit.Name` only of its layer or one under it; only the ground calls the client (but making a frame, a font,
+`python -X utf8 tools/check_structure.py`, on the kit itself ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 11): every file of `UI/` is named once in all, in `Kit.xml`
+under the comment of its layer, or in the list of its family, `UI/<Family>/<Family>.xml`, or of a part of it, which `Kit.xml` does not load; no list loads another; a component is in the folder of its family, and uses only those of
+its list and of the lists it says it needs, in its line `needs:`; what a list needs is there, is used and makes no circle; a file uses `Kit.Name` only of its layer or one under it; only the ground calls the client (but making a frame, a font,
 a colour, the time and `UIParent`); no global; no colour outside the data; no link but Ko-fi; a file over 500 lines says why in its first 30 lines, with
 `Over 500 lines: …`.
 
@@ -294,7 +295,7 @@ SLASH_EXAMPLEADDON1 = "the slash command"
 # check = "why it does not apply to this addon"
 ```
 
-`[skip]` leaves out a whole check of `check-addon`: `files`, `globals`, `colours`, `texts`, `languages`, `links`; the check says it was left out. `[allow.<check>]`
+`[skip]` leaves out a whole check of `check-addon`: `files`, `families`, `globals`, `colours`, `texts`, `languages`, `links`; the check says it was left out. `[allow.<check>]`
 holds single exceptions:
 
 | Table | A key is |

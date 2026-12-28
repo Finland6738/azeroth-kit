@@ -1,5 +1,7 @@
-<!-- The family Base: what every other family is made with. An addon includes it after Kit.xml. A family that needs another one includes the list of
-     that one here, before its own files: it is the only place where that is said, and tools/check_structure.py keeps it true. Base needs none. -->
+<!-- The family Base: what every other family is made with. An addon names it after Kit.xml. No list of the kit includes another one, because the
+     client loads again, with an error for the player, what two lists name. A list that needs others says it in one line, `needs:`, with the names of
+     families (Base) or of parts of one (Choices/Range), and the addon names them before it (ADR 0003, point 14). tools/check_structure.py keeps
+     that line true, tools/check_addon.py reads it for the addon. Base needs none. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!-- components -->
 	<Script file="Text.lua"/>

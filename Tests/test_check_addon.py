@@ -91,12 +91,52 @@ class Files(Case):
         self.refused("ExampleAddon/Extra.lua: no .toc loads it", {"ExampleAddon/Extra.lua": "-- extra\n"})
         self.refused("ExampleAddon/Views/Bindings.xml: no .toc loads it", {"ExampleAddon/Views/Bindings.xml": "<Bindings/>\n"})
 
+    def test_a_file_loaded_twice(self):
+        self.refused("ExampleAddon.toc: loads Views/Views.xml: loaded twice, ExampleAddon/ExampleAddon.toc loads it already",
+                     {"ExampleAddon/ExampleAddon.toc": TOC + "Views\\Views.xml\n"})
+        self.refused("loads Views/Main.lua: loaded twice, ExampleAddon/Views/Views.xml loads it already",
+                     {"ExampleAddon/ExampleAddon.toc": TOC + "Views\\Main.lua\n"})
+
     def test_a_toc_that_kit_toml_does_not_name(self):
         self.refused("Other.toc: not in `toc` of kit.toml", {"ExampleAddon/Other.toc": "Core.lua\n"})
 
     def test_an_exception_with_its_reason(self):
         self.passes({"ExampleAddon/Extra/One.lua": "-- one\n"},
                     '[allow.files]\n"ExampleAddon/Extra/" = "loaded on demand by the game"\n')
+
+
+KIT = "ExampleAddon/Libs/AzerothKit/"
+LINES = [f"Libs\\AzerothKit\\{path}\n" for path in ("Kit.xml", "UI\\One\\One.xml", "UI\\Two\\Bulb.xml", "UI\\Two\\Two.xml")]
+
+
+class Families(Case):
+    """An addon with a copy of a kit of two families: Two needs One and its own part Bulb, which needs One."""
+
+    def kit(self, lines):
+        files = {KIT + path: text for path, text in {
+            "Kit.xml": "<Ui/>\n", "UI/One/One.xml": "<Ui/>\n", "UI/Two/Bulb.xml": "<Ui>\n<!-- needs: One -->\n</Ui>\n",
+            "UI/Two/Two.xml": "<Ui>\n<!-- needs: One, Two/Bulb -->\n</Ui>\n"}.items()}
+        return dict(files, **{"ExampleAddon/ExampleAddon.toc": TOC + "".join(lines),
+                              ".pkgmeta": ADDON[".pkgmeta"].replace("externals:\n", "externals:\n  ExampleAddon/Libs/AzerothKit:\n"
+                                                                    "    url: https://github.com/Finland6738/azeroth-kit\n    tag: v0.1.0\n")})
+
+    def test_all_or_only_some_in_their_order(self):
+        self.passes(self.kit(LINES))
+        self.passes(self.kit(LINES[:2]))
+        self.passes(self.kit(LINES[:3]))
+        self.passes(self.kit(LINES[:1]))
+
+    def test_one_that_is_missing_is_said_with_those_it_needs(self):
+        said = self.refused("ExampleAddon.toc: lacks Libs\\AzerothKit\\UI\\Two\\Bulb.xml, before Libs\\AzerothKit\\UI\\Two\\Two.xml, which needs it",
+                            self.kit([LINES[0], LINES[3]]))
+        self.assertIn("2 problem(s)", said)
+        self.assertLess(said.index("One.xml"), said.index("lacks Libs\\AzerothKit\\UI\\Two\\Bulb.xml"), "in the order of the lines to write")
+
+    def test_the_wrong_order(self):
+        self.refused("Libs\\AzerothKit\\UI\\Two\\Bulb.xml comes before Libs\\AzerothKit\\UI\\One\\One.xml, which it needs",
+                     self.kit([LINES[0], LINES[2], LINES[1], LINES[3]]))
+        self.refused("One.xml comes before Libs\\AzerothKit\\Kit.xml", self.kit([LINES[1], LINES[0]]))
+        self.refused("lacks Libs\\AzerothKit\\Kit.xml, before the families", self.kit([LINES[1]]))
 
 
 class Globals(Case):

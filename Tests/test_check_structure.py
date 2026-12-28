@@ -103,15 +103,55 @@ class Families(Case):
     def kit(self, changes=None):
         files = {"UI/Ground.lua": GOOD["UI/Ground.lua"] + "Kit.Registry, Kit.Widgets = {}, {}\nKit.Registry = {}\nKit.Widgets = {}\n",
                  "UI/One/One.xml": LIST % '<Script file="Lamp.lua"/>', "UI/One/Lamp.lua": component("Lamp", "One"),
-                 "UI/Two/Two.xml": LIST % '<Include file="..\\One\\One.xml"/><Script file="Desk.lua"/>',
+                 "UI/Two/Two.xml": LIST % '<!-- needs: One --><Script file="Desk.lua"/>',
                  "UI/Two/Desk.lua": component("Desk", "Two", "Kit.Widgets.Lamp()\n")}
         return dict(files, **(changes or {}))
 
     def test_a_family_is_loaded_by_its_own_list_and_names_those_it_needs(self):
         self.passes(self.kit())
-        self.refused("UI/Two/Desk.lua:8: uses Lamp, and UI/Two/Two.xml does not include the list of its family",
+        self.refused("UI/Two/Desk.lua:8: uses Lamp, and UI/Two/Two.xml does not need UI/One/One.xml",
                      self.kit({"UI/Two/Two.xml": LIST % '<Script file="Desk.lua"/>'}))
         self.refused("there is no component Chair", self.kit({"UI/Two/Desk.lua": component("Desk", "Two", "Kit.Widgets.Chair()\n")}))
+
+    def test_what_a_list_needs_is_there_is_used_and_is_no_circle(self):
+        self.refused("UI/Two/Two.xml: needs UI/Six/Six.xml: there is no such list",
+                     self.kit({"UI/Two/Two.xml": LIST % '<!-- needs: One, Six --><Script file="Desk.lua"/>'}))
+        self.refused("UI/Two/Two.xml: needs UI/One/One.xml, which its files do not use", self.kit({"UI/Two/Desk.lua": component("Desk", "Two")}))
+        self.refused("UI/One/One.xml: needs itself", self.kit({"UI/One/One.xml": LIST % '<!-- needs: Two --><Script file="Lamp.lua"/>',
+                                                              "UI/One/Lamp.lua": component("Lamp", "One", "Kit.Widgets.Desk()\n")}))
+
+    def test_a_list_loads_no_other_list(self):
+        self.refused("UI/Two/Two.xml: loads UI/One/One.xml: a list says what it needs in its line `needs:`",
+                     self.kit({"UI/Two/Two.xml": LIST % '<Include file="..\\One\\One.xml"/><Script file="Desk.lua"/>'}))
+
+    def test_a_file_is_loaded_once_in_all(self):
+        self.refused("UI/One/One.xml: loads UI/One/Lamp.lua, which UI/One/One.xml loads already",
+                     self.kit({"UI/One/One.xml": LIST % '<Script file="Lamp.lua"/><Script file="Lamp.lua"/>'}))
+        self.refused("UI/Two/Two.xml: loads UI/Data.lua, which Kit.xml loads already",
+                     self.kit({"UI/Two/Two.xml": LIST % '<!-- needs: One --><Script file="Desk.lua"/><Script file="..\\Data.lua"/>'}))
+
+    def test_a_part_of_a_family_has_a_list_of_its_own(self):
+        part = {"UI/One/Bulb.xml": LIST % '<Script file="Bulb.lua"/>', "UI/One/Bulb.lua": component("Bulb", "One"),
+                "UI/One/One.xml": LIST % '<!-- needs: One/Bulb --><Script file="Lamp.lua"/>',
+                "UI/Two/Two.xml": LIST % '<!-- needs: One/Bulb --><Script file="Desk.lua"/>',
+                "UI/Two/Desk.lua": component("Desk", "Two", "Kit.Widgets.Bulb()\n")}
+        self.passes(self.kit(part))
+        self.refused("UI/One/One.xml: does not need UI/One/Bulb.xml, which is a part of it",
+                     self.kit(dict(part, **{"UI/One/One.xml": LIST % '<Script file="Lamp.lua"/>'})))
+
+    def test_what_a_family_puts_in_the_kit_is_needed_too(self):
+        lamp = {"UI/One/Lamp.lua": component("Lamp", "One", "Kit.Glow = {}\n"), "UI/Two/Desk.lua": component("Desk", "Two", "Kit.Glow.On()\n")}
+        self.passes(self.kit(lamp))
+        self.refused("UI/Two/Desk.lua:8: uses Kit.Glow, and UI/Two/Two.xml does not need UI/One/One.xml",
+                     self.kit(dict(lamp, **{"UI/Two/Two.xml": LIST % '<Script file="Desk.lua"/>'})))
+
+    def test_the_lists_are_in_the_order_of_a_toc(self):
+        order = check_structure.lists(repos.KIT)
+        for path in order:
+            with open(repos.os.path.join(repos.KIT, *path.split("/")), encoding="utf-8") as f:
+                for one in check_structure.source.needs(path, f.read()):
+                    self.assertLess(order.index(one), order.index(path), path)
+        self.assertEqual(len(order), len(set(order)))
 
     def test_kit_xml_does_not_load_a_family(self):
         self.refused("Kit.xml: loads UI/One/One.xml", self.kit(
