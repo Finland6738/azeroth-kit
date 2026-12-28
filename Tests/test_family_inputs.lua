@@ -331,22 +331,32 @@ describe("a text box", function()
 
 	it("shows a hidden value without reading it, also where the client refuses it", function()
 		local one = put(W.TextBox(UIParent, { maxLetters = 4, placeholder = Mock.Secret("name"), variant = "search" }))
-		one:Set("value", Mock.Secret("hidden text"))
-		truthy(issecretvalue(text(one)))
+		one:Set("value", "abc")
+		one:Set("value", Mock.Secret("hidden text"))   -- I17: the box refuses it
+		eq(text(one), "")
 		falsy(one.kit.counter:IsShown(), "nothing can be counted")
+		falsy(one.kit.hint:IsShown(), "no placeholder over a value that is there")
 		Mock.Click(edit(one))
 		edit(one):ClearFocus()
+		falsy(one.kit.hint:IsShown())
+		falsy(one.kit.counter:IsShown())
 		one:Set("value", Mock.Secret("other"))
 		one:Set("value", "some")
 		eq(text(one), "some")
-		local real = edit(one).SetText
-		edit(one).SetText = function(self, value)
-			if issecretvalue(value) then error("cannot take a secret") end
-			return real(self, value)
-		end
-		one:Set("value", Mock.Secret("refused"))
+		truthy(one.kit.counter:IsShown())
+		deepEq(Mock.errors, {})
+	end)
+
+	it("does not raise when the player writes where a hidden number could not be put", function()
+		local one = put(W.TextBox(UIParent, { variant = "number", value = Mock.Secret(5), min = 1, max = 9, step = 1 }))
 		eq(text(one), "")
-		edit(one).SetText = real
+		Mock.Click(edit(one))
+		Mock.Key("UP")   -- a step does not write over what is hidden
+		eq(text(one), "")
+		Mock.Type("x")   -- not a number: it is taken back
+		eq(text(one), "")
+		Mock.Type("7")
+		eq(text(one), "7")
 		deepEq(Mock.errors, {})
 	end)
 
@@ -536,7 +546,8 @@ describe("a text area", function()
 
 	it("shows a hidden text without measuring it", function()
 		local one = put(W.TextArea(UIParent, { value = Mock.Secret(lines(30)), maxBytes = 3 }))
-		truthy(issecretvalue(text(one)))
+		eq(text(one), "")   -- I17
+		falsy(one.kit.counter:IsShown())
 		falsy(one.kit.pane.bar:IsShown())
 		one:Set("value", lines(30))
 		deepEq(Mock.errors, {})
@@ -640,7 +651,7 @@ describe("a copy box", function()
 		eq(one.kit.field.kit.edit:GetText(), "second")
 		local secret = Mock.Secret("hidden")
 		one:Set("value", secret)
-		truthy(issecretvalue(one.kit.field.kit.edit:GetText()))
+		eq(one.kit.field.kit.edit:GetText(), "")   -- I17: nothing is shown
 		one:Release()
 		local again = put(W.CopyBox(UIParent))
 		eq(again, one)

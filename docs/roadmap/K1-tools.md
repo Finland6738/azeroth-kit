@@ -89,7 +89,7 @@ built and was run once in the game: most answers are in, some lines are still to
   - [x] The package loads in the game without an error. The gallery, installed with `--install`, 2026-12-27: no error while loading. The fonts of the
     kit answered that they do not load: the cause is not known yet.
   - [ ] The answers of the game are in [client-facts.md](../client-facts.md), and what differs from the mock client is corrected or listed. Most are;
-    lines 7, 28, 29, 30, 38, 50, 51 and 52 are still to ask.
+    lines 51 and 52 are still to ask.
 
 ### K1.9 — The mock client: the domains
 - Depends on: K1.3. Not needed by K2 and K3; it is finished before the gate.

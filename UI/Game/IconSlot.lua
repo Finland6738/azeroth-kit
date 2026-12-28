@@ -17,11 +17,16 @@ local SIGNS = { item = "diamond", ability = "swords", buff = "arrow_upward", deb
 
 local function lineOf(self) return self.kit.variant.lineWidth or D.line.edge end
 
--- Puts the picture in, when the client takes it. Gives whether it did.
+-- Puts the picture in, when the client takes it. Gives whether it did. For a file it does not have the client answers true and
+-- holds nothing (G11); a file the game hides is not asked about.
 local function picture(texture, file)
 	if file == nil or not Client.IsSecret(file) and file == "" then return false end
 	local ok, done = pcall(texture.SetTexture, texture, file)
-	return ok and (Client.IsSecret(done) or done ~= false)
+	if not ok then return false end
+	if Client.IsSecret(file) then return true end
+	if not Client.IsSecret(done) and done == false then return false end
+	local held = texture:GetTexture()
+	return Client.IsSecret(held) or held ~= nil
 end
 
 -- The count at the corner, on its own ground; narrowed to the slot when it can be read and is longer.

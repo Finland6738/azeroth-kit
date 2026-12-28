@@ -193,6 +193,7 @@ Each in a step of its own, before the release.
 - [ ] The gallery starts in the game without `Duplicate File Load Detected`, and `FrameXML.log` has no such line of the kit.
 - [x] Line 51 raised in a fight and the error window of the client appeared (2026-12-28): it asks for the auras with `pcall`, and the runner keeps the errors of what runs after a time. Its answer in the game is still to be read.
 - [x] The box of `/kitg paste` held more than line 7, and pasted whole it was a syntax error (2026-12-28): it holds the command alone.
+- [x] The game answered otherwise than the mock client on 2026-12-28: a field with a hidden value the client refuses shows nothing and raises nothing, and `IconSlot` draws its sign for a file the client does not have ([facts](../client-facts.md), I17, G11). Tested on the mock client.
 
 ### K3.R — Release
 - Depends on: K3.10 to K3.16, and the corrections above

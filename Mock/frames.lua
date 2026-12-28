@@ -184,6 +184,7 @@ function ui.newRegion(kind, frame, name)
 	list[#list + 1] = widget
 	record.reported = visible(widget)
 	if name then
+		-- W10 was asked of frames only
 		if rawget(G, name) ~= nil then error("a global '" .. name .. "' already exists: nobody knows what the client does (W10)", 3) end
 		rawset(G, name, widget)
 	end
@@ -221,12 +222,23 @@ local function strata(widget)
 end
 ui.level, ui.strata = level, strata
 
+-- W20: a frame that moves takes with it, by as much, what is in it and was given a level; the rest follows by itself (W12).
+local function carry(record, by)
+	for _, child in ipairs(record.children or {}) do
+		local held = records[child]
+		if held.level then held.level = lua.math.max(held.level + by, 0) end
+		carry(held, by)
+	end
+end
+
 function f.GetFrameLevel(self) ui.rec(self, "GetFrameLevel") return level(self) end
 function f.SetFrameLevel(self, value)
 	local record = ui.rec(self, "SetFrameLevel")
 	if ui.blocked(record, "SetFrameLevel") then return end
 	if ui.number(value, "SetFrameLevel") < 0 or value ~= floor(value) then error("SetFrameLevel: a whole number, 0 or more", 2) end
+	local by = value - level(self)
 	record.level = value
+	carry(record, by)
 end
 function f.GetFrameStrata(self) ui.rec(self, "GetFrameStrata") return strata(self) end
 function f.SetFrameStrata(self, value)
@@ -298,13 +310,25 @@ function f.RegisterForDrag(self, ...)
 	for _, button in ipairs({ ... }) do record.drag[ui.text(button, "RegisterForDrag")] = true end
 end
 
--- G8: a frame that is moved or sized is left with one anchor, TOPLEFT to the screen's BOTTOMLEFT.
+-- G8: a frame that is moved or sized is left with one anchor, TOPLEFT to the screen's BOTTOMLEFT. A frame that was moved and
+-- is at the middle of the screen is left CENTER on the screen's CENTER, as the client was seen to do.
 local function anchorInPlace(record)
 	local left, bottom, width, height = ui.rect(record.object)
 	if not left then return end
 	local eff = ui.effectiveScale(record.object)
 	record.width, record.height = width / eff, height / eff
 	record.points = { { point = "TOPLEFT", toPoint = "BOTTOMLEFT", x = left / eff, y = (bottom + height) / eff } }
+end
+
+local function anchorAtMiddle(record)
+	local left, bottom, width, height = ui.rect(record.object)
+	if not left then return end
+	local screenLeft, screenBottom, screenWidth, screenHeight = ui.rect(G.UIParent)
+	local dx = left + width / 2 - screenLeft - screenWidth / 2
+	local dy = bottom + height / 2 - screenBottom - screenHeight / 2
+	if lua.math.abs(dx) > 0.5 or lua.math.abs(dy) > 0.5 then return end
+	local eff = ui.effectiveScale(record.object)
+	record.points = { { point = "CENTER", toPoint = "CENTER", x = dx / eff, y = dy / eff } }
 end
 
 local function start(name, sizing)
@@ -329,7 +353,10 @@ start("StartSizing", true)
 function f.StopMovingOrSizing(self)
 	local record = ui.rec(self, "StopMovingOrSizing")
 	if ui.blocked(record, "StopMovingOrSizing") then return end
-	if ui.moving and ui.moving.record == record then ui.moving = nil end
+	if ui.moving and ui.moving.record == record then
+		if not ui.moving.size then anchorAtMiddle(record) end
+		ui.moving = nil
+	end
 end
 
 -- The mouse moved by (dx, dy) screen units: what is being moved or sized follows it.
@@ -465,7 +492,7 @@ function ui.create(kind, name, parent)
 	frames[#frames + 1] = widget
 	record.made = #frames
 	record.reported = visible(widget)
-	if name then rawset(G, name, widget) end
+	if name and rawget(G, name) == nil then rawset(G, name, widget) end   -- W10: the name keeps the first
 	return widget, record
 end
 
@@ -478,9 +505,6 @@ function G.CreateFrame(typeName, name, parent, template, id)
 		error("CreateFrame(): Unknown frame type '" .. tostring(typeName) .. "'", 2)   -- W11
 	end
 	if name ~= nil and type(name) ~= "string" then error("CreateFrame(): the name must be a text", 2) end
-	if name and rawget(G, name) ~= nil then
-		error("CreateFrame(): a global '" .. name .. "' already exists: nobody knows what the client does (W10)", 2)
-	end
 	if parent ~= nil then ui.widget(parent, "Frame", "CreateFrame(parent)") end
 	local from
 	if template ~= nil and template ~= "" then   -- W17

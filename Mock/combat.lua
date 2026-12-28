@@ -90,11 +90,6 @@ end
 
 ui.templates.SecureActionButtonTemplate = {
 	type = "Button",
-	create = function()
-		if lockdown then
-			error("CreateFrame: a secure frame made in combat: nobody knows what the client does (K6)", 3)
-		end
-	end,
 	setup = function(record)
 		record.protected = true
 		secure[#secure + 1] = record

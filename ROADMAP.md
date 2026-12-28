@@ -38,7 +38,7 @@ each milestone.
 - **Next:** for the owner, in the game, about 50 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
   which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
   steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.
-- **Everything else is proposed.** Order and content may change until a step starts. Most of the [62 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 60 to 62, added with K1.9); the widgets of the kit were not drawn there yet.
+- **Everything else is proposed.** Order and content may change until a step starts. Most of the [63 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 51 and 52); the widgets of the kit were not drawn there yet.
 
 ## Milestones
 

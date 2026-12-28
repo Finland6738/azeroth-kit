@@ -17,7 +17,8 @@
 --   Kit.Field.Focus(field)                                         the player writes in it now
 --
 -- onChange hears what the player types and nothing else, never a Set; a Set with the text the field has does not move the cursor. A text the
--- game hides is put in the box if the client takes it, and nothing is compared with it.
+-- game hides is put in the box if the client takes it (it does not, docs/client-facts.md, I17: the box is then empty, with no placeholder
+-- and no counter), and nothing is compared with it.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Client, States, Theme, Scroll = Kit.ThemeData, Kit.Client, Kit.States, Kit.Theme, Kit.Scroll
@@ -125,7 +126,8 @@ local function refuse(self, text)
 	local old = kit.text or ""
 	local at = kit.edit:GetCursorPosition()
 	Field.Write(self, old)
-	kit.edit:SetCursorPosition(math.max(at - math.max(#text - #old, 0), 0))
+	local had = Client.IsSecret(old) and 0 or #old   -- of a hidden text the box holds nothing
+	kit.edit:SetCursorPosition(math.max(at - math.max(#text - had, 0), 0))
 end
 
 local function typed(edit, byUser)
@@ -297,7 +299,7 @@ end
 function Field.Hint(self)
 	local kit = self.kit
 	local text = kit.edit:GetText()
-	local empty = not Client.IsSecret(text) and text == ""
+	local empty = not Client.IsSecret(self.kit.text) and not Client.IsSecret(text) and text == ""
 	kit.hint:SetShown(empty and not kit.flags.focus and kit.options.placeholder ~= nil)
 end
 
@@ -307,7 +309,7 @@ local function counted(self)
 	local text = self.kit.edit:GetText()
 	local most = (options.maxLetters or 0) > 0 and options.maxLetters
 	local bytes = not most and (options.maxBytes or 0) > 0 and options.maxBytes
-	if Client.IsSecret(text) or not (most or bytes) then return end
+	if Client.IsSecret(self.kit.text) or Client.IsSecret(text) or not (most or bytes) then return end
 	return most and Field.Letters(text) or #text, most or bytes
 end
 

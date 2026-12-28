@@ -18,7 +18,7 @@ fight was found one error at a time.
 1. **What the player chose and what is shown are two things.** `window.<id>` holds the first and changes only when the player ends a move or a pull. The second is worked out from it each time: a screen where the window does not
    fit changes only what is shown, and a larger screen gives everything back.
 2. **The place is the middle of the window from the middle of the screen, in the units of `UIParent`; the size is in the units of the window.** So a window in the middle stays there on every screen and at every scale. The
-   anchor of the client is never read: after a move it is always the same corner (fact G8).
+   anchor of the client is never read: what point it has after a move is the client's choice, and only partly known (fact G8).
 3. **It is never out of the screen**, not even in part: while it is moved, pulled, opened, and after a change of scale, of resolution or of its limits.
 4. **When its smallest size does not fit, its scale goes down**, only as far as needed, from the one the player chose. A window that cannot be used is worse than one that is small.
 5. **Only what the player changed is written**, each measure by itself: a window moved sideways on a small screen keeps the height, and the size, it had on the large one. A size the player never pulled is not written, so a new
@@ -57,4 +57,4 @@ fight was found one error at a time.
 - An addon gives an `id` and the two functions of the settings, and writes no code for the place.
 - The addons that keep a place today have another form of it: the step that moves each one decides whether to translate it or begin again from the middle.
 - `Layout`, `ScrollArea` and `Window` wait when they hold something protected. The other components that place what is in them (Card, Disclosure, the dialogs) do not yet: nobody puts a secure button there today.
-- Not seen in the game: whether the levels of the children follow (W20), what `IsProtected` says of what holds a secure button (K8), and which of the two events of the screen comes first.
+- Not seen in the game: which of the two events of the screen comes first. That the levels of the children follow (W20), and what `IsProtected` says of what holds a secure button (K8), was seen on 2026-12-28.

@@ -172,8 +172,8 @@ local function levels(frame, by, out)
 	return out
 end
 
--- Gives `frame` another level, and what is in it moves by as much. Whether the client does that by itself for all of them is not known (W20):
--- each is looked at after, those above first, and moved only if it is not there. Not for a protected frame in a fight.
+-- Gives `frame` another level, and what is in it moves by as much. The client was seen to do that by itself (docs/client-facts.md, W20); each
+-- is still looked at after, those above first, and moved only if it is not there. Not for a protected frame in a fight.
 function Client.SetLevel(frame, level)
 	local by = level - frame:GetFrameLevel()
 	if by == 0 then return end

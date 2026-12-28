@@ -97,7 +97,7 @@ local function step(self, way)
 	if kit.released or locked(self) or not isNumber(self) then return end
 	local options = kit.options
 	local base = hooks.read(self, kit.edit:GetText())
-	if Client.IsSecret(base) then return end
+	if Client.IsSecret(kit.text) or Client.IsSecret(base) then return end   -- a hidden value is not written over by a step
 	local from = options.min or 0
 	local number = from
 	if base then

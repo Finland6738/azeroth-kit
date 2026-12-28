@@ -109,6 +109,7 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 
     The two numbers are two measures, one busier than the other. **Copying the methods costs about 2 ms and 336 KB for 1,000 objects**, with the table of the private values: the way of point 3 is not what weighs. A list of a thousand rows still
     makes only those it shows.
+    **In the game**, 2026-12-28: the largest page of the gallery (1,020 objects) was made in 120 ms over 10 frames, the longest 15 ms, and a change of theme with it open took 9 ms ([client facts](../client-facts.md#the-measures-of-2026-12-28)).
 
 23. **A size may be hidden too** ([facts](../client-facts.md), V13): the width of what hangs on a hidden value is secret, and an addon that puts a name over a nameplate meets it. So the base asks sizes in two places only, `Registry.Room` (a hidden room is no
     room) and `Registry.Size` (the size the component took by its content, else a fixed one). A Layout there takes what it holds off its anchors, asks its size, and puts it back.
@@ -148,6 +149,7 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 37. **A table of 1,000 rows costs what its rows in sight cost, and the sort.** On the mock client, on the owner's computer with other programs running (not the times of the game), 5 runs: made in 4.5 to 4.8 ms with 10 row frames
     (11 once scrolled), rows given again in 3.4 to 3.6 ms, sorted by a text in 26 ms (most of it the mock's `strcmputf8i`, which the game has in its own code), by a number in 12 ms, given again while sorted in 12 ms, one jump of the
     scroll in 0.8 ms.
+    **In the game**, 2026-12-28: a table of 1,000 rows was made in 11 ms, sorted by a number in 13 ms and by words in 18 ms.
 38. **The order the player chose in a table is a setting of its own** (`table.<id>`), as the place of a window is (`window.<id>`): the two can have the same `id`.
 39. **Lines are pooled like rows.** A chart with more points than its width has room for draws the least and the greatest of each two points of it, so a peak is never lost and the lines are never more than the width.
 
@@ -188,6 +190,7 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 
     Another `value` alone costs what it costs without marks. In the game the same marks on the bars of the gallery, before they were moved here, took at most 2 ms for one bar to make and 0.5 to fill
     ([client facts](../client-facts.md)); the report of the gallery now says the mean for one bar.
+    **In the game**, 2026-12-28, on 6 bars: for one bar as a mean 134 StatusBars, 1.8 ms to make them, 1.1 to place and 0.16 to fill again ([client facts](../client-facts.md#the-measures-of-2026-12-28)).
 
 ## Alternatives considered
 

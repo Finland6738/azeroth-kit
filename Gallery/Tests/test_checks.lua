@@ -16,6 +16,7 @@ local function game()
 	_G.GetGuildInfo = function() return "Uuuguild" end
 	Mock.Guild({ name = "Uuuguild", ranks = { "Leader" } })   -- after the names: you are in the roster with them
 	Mock.Item(19019, { name = "Aaaa" })
+	Mock.MissingFile("Interface\\Icons\\KitNoSuchIcon")   -- line 59
 	Mock.MayAsk("AzerothKitGalleryDB")
 end
 
@@ -38,9 +39,10 @@ local function command(text) SlashCmdList.AZEROTHKITGALLERY(text) end
 -- The lines the mock client cannot answer, why, and what is seen instead: they are asked to the game.
 local CANNOT = {
 	[10] = { "DIFFERENT", "time does not pass inside a frame of the mock client: C3 and C2 stay 0" },
+	[63] = { "DIFFERENT", "the mock client learns G12 with the fix of the grounds: take this out there" },
 }
 -- The facts nobody knows: what the mock client does with them is to refuse.
-local REFUSED = { [8] = "E12", [17] = "W10" }
+local REFUSED = { [8] = "E12" }
 
 local function result(n) return ns.Runner.results[n] end
 local function mark(n) return ns.Runner.Mark(result(n)) end
@@ -70,7 +72,7 @@ describe("the gallery", function()
 	end)
 
 	it("has each line of the document once, with a text for who has to do something", function()
-		eq(#ns.Checks, 62)
+		eq(#ns.Checks, 63)
 		for n, check in ipairs(ns.Checks) do
 			eq(check.n, n)
 			if check.mode == "eye" then

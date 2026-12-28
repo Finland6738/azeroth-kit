@@ -131,12 +131,8 @@ end
 
 function e.SetText(self, value)
 	local record = ui.rec(self, "SetText")
-	if G.issecretvalue(value) then   -- I17: kept, and nothing of it can be read or cut
-		record.text, record.cursor = value, 0
-		ui.run(self, "OnTextSet")
-		ui.run(self, "OnTextChanged", false)
-		return
-	end
+	-- I17: refused, and the box keeps what it had. The words of the error are ours.
+	if G.issecretvalue(value) then error("EditBox:SetText(): a secret value is refused", 2) end
 	value = ui.text(value, "SetText")
 	change(record, value, #value, false)
 end
@@ -145,7 +141,7 @@ function e.HasText(self) return ui.rec(self, "HasText").text ~= "" end
 function e.GetCursorPosition(self) return ui.rec(self, "GetCursorPosition").cursor end   -- I18
 function e.SetCursorPosition(self, at)
 	local record = ui.rec(self, "SetCursorPosition")
-	record.cursor = max(0, min(floor(ui.number(at, "SetCursorPosition")), G.issecretvalue(record.text) and 0 or #record.text))
+	record.cursor = max(0, min(floor(ui.number(at, "SetCursorPosition")), #record.text))
 	cursorMoved(record)
 end
 

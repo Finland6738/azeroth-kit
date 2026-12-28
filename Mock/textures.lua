@@ -4,7 +4,8 @@
 -- of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
 --
 -- Gives the tests:
---   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture answers false, SetFont raises
+--   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture answers true and keeps nothing (G11),
+--                                 SetAtlas answers false, SetFont raises
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, ipairs, tostring, unpack = lua.type, lua.error, lua.ipairs, lua.tostring, lua.unpack
@@ -41,7 +42,7 @@ function t.SetTexture(self, asset, wrapH, wrapV, filter)
 		error("Texture:SetTexture(): Cannot set texture to a secret string value.", 2)
 	end
 	if asset ~= nil and kind ~= "string" and kind ~= "number" then error("SetTexture: a file expected", 2) end
-	if asset ~= nil and missing[asset] then return false end
+	if asset ~= nil and missing[asset] then asset = nil end   -- G11
 	local look = record.look
 	look.texture, look.atlas, look.color = asset, nil, nil
 	look.wrap, look.filter = (wrapH or wrapV) and { wrapH, wrapV } or nil, filter
