@@ -67,7 +67,7 @@ local function series(words)
 end
 
 -- What a tooltip says: a title, a line and a line of a kind.
-local function lines(words) return { title = words.text, words.text, { text = words.text, token = "warn" } } end
+local function lines(words) return { title = words.text, words.text, { text = words.text, token = "warning" } } end
 
 -- The values to show of one option: none when a sample says nothing (a function, a form).
 local function samples(component, name, spec, words)
@@ -84,7 +84,7 @@ local function samples(component, name, spec, words)
 	if name == "menu" then return { full(words) } end
 	if name == "value" and component.options.choices then return { "two" } end
 	-- what would open over its window is closed here: the page is not covered (PageComponents.lua has a button for it)
-	if name == "open" and component.options.veil then return { false } end
+	if name == "open" and component.options.backdrop then return { false } end
 	if spec.kind == "tip" then return { words.text, lines(words) } end
 	if name == "actions" then return { { { text = words.text, variant = "primary" }, { text = words.text } } } end
 	if spec.kind == "choice" then return spec.values end

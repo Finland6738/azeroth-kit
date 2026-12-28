@@ -2,7 +2,7 @@
 -- of Azeroth Accord (UI/Widgets/Core.lua: a dot for what is new unless a number takes its place, the number on the corner of the icon in the
 -- narrow form, the chosen row brought into sight), same owner, GPL-3.0. The look is that of the approved page of the looks.
 --
---   local pages = Kit.Widgets.Navigation(window:Content(), { choices = { { id = "bank", text = L["BANK"], icon = "account_balance", badge = 3 } },
+--   local pages = Kit.Widgets.Nav(window:Content(), { choices = { { id = "bank", text = L["BANK"], icon = "account_balance", badge = 3 } },
 --     value = "bank", width = 200, form = window:Form(), onChange = function(self, id) show(id) end })
 --   pages:SetPoint("TOPLEFT")     pages:SetPoint("BOTTOMLEFT")
 --
@@ -75,7 +75,7 @@ local function paintRow(part)
 	Theme.Shape(kit.parts.ground, "fill", shape, kit.parts.height)
 	Theme.Shape(kit.parts.layer, "fill", shape, kit.parts.height)
 	local faded = kit.flags.disabled and D.states.disabled.textOpacity or 1
-	Theme.Tint(kit.dot, "err", faded)
+	Theme.Tint(kit.dot, "danger", faded)
 	if kit.badge then kit.badge:SetAlpha(faded) end
 end
 
@@ -291,7 +291,7 @@ local function paint(self)
 end
 
 Registry.Add({
-	name = "Navigation", family = "Navigation", kind = "Button",
+	name = "Nav", family = "Navigation", kind = "Button",
 	variants = { { id = "side-menu" }, { id = "icons-only" } },
 	sizes = { "md" },
 	behaviours = { "disableable", "focusable" },
@@ -311,7 +311,7 @@ Registry.Add({
 	fill = function(self, options, changed)
 		local kit = self.kit
 		if changed.choices then
-			options.choices = Options.Choices(options.choices, "Navigation", true)
+			options.choices = Options.Choices(options.choices, "Nav", true)
 			-- apart, so that the keys and the chosen one count only the pages: `titles[i]` is the one over the page `i`
 			kit.choices, kit.titles = {}, {}
 			for _, one in ipairs(options.choices) do

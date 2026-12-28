@@ -58,7 +58,7 @@ function load(source, name, space) assert(loadstring(source, name))("ExampleAddo
 # A mix like that of a full window: 2,000 calls, of every kind.
 SCENE = b"""
 local Theme, objects = ns.Kit.Theme, {}
-local tokens = { "surface-1", "surface-2", "accent", "border", "text-1", "ok", "warn", "err", "neon", "outline" }
+local tokens = { "surface-1", "surface-2", "accent", "border", "text-1", "success", "warning", "danger", "neon", "outline" }
 local function keep(object) objects[#objects + 1] = object return object end
 for i = 1, 700 do keep(Theme.Tint(UIParent:CreateTexture(), tokens[i % 10 + 1])) end
 for i = 1, 300 do keep(Theme.Tint(Theme.Shape(UIParent:CreateTexture(), "fill", "card"), tokens[i % 10 + 1])) end

@@ -1,7 +1,7 @@
 -- Component: a warning or a word inside the page, that stays while it is needed (family Feedback). Lua 5.1. GPL-3.0. Written for the kit; the look is
 -- that of the approved page of the looks: a bar in the colour of its tone, the icon of the tone, the words, its buttons and a cross.
 --
---   Kit.Widgets.Notice(page, { variant = "err", text = L["NO_DATA"], actions = { { text = L["RETRY"], onClick = retry } } })
+--   Kit.Widgets.Alert(page, { variant = "danger", text = L["NO_DATA"], actions = { { text = L["RETRY"], onClick = retry } } })
 --
 -- It does not go away by itself. The cross (not with `closable = false`) hides it and calls `onClose`; a button of `actions` calls its
 -- `onClick(button, "LeftButton")` and leaves it, the addon hides it. Its buttons are of the variant "text" when the action says none. As
@@ -16,8 +16,8 @@ local NARROW = 120   -- the buttons go under words that would have less than thi
 local HIDDEN = 120
 
 local TONES = {
-	info = { icon = "info", token = "accent-text" }, ok = { icon = "check_circle", token = "ok" },
-	warn = { icon = "warning", token = "warn" }, err = { icon = "error", token = "err" },
+	info = { icon = "info", token = "accent-text" }, success = { icon = "check_circle", token = "success" },
+	warning = { icon = "warning", token = "warning" }, danger = { icon = "error", token = "danger" },
 }
 
 local function close(self)
@@ -145,8 +145,8 @@ local function layout(self)
 end
 
 Registry.Add({
-	name = "Notice", family = "Feedback",
-	variants = { { id = "info" }, { id = "ok" }, { id = "warn" }, { id = "err" } },
+	name = "Alert", family = "Feedback",
+	variants = { { id = "info" }, { id = "success" }, { id = "warning" }, { id = "danger" } },
 	options = {
 		text = { kind = "text", needed = true },
 		title = { kind = "text" },

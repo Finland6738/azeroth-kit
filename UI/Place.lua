@@ -6,9 +6,9 @@
 --                                     frame whose effective scale is `scale`. Nothing when it has no place yet, or the game hides it
 --   Kit.Place.Pointer(scale)          the same for the pointer: a rectangle of no size
 --   Kit.Place.Screen(scale)           the width and the height of the screen in those units
---   Kit.Place.Beside(width, height, at, wide, high, side, gap, least)
+--   Kit.Place.Beside(width, height, at, wide, high, placement, gap, least)
 --                                     where a thing goes beside the rectangle `at`, on a screen `wide` by `high`: { left, top, width, height,
---                                     side }. On the other side when `side` has no room for it and the other has more; shorter when neither
+--                                     placement }. On the other side when `placement` has no room for it and the other has more; shorter when neither
 --                                     has, but not under `least`; never outside the screen
 --   Kit.Place.InSight(region)         false when a scroll frame that holds it cuts it all off
 --
@@ -45,23 +45,23 @@ end
 
 local function within(value, least, most) return math.max(math.min(value, most), least) end
 
-function Place.Beside(width, height, at, wide, high, side, gap, least)
+function Place.Beside(width, height, at, wide, high, placement, gap, least)
 	local room = { bottom = at.bottom - gap - MARGIN, top = high - MARGIN - at.top - gap,
 		left = at.left - gap - MARGIN, right = wide - MARGIN - at.right - gap }
-	local upright = side == "top" or side == "bottom"
+	local upright = placement == "top" or placement == "bottom"
 	width = math.min(width, wide - 2 * MARGIN)
-	if (upright and height or width) > room[side] and room[OTHER[side]] > room[side] then side = OTHER[side] end
-	height = math.min(height, upright and math.max(room[side], least or 0) or height, high - 2 * MARGIN)
+	if (upright and height or width) > room[placement] and room[OTHER[placement]] > room[placement] then placement = OTHER[placement] end
+	height = math.min(height, upright and math.max(room[placement], least or 0) or height, high - 2 * MARGIN)
 	local left, top
 	if upright then
 		left = at.left
 		if left + width > wide - MARGIN then left = at.right - width end
-		top = side == "bottom" and at.bottom - gap or at.top + gap + height
+		top = placement == "bottom" and at.bottom - gap or at.top + gap + height
 	else
-		left = side == "right" and at.right + gap or at.left - gap - width
+		left = placement == "right" and at.right + gap or at.left - gap - width
 		top = at.top
 	end
-	return { side = side, width = width, height = height, left = within(left, MARGIN, wide - MARGIN - width),
+	return { placement = placement, width = width, height = height, left = within(left, MARGIN, wide - MARGIN - width),
 		top = within(top, MARGIN + height, high - MARGIN) }
 end
 

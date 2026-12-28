@@ -38,8 +38,8 @@ D.groups = {
 		tokens = { "neon", "neon-core", "grad-1", "grad-2", "grad-3", "grad-4" } },
 	{ id = "container", tokens = { "secondary-container", "on-secondary-container", "inverse-surface", "inverse-on-surface" } },
 	{ id = "control", tokens = { "control-active" } },
-	{ id = "outcome", palette = true, tokens = { "ok", "warn", "err" } },
-	{ id = "outcome-ink", tokens = { "on-error" } },
+	{ id = "outcome", palette = true, tokens = { "success", "warning", "danger" } },
+	{ id = "outcome-ink", tokens = { "on-danger" } },
 	{ id = "level", palette = true, tokens = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6" } },
 	{ id = "alert", tokens = { "alert-surface", "alert-text", "alert-accent", "on-alert-accent" } },
 	{ id = "graph", palette = true, tokens = { "graph-1", "graph-2", "graph-3", "graph-4", "graph-5", "graph-6", "graph-7",
@@ -97,7 +97,7 @@ D.themes = {
 			["secondary-container"] = "#3B2A52", ["on-secondary-container"] = "#EBDDF8",
 			["inverse-surface"] = "#E9E2F0", ["inverse-on-surface"] = "#251B30",
 			["control-active"] = "#36B7AE",
-			ok = "#46C28F", warn = "#F2B33D", err = "#FF6369", ["on-error"] = "#3D0509",
+			success = "#46C28F", warning = "#F2B33D", danger = "#FF6369", ["on-danger"] = "#3D0509",
 			["level-1"] = "#A59BB4", ["level-2"] = "#4FD08F", ["level-3"] = "#F7E34F", ["level-4"] = "#FF9A3D",
 			["level-5"] = "#FF737A", ["level-6"] = "#D36FFF",
 			["alert-surface"] = "#251735", ["alert-text"] = "#F8F2FC", ["alert-accent"] = "#FC8C46",
@@ -115,7 +115,7 @@ D.themes = {
 		},
 		palettes = {
 			["red-green"] = {
-				ok = "#268AF5", warn = "#FBC837", err = "#CA765F",
+				success = "#268AF5", warning = "#FBC837", danger = "#CA765F",
 				["level-1"] = "#9D9C8E", ["level-2"] = "#5E99FD", ["level-3"] = "#FBF51B", ["level-4"] = "#FEBB71",
 				["level-5"] = "#F67621", ["level-6"] = "#CD7FCB",
 				["graph-1"] = "#1E74AF", ["graph-2"] = "#ECA204", ["graph-3"] = "#D4651C", ["graph-4"] = "#1EE2D6",
@@ -124,7 +124,7 @@ D.themes = {
 				["near-careful"] = "#95A4F6", ["near-may"] = "#F5B5CE", ["near-ghost"] = "#8FD3FF",
 			},
 			["blue-yellow"] = {
-				ok = "#19EBBF", warn = "#FAA7DE", err = "#FE431E",
+				success = "#19EBBF", warning = "#FAA7DE", danger = "#FE431E",
 				["level-1"] = "#9D9C8E", ["level-2"] = "#19EBBF", ["level-3"] = "#F2BCE3", ["level-4"] = "#FC809C",
 				["level-5"] = "#FB6F49", ["level-6"] = "#D66DFF",
 				["graph-1"] = "#279C94", ["graph-2"] = "#D78CB0", ["graph-3"] = "#D9353C", ["graph-4"] = "#F1BE27",
@@ -149,7 +149,7 @@ D.themes = {
 			["secondary-container"] = "#C8DAF0", ["on-secondary-container"] = "#0A2A4F",
 			["inverse-surface"] = "#24303D", ["inverse-on-surface"] = "#EEF3F7",
 			["control-active"] = "#00695F",
-			ok = "#156A44", warn = "#835300", err = "#B02329", ["on-error"] = "#FFFFFF",
+			success = "#156A44", warning = "#835300", danger = "#B02329", ["on-danger"] = "#FFFFFF",
 			["level-1"] = "#4F5D6B", ["level-2"] = "#146440", ["level-3"] = "#665800", ["level-4"] = "#973B00",
 			["level-5"] = "#B01F26", ["level-6"] = "#8B0F9E",
 			["alert-surface"] = "#182636", ["alert-text"] = "#F2F7FB", ["alert-accent"] = "#FF9A3D",
@@ -167,7 +167,7 @@ D.themes = {
 		},
 		palettes = {
 			["red-green"] = {
-				ok = "#065BB5", warn = "#7D4D05", err = "#845144",
+				success = "#065BB5", warning = "#7D4D05", danger = "#845144",
 				["level-1"] = "#3F3E32", ["level-2"] = "#044CB6", ["level-3"] = "#676004", ["level-4"] = "#5F4307",
 				["level-5"] = "#804839", ["level-6"] = "#6F3473",
 				["graph-1"] = "#1870AA", ["graph-2"] = "#3A95B9", ["graph-3"] = "#D26707", ["graph-4"] = "#9E4454",
@@ -176,7 +176,7 @@ D.themes = {
 				["near-careful"] = "#3D4FD0", ["near-may"] = "#8A0A5C", ["near-ghost"] = "#0B6290",
 			},
 			["blue-yellow"] = {
-				ok = "#0C4C38", warn = "#9F0F80", err = "#B12307",
+				success = "#0C4C38", warning = "#9F0F80", danger = "#B12307",
 				["level-1"] = "#423C31", ["level-2"] = "#045B48", ["level-3"] = "#AB0C94", ["level-4"] = "#642D39",
 				["level-5"] = "#B9050E", ["level-6"] = "#591173",
 				["graph-1"] = "#308877", ["graph-2"] = "#D769A2", ["graph-3"] = "#DB173D", ["graph-4"] = "#AF832B",
@@ -201,7 +201,7 @@ D.themes = {
 			["secondary-container"] = "#4A3D24", ["on-secondary-container"] = "#F3E4C3",
 			["inverse-surface"] = "#EDE6D3", ["inverse-on-surface"] = "#13241F",
 			["control-active"] = "#39B8AA",
-			ok = "#5CCB8D", warn = "#F2B33D", err = "#FC7C6B", ["on-error"] = "#3D0702",
+			success = "#5CCB8D", warning = "#F2B33D", danger = "#FC7C6B", ["on-danger"] = "#3D0702",
 			["level-1"] = "#B3AC98", ["level-2"] = "#62D694", ["level-3"] = "#F7E34F", ["level-4"] = "#FF9A3D",
 			["level-5"] = "#FF9189", ["level-6"] = "#D98BFF",
 			["alert-surface"] = "#133833", ["alert-text"] = "#F4F1E6", ["alert-accent"] = "#FF9A3D",
@@ -219,7 +219,7 @@ D.themes = {
 		},
 		palettes = {
 			["red-green"] = {
-				ok = "#6DABDF", warn = "#FFD404", err = "#D58F89",
+				success = "#6DABDF", warning = "#FFD404", danger = "#D58F89",
 				["level-1"] = "#B8B9AA", ["level-2"] = "#4AB8FD", ["level-3"] = "#B8B40B", ["level-4"] = "#FECB74",
 				["level-5"] = "#F4967D", ["level-6"] = "#E091CC",
 				["graph-1"] = "#1E74AF", ["graph-2"] = "#ECA204", ["graph-3"] = "#D4651C", ["graph-4"] = "#1EE2D6",
@@ -228,7 +228,7 @@ D.themes = {
 				["near-careful"] = "#95A4F6", ["near-may"] = "#F5B5CE", ["near-ghost"] = "#8FD3FF",
 			},
 			["blue-yellow"] = {
-				ok = "#45E7CE", warn = "#FDC9F5", err = "#F87962",
+				success = "#45E7CE", warning = "#FDC9F5", danger = "#F87962",
 				["level-1"] = "#B8B9AA", ["level-2"] = "#1BEDC2", ["level-3"] = "#FCC6ED", ["level-4"] = "#FF9CB2",
 				["level-5"] = "#FF8A67", ["level-6"] = "#B59CFF",
 				["graph-1"] = "#279C94", ["graph-2"] = "#D78CB0", ["graph-3"] = "#D9353C", ["graph-4"] = "#F1BE27",
@@ -336,10 +336,10 @@ D.contrast = {
 	-- texts of every window
 	{ text = { "text-1", "text-2" }, on = SURFACES, least = 4.5, high = 7 },
 	{ text = { "text-3" }, on = SURFACES, least = 4.5, high = 6.5 },
-	{ text = { "accent-text", "ok", "warn", "err" }, on = SURFACES, least = 4.5 },
+	{ text = { "accent-text", "success", "warning", "danger" }, on = SURFACES, least = 4.5 },
 	-- a row under the pointer, a chosen row, a chosen line of a menu, a text selected in a field, something disabled
 	{ text = { "text-1", "text-2", "text-3", "accent-text" }, on = ROWS, veil = "text-1", at = .08, least = 4.5 },
-	{ text = { "ok", "warn", "err" }, on = { "bg", "surface-1" }, veil = "text-1", at = .08, least = 4.5 },
+	{ text = { "success", "warning", "danger" }, on = { "bg", "surface-1" }, veil = "text-1", at = .08, least = 4.5 },
 	{ text = { "on-secondary-container", "text-1", "text-2" }, on = { "secondary-container" }, least = 4.5 },
 	{ text = { "text-1" }, on = { "surface-3" }, veil = "control-active", at = .24, least = 4.5 },
 	{ text = { "text-1" }, on = { "surface-1", "surface-2" }, veil = "control-active", at = .40, least = 4.5 },
@@ -347,9 +347,9 @@ D.contrast = {
 		opacity = .55, kind = "disabled", least = 3 },
 	-- texts on a fill
 	{ text = { "on-accent" }, on = { "accent", "accent-hover" }, least = 4.5 },
-	{ text = { "on-error" }, on = { "err" }, least = 4.5 },
+	{ text = { "on-danger" }, on = { "danger" }, least = 4.5 },
 	{ text = { "surface-1" }, on = { "control-active" }, least = 4.5 },
-	{ text = { "ok", "warn", "err", "accent-text", "text-2" }, on = { "surface-1" }, veil = "self", at = .16, least = 4.5 },
+	{ text = { "success", "warning", "danger", "accent-text", "text-2" }, on = { "surface-1" }, veil = "self", at = .16, least = 4.5 },
 	{ text = { "inverse-on-surface" }, on = { "inverse-surface" }, least = 4.5 },
 	{ text = { "alert-text", "alert-accent" }, on = { "alert-surface" }, least = 4.5 },
 	{ text = { "on-alert-accent" }, on = { "alert-accent" }, least = 4.5 },
@@ -402,10 +402,10 @@ D.contrast = {
 -- each of `from`. `normal`: with normal eyes only. A rule may have `except`, a value of its own for one theme and palette, with its
 -- reason in docs/adr/0004-the-rules-of-the-look.md: none has one today.
 D.distance = {
-	{ tokens = { "ok", "warn", "err" }, least = 10 },
-	{ tokens = { "accent" }, from = { "warn", "err" }, least = 10 },
-	{ tokens = { "accent-text" }, from = { "warn" }, least = 9 },
-	{ tokens = { "control-active" }, from = { "ok" }, least = 10 },
+	{ tokens = { "success", "warning", "danger" }, least = 10 },
+	{ tokens = { "accent" }, from = { "warning", "danger" }, least = 10 },
+	{ tokens = { "accent-text" }, from = { "warning" }, least = 9 },
+	{ tokens = { "control-active" }, from = { "success" }, least = 10 },
 	{ tokens = { "control-active" }, from = { "state-safe" }, least = 10 },
 	{ tokens = LEVELS, least = 7 },
 	{ tokens = { "graph-1", "graph-2", "graph-3", "graph-4", "graph-5", "graph-6", "graph-7", "graph-8", "graph-9" }, least = 10 },
@@ -454,13 +454,13 @@ D.states = {
 	on = { fill = "control-active", text = "surface-1" },
 	disabled = { fill = "text-1", fillOpacity = .12, text = "text-1", textOpacity = .55, click = false },
 	loading = { icon = "progress_activity", click = false },   -- the same width as before
-	error = { line = "err", lineWidth = 2, icon = "error" },   -- always with a message
+	error = { line = "danger", lineWidth = 2, icon = "error" },   -- always with a message
 	readonly = { fill = "surface-2", line = "border" },
 	indeterminate = { icon = "check_indeterminate_small", fill = "control-active", text = "surface-1" },
 }
 
 -- Opacities that are not a state.
-D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24 }   -- handle: the halo of a slider
+D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24 }   -- handle: the halo of a range
 
 -- How strong the glow is behind a thing, and behind the letters of a title. Only with `effects` on; the one of the letters in dark themes only.
 -- 45 % is on the page the owner approved; 55 % is what the addons in use have today (docs/look.md), and was not on that page.
@@ -484,7 +484,7 @@ D.sizes = {
 		sm = { width = 28, height = 16, clickWidth = 32, click = 24, handle = 10, handleOn = 12 },
 		md = { width = 40, height = 20, clickWidth = 40, click = 32, handle = 12, handleOn = 14 },
 	},
-	slider = {
+	range = {
 		sm = { height = 24, click = 24, track = 2, filled = 4, handle = 12 },
 		md = { height = 32, click = 32, track = 2, filled = 6, handle = 16 },
 	},
@@ -620,7 +620,7 @@ D.themeMay = { shape = "radius", frame = "frame", font = "fonts", ambient = "amb
 
 -- A colour never says something alone: the icon that goes with it, in every palette.
 D.signs = {
-	ok = "check_circle", warn = "warning", err = "error",
+	success = "check_circle", warning = "warning", danger = "error",
 	["state-safe"] = "state_safe", ["state-warning"] = "state_warning", ["state-danger"] = "state_danger",
 	["state-unknown"] = "state_unknown",
 	["near-careful"] = "near_careful", ["near-may"] = "near_may", ["near-ghost"] = "near_ghost",

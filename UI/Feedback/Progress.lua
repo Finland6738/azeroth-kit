@@ -62,9 +62,9 @@ local function layout(self)
 end
 
 Registry.Add({
-	name = "ProgressBar", family = "Feedback",
+	name = "Progress", family = "Feedback",
 	variants = {
-		{ id = "accent", token = "accent" }, { id = "ok", token = "ok" }, { id = "warn", token = "warn" }, { id = "err", token = "err" },
+		{ id = "accent", token = "accent" }, { id = "success", token = "success" }, { id = "warning", token = "warning" }, { id = "danger", token = "danger" },
 	},
 	sizes = { "sm", "md" },
 	options = {

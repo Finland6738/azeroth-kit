@@ -22,9 +22,9 @@ import test_look as data   # noqa: E402
 
 CLICK = {"normal", "hover", "focus", "pressed", "disabled"}
 # Those a player clicks as one thing. The others are made of these, or answer to nothing.
-CLICKABLE = {"Button", "IconButton", "SegmentedButtons", "Checkbox", "RadioGroup", "Switch", "Select", "Slider", "TextBox", "TextArea", "Navigation", "Menu", "Tabs",
-             "Chip", "Card", "Disclosure", "List", "Table", "IconSlot"}
-WITHOUT_TEXT = {"Icon", "Divider", "Layout", "Skeleton", "Spinner", "Keyboard", "IconButton", "AppearanceForm"}
+CLICKABLE = {"Button", "IconButton", "ButtonGroup", "Checkbox", "RadioGroup", "Switch", "Select", "Range", "TextBox", "TextArea", "Nav", "Menu", "Tabs",
+             "Chip", "Card", "Accordion", "List", "Table", "IconSlot"}
+WITHOUT_TEXT = {"Icon", "Divider", "Layout", "Placeholder", "Spinner", "Keyboard", "IconButton", "AppearanceForm"}
 FILES = ["tools/look_page.py", *(f"tools/look/{f}" for f in ("draw.py", "samples.py", "kit.css", "page.css", "page.js"))]
 
 

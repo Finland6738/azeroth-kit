@@ -3,6 +3,8 @@
 - Status: Accepted. Written and tested on the mock client with K3.7; not seen in the game yet
 - Date: 2026-12-28
 
+*Names since K3.12 ([the table](../components.md)): `Disclosure` is `Accordion`. The text below keeps the names of its day.*
+
 ## Context
 
 The five addons keep the place of a window in five ways ([comparison](../comparison/motion-and-windows.md)): from a corner, from the middle, with the anchor the client left, in the units of the window or of the screen. A window

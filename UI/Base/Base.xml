@@ -6,7 +6,7 @@
 	<Script file="Icon.lua"/>
 	<Script file="Divider.lua"/>
 	<Script file="Layout.lua"/>
-	<Script file="Skeleton.lua"/>
+	<Script file="Placeholder.lua"/>
 	<Script file="Spinner.lua"/>
 	<Script file="ScrollArea.lua"/>
 </Ui>

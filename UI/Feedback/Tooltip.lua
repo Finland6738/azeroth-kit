@@ -2,10 +2,10 @@
 -- comes from the tooltips of Azeroth Accord and Azeroth Unspoken (same owner, GPL-3.0). The look is that of the approved page of the looks.
 --
 -- For a component of the kit its option `tooltip` is enough. This one is for the rest, and it lies where it is put, as a part of the page:
---   local tip = Kit.Widgets.Tooltip(panel, { title = name, text = { note, { text = L["EXPIRES"], token = "warn" } } })
---   tip:Attach(row)     it is what `row` says: not in the page any more, and seen over it beside `row` (`side`, "bottom" when it is not
+--   local tip = Kit.Widgets.Tooltip(panel, { title = name, text = { note, { text = L["EXPIRES"], token = "warning" } } })
+--   tip:Attach(row)     it is what `row` says: not in the page any more, and seen over it beside `row` (`placement`, "bottom" when it is not
 --                       said) under the pointer. Set changes what it says. tip:Attach(nil), or Release, ends it
--- `text` is a text, its lines cut at each newline, or a list of lines, each a text or { text, token }: ok, warn and err have their icon,
+-- `text` is a text, its lines cut at each newline, or a list of lines, each a text or { text, token }: success, warning and danger have their icon,
 -- "text-2" is a secondary line. In `title-and-lines` without a `title`, the first of several lines is the title. `maxLines` is how many lines
 -- at most under the title; the rest is cut.
 local _, ns = ...
@@ -25,7 +25,7 @@ end
 
 local function attach(self)
 	local options = self.kit.options
-	Tip.Attach(self.kit.target, value(self), options.side,
+	Tip.Attach(self.kit.target, value(self), options.placement,
 		{ title = options.title, first = titled(self), width = options.width, maxLines = options.maxLines })
 end
 
@@ -64,7 +64,7 @@ Registry.Add({
 		title = { kind = "text" },
 		maxLines = { kind = "number", least = 1 },
 		width = { kind = "number", least = 0 },
-		side = { kind = "choice", values = { "left", "right", "top", "bottom" } },
+		placement = { kind = "choice", values = { "left", "right", "top", "bottom" } },
 	},
 }, Tooltip, {
 	build = function(self) Tip.Box(self) end,

@@ -31,17 +31,17 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `MenuPanel.lua` | `ns.Kit.MenuPanel`: the choices of a menu, with their keys and their search |
 | | `Popup.lua` | `ns.Kit.Popup`: the one menu that is open over the page, and how it closes; the behaviour `opensMenu`, the option `menu` of a button |
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
-| 4, components | `Base/` | Text, Icon, Divider, Layout, Skeleton, Spinner, ScrollArea. One folder for each family, with one list, `<Family>/<Family>.xml` |
-| | `Actions/` | Button, IconButton, SegmentedButtons, Toolbar |
-| | `Choices/` | Checkbox, RadioGroup, Switch, Slider, Select |
-| | `Feedback/` | Badge, Chip, ProgressBar, Tooltip, Message, Toast, Notice, EmptyState; under them `Passing.lua`, what goes away by itself |
-| | `Content/` | Card, Disclosure, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a SidePanel draw) |
-| | `Inputs/` | TextBox, TextArea, CopyBox, FormField, Form, AppearanceForm; it includes `Choices/Slider.xml`, the Slider alone ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 40) |
+| 4, components | `Base/` | Text, Icon, Divider, Layout, Placeholder, Spinner, ScrollArea. One folder for each family, with one list, `<Family>/<Family>.xml` |
+| | `Actions/` | Button, IconButton, ButtonGroup, Toolbar |
+| | `Choices/` | Checkbox, RadioGroup, Switch, Range, Select |
+| | `Feedback/` | Badge, Chip, Progress, Tooltip, Message, Toast, Alert, EmptyState; under them `Passing.lua`, what goes away by itself |
+| | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
+| | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm; it includes `Choices/Range.xml`, the Range alone ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 40) |
 | | `Data/` | Table; it includes Inputs, for its search field |
 | | `Charts/` | LineChart |
 | | `Game/` | StatusBar, IconSlot |
-| | `Navigation/` | Menu, Tabs, Navigation |
-| | `Windows/` | Dialog, SidePanel, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
+| | `Navigation/` | Menu, Tabs, Nav |
+| | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
 
 ## A component
 
@@ -73,7 +73,7 @@ How one is used, and the name of every option, is in [the page of the components
 | open a menu | `Kit.Popup.Show(self, spec)`, `Popup.Shut(self, told)`, `Popup.Of(self)`: it closes by itself, and `spec.turned(self, on)` says when. For a button, the behaviour `opensMenu` |
 | put something else over the page, beside a thing | `Kit.Place.Beside(...)`, in the units `Place.Of(region, scale)` gives. The frame is a child of `UIParent` with the scale of the thing, and is never anchored to it |
 | say something under the pointer | the behaviour `tooltip`; for a part that takes the mouse by itself, `Kit.Tip.Part(self, region)` in `build`, after its own scripts |
-| cover its window, with the keyboard inside | `Kit.Overlay.New(self, hooks)` in `build`, then `Overlay.Open(layer, veiled, closable)`, `Overlay.Keyboard(layer, target, wanted)` and `Overlay.Close(layer)` |
+| cover its window, with the keyboard inside | `Kit.Overlay.New(self, hooks)` in `build`, then `Overlay.Open(layer, backdrop, closable)`, `Overlay.Keyboard(layer, target, wanted)` and `Overlay.Close(layer)` |
 | move, size, show or hide what may hold something protected | `if Client.Locked(self) then return Client.AfterFight(self, fn) end` first: `fn(self)` runs once when the fight ends |
 | give a frame another level, with what is in it | `Client.SetLevel(frame, level)` |
 | say a word that is the same everywhere | `Kit.Settings.Text("KIT_MORE")`, or nothing when the addon has none: [the keys](../docs/look.md#the-texts-the-kit-asks) |

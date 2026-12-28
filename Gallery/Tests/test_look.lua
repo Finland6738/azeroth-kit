@@ -1136,7 +1136,7 @@ describe("the page of the components", function()
 		local page = ns.ComponentsPage
 		for _, name in ipairs(Kit.Registry.Names()) do
 			local component = Kit.Registry.Get(name)
-			if component.options.veil then
+			if component.options.backdrop then
 				page.Show(name)
 				eq(page.opened, nil, name .. ": nothing is open before the click")
 				local buttons = {}
@@ -1201,7 +1201,7 @@ describe("the page of the components", function()
 			local pages, area = page.things[1], page.things[2]
 			Mock.Click(pages.kit.rows[4])
 			eq(pages:Get("value"), 4)
-			for _, name in ipairs({ "Dialog", "SidePanel" }) do
+			for _, name in ipairs({ "Dialog", "Drawer" }) do
 				Mock.Click(button(area:Get("children"), name))
 				Mock.Advance(1)
 				truthy(page.opened:Get("open"), name)
@@ -1211,7 +1211,7 @@ describe("the page of the components", function()
 				eq(page.opened, nil, name)
 				truthy(window:IsShown())
 			end
-			if i == 1 then Mock.Click(button(area:Get("children"), "SidePanel")) end
+			if i == 1 then Mock.Click(button(area:Get("children"), "Drawer")) end
 			Mock.Click(window.kit.cross)
 			eq(page.window, nil)
 			eq(page.opened, nil)

@@ -3,17 +3,17 @@
 -- it never takes the mouse) and that of Azeroth Unspoken (UI/Widgets/Tooltip.lua: shown also while a field has the keyboard, #502; attached
 -- again it changes what it says); same owner, GPL-3.0. It is a frame of the kit, never the GameTooltip of the game. After Place.lua.
 --
---   Kit.Tip.Attach(owner, value, side, how)   what `owner` says under the pointer or with the keyboard on it; nil: nothing any more. Again, it
---                                             changes what is said. `side` "bottom" when it is not said; `how` = { title, first, width,
+--   Kit.Tip.Attach(owner, value, placement, how)   what `owner` says under the pointer or with the keyboard on it; nil: nothing any more. Again, it
+--                                             changes what is said. `placement` "bottom" when it is not said; `how` = { title, first, width,
 --                                             maxLines }: `first` makes the first of several lines the title
 --   Kit.Tip.Part(owner, region)               a region of `owner` that answers to the mouse by itself (the box of a field): over it, what
 --                                             `owner` says is shown too
 --   Kit.Tip.Hide()                            what is shown goes away: something covers it
---   Kit.Tip.Read(value, title, first)         `value` as lines: { title = t, { text = t, token = "warn" }, ... }; nothing when it says nothing
+--   Kit.Tip.Read(value, title, first)         `value` as lines: { title = t, { text = t, token = "warning" }, ... }; nothing when it says nothing
 --   Kit.Tip.Box(frame), Kit.Tip.Lay(frame, content, width, maxLines)   the drawing, for the component Tooltip; Lay gives width and height
 --
 -- `value` is a text, its lines cut at each newline, or a list of lines, each a text or { text, token }, with `title` when it has one. A line
--- with the token ok, warn or err has the icon of that kind; "text-2" is a secondary line. A text the game hides is shown and never read.
+-- with the token success, warning or danger has the icon of that kind; "text-2" is a secondary line. A text the game hides is shown and never read.
 --
 -- There is one, shared: what is said last wins. It is a child of UIParent with the scale of its thing, placed beside it and never anchored to
 -- it (Place.lua), inside the screen. It goes away when the pointer leaves and the keyboard is not there, when its thing is hidden, released
@@ -27,7 +27,7 @@ Kit.Tip = Tip
 
 local PAD, MOST = D.measures.tooltipPadding, D.measures.tooltipWidth
 local GAP, BESIDE = D.space.xs, D.space.sm
-local KINDS = { ok = "check_circle", warn = "warning", err = "error" }
+local KINDS = { success = "check_circle", warning = "warning", danger = "error" }
 local QUIET = { ["text-2"] = true, ["text-3"] = true }
 local LINE = 12   -- the height of a line, when the game does not say it
 
@@ -160,7 +160,7 @@ end
 -- --- over the page ----------------------------------------------------------------------------------------------------------
 
 local panel, current, seen
-local records = setmetatable({}, { __mode = "k" })   -- owner -> { content, side, how, hover, focus }
+local records = setmetatable({}, { __mode = "k" })   -- owner -> { content, placement, how, hover, focus }
 local partOf = setmetatable({}, { __mode = "k" })    -- region -> its owner
 local hooked = setmetatable({}, { __mode = "k" })
 
@@ -188,7 +188,7 @@ local function place(owner)
 	local width, height = Tip.Lay(panel, record.content, how and how.width, how and how.maxLines)
 	local at = Place.Of(owner, scale) or Place.Pointer(scale)
 	local wide, high = Place.Screen(scale)
-	local to = Place.Beside(width, height, at, wide, high, record.side or "bottom", BESIDE, height)
+	local to = Place.Beside(width, height, at, wide, high, record.placement or "bottom", BESIDE, height)
 	panel:ClearAllPoints()
 	panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", to.left, to.top)
 	panel:SetSize(to.width, to.height)
@@ -286,7 +286,7 @@ function Tip.Part(owner, region)
 	hook(region)
 end
 
-function Tip.Attach(owner, value, side, how)
+function Tip.Attach(owner, value, placement, how)
 	local content
 	if Client.IsSecret(value) or value ~= nil then content = Tip.Read(value, how and how.title, how and how.first) end
 	local record = records[owner]
@@ -297,7 +297,7 @@ function Tip.Attach(owner, value, side, how)
 		hook(owner)
 		owner:HookScript("OnHide", hidden)
 	end
-	record.content, record.side, record.how = content, side, how
+	record.content, record.placement, record.how = content, placement, how
 	if owner.kit then owner.kit.focusTold = content and focused or nil end
 	if current == owner then
 		if content then show(owner) else Tip.Hide() end

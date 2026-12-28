@@ -4,7 +4,7 @@
 --   Kit.Widgets.IconSlot(parent, { variant = "item", texture = icon, count = n, tooltip = name, onClick = fn })
 --
 -- `texture` is a picture of the game, a file or its number; without one, or with one the client does not have, the sign of the variant is
--- drawn. The line around a buff is of `ok` and that of a debuff of `err`. `count` is written at the corner, when there is one: the addon says
+-- drawn. The line around a buff is of `success` and that of a debuff of `danger`. `count` is written at the corner, when there is one: the addon says
 -- none where one is not worth saying. A picture and a count the game hides are drawn without being read. `onClick(slot, button)` at a click,
 -- and with the keyboard on it; `tooltip` as of a button.
 local _, ns = ...
@@ -71,8 +71,8 @@ Registry.Add({
 	variants = {
 		{ id = "item", fill = "surface-3", line = "outline", text = "text-2" },
 		{ id = "ability", fill = "surface-3", line = "outline", text = "text-2" },
-		{ id = "buff", fill = "surface-3", line = "ok", lineWidth = D.line.chosen, text = "text-2" },
-		{ id = "debuff", fill = "surface-3", line = "err", lineWidth = D.line.chosen, text = "text-2" },
+		{ id = "buff", fill = "surface-3", line = "success", lineWidth = D.line.chosen, text = "text-2" },
+		{ id = "debuff", fill = "surface-3", line = "danger", lineWidth = D.line.chosen, text = "text-2" },
 	},
 	sizes = { "sm", "md" },
 	behaviours = { "pressable", "focusable", "tooltip" },

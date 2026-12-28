@@ -7,7 +7,7 @@
 --   row:SetScript("OnMouseUp", function(_, button) if button == "RightButton" then menu:Set("open", true) end end)
 -- When the button goes up, and not down: the press closes the menu that is open.
 -- `open`:
---   true          it is over the page: `from-right-click` where the pointer is, the others beside `side` ("bottom") of where the menu was put with
+--   true          it is over the page: `from-right-click` where the pointer is, the others beside `placement` ("bottom") of where the menu was put with
 --                 SetPoint, or of its parent. It closes as Popup.lua says, and then `open` is false. What is not on the screen does not open
 --   false         closed: nothing is seen
 --   not said      it lies in the page where it is put, as a part of it
@@ -35,7 +35,7 @@ local function content(self)
 	local options, id = kit.options, kit.variant.id
 	return { choices = kit.choices, chosen = Popup.Chosen(kit.choices), size = options.size, sort = id == "for-sorting",
 		visibleRows = options.visibleRows, width = options.width, disabled = not States.CanClick(self),
-		field = options.search and Widgets.TextBox or nil, at = hanger, by = self:GetParent(), side = options.side,
+		field = options.search and Widgets.TextBox or nil, at = hanger, by = self:GetParent(), placement = options.placement,
 		pointer = id == "from-right-click", pick = Popup.Tell, turned = turned, closed = closed }
 end
 
@@ -96,7 +96,7 @@ Registry.Add({
 		choices = { kind = "list", needed = true },
 		open = { kind = "flag" },
 		search = { kind = "flag", usual = false },
-		side = { kind = "choice", values = { "left", "right", "top", "bottom" } },
+		placement = { kind = "choice", values = { "left", "right", "top", "bottom" } },
 		visibleRows = { kind = "number", least = 1 },
 		width = { kind = "number", least = 0 },
 		onClose = { kind = "call" },

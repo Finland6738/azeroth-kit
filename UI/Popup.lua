@@ -12,7 +12,7 @@
 --   at        what it hangs on, a region: the owner when it is not said. fn(owner) when that may change
 --   by        the button whose click opens and closes it: the owner when it is not said
 --   area      the part of `by` that its click takes, a region: all of it when it is not said (words under a box are not part of it)
---   side      "bottom" when it is not said; pointer = true: where the pointer is
+--   placement      "bottom" when it is not said; pointer = true: where the pointer is
 --   pick      fn(owner, choice, button)           turned   fn(owner, on), at each opening and closing           closed   fn(owner)
 --
 -- It closes by itself: with a choice (not with `ticks`), Escape or Tab, a press outside, its owner hidden or released, what it hangs on disabled
@@ -36,7 +36,7 @@ local STRATA = "FULLSCREEN_DIALOG"
 local HEARD = setmetatable({}, { __mode = "k" })   -- the owners whose OnHide is followed
 
 local panel
-local open   -- { owner, options, spec, side, point, seen }: `options` is the life of the owner, another table once it is released
+local open   -- { owner, options, spec, placement, point, seen }: `options` is the life of the owner, another table once it is released
 
 local function live(one) return not one.owner.kit.released and one.owner.kit.options == one.options end
 
@@ -84,9 +84,9 @@ local function place()
 		panel.kit.edge:Measure()
 	end
 	local width, height, least = panel:Natural()
-	local side = one.side or spec.pointer and "right" or spec.side or "bottom"
-	local to = Place.Beside(width, height, at, wide, high, side, spec.pointer and 0 or GAP, least)
-	one.side = to.side   -- a search that leaves fewer rows does not move it to the other side
+	local placement = one.placement or spec.pointer and "right" or spec.placement or "bottom"
+	local to = Place.Beside(width, height, at, wide, high, placement, spec.pointer and 0 or GAP, least)
+	one.placement = to.placement   -- a search that leaves fewer rows does not move it to the other side
 	panel:ClearAllPoints()
 	panel:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", to.left, to.top)
 	panel:Lay(to.width, to.height)
@@ -103,7 +103,7 @@ local function follow()
 	local wide, high = Place.Screen(scale)
 	for i, value in ipairs({ now.left, now.right, now.top, now.bottom, scale, wide, high }) do
 		if math.abs(value - seen[i]) > 0.01 then
-			one.side = nil
+			one.placement = nil
 			return place()
 		end
 	end

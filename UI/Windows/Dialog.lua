@@ -1,20 +1,20 @@
 -- Component: a dialog (family Windows): a message, a confirmation, a question with a field, or one that leaves the window under it in use. Lua 5.1.
 -- GPL-3.0. Written for the kit on UI/Windows/Overlay.lua and Sheet.lua, from the dialog of Azeroth Accord (UI/Widgets/Core.lua: one Escape for
 -- one layer, Tab inside, the keyboard on Cancel when it is dangerous) and of Azeroth Unspoken (UI/Widgets/Controls.lua: the Enter that opened
--- it does not answer it, it goes when its window is closed), and the one without veil of Azeroth Threatwarden; same owner, GPL-3.0. The look
+-- it does not answer it, it goes when its window is closed), and the one without backdrop of Azeroth Threatwarden; same owner, GPL-3.0. The look
 -- is that of the approved page of the looks.
 --
 --   local ask = Kit.Widgets.Dialog(window, { variant = "confirmation", title = L["LEAVE"], text = L["LEAVE_HINT"], open = true,
 --     actions = { { text = L["CANCEL"], variant = "outline" }, { text = L["LEAVE"], variant = "danger", onClick = leave } } })
 --
 -- Its window is the parent it is made on. `open`:
---   true          it is over the window, in the middle of what is seen of it, over the dialogs opened before it. With the veil (not in
---                 `without-veil`, or with `veil = false`) what is under takes neither the mouse nor the wheel
+--   true          it is over the window, in the middle of what is seen of it, over the dialogs opened before it. With the backdrop (not in
+--                 `without-backdrop`, or with `backdrop = false`) what is under takes neither the mouse nor the wheel
 --   false         closed: nothing is seen
 --   not said      it lies in the page where it is put, as a part of it
 --
 -- A button calls `onClick(button, "LeftButton")` of its action, then the dialog closes, unless that gave false. `closable = true` adds a cross;
--- `closable = false` leaves only the buttons: Escape does nothing to it. With the veil it does nothing under it either; without, it closes
+-- `closable = false` leaves only the buttons: Escape does nothing to it. With the backdrop it does nothing under it either; without, it closes
 -- what is under it. Closed by the player (a button, the cross,
 -- Escape, its window closed), `open` is false and `onClose(dialog)` is told; never after a Set. A release closes it and says nothing. Hidden
 -- with the whole interface, it stays.
@@ -33,10 +33,10 @@ local GAP, MARGIN = D.space.lg, D.space.lg
 local WIDEST = 560
 local GUARD = 0.4
 
-local function veiled(self)
-	local veil = self.kit.options.veil
-	if veil == nil then return self.kit.variant.id ~= "without-veil" end
-	return veil
+local function backdropOf(self)
+	local backdrop = self.kit.options.backdrop
+	if backdrop == nil then return self.kit.variant.id ~= "without-backdrop" end
+	return backdrop
 end
 
 -- --- the place -------------------------------------------------------------------------------------------------------------------
@@ -150,7 +150,7 @@ local function open(self)
 	box:SetParent(kit.layer)
 	box:EnableMouse(true)
 	box:EnableMouseWheel(true)
-	local fresh = Overlay.Open(kit.layer, veiled(self), kit.options.closable)
+	local fresh = Overlay.Open(kit.layer, backdropOf(self), kit.options.closable)
 	box:Show()
 	layout(self)
 	if not fresh then return end
@@ -234,7 +234,7 @@ local function drop(box) Drag.Stop(box) end
 
 Registry.Add({
 	name = "Dialog", family = "Windows",
-	variants = { { id = "message" }, { id = "confirmation" }, { id = "question-with-text" }, { id = "without-veil" } },
+	variants = { { id = "message" }, { id = "confirmation" }, { id = "question-with-text" }, { id = "without-backdrop" } },
 	sizes = { "sm", "md" },
 	options = {
 		title = { kind = "text" },
@@ -243,7 +243,7 @@ Registry.Add({
 		children = { kind = "children" },
 		open = { kind = "flag" },
 		closable = { kind = "flag" },
-		veil = { kind = "flag" },
+		backdrop = { kind = "flag" },
 		movable = { kind = "flag", usual = false },
 		width = { kind = "number", least = 0 },
 		height = { kind = "number", least = 0 },

@@ -76,7 +76,7 @@ local function paintRow(part)
 	Theme.Text(kit.note, off and "text-2" or "text-3")   -- why it cannot be taken is read as well as the rest
 	Theme.Tint(kit.icon, off and text or "text-2", faded)
 	Theme.Tint(kit.sign, "control-active", faded)
-	Theme.Tint(kit.dot, "err", faded)
+	Theme.Tint(kit.dot, "danger", faded)
 	if kit.box then
 		kit.box:SetShown(of.ticks or false)
 		kit.box.edge:SetShown(not chosen)

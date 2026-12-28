@@ -1,4 +1,4 @@
-<!-- The family Feedback: what tells the player how things are. A Toast, a Notice and an EmptyState hold buttons of the family Actions, and an
+<!-- The family Feedback: what tells the player how things are. A Toast, an Alert and an EmptyState hold buttons of the family Actions, and an
      EmptyState that waits a Spinner of the family Base. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Include file="..\Base\Base.xml"/>
@@ -8,10 +8,10 @@
 	<!-- components -->
 	<Script file="Badge.lua"/>
 	<Script file="Chip.lua"/>
-	<Script file="ProgressBar.lua"/>
+	<Script file="Progress.lua"/>
 	<Script file="Tooltip.lua"/>
 	<Script file="Message.lua"/>
 	<Script file="Toast.lua"/>
-	<Script file="Notice.lua"/>
+	<Script file="Alert.lua"/>
 	<Script file="EmptyState.lua"/>
 </Ui>

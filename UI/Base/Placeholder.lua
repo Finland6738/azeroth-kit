@@ -6,7 +6,7 @@ local Motion, Registry, Theme = Kit.Motion, Kit.Registry, Kit.Theme
 local TOKEN = "surface-3"
 
 Registry.Add({
-	name = "Skeleton", family = "Base",
+	name = "Placeholder", family = "Base",
 	variants = { { id = "line", width = 120, height = 16 }, { id = "block", width = 120, height = 64 } },
 	sizes = { "sm", "md" },   -- the same measures in both, as on the page the owner approved: it takes those of what it stands for
 	options = { width = { kind = "number", least = 0 }, height = { kind = "number", least = 0 } },

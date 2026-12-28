@@ -1,4 +1,4 @@
--- The family Actions: Button, IconButton and SegmentedButtons, what each does beside what every component does (test_components.lua). The two
+-- The family Actions: Button, IconButton and ButtonGroup, what each does beside what every component does (test_components.lua). The two
 -- clicks are here.
 local ns, Kit, W, choose, prefixes = nil, nil, nil, nil, 0
 
@@ -132,7 +132,7 @@ describe("a button that asks twice", function()
 		Mock.Click(one)
 		eq(acted[1], 0)
 		truthy(armed(one))
-		painted(Mock.Look(one.kit.parts.ground).vertexColor, "err")
+		painted(Mock.Look(one.kit.parts.ground).vertexColor, "danger")
 		Mock.Advance(1)
 		Mock.Click(one)
 		eq(acted[1], 1)
@@ -226,9 +226,9 @@ describe("a button that asks twice", function()
 			local parts = one.kit.parts
 			local function asks(when)
 				truthy(parts.ground:IsShown(), variant .. when)
-				painted(Mock.Look(parts.ground).vertexColor, "err")
-				painted(Mock.Look(one.kit.label).textColor, "on-error")
-				painted(Mock.Look(one.kit.icon).vertexColor, "on-error")
+				painted(Mock.Look(parts.ground).vertexColor, "danger")
+				painted(Mock.Look(one.kit.label).textColor, "on-danger")
+				painted(Mock.Look(one.kit.icon).vertexColor, "on-danger")
 				falsy(parts.edge and parts.edge:IsShown(), variant .. when .. ": a line")
 			end
 			Mock.Click(one)
@@ -298,7 +298,7 @@ describe("segmented buttons", function()
 	local function segments(more, parent)
 		local options = { choices = CHOICES }
 		for k, v in pairs(more or {}) do options[k] = v end
-		return put(W.SegmentedButtons(parent or UIParent, options))
+		return put(W.ButtonGroup(parent or UIParent, options))
 	end
 
 	local function chosen(one)
@@ -428,7 +428,7 @@ describe("segmented buttons", function()
 		local choices = {}
 		for i = 1, 4 do choices[i] = { id = i, text = "A rather long choice " .. i } end
 		local frame = window(330)
-		local one = W.SegmentedButtons(frame, { choices = choices, value = 2 })
+		local one = W.ButtonGroup(frame, { choices = choices, value = 2 })
 		one:SetPoint("TOPLEFT")
 		one:SetPoint("TOPRIGHT")
 		Mock.NextFrame()

@@ -2,7 +2,7 @@
 -- Accord (UI/Toast.lua: three on the screen and the others wait, the time stops while the pointer is on one, the boxes do not move from
 -- under the pointer, the newest farthest from the corner, above the chat), same owner, GPL-3.0. The look is that of the approved page.
 --
---   Kit.Widgets.Toast(nil, { variant = "warn", text = L["EVENT"] .. "\n" .. when, actions = { { text = L["VIEW"], onClick = view } } })
+--   Kit.Widgets.Toast(nil, { variant = "warning", text = L["EVENT"] .. "\n" .. when, actions = { { text = L["VIEW"], onClick = view } } })
 --
 -- Made on UIParent (no parent), it is in the pile at the bottom left of the screen: at most three are seen, the others wait their turn. It
 -- goes away after `seconds` (6 without it; 0, only when it is closed), and then it is **released by the kit**, so the addon does not keep
@@ -21,7 +21,7 @@ local SECONDS, MOST = 6, 3
 local LEFT, BOTTOM, BETWEEN = D.space.xxl, 300, D.space.md   -- the place of the pile: above the chat of the default screen
 local HIDDEN = 14
 
-local ICONS = { info = "notifications", ok = "check_circle", warn = "warning", err = "error" }
+local ICONS = { info = "notifications", success = "check_circle", warning = "warning", danger = "error" }
 
 -- --- the pile ---------------------------------------------------------------------------------------------------------------
 
@@ -261,7 +261,7 @@ end
 
 Registry.Add({
 	name = "Toast", family = "Feedback",
-	variants = { { id = "info" }, { id = "ok" }, { id = "warn" }, { id = "err" } },
+	variants = { { id = "info" }, { id = "success" }, { id = "warning" }, { id = "danger" } },
 	options = {
 		text = { kind = "text", needed = true },
 		actions = { kind = "list" },

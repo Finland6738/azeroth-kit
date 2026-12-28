@@ -1,4 +1,4 @@
--- The family Choices: Checkbox, RadioGroup, Switch, Slider and Select, what each does beside what every component does (test_components.lua).
+-- The family Choices: Checkbox, RadioGroup, Switch, Range and Select, what each does beside what every component does (test_components.lua).
 local ns, Kit, W, choose, prefixes, words = nil, nil, nil, nil, 0, {}
 
 local function load(style)
@@ -365,7 +365,7 @@ describe("a slider", function()
 		window = box()
 		local options = { width = 220 }
 		for k, v in pairs(more or {}) do options[k] = v end
-		local one = W.Slider(window, options)
+		local one = W.Range(window, options)
 		one:SetPoint("TOPLEFT", 10, -10)
 		return one
 	end
@@ -374,7 +374,7 @@ describe("a slider", function()
 	local function point(one, share)
 		local area = one.kit.area
 		local scale = area:GetEffectiveScale()
-		local x = area:GetLeft() + Kit.Theme.Size("slider", one:Get("size")).handle / 2 + share * one.kit.length
+		local x = area:GetLeft() + Kit.Theme.Size("range", one:Get("size")).handle / 2 + share * one.kit.length
 		Mock.MoveMouse(x * scale, (area:GetBottom() + area:GetHeight() / 2) * scale)
 	end
 
@@ -534,7 +534,7 @@ describe("a slider", function()
 	it("goes with the arrows, Home and End, and is a stop of Tab only when it can be changed", function()
 		local window_ = box()
 		local form = Kit.Keys.Form(window_)
-		local one = W.Slider(window_, { value = 5, min = 0, max = 10, step = 3, form = form, width = 200 })
+		local one = W.Range(window_, { value = 5, min = 0, max = 10, step = 3, form = form, width = 200 })
 		one:SetPoint("TOPLEFT")
 		local heard = listening(one)
 		truthy(form:Focus())
@@ -782,12 +782,12 @@ describe("a select", function()
 
 	it("says what is wrong under it, where it is not pressed, and the menu is under the box", function()
 		local one = select_({ error = "The grade is missing" })
-		painted(edgeOf(one), "err")
+		painted(edgeOf(one), "danger")
 		truthy(one:GetHeight() > 40)
 		eq(Mock.Look(one).hitInsets and Mock.Look(one).hitInsets[4] or one:GetHeight() - 32, one:GetHeight() - 32)
 		Mock.Click(one)
 		near(panel():GetTop(), one:GetTop() - 36, 0.01)
-		painted(edgeOf(one), "err")
+		painted(edgeOf(one), "danger")
 		one:Set("error", false)
 		eq(one:GetHeight(), 32)
 		painted(edgeOf(one), "control-active")

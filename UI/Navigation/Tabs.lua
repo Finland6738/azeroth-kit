@@ -58,7 +58,7 @@ end
 local function paintTab(part)
 	local kit = part.kit
 	local faded = kit.flags.disabled and D.states.disabled.textOpacity or 1
-	Theme.Tint(kit.dot, "err", faded)
+	Theme.Tint(kit.dot, "danger", faded)
 	if kit.badge then kit.badge:SetAlpha(faded) end
 end
 

@@ -150,8 +150,8 @@ local function setChildren(self, options)
 	end
 end
 
-local Disclosure = {
-	name = "Disclosure", family = "Content", kind = "Button",
+local Accordion = {
+	name = "Accordion", family = "Content", kind = "Button",
 	variants = { { id = "one", text = "text-1", ink = "text-2" }, { id = "accordion", text = "text-1", ink = "text-2" } },
 	behaviours = { "pressable", "focusable" },
 	still = true,
@@ -166,7 +166,7 @@ local Disclosure = {
 	},
 }
 
-Registry.Add(Disclosure, {}, {
+Registry.Add(Accordion, {}, {
 	build = function(self)
 		local kit = self.kit
 		kit.head = self:CreateTexture(nil, "BACKGROUND")

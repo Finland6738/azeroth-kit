@@ -78,22 +78,22 @@ describe("the place beside something", function()
 
 	it("is on the side that was asked, on the other when there is only room there, and shorter when there is room on none", function()
 		local Beside = Kit.Place.Beside
-		deepEq(Beside(100, 200, at(300, 380, 500, 470), 1000, 800, "bottom", 4), { side = "bottom", width = 100, height = 200, left = 300, top = 466 })
-		deepEq(Beside(100, 200, at(300, 380, 130, 100), 1000, 800, "bottom", 4), { side = "top", width = 100, height = 200, left = 300, top = 334 })
-		deepEq(Beside(100, 200, at(300, 380, 780, 750), 1000, 800, "top", 4), { side = "bottom", width = 100, height = 200, left = 300, top = 746 })
+		deepEq(Beside(100, 200, at(300, 380, 500, 470), 1000, 800, "bottom", 4), { placement = "bottom", width = 100, height = 200, left = 300, top = 466 })
+		deepEq(Beside(100, 200, at(300, 380, 130, 100), 1000, 800, "bottom", 4), { placement = "top", width = 100, height = 200, left = 300, top = 334 })
+		deepEq(Beside(100, 200, at(300, 380, 780, 750), 1000, 800, "top", 4), { placement = "bottom", width = 100, height = 200, left = 300, top = 746 })
 		-- 92 points over it, 72 under it
-		deepEq(Beside(100, 200, at(300, 380, 100, 80), 1000, 200, "bottom", 4), { side = "top", width = 100, height = 92, left = 300, top = 196 })
-		deepEq(Beside(100, 50, at(300, 380, 500, 470), 1000, 800, "right", 4), { side = "right", width = 100, height = 50, left = 384, top = 500 })
-		deepEq(Beside(100, 50, at(900, 980, 500, 470), 1000, 800, "right", 4), { side = "left", width = 100, height = 50, left = 796, top = 500 })
+		deepEq(Beside(100, 200, at(300, 380, 100, 80), 1000, 200, "bottom", 4), { placement = "top", width = 100, height = 92, left = 300, top = 196 })
+		deepEq(Beside(100, 50, at(300, 380, 500, 470), 1000, 800, "right", 4), { placement = "right", width = 100, height = 50, left = 384, top = 500 })
+		deepEq(Beside(100, 50, at(900, 980, 500, 470), 1000, 800, "right", 4), { placement = "left", width = 100, height = 50, left = 796, top = 500 })
 	end)
 
 	it("never leaves the screen, whatever is asked", function()
-		for _, side in ipairs({ "bottom", "top", "left", "right" }) do
+		for _, placement in ipairs({ "bottom", "top", "left", "right" }) do
 			for _, x in ipairs({ -50, 0, 480, 990, 1100 }) do
 				for _, y in ipairs({ -40, 0, 300, 590, 700 }) do
 					for _, size in ipairs({ { 40, 20 }, { 300, 580 }, { 1200, 900 } }) do
-						local to = Kit.Place.Beside(size[1], size[2], at(x, x + 60, y + 20, y), 1000, 600, side, 4, 90)
-						local note = ("%s at %d, %d, %d wide"):format(side, x, y, size[1])
+						local to = Kit.Place.Beside(size[1], size[2], at(x, x + 60, y + 20, y), 1000, 600, placement, 4, 90)
+						local note = ("%s at %d, %d, %d wide"):format(placement, x, y, size[1])
 						truthy(to.left >= 0 and to.left + to.width <= 1000 and to.top <= 600 and to.top - to.height >= 0 and to.height > 0, note)
 					end
 				end

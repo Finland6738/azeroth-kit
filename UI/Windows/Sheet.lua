@@ -1,4 +1,4 @@
--- What a Dialog and a SidePanel draw (family Windows): a title with a cross, a text and the things in it, which scroll where they are higher than
+-- What a Dialog and a Drawer draw (family Windows): a title with a cross, a text and the things in it, which scroll where they are higher than
 -- the room there is, and the buttons, which stay in sight. Lua 5.1. GPL-3.0. Written for the kit; the look is that of the approved page.
 --
 --   Kit.Sheet.New(owner, kind, token, hooks)   a frame in the shape of `kind`, in the colour `token`, with an edge and a shadow. hooks,

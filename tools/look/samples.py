@@ -58,7 +58,7 @@ def compact_window():
     lines = [el(f"threat lay live{' is-selected' if i == 0 else ''}", ic(f"state_{s}", cls=f"ink-state-{s}"), t(n, "body-medium", "text-1", "name"),
                 el("status flat", el(f"on-state-{s}", tag="i", style=f"width:{v}%")), t(p, "number", "text-1", "num"), tag="div", tabindex="0") for i, (n, v, s, p) in enumerate(rows)]
     return window(title_bar("Minaccia", True, extra=icon_button("lock", says="Bloccata") + icon_button("tune", says="Opzioni")), tabs(("Gruppo", "Tutti", "Riepilogo"), 0),
-                  el("rows", *lines), el("inline spread", badge("In combattimento", "warn"), t("02:41", "number", "text-2")), compact=True, w=280)
+                  el("rows", *lines), el("inline spread", badge("In combattimento", "warning"), t("02:41", "number", "text-2")), compact=True, w=280)
 
 
 def windows(page):
@@ -93,7 +93,7 @@ def on_sample():
 
 def small_text_sample():
     def part(size, title):
-        return el(f"z-{size} stack start", t(title, "label-large", "text-2"), el("inline wrap", badge("In linea", "ok"), badge("3", "number"), t("Aggiornato un minuto fa", "body-small", "text-3")),
+        return el(f"z-{size} stack start", t(title, "label-large", "text-2"), el("inline wrap", badge("In linea", "success"), badge("3", "number"), t("Aggiornato un minuto fa", "body-small", "text-3")),
                   el("inline wrap", button("Annulla", "outline", "disabled"), field("Valcor", at="disabled", w=110)))
     return el("stack", part("md", "In una finestra"), part("sm", "In una finestra compatta"))
 
@@ -125,7 +125,7 @@ def close_pairs(page):
             def side(theme):
                 one, two = (m.colour_of(look, theme, palette, x) for x in (a, b))
                 near = m.distance(one, two, eyes)
-                sample = (el("inline wrap", switch(True, words="Acceso"), badge("Riuscito", "ok")) if kind == "control"
+                sample = (el("inline wrap", switch(True, words="Acceso"), badge("Riuscito", "success")) if kind == "control"
                           else el("inline wrap", *(el("inline", el(f"dot big on-{x}", tag="i"), t(w, "body-small"), tag="span") for x, w in ((a, "Mirella"), (b, "Valcor")))) if kind == "graph"
                           else line_chart(6, False, 300, "Sofia"))
                 flat = "".join(el("sw", tag="i", style="background:rgb({} {} {})".format(*(round(c * 255) for c in m.seen_by(m.rgb(x), eyes)))) for x in (one, two))
@@ -191,7 +191,7 @@ def decisions(page):
 def small_sample(title, colours=""):
     """The same few pieces for every theme beside another."""
     return el("stack", el("inline spread", t(title, "display-small", "text-1"), t(colours, "body-small", "text-3") if colours else badge("Nuovo", "accent")),
-              card(el("inline wrap", badge("Riuscito", "ok"), badge("Attenzione", "warn"), badge("Errore", "err")),
+              card(el("inline wrap", badge("Riuscito", "success"), badge("Attenzione", "warning"), badge("Errore", "danger")),
                    el("list", el("row lay live", ic("diamond"), '<span class="t">Stoffa di lino</span><span class="t num end">8</span>', tabindex="0"),
                       el("row is-selected", ic("diamond", True), '<span class="t">Lingotto di torio</span><span class="t num end">44</span>')),
                    el("card inner", t("Una scheda dentro la scheda", "body-medium", "text-2", "wraps"), el("inline", switch(True, words="Acceso"), t("Collegamento", "label-large", "accent-text"))),
@@ -208,7 +208,7 @@ def before_and_after(page):
 
     def part(theme):
         steps = el("steps", *(el(f"step-{i} on-{s}", t(s, "body-small", "text-2")) for i, s in enumerate(("bg", "surface-1", "surface-2", "surface-3", "raised"))))
-        links = el("inline wrap", *(t(w, "label-large", k) for w, k in (("Collegamento", "accent-text"), ("Attenzione", "warn"), ("Errore", "err"), ("Riuscito", "ok"), ("Acceso", "control-active"))))
+        links = el("inline wrap", *(t(w, "label-large", k) for w, k in (("Collegamento", "accent-text"), ("Attenzione", "warning"), ("Errore", "danger"), ("Riuscito", "success"), ("Acceso", "control-active"))))
         return follow(page, theme["id"], small_sample(theme["name"]), steps, links, item_table(w=400), cls="stack")
     return el("halves", part(page.older), part(comet))
 
@@ -269,7 +269,7 @@ def missing_note(fonts, icons):
         lines.append("Mancano questi caratteri, e il testo è in quello del browser: " + ", ".join(fonts) + ".")
     if icons:
         lines.append(f"Mancano {len(icons)} disegni delle icone: al loro posto c'è un quadratino.")
-    return el("missing", *(notice(line, "warn", close=False) for line in lines)) if lines else ""
+    return el("missing", *(notice(line, "warning", close=False) for line in lines)) if lines else ""
 
 
 def body(page):

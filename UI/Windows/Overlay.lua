@@ -1,4 +1,4 @@
--- What a Dialog and a SidePanel share when they are over their window (family Windows): the layer that covers it, the veil, the keyboard. Lua
+-- What a Dialog and a Drawer share when they are over their window (family Windows): the layer that covers it, the backdrop, the keyboard. Lua
 -- 5.1. GPL-3.0. Written for the kit; that a dialog takes the wheel too and is raised over an older one comes from Azeroth Accord
 -- (UI/Widgets/Core.lua) and Azeroth Unspoken (UI/Widgets/Controls.lua), that it goes when its window is closed and stays when the whole
 -- interface is hidden from Azeroth Unspoken; same owner, GPL-3.0.
@@ -6,7 +6,7 @@
 --   Kit.Overlay.New(widget, hooks)     the layer of `widget`, hidden; its window is the parent of `widget`. hooks, one table for all:
 --                                      escape(widget) the player pressed Escape; gone(widget) the window was closed, or the addon hid
 --                                      the widget; confirm(widget) Enter; resized(widget) the window has another size
---   Kit.Overlay.Open(layer, veiled, closable)   it covers the window, over what was open before. With `veiled`, what is under it takes
+--   Kit.Overlay.Open(layer, backdrop, closable)   it covers the window, over what was open before. With `backdrop`, what is under it takes
 --                                      neither the mouse nor the wheel, and is dimmed. Without it, one that is not `closable` leaves Escape
 --                                      to what is under it. Again, only these two change. Gives whether it opened now
 --   Kit.Overlay.Keyboard(layer, target, wanted)   Escape is its, and Tab goes in `layer.kitLayer.form`; with `wanted`, out of a fight,
@@ -85,10 +85,10 @@ end
 function Overlay.New(widget, hooks)
 	local layer = CreateFrame("Frame", nil, widget)
 	layer:Hide()
-	local veil = layer:CreateTexture(nil, "BACKGROUND")
-	veil:SetAllPoints()
-	Theme.Fill(veil, "scrim")
-	layer.kitLayer = { widget = widget, hooks = hooks, veil = veil, form = Keys.Form(layer, confirm) }
+	local backdrop = layer:CreateTexture(nil, "BACKGROUND")
+	backdrop:SetAllPoints()
+	Theme.Fill(backdrop, "scrim")
+	layer.kitLayer = { widget = widget, hooks = hooks, backdrop = backdrop, form = Keys.Form(layer, confirm) }
 	layer:SetScript("OnMouseWheel", nothing)
 	layer:SetScript("OnHide", left)
 	layer:SetScript("OnSizeChanged", resized)
@@ -105,13 +105,13 @@ local function levelOf(window, ranked)
 	return math.min(highest + 20, window:GetFrameLevel() + 380)
 end
 
-function Overlay.Open(layer, veiled, closable)
+function Overlay.Open(layer, backdrop, closable)
 	local data = layer.kitLayer
-	data.passes = not veiled and closable == false
+	data.passes = not backdrop and closable == false
 	Keys.Closes(layer, closes(data))
-	data.veil:SetShown(veiled)
-	layer:EnableMouse(veiled)
-	layer:EnableMouseWheel(veiled)
+	data.backdrop:SetShown(backdrop)
+	layer:EnableMouse(backdrop)
+	layer:EnableMouseWheel(backdrop)
 	if data.open then return false end
 	local window = data.widget:GetParent()
 	data.open = true
@@ -123,10 +123,10 @@ function Overlay.Open(layer, veiled, closable)
 	layer:SetFrameStrata((ranked or HIGH[strata]) and strata or "DIALOG")
 	Client.SetLevel(layer, levelOf(window, ranked))
 	if ranked then   -- the round corners of a Window are dimmed as they are
-		Theme.Shape(data.veil, "fill", window.kit.shape)
-		Theme.Tint(data.veil, "scrim")
+		Theme.Shape(data.backdrop, "fill", window.kit.shape)
+		Theme.Tint(data.backdrop, "scrim")
 	else
-		Theme.Fill(data.veil, "scrim")
+		Theme.Fill(data.backdrop, "scrim")
 	end
 	opened[layer] = true
 	Tip.Hide()

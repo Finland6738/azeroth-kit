@@ -4,8 +4,8 @@
 --   local on = Kit.Widgets.Checkbox(parent, { text = L["..."] })
 --   Kit.Widgets.Form(parent, { form = keys, children = { on, { seconds, needs = on }, { name, needs = kind, is = "custom", hide = true } } })
 --
--- `children` are the rows, one under the other: a FormField, a control, a Layout, or a frame of the addon. A row that depends on another is
--- `{ row, needs = control, is = what, hide = flag }`, indented under it. `needs` is a control with a `value`, or a FormField (or anything else
+-- `children` are the rows, one under the other: a Field, a control, a Layout, or a frame of the addon. A row that depends on another is
+-- `{ row, needs = control, is = what, hide = flag }`, indented under it. `needs` is a control with a `value`, or a Field (or anything else
 -- that holds one): its first. The row is on while that value is `is` (a value, a list of values, or a function of the value that says yes); with
 -- no `is`, while it is something: not false, not empty. A value the game hides leaves the row on. A row that is off is disabled, its controls
 -- answering to nothing, or with `hide` not shown; one that depends on a row that is off is off too. The Form follows the value whoever changes

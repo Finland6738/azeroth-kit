@@ -76,7 +76,7 @@ local function layout(self)
 		kit.spinner = nil
 	end
 	Theme.Icon(kit.icon, options.icon or ICONS[kit.variant.id], ICON)
-	Theme.Tint(kit.icon, kit.variant.id == "error" and "err" or "text-3")
+	Theme.Tint(kit.icon, kit.variant.id == "error" and "danger" or "text-3")
 	kit.icon:ClearAllPoints()
 	kit.icon:SetPoint("TOP", self, "TOP", 0, -PAD)
 

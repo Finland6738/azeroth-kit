@@ -1,6 +1,6 @@
 -- Component: a small label that says how something is, or how many (family Feedback). Lua 5.1. GPL-3.0. Written for the kit, from the badge of
--- Azeroth Accord (UI/Widgets/Core.lua: the opaque base under the tone, issue 495; the dot) and of Azeroth Unspoken (the sign before ok, warn and
--- err, so a colour is never alone); same owner, GPL-3.0.
+-- Azeroth Accord (UI/Widgets/Core.lua: the opaque base under the tone, issue 495; the dot) and of Azeroth Unspoken (the sign before success, warning and
+-- danger, so a colour is never alone); same owner, GPL-3.0.
 --
 -- A tone is its colour at 16 % over a solid surface-1, so it reads on any ground. `number` is solid, with 99+ above 99. `dot` is a dot with the
 -- words beside it, and the dot alone without them. Held by its anchors from two sides it is as wide as they say, and the words are cut.
@@ -95,11 +95,11 @@ Registry.Add({
 	variants = {
 		{ id = "neutral", token = "text-2" },
 		{ id = "accent", token = "accent-text" },
-		{ id = "ok", token = "ok", sign = "ok" },
-		{ id = "warn", token = "warn", sign = "warn" },
-		{ id = "err", token = "err", sign = "err" },
-		{ id = "number", token = "err" },
-		{ id = "dot", token = "ok" },
+		{ id = "success", token = "success", sign = "success" },
+		{ id = "warning", token = "warning", sign = "warning" },
+		{ id = "danger", token = "danger", sign = "danger" },
+		{ id = "number", token = "danger" },
+		{ id = "dot", token = "success" },
 	},
 	sizes = { "sm", "md" },
 	options = {
@@ -132,8 +132,8 @@ Registry.Add({
 		Theme.Tint(kit.base, "surface-1")
 		if variant.id == "number" then
 			Theme.Tint(kit.tone, token)
-			Theme.Text(kit.label, "on-error")
-			Theme.Tint(kit.icon, "on-error")
+			Theme.Text(kit.label, "on-danger")
+			Theme.Tint(kit.icon, "on-danger")
 		else
 			Theme.Tint(kit.tone, token, D.veils.badge)
 			Theme.Text(kit.label, variant.id == "dot" and "text-2" or token)

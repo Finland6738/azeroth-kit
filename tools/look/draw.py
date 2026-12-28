@@ -36,13 +36,13 @@ WORDS = {
     "outlined": "col contorno", "filled": "piena", "horizontal": "orizzontale", "vertical": "verticale", "row": "riga", "column": "colonna",
     "flow": "a capo", "grid": "griglia", "line": "riga", "block": "blocco", "ring": "anello", "primary": "principale", "secondary": "secondario",
     "outline": "col bordo", "text": "testo", "danger": "pericoloso", "plain": "semplice", "close": "chiudi", "neutral": "neutro", "accent": "accento",
-    "ok": "riuscito", "warn": "attenzione", "err": "errore", "dot": "punto", "filter": "filtro", "choice": "scelta",
+    "success": "riuscito", "warning": "attenzione", "danger": "errore", "dot": "punto", "filter": "filtro", "choice": "scelta",
     "with title": "con titolo", "with a number": "con un numero", "one": "uno", "accordion": "a fisarmonica", "with text": "con testo",
     "group": "gruppo", "with words": "con le parole", "icon": "icona", "free": "libero", "with steps": "a passi", "second level": "secondo livello",
     "from a button": "da un pulsante", "from a right click": "dal tasto destro", "for sorting": "per ordinare", "more than one": "più di uno",
     "with search": "con ricerca", "search": "ricerca", "with prefix or suffix": "con prefisso o suffisso", "read only": "sola lettura",
     "with its bar": "con la sua barra", "with icons": "con icone", "title and lines": "titolo e righe", "message": "messaggio",
-    "confirmation": "conferma", "question with a text": "domanda con un testo", "without veil": "senza velo", "right": "a destra", "left": "a sinistra",
+    "confirmation": "conferma", "question with a text": "domanda con un testo", "without backdrop": "senza velo", "right": "a destra", "left": "a sinistra",
     "info": "informazione", "empty": "vuoto", "offline": "non collegato", "no permission": "senza permesso", "full": "intera", "compact": "compatta",
     "side menu": "menu a lato", "icons only": "solo icone", "tree": "ad albero", "list": "elenco", "name and value": "nome e valore",
     "one line": "una riga", "one or more lines": "una o più linee", "any control with label": "un controllo con etichetta", "health": "salute",
@@ -110,9 +110,9 @@ def icon_button(icon, variant="plain", at="normal", says=""):
 
 
 def badge(text, tone="neutral"):
-    signs = {"ok": "check_circle", "warn": "warning", "err": "error"}
+    signs = {"success": "check_circle", "warning": "warning", "danger": "error"}
     if tone == "dot":
-        return el("dotted", el("dot on-ok", tag="i"), t(text, "label-small", "text-2"), tag="span")
+        return el("dotted", el("dot on-success", tag="i"), t(text, "label-small", "text-2"), tag="span")
     return el(f"badge badge-{tone}", ic(signs[tone], True) if tone in signs else "", raw(text), tag="span")
 
 
@@ -173,7 +173,7 @@ def tabs(items, chosen=0, at="normal", state_of=None, icons=None, new=None, leve
     kids = []
     for i, word in enumerate(items):
         this = at if state_of == i else "normal"
-        mark = "" if not new or i not in new else badge(new[i], "number") if new[i] else el("dot on-err", tag="i")
+        mark = "" if not new or i not in new else badge(new[i], "number") if new[i] else el("dot on-danger", tag="i")
         kids.append(el(f"tab lay{state(this)}{' is-selected' if i == chosen else ''}", ic(icons[i], i == chosen) if icons else "", raw(word) if word else "",
                        mark, tag="span", **live(this, "one")))
     if more:
@@ -202,9 +202,9 @@ def field(text="", hint="", at="normal", lead=None, tail=None, before="", after=
               raw(after, "affix") if after else "", ic("close", cls="small") if clear else "", ic(tail) if tail else "", tag="div", w=w, **live(at))
 
 
-def under(text, kind="err"):
+def under(text, kind="danger"):
     """The message under a field."""
-    return el("under", ic("error", True, "ink-err") if kind == "err" else "", t(text, "body-small", "err" if kind == "err" else "text-3"))
+    return el("under", ic("error", True, "ink-danger") if kind == "danger" else "", t(text, "body-small", "danger" if kind == "danger" else "text-3"))
 
 
 def select(text, at="normal", opened=False, w=200, **more):
@@ -218,18 +218,18 @@ def row(text, at="normal", icon=None, end="", note="", cls="", on_right="", leve
 
 
 def notice(text, tone="info", action="", close=True):
-    sign = {"info": "info", "ok": "check_circle", "warn": "warning", "err": "error"}[tone]
+    sign = {"info": "info", "success": "check_circle", "warning": "warning", "danger": "error"}[tone]
     ink = {"info": "accent-text"}.get(tone, tone)
     return el(f"notice edge-{ink}", ic(sign, True, f"ink-{ink}"), t(text, cls="grow wraps"), action, icon_button("close", says="Chiudi") if close else "")
 
 
 def snack(text, tone="info", action="Annulla"):
-    sign = {"info": "info", "ok": "check_circle", "warn": "warning", "err": "error"}[tone]
+    sign = {"info": "info", "success": "check_circle", "warning": "warning", "danger": "error"}[tone]
     return el("snack", ic(sign), raw(text, "grow"), el("act lay live", raw(action), tag="span", tabindex="0") if action else "")
 
 
 def toast(title, text, tone="info", at="normal", icon=None):
-    sign = icon or {"info": "notifications", "ok": "check_circle", "warn": "warning", "err": "error"}[tone]
+    sign = icon or {"info": "notifications", "success": "check_circle", "warning": "warning", "danger": "error"}[tone]
     return el(f"toast{state(at)}", ic(sign, True), el("grow stack", t(title, "title-small", "alert-text", "wraps"), t(text, "body-medium", "alert-text", "wraps"),
                                                       el("life", tag="i") if at == "normal" else t("Fermo finché il puntatore è sopra", "body-small", "alert-text")),
               ic("close", cls="ink-alert-text"))
@@ -351,9 +351,9 @@ def icon_button_cases():
 
 
 def badge_cases():
-    words = {"neutral": "Principale", "accent": "Nuovo", "ok": "In linea", "warn": "In scadenza", "err": "Respinta", "number": "3", "dot": "In linea ora"}
+    words = {"neutral": "Principale", "accent": "Nuovo", "success": "In linea", "warning": "In scadenza", "danger": "Respinta", "number": "3", "dot": "In linea ora"}
     return [Case(badge(w, v), v) for v, w in words.items()] + [Case(badge("99+", "number"), "number", note="oltre 99"),
-                                                               Case(el("", badge(LONG, "warn"), w=160), "warn", long=True, note="lungo, tagliato")]
+                                                               Case(el("", badge(LONG, "warning"), w=160), "warning", long=True, note="lungo, tagliato")]
 
 
 def chip_cases():
@@ -389,7 +389,7 @@ def disclosure_cases():
 
 
 def progress_cases():
-    says = {"accent": ("Caricamento", 64), "ok": ("Completato", 100), "warn": ("Quasi pieno", 88), "err": ("Interrotto", 35)}
+    says = {"accent": ("Caricamento", 64), "success": ("Completato", 100), "warning": ("Quasi pieno", 88), "danger": ("Interrotto", 35)}
     return [Case(el("", bar(n, v, w, f"{n} %"), w=200), v, shows=("value",)) for v, (w, n) in says.items()] + \
            [Case(el("", bar(20, "accent", LONG, "20 %"), w=200), "accent", long=True, note="lungo")]
 
@@ -509,7 +509,7 @@ def list_cases():
 
 
 def tooltip_cases():
-    return [Case(tooltip(tip_line("Ricarica l'elenco")), "text"), Case(tooltip(tip_line("Vista dodici minuti fa"), tip_line("Banca, terza scheda", "text-2"), tip_line("In scadenza domani", "warn", "warning"),
+    return [Case(tooltip(tip_line("Ricarica l'elenco")), "text"), Case(tooltip(tip_line("Vista dodici minuti fa"), tip_line("Banca, terza scheda", "text-2"), tip_line("In scadenza domani", "warning", "warning"),
                                                                               title="Lingotto di torio"), "title and lines"),
             Case(tooltip(tip_line(LONG + ". Va a capo da solo.")), "text", long=True, note="lungo: non più largo di così")]
 
@@ -521,7 +521,7 @@ def dialog_cases():
     return [Case(veiled(dialog("Copia pronta", "Il testo è negli appunti.", button("Chiudi", "primary"))), "message"),
             Case(veiled(dialog("Sciogliere il gruppo?", "Gli altri quattro membri ricevono un avviso.", no, button("Sciogli", "danger"))), "confirmation"),
             Case(veiled(dialog("Nuova richiesta", "Che cosa ti serve dalla banca?", no, yes, extra=field(hint="Nome dell'oggetto", at="focus", cls="full"))), "question with a text", "focus"),
-            Case(dialog("Resta aperta", "La finestra sotto si può ancora usare.", button("Fatto", "primary")), "without veil"),
+            Case(dialog("Resta aperta", "La finestra sotto si può ancora usare.", button("Fatto", "primary")), "without backdrop"),
             Case(veiled(dialog(LONG + "?", (LONG + ". ") * 2, button("Annulla e torna indietro", "outline"), button("Elimina tutto per sempre", "danger"))), "confirmation", long=True, note="lungo")]
 
 
@@ -537,22 +537,22 @@ def side_panel_cases():
 
 
 def message_cases():
-    says = {"info": "Elenco aggiornato", "ok": "Richiesta inviata", "warn": "Inviata, ma nessun ufficiale è in linea", "err": "Non inviata: riprova"}
-    return [Case(el("", snack(w, v, "Annulla" if v == "ok" else "Riprova" if v == "err" else ""), w=300), v, shows=("close",) if v == "ok" else ()) for v, w in says.items()] + \
+    says = {"info": "Elenco aggiornato", "success": "Richiesta inviata", "warning": "Inviata, ma nessun ufficiale è in linea", "danger": "Non inviata: riprova"}
+    return [Case(el("", snack(w, v, "Annulla" if v == "success" else "Riprova" if v == "danger" else ""), w=300), v, shows=("close",) if v == "success" else ()) for v, w in says.items()] + \
            [Case(el("", snack(LONG), w=300), "info", long=True, note="lungo, tagliato")]
 
 
 def toast_cases():
-    says = {"info": ("Nuova richiesta", "Mirella chiede 20 lingotti di torio."), "ok": ("Asta venduta", "Hai guadagnato 12 monete d'oro."), "warn": ("Evento fra dieci minuti", "Ti sei segnato come presente."),
-            "err": ("Collegamento perso", "Le modifiche partono appena torna.")}
+    says = {"info": ("Nuova richiesta", "Mirella chiede 20 lingotti di torio."), "success": ("Asta venduta", "Hai guadagnato 12 monete d'oro."), "warning": ("Evento fra dieci minuti", "Ti sei segnato come presente."),
+            "danger": ("Collegamento perso", "Le modifiche partono appena torna.")}
     return [Case(toast(*w, v), v, shows=("close",)) for v, w in says.items()] + [Case(toast(*says["info"], at="hover"), "info", "hover", ("pause under the pointer",)),
                                                                                 Case(toast(LONG, (LONG + ". ") * 2), "info", long=True, note="lungo")]
 
 
 def notice_cases():
-    says = {"info": "La banca si aggiorna quando un ufficiale la apre.", "ok": "Il profilo è salvato.", "warn": "Il tuo elenco ha più di tre giorni.", "err": "Non è stato possibile leggere i dati."}
-    return [Case(el("", notice(w, v, button("Riprova", "text") if v == "err" else ""), w=360), v, shows=("close",)) for v, w in says.items()] + \
-           [Case(el("", notice((LONG + ". ") * 2, "warn"), w=360), "warn", long=True, note="lungo")]
+    says = {"info": "La banca si aggiorna quando un ufficiale la apre.", "success": "Il profilo è salvato.", "warning": "Il tuo elenco ha più di tre giorni.", "danger": "Non è stato possibile leggere i dati."}
+    return [Case(el("", notice(w, v, button("Riprova", "text") if v == "danger" else ""), w=360), v, shows=("close",)) for v, w in says.items()] + \
+           [Case(el("", notice((LONG + ". ") * 2, "warning"), w=360), "warning", long=True, note="lungo")]
 
 
 def empty(icon, title, text, action="", ink="text-3"):
@@ -561,7 +561,7 @@ def empty(icon, title, text, action="", ink="text-3"):
 
 def empty_cases():
     return [Case(empty("inbox", "Nessuna richiesta", "Quando qualcuno chiede un oggetto, lo vedi qui.", button("Nuova richiesta", icon="add")), "empty", shows=("with an action",)),
-            Case(empty("error", "Qualcosa è andato storto", "L'elenco non si è aperto.", button("Riprova", icon="refresh"), "err"), "error", "error", ("with an action",)),
+            Case(empty("error", "Qualcosa è andato storto", "L'elenco non si è aperto.", button("Riprova", icon="refresh"), "danger"), "error", "error", ("with an action",)),
             Case(empty("power_settings_new", "Nessuno in linea", "I dati arrivano quando un altro membro è collegato."), "offline"),
             Case(empty("lock", "Solo per gli ufficiali", "Chiedi a chi guida la gilda."), "no permission"),
             Case(empty("search", LONG, (LONG + ". ") * 2), "empty", long=True, note="lungo")]
@@ -746,42 +746,42 @@ def components(look):
         C("Divider", "Base", "Una linea sottile fra due cose.", (), lambda: [Case(el("stack", t("Sopra"), el("rule", tag="i"), t("Sotto"), w=160), "horizontal"),
                                                                        Case(el("inline", t("Prima"), el("rule-v", tag="i"), t("Dopo")), "vertical")]),
         C("Layout", "Base", "Mette le cose in fila, in colonna o in griglia, con gli spazi giusti.", (), layout_cases),
-        C("Skeleton", "Base", "Il posto di quello che sta arrivando.", SMALL, lambda: [Case(el("stack", el("bone", tag="i"), el("bone short", tag="i"), w=200), "line"), Case(el("bone tallest", tag="i", w=120), "block")]),
+        C("Placeholder", "Base", "Il posto di quello che sta arrivando.", SMALL, lambda: [Case(el("stack", el("bone", tag="i"), el("bone short", tag="i"), w=200), "line"), Case(el("bone tallest", tag="i", w=120), "block")]),
         C("Spinner", "Base", "Sto lavorando, un momento.", SMALL, lambda: [Case(el("spin ink-control-active", spinner(), tag="span"), "ring", "loading")]),
         C("ScrollArea", "Base", "Un pezzo di pagina che scorre, con la barra che si trascina.", (), scroll_area_cases),
         C("Keyboard", "Base", "Non è un pezzo: è come tutti rispondono alla tastiera.", (), keyboard_cases),
         C("Button", "Actions", "Quello che si preme. Uno solo principale per ogni vista.", ALL, button_cases),
         C("IconButton", "Actions", "Un pulsante fatto solo di un'icona, sempre con il suo suggerimento.", SMALL, icon_button_cases),
-        C("SegmentedButtons", "Actions", "Una scelta fra poche, tutte in vista.", SMALL, segments_cases),
+        C("ButtonGroup", "Actions", "Una scelta fra poche, tutte in vista.", SMALL, segments_cases),
         C("Toolbar", "Actions", "Ricerca, filtri e azioni sopra un elenco.", (), toolbar_cases),
         C("Checkbox", "Choices", "Sì o no, anche più di uno.", SMALL, checkbox_cases),
         C("RadioGroup", "Choices", "Uno solo fra alcuni.", SMALL, radio_cases),
         C("Switch", "Choices", "Accende e spegne, subito.", SMALL, switch_cases),
         C("Select", "Choices", "Una scelta in un elenco che si apre.", SMALL, select_cases),
-        C("Slider", "Choices", "Un valore fra due estremi.", SMALL, slider_cases),
+        C("Range", "Choices", "Un valore fra due estremi.", SMALL, slider_cases),
         C("TextBox", "Inputs", "Una riga da scrivere.", SMALL, text_box_cases),
         C("TextArea", "Inputs", "Più righe da scrivere.", MIDDLE, text_area_cases),
         C("CopyBox", "Inputs", "Un testo da copiare: il gioco non lascia scrivere negli appunti.", MIDDLE, copy_cases),
-        C("FormField", "Inputs", "Un controllo con la sua etichetta, l'aiuto e l'errore.", (), form_field_cases),
+        C("Field", "Inputs", "Un controllo con la sua etichetta, l'aiuto e l'errore.", (), form_field_cases),
         C("Form", "Inputs", "Più campi insieme.", (), form_cases),
         C("AppearanceForm", "Inputs", "La pagina «Aspetto», uguale in ogni addon. Qui funziona davvero.", MIDDLE, lambda: appearance_cases(look)),
-        C("Navigation", "Navigation", "Le pagine di una finestra, a lato.", MIDDLE, navigation_cases),
+        C("Nav", "Navigation", "Le pagine di una finestra, a lato.", MIDDLE, navigation_cases),
         C("Menu", "Navigation", "Le azioni che si aprono con un clic.", SMALL, menu_cases),
         C("Tabs", "Navigation", "Le parti di una pagina.", SMALL, tabs_cases),
         C("Badge", "Feedback", "Una parola o un numero che dice com'è una cosa.", SMALL, badge_cases),
         C("Chip", "Feedback", "Un filtro, una scelta o un'etichetta.", SMALL, chip_cases),
         C("Message", "Feedback", "Una conferma breve, in basso nella finestra. Se ne va da sola.", (), message_cases),
         C("Toast", "Feedback", "Un avviso nell'angolo dello schermo, sopra il gioco.", (), toast_cases),
-        C("Notice", "Feedback", "Un avviso dentro la pagina. Resta finché serve.", (), notice_cases),
+        C("Alert", "Feedback", "Un avviso dentro la pagina. Resta finché serve.", (), notice_cases),
         C("EmptyState", "Feedback", "Cosa si vede quando non c'è niente.", (), empty_cases),
-        C("ProgressBar", "Feedback", "A che punto siamo.", SMALL, progress_cases),
+        C("Progress", "Feedback", "A che punto siamo.", SMALL, progress_cases),
         C("Tooltip", "Feedback", "La spiegazione sotto il puntatore.", (), tooltip_cases),
         C("Window", "Windows", "La finestra: intera, o compatta sopra il gioco.", SMALL, window_cases),
         C("TitleBar", "Windows", "Nome, stato e tasto per chiudere.", SMALL, title_bar_cases),
         C("Dialog", "Windows", "Una domanda che ferma il resto.", SMALL, dialog_cases),
-        C("SidePanel", "Windows", "Il dettaglio di una cosa, accanto all'elenco.", (), side_panel_cases),
+        C("Drawer", "Windows", "Il dettaglio di una cosa, accanto all'elenco.", (), side_panel_cases),
         C("Card", "Content", "Un gruppo di cose che stanno insieme.", (), card_cases),
-        C("Disclosure", "Content", "Un titolo che apre e chiude quello che ha sotto.", (), disclosure_cases),
+        C("Accordion", "Content", "Un titolo che apre e chiude quello che ha sotto.", (), disclosure_cases),
         C("List", "Content", "Righe, una sotto l'altra.", SMALL, list_cases),
         C("Sheet", "Content", "Un testo da leggere: paragrafi, elenchi, nome e valore.", MIDDLE, sheet_cases),
         C("Table", "Data", "Righe e colonne, da ordinare e filtrare.", SMALL, table_cases),

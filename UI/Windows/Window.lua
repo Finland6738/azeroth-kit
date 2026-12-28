@@ -4,18 +4,18 @@
 -- look is that of the approved page of the looks.
 --
 --   local window = Kit.Widgets.Window(UIParent, { id = "main", title = L["TITLE"], minWidth = 480, minHeight = 320, onClose = closed })
---   local pages = Kit.Widgets.Navigation(window:Content(), { choices = PAGES, width = 200, form = window:Form(), onChange = show })
+--   local pages = Kit.Widgets.Nav(window:Content(), { choices = PAGES, width = 200, form = window:Form(), onChange = show })
 --   pages:SetPoint("TOPLEFT")     pages:SetPoint("BOTTOMLEFT")
 --   local ask = Kit.Widgets.Dialog(window, { title = L["LEAVE"], open = true, actions = ... })
 --
 --   window:Content()    the frame for the things of the addon, inside the margins; what goes out of the window is cut. `children` are put there
 --                       by the window, in a column that scrolls when it is higher: use one of the two
---   window:Above()      as large as Content() and over what is in it, for a Message or a Notice that lies on the page for a while
+--   window:Above()      as large as Content() and over what is in it, for a Message or an Alert that lies on the page for a while
 --   window:TitleBar()   for buttons of its own: window:TitleBar():Add(button)
 --   window:Form()       the order of Tab, the `form` of the things in it. Those of `children` are in it by themselves, the cross is always its last
 --   window:Open()   window:Close()   window:IsOpen()      as Show, Hide and IsShown of the client, for a window that may hold something
 --                       protected: see "In a fight". Open on an open one brings it over the others. No `onClose` is told
--- A Dialog and a SidePanel are made on the window itself, not on its content: they cover it with its title bar.
+-- A Dialog and a Drawer are made on the window itself, not on its content: they cover it with its title bar.
 --
 -- On UIParent it is a real window, open as soon as it is made. On anything else it lies in the page where it is put, and none of what follows is
 -- true for it. It takes the place kept as "window.<id>" (KitSettings.get), or the middle of the screen: nobody gives it a point. It is moved by

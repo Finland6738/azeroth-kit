@@ -414,10 +414,10 @@ class Themes(unittest.TestCase):
         look = copy.deepcopy(LOOK)
         theme = self.fourth()
         theme["colours"]["text-3"] = "#5A5A5A"
-        theme["palettes"]["red-green"]["err"] = theme["palettes"]["red-green"]["ok"]
+        theme["palettes"]["red-green"]["danger"] = theme["palettes"]["red-green"]["success"]
         look["themes"].append(theme)
         self.assertTrue(any("slate, standard: text-3 on bg" in m for m in unreadable(look)))
-        self.assertTrue(any("slate, red-green, normal eyes: ok and err 0.0" in m for m in too_close(look)))
+        self.assertTrue(any("slate, red-green, normal eyes: success and danger 0.0" in m for m in too_close(look)))
 
     def test_high_contrast_names_real_tokens(self):
         for token, other in LOOK["highContrast"].items():
@@ -565,7 +565,9 @@ class Room(unittest.TestCase):
         with open(os.path.join(ROOT, "docs", "catalogue.csv"), encoding="utf-8", newline="") as f:
             components = {r["component"].lower() for r in csv.DictReader(f)}
         for token in TOKENS:
-            words = set(token.split("-")) - {"text"}   # a text is also a role
+            # A text is also a role, and so is an alert: the `alert-*` colours are those of the warnings over the game, older than the
+            # component Alert (K3.12 gave it Bootstrap's name), which does not take them.
+            words = set(token.split("-")) - {"text", "alert"}
             self.assertEqual(words & components, set(), token)
 
     def extra(self, **fields):

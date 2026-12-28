@@ -36,53 +36,53 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 |---|---|---|---|---|
 | `variant` | choice | which kind it is | all | A T P F `style`; U `kind`; `outlined`, `filled` (A U P), `secondary` (P), `flat` (U), `search` (A U); the tone of a badge, by place |
 | `size` | choice | `sm`, `md`, `lg`; without it the one of the addon's windows | all those with a size | A `dense`, `compact`, `size`; T `compact`, `small`, `large`; U `compact`, `size`; P `dense`, `size` |
-| `width` | number | in points | Text, Icon, Divider, Layout, Skeleton, Button, Card, ProgressBar, Slider, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, SidePanel, Window, Navigation, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, FormField, Form, Toolbar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
-| `height` | number | in points | Divider, Layout, Skeleton, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar | `height` in all; T `h` |
+| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, Progress, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, Field, Form, Toolbar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
+| `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar | `height` in all; T `h` |
 | `align` | choice | `start`, `center`, `end` across the line, and `stretch` in a Layout; for a text, where its letters are | Text, Layout, Table | `justify`, by place; `align` of a column (A U P F) |
 | `justify` | choice | `start`, `center`, `end`, `between`: where the room that is left goes | Layout | none |
 | `gap` | space | between two things | Layout, Toolbar | A P F `gap`; by place in `Flow` (A U) |
 | `padding` | space | from the edge to what is inside | Layout, Card, ScrollArea | A U P F `pad` |
-| `perRow` | number | how many things in a line | Layout, SegmentedButtons | U `Columns(width, most)`, by place; T `wrap` |
-| `token` | token | the colour of the thing itself, by its role | Text, Icon, Divider, Spinner, ProgressBar | `ink` (A U P), `token` (A U), `hue` (A); by place in `Text`, `Icon`, `Divider` |
+| `perRow` | number | how many things in a line | Layout, ButtonGroup | U `Columns(width, most)`, by place; T `wrap` |
+| `token` | token | the colour of the thing itself, by its role | Text, Icon, Divider, Spinner, Progress | `ink` (A U P), `token` (A U), `hue` (A); by place in `Text`, `Icon`, `Divider` |
 | `font` | font | the kind of text, when the variant has another | Text | `font` (A U P F); by place in `Text` |
 
 ### What it says and shows
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Notice, EmptyState, Tooltip, Dialog, SidePanel, FormField, StatusBar, Sheet, CopyBox | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
-| `title` | text | the words over other words | Card, Disclosure, Tooltip, Dialog, SidePanel, EmptyState, TitleBar, Window, Notice | A T U P F `title` |
+| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
+| `title` | text | the words over other words | Card, Accordion, Tooltip, Dialog, Drawer, EmptyState, TitleBar, Window, Alert | A T U P F `title` |
 | `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
-| `hint` | text | the help under a field | FormField | U `desc` |
+| `hint` | text | the help under a field | Field | U `desc` |
 | `placeholder` | text | what an empty field shows | TextBox, TextArea, Select | A T P F `placeholder`; U `hint`; A `filterHint` |
 | `icon` | icon | the icon beside or over the words | Icon, Button, IconButton, Badge, Chip, Card, EmptyState, TitleBar, Window, TextBox | A U P `icon`; A U `emptyIcon` |
 | `texture` | text | a picture of the game | IconSlot, Card | by place |
 | `count` | number | how many | Badge, IconSlot | A F `count`; `SetBadge` (all), by place |
 | `prefix` | text | before what is written | TextBox | none |
-| `suffix` | text | after it: a unit | TextBox, Slider | A `unit` |
-| `format` | call | a number into words | Slider, ProgressBar, StatusBar, LineChart | T `format`; A `yText` |
-| `tooltip` | tip | what the pointer reads, also of a disabled one, and what is read with the keyboard on it | Button, IconButton, Chip, Checkbox, Switch, SegmentedButtons, Select, TextBox, Slider, IconSlot | A P `tooltip`; A U `tip` |
-| `actions` | list | the buttons at the end: `{ text, variant, onClick }` | Card, Dialog, SidePanel, Notice, EmptyState, Message, Toast | `SetActions` (A P); A U `emptyAction`; U `buttons`; A `act` |
-| `children` | children | the things in it | Layout, Card, Disclosure, ScrollArea, Dialog, SidePanel, Window, FormField, Form, Toolbar | `items` of `Flow` (A U), by place |
+| `suffix` | text | after it: a unit | TextBox, Range | A `unit` |
+| `format` | call | a number into words | Range, Progress, StatusBar, LineChart | T `format`; A `yText` |
+| `tooltip` | tip | what the pointer reads, also of a disabled one, and what is read with the keyboard on it | Button, IconButton, Chip, Checkbox, Switch, ButtonGroup, Select, TextBox, Range, IconSlot | A P `tooltip`; A U `tip` |
+| `actions` | list | the buttons at the end: `{ text, variant, onClick }` | Card, Dialog, Drawer, Alert, EmptyState, Message, Toast | `SetActions` (A P); A U `emptyAction`; U `buttons`; A `act` |
+| `children` | children | the things in it | Layout, Card, Accordion, ScrollArea, Dialog, Drawer, Window, Field, Form, Toolbar | `items` of `Flow` (A U), by place |
 
 ### What the player chooses or writes
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, Switch, SegmentedButtons, Slider, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Navigation, ProgressBar, StatusBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
-| `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, SegmentedButtons, Tabs, Menu, Select, List, Navigation | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
-| `multiple` | flag | more than one can be chosen | Select, List, SegmentedButtons | none |
-| `min` | number | the least value | Slider, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
-| `max` | number | the greatest | Slider, TextBox, ProgressBar, StatusBar, LineChart | A T P F `max`; U `most`, by place |
-| `step` | number | from one value to the next | Slider, TextBox | A T U P F `step` |
-| `stepButtons` | flag | a button for less and one for more | Slider, TextBox | U `buttons` |
+| `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Nav, Progress, StatusBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
+| `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, ButtonGroup, Tabs, Menu, Select, List, Nav | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
+| `multiple` | flag | more than one can be chosen | Select, List, ButtonGroup | none |
+| `min` | number | the least value | Range, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
+| `max` | number | the greatest | Range, TextBox, Progress, StatusBar, LineChart | A T P F `max`; U `most`, by place |
+| `step` | number | from one value to the next | Range, TextBox | A T U P F `step` |
+| `stepButtons` | flag | a button for less and one for more | Range, TextBox | U `buttons` |
 | `maxLetters` | number | how long a text may be | TextBox, TextArea | A T P F `maxLetters`; U `letters` |
 | `maxBytes` | number | the same, as the game counts it | TextBox, TextArea | A `maxBytes` |
 | `search` | flag | a field that filters the choices | Select, Menu, Table | A U `filter` |
 | `confirm` | text | asks for a second click, with these words | Button | A `confirm`; U `ask`; F `confirm` |
 | `menu` | list | what a button opens | Button, IconButton, Table | A U P `menu` |
 
-Of a choice, a RadioGroup draws `text` and SegmentedButtons `text` or `icon`; both pass over one with `disabled`. `note`, `badge` and `new` are kept and not drawn by these two.
+Of a choice, a RadioGroup draws `text` and ButtonGroup `text` or `icon`; both pass over one with `disabled`. `note`, `badge` and `new` are kept and not drawn by these two.
 A Menu, a Select and the `menu` of a button draw all of it: `note` is a second line, and for one with `disabled` it says why. Tabs draw `text`, `icon`, `badge` and `new`, and all of it for those in the menu at the end.
 
 **Three more words of a choice** (K3.4, approved by the owner, 2026-12-28), only where it is in a menu. A menu has no `value` and no `onChange`, because its choices are things to do, so each says these by itself:
@@ -93,8 +93,8 @@ A Menu, a Select and the `menu` of a button draw all of it: `note` is a second l
 | `chosen` | it is marked: a check, or the arrow of a menu for sorting | an option of a Button |
 | `descending` | `false`: the arrow of a menu for sorting goes up | `sort` of a Table |
 
-**A title among the choices** (approved by the owner, 2026-12-28): `{ header = true, text = L["GROUP"] }` is a title over the choices after it. **Only a menu** (a Menu, and the `menu` of a Button, an IconButton and a Table) **and a Navigation** have it;
-a Select, a RadioGroup, SegmentedButtons, Tabs, a List and the others pass over the word `header`, and such a choice is one as the others there.
+**A title among the choices** (approved by the owner, 2026-12-28): `{ header = true, text = L["GROUP"] }` is a title over the choices after it. **Only a menu** (a Menu, and the `menu` of a Button, an IconButton and a Table) **and a Nav** have it;
+a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the word `header`, and such a choice is one as the others there.
 
 - It is only words: of it nothing else is read, and it needs no `id`. It is not pressed, neither the pointer nor the keys reach it, it is never the chosen one and it does not change under the pointer.
 - It is not a choice: a menu of only titles does not open, as an empty one. A title with no choice under it is not drawn, and so one that a search leaves with nothing.
@@ -107,23 +107,23 @@ a Select, a RadioGroup, SegmentedButtons, Tabs, a List and the others pass over 
 | `chosen` | flag | the addon says it is the chosen one | Button, IconButton, Chip, Card | A P `isSelected`; U F `selected`; T `state` |
 | `disabled` | flag | it answers to nothing | all those that are pressed or written in | `SetEnabled` (all), the other way round; F `enabled` |
 | `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState | none |
-| `error` | error | something is wrong; the words that say what, where there is a place for them | Checkbox, RadioGroup, Select, TextBox, TextArea, FormField | none |
+| `error` | error | something is wrong; the words that say what, where there is a place for them | Checkbox, RadioGroup, Select, TextBox, TextArea, Field | none |
 | `readonly` | flag | it can be read and copied, not changed | TextBox, TextArea | T U `readOnly` |
 | `indeterminate` | flag | some yes and some no | Checkbox | none |
-| `required` | flag | a mark: it cannot stay empty | FormField | none |
-| `open` | flag | its content is seen | Disclosure, SidePanel, Dialog, Select, Menu | `Open`, `Close` |
+| `required` | flag | a mark: it cannot stay empty | Field | none |
+| `open` | flag | its content is seen | Accordion, Drawer, Dialog, Select, Menu | `Open`, `Close` |
 
 ### How it behaves
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `wrap` | flag | goes to a new line where it has no room | Text, Tabs, SegmentedButtons, Sheet | T `wrap` |
+| `wrap` | flag | goes to a new line where it has no room | Text, Tabs, ButtonGroup, Sheet | T `wrap` |
 | `maxLines` | number | how many lines at most | Text, Tooltip | T `maxLines` of its tooltip |
 | `visibleRows` | number | how many rows are seen without scrolling | List, Select, Menu, Table | A T U P F `rows`; A P `defaultRows` |
-| `closable` | flag | has a button that closes it | Dialog, SidePanel, Notice, Toast, Chip, Window | `closeLabel` (A T P), `closeTip` (U) |
-| `veil` | flag | what is under it is covered and does not answer | Dialog, SidePanel | T `veil`; U `free`, the other way round |
+| `closable` | flag | has a button that closes it | Dialog, Drawer, Alert, Toast, Chip, Window | `closeLabel` (A T P), `closeTip` (U) |
+| `backdrop` | flag | what is under it is covered and does not answer | Dialog, Drawer | T `veil`; U `free`, the other way round |
 | `seconds` | number | how long it stays | Toast, Message | U `duration` |
-| `side` | choice | where it opens: `left`, `right`, `top`, `bottom` | Tooltip, Menu | A T U P `anchor` |
+| `placement` | choice | where it opens: `left`, `right`, `top`, `bottom` | Tooltip, Menu | A T U P `anchor` |
 | `movable` | flag | the player can move it | Window, Dialog | none |
 | `resizable` | flag | the player can change its size | Window | none |
 | `locked` | flag | for now neither of the two | Window | by place (T) |
@@ -154,10 +154,10 @@ The first thing they receive is the component, then what is new.
 | Option | Takes | When | Components | Today |
 |---|---|---|---|---|
 | `onClick` | call | it was pressed, with the mouse or a key: `(widget, button)` | Button, IconButton, Chip, Card, IconSlot | A T U P F `onClick`; A P `press` |
-| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, Switch, SegmentedButtons, Slider, Tabs, Select, TextBox, TextArea, List, Table, Navigation | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
-| `onCommit` | call | the player ended: let go of the slider, pressed Enter | Slider, TextBox | A T U P `onEnter`; T `commit` |
-| `onOpen` | call | it was opened | Disclosure, Select | none |
-| `onClose` | call | it was closed | Disclosure, Dialog, SidePanel, Select, Menu, Window, Toast, Notice, Chip | A T U P F `onClose`; U `onHide` |
+| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, List, Table, Nav | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
+| `onCommit` | call | the player ended: let go of the slider, pressed Enter | Range, TextBox | A T U P `onEnter`; T `commit` |
+| `onOpen` | call | it was opened | Accordion, Select | none |
+| `onClose` | call | it was closed | Accordion, Dialog, Drawer, Select, Menu, Window, Toast, Alert, Chip | A T U P F `onClose`; U `onHide` |
 | `onFocus` | call | the keyboard came or went: `(widget, on)` | TextBox, TextArea | U `onFocus`, `onBlur` |
 | `onRowClick` | call | a row was pressed: `(widget, row, button)` | Table, List | A U P F `onRowClick` |
 | `onSort` | call | the player chose another order | Table | A P `onSort`, `onSorted` |
@@ -182,7 +182,7 @@ them as any option it does not have; the step that brings them takes its line aw
 | Option | Components | Step |
 |---|---|---|
 
-**A Menu, a Dialog, a SidePanel and a Window have no `onOpen`** (approved by the owner, 2026-12-28). Only the addon opens one, with `Set("open", true)` or `window:Open()`: there is no other moment to tell. The menu of a button tells
+**A Menu, a Dialog, a Drawer and a Window have no `onOpen`** (approved by the owner, 2026-12-28). Only the addon opens one, with `Set("open", true)` or `window:Open()`: there is no other moment to tell. The menu of a button tells
 `onClick` before it opens.
 
 **What appears over the page (K3.6), proposed, for the owner's answer.**
@@ -190,10 +190,10 @@ them as any option it does not have; the step that brings them takes its line aw
 - **A Tooltip has one method, `Attach(frame)`** (approved by the owner, 2026-12-28): it becomes the tooltip of that frame. For a component of the kit the option `tooltip` is enough.
 - **A Toast has no `title`** (the table has none for it): the first of several lines of `text` is the title.
 - **A Toast made on `UIParent`** is in the pile at the bottom left of the screen, three at most, and the kit releases it when it is gone. Made on anything else it lies there.
-- **A Notice does not go away by itself** (the table gives `seconds` only to Toast and Message, and the approved page shows it in the page).
-- **A Dialog with no `closable`** has no cross and closes with Escape; `true` adds the cross; `false` leaves only its buttons. A button closes it unless its `onClick` gives `false`; a button of a SidePanel leaves it open.
-- **A SidePanel has `text`** (approved by the owner, 2026-12-28), as a Dialog has: words over its `children`, on more lines when they are long.
-- **A SidePanel has no `side`** (approved by the owner, 2026-12-28): its variants `left` and `right` say it.
+- **An Alert does not go away by itself** (the table gives `seconds` only to Toast and Message, and the approved page shows it in the page).
+- **A Dialog with no `closable`** has no cross and closes with Escape; `true` adds the cross; `false` leaves only its buttons. A button closes it unless its `onClick` gives `false`; a button of a Drawer leaves it open.
+- **A Drawer has `text`** (approved by the owner, 2026-12-28), as a Dialog has: words over its `children`, on more lines when they are long.
+- **A Drawer has no `placement`** (approved by the owner, 2026-12-28): its variants `left` and `right` say it.
 
 **The window (K3.7), proposed, for the owner's answer.**
 
@@ -203,8 +203,8 @@ them as any option it does not have; the step that brings them takes its line aw
 - **A TitleBar without `title` says the name of the addon** (`KitSettings.name`), and without `icon` it has its logo.
 - **The edge of a window that is pulled is a full line** (approved by the owner, 2026-12-28). The approved page has it dashed; there is no dashed shape among the media.
 - **A press brings a window over those of the other addons too.**
-- **A Navigation has groups** by [titles among its choices](#what-the-player-chooses-or-writes) (approved by the owner, 2026-12-28), and no levels.
-- **Between a Navigation and the page there is no line**: who wants one puts a Divider there.
+- **A Nav has groups** by [titles among its choices](#what-the-player-chooses-or-writes) (approved by the owner, 2026-12-28), and no levels.
+- **Between a Nav and the page there is no line**: who wants one puts a Divider there.
 - **`id` takes a text or a number**, as the `id` of a choice.
 
 **The data (K3.8), proposed, for the owner's answer.**
@@ -222,13 +222,13 @@ them as any option it does not have; the step that brings them takes its line aw
 
 **Compositions and pieces of the game (K3.9), proposed, for the owner's answer.**
 
-- **`width` for FormField, Form and Toolbar** (approved by the owner, 2026-12-28), added in the table above.
-- **The variant of FormField, Form, Toolbar and AppearanceForm is `plain`**: [the catalogue](catalogue.md) gives them none.
+- **`width` for Field, Form and Toolbar** (approved by the owner, 2026-12-28), added in the table above.
+- **The variant of Field, Form, Toolbar and AppearanceForm is `plain`**: [the catalogue](catalogue.md) gives them none.
 - **A row of a Form that depends on another** (approved by the owner, 2026-12-28) is an entry of `children` with three more words:
 
 | Word | What it is |
 |---|---|
-| `needs` | the control it depends on, or a FormField: its first control |
+| `needs` | the control it depends on, or a Field: its first control |
 | `is` | the value, the list of values or the function of the value for which the row is on; without it, any value but `false` and an empty one |
 | `hide` | flag: a row that is off is not shown, instead of disabled |
 
@@ -241,13 +241,30 @@ them as any option it does not have; the step that brings them takes its line aw
 
 **A menu has no separators**: the approved page has none, and [a title](#what-the-player-chooses-or-writes) parts its choices.
 
-**A FormField has no words at its left** yet: they are over it. It will be its variant `horizontal`: approved 2026-12-28, not written yet (K3.13).
+**A Field has no words at its left** yet: they are over it. It will be its variant `horizontal`: approved 2026-12-28, not written yet (K3.13).
 
 **A StatusBar has no marks of the health** along it yet. They will be its option `marks`: approved 2026-12-28, not written yet (K3.14).
 
 **A Chip has no choices**: a row of chips is not one chip, whose own words, `chosen`, `closable` and `onClick` would say nothing of it. It will be a component of its own, `ChipGroup`, with `choices` and `multiple`: approved 2026-12-28, not written yet (K3.13).
 
-The owner's rule for a name (2026-12-28): **Bootstrap's when Bootstrap has one for the same thing, else the one we propose.** The names that change for it are in [K3.12](roadmap/K3-widgets.md#k312--the-names-of-bootstrap).
+The owner's rule for a name (2026-12-28): **Bootstrap's when Bootstrap has one for the same thing, else the one we propose.** A name is Bootstrap's as [its documentation](https://getbootstrap.com/docs/6.0/) writes it, and a new one enters with the owner's yes. Names only: structure and behaviour are ours. The names that changed for it ([K3.12](roadmap/K3-widgets.md#k312--the-names-of-bootstrap)), for who reads older notes:
+
+| What | Old | New |
+|---|---|---|
+| component | `SidePanel` | `Drawer` |
+| component | `Slider` | `Range` |
+| component | `SegmentedButtons` | `ButtonGroup` |
+| component | `ProgressBar` | `Progress` |
+| component | `Skeleton` | `Placeholder` |
+| component | `Notice` | `Alert` |
+| component | `Disclosure` | `Accordion` |
+| component | `FormField` | `Field` |
+| component | `Navigation` (the family keeps the name) | `Nav` |
+| outcome: variants, tokens, signs | `ok`, `warn`, `err` | `success`, `warning`, `danger` |
+| token | `on-error` | `on-danger` |
+| option | `veil` | `backdrop` |
+| variant of Dialog | `without-veil` | `without-backdrop` |
+| option (also of `Kit.Popup`, `Kit.Tip.Attach`, `Kit.Place.Beside`) | `side` | `placement` |
 
 ## What is built
 
@@ -311,7 +328,7 @@ Family Base; variants `row`, `column`, `flow`, `grid`; no state.
 | `perRow` | number from 1 | `3` |
 | `width` | number from 0 | — |
 
-### Skeleton
+### Placeholder
 
 Family Base; variants `line`, `block`; sizes `sm`, `md`; no state.
 
@@ -381,7 +398,7 @@ Family Actions; variants `plain`, `filled`, `close`; sizes `sm`, `md`; states `d
 | `onClick` | call | — |
 | `tooltip` | tip | — |
 
-### SegmentedButtons
+### ButtonGroup
 
 Family Actions; variants `text`, `icon`; sizes `sm`, `md`; states `disabled`, `focus`.
 
@@ -427,7 +444,7 @@ Family Charts; variants `one-or-more-lines`; sizes `md`; no state.
 | `series` | list | — |
 | `width` | number from 0 | — |
 
-### Slider
+### Range
 
 Family Choices; variants `free`, `with-steps`; sizes `sm`, `md`; states `disabled`, `focus`, `dragged`, `pressed`, `hover`.
 
@@ -513,7 +530,7 @@ Family Inputs; variants `one-line`, `text`; sizes `md`; no state.
 | `value` | text | — |
 | `width` | number from 0 | — |
 
-### FormField
+### Field
 
 Family Inputs; variants `plain`; states `error`.
 
@@ -642,7 +659,7 @@ Family Content; variants `plain`, `outlined`, `with-title`, `with-number`; state
 | `title` | text | — |
 | `width` | number from 0 | — |
 
-### Disclosure
+### Accordion
 
 Family Content; variants `one`, `accordion`; states `disabled`, `focus`, `pressed`, `hover`.
 
@@ -728,11 +745,11 @@ Family Data; variants `plain`, `tree`; sizes `sm`, `md`; states `disabled`, `loa
 
 ### Badge
 
-Family Feedback; variants `neutral`, `accent`, `ok`, `warn`, `err`, `number`, `dot`; sizes `sm`, `md`; no state.
+Family Feedback; variants `neutral`, `accent`, `success`, `warning`, `danger`, `number`, `dot`; sizes `sm`, `md`; no state.
 
 | Option | Takes | Usual |
 |---|---|---|
-| `variant` | `neutral`, `accent`, `ok`, `warn`, `err`, `number`, `dot` | `neutral` |
+| `variant` | `neutral`, `accent`, `success`, `warning`, `danger`, `number`, `dot` | `neutral` |
 | `size` | `sm`, `md` | `md` |
 | `count` | number from 0 | — |
 | `icon` | icon | — |
@@ -756,13 +773,13 @@ Family Feedback; variants `choice`, `filter`, `label`; sizes `sm`, `md`; states 
 | `text` | text | needed |
 | `tooltip` | tip | — |
 
-### ProgressBar
+### Progress
 
-Family Feedback; variants `accent`, `ok`, `warn`, `err`; sizes `sm`, `md`; no state.
+Family Feedback; variants `accent`, `success`, `warning`, `danger`; sizes `sm`, `md`; no state.
 
 | Option | Takes | Usual |
 |---|---|---|
-| `variant` | `accent`, `ok`, `warn`, `err` | `accent` |
+| `variant` | `accent`, `success`, `warning`, `danger` | `accent` |
 | `size` | `sm`, `md` | `md` |
 | `format` | call | — |
 | `max` | number from 0 | `100` |
@@ -778,42 +795,42 @@ Family Feedback; variants `text`, `title-and-lines`; no state.
 |---|---|---|
 | `variant` | `text`, `title-and-lines` | `text` |
 | `maxLines` | number from 1 | — |
-| `side` | `left`, `right`, `top`, `bottom` | — |
+| `placement` | `left`, `right`, `top`, `bottom` | — |
 | `text` | tip | needed |
 | `title` | text | — |
 | `width` | number from 0 | — |
 
 ### Message
 
-Family Feedback; variants `info`, `ok`, `warn`, `err`; no state.
+Family Feedback; variants `info`, `success`, `warning`, `danger`; no state.
 
 | Option | Takes | Usual |
 |---|---|---|
-| `variant` | `info`, `ok`, `warn`, `err` | `info` |
+| `variant` | `info`, `success`, `warning`, `danger` | `info` |
 | `actions` | list | — |
 | `seconds` | number from 0 | — |
 | `text` | text | needed |
 
 ### Toast
 
-Family Feedback; variants `info`, `ok`, `warn`, `err`; no state.
+Family Feedback; variants `info`, `success`, `warning`, `danger`; no state.
 
 | Option | Takes | Usual |
 |---|---|---|
-| `variant` | `info`, `ok`, `warn`, `err` | `info` |
+| `variant` | `info`, `success`, `warning`, `danger` | `info` |
 | `actions` | list | — |
 | `closable` | flag | `true` |
 | `onClose` | call | — |
 | `seconds` | number from 0 | — |
 | `text` | text | needed |
 
-### Notice
+### Alert
 
-Family Feedback; variants `info`, `ok`, `warn`, `err`; no state.
+Family Feedback; variants `info`, `success`, `warning`, `danger`; no state.
 
 | Option | Takes | Usual |
 |---|---|---|
-| `variant` | `info`, `ok`, `warn`, `err` | `info` |
+| `variant` | `info`, `success`, `warning`, `danger` | `info` |
 | `actions` | list | — |
 | `closable` | flag | `true` |
 | `form` | form | — |
@@ -881,8 +898,8 @@ Family Navigation; variants `from-button`, `from-right-click`, `for-sorting`; si
 | `form` | form | — |
 | `onClose` | call | — |
 | `open` | flag | — |
+| `placement` | `left`, `right`, `top`, `bottom` | — |
 | `search` | flag | `false` |
-| `side` | `left`, `right`, `top`, `bottom` | — |
 | `visibleRows` | number from 1 | — |
 | `width` | number from 0 | — |
 
@@ -902,7 +919,7 @@ Family Navigation; variants `text`, `icon`, `second-level`; sizes `sm`, `md`; st
 | `width` | number from 0 | — |
 | `wrap` | flag | `false` |
 
-### Navigation
+### Nav
 
 Family Navigation; variants `side-menu`, `icons-only`; sizes `md`; states `disabled`, `focus`.
 
@@ -919,13 +936,14 @@ Family Navigation; variants `side-menu`, `icons-only`; sizes `md`; states `disab
 
 ### Dialog
 
-Family Windows; variants `message`, `confirmation`, `question-with-text`, `without-veil`; sizes `sm`, `md`; no state.
+Family Windows; variants `message`, `confirmation`, `question-with-text`, `without-backdrop`; sizes `sm`, `md`; no state.
 
 | Option | Takes | Usual |
 |---|---|---|
-| `variant` | `message`, `confirmation`, `question-with-text`, `without-veil` | `message` |
+| `variant` | `message`, `confirmation`, `question-with-text`, `without-backdrop` | `message` |
 | `size` | `sm`, `md` | `md` |
 | `actions` | list | — |
+| `backdrop` | flag | — |
 | `children` | children | — |
 | `closable` | flag | — |
 | `height` | number from 0 | — |
@@ -934,10 +952,9 @@ Family Windows; variants `message`, `confirmation`, `question-with-text`, `witho
 | `open` | flag | — |
 | `text` | text | — |
 | `title` | text | — |
-| `veil` | flag | — |
 | `width` | number from 0 | — |
 
-### SidePanel
+### Drawer
 
 Family Windows; variants `right`, `left`; no state.
 
@@ -945,13 +962,13 @@ Family Windows; variants `right`, `left`; no state.
 |---|---|---|
 | `variant` | `right`, `left` | `right` |
 | `actions` | list | — |
+| `backdrop` | flag | `false` |
 | `children` | children | — |
 | `closable` | flag | `true` |
 | `onClose` | call | — |
 | `open` | flag | — |
 | `text` | text | — |
 | `title` | text | — |
-| `veil` | flag | `false` |
 | `width` | number from 0 | — |
 
 ### TitleBar

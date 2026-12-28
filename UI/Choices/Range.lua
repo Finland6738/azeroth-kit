@@ -89,7 +89,7 @@ local function follow(self)
 	local kit = self.kit
 	local left = Client.Plain(kit.area:GetLeft())
 	if not (left and kit.length and kit.length > 0) then return end
-	local measures = Theme.Size("slider", kit.options.size)
+	local measures = Theme.Size("range", kit.options.size)
 	local along = (Client.CursorX(kit.area) - left - measures.handle / 2) / kit.length
 	local least, most = range(kit.options)
 	local number = snap(kit.options, least + math.min(math.max(along, 0), 1) * (most - least))
@@ -150,7 +150,7 @@ local function more(button) change(button:GetParent(), beside(button:GetParent()
 local function place(self)
 	local kit = self.kit
 	local options = kit.options
-	local measures = Theme.Size("slider", options.size)
+	local measures = Theme.Size("range", options.size)
 	local half, length = measures.handle / 2, kit.length or 1
 	local least, most = range(options)
 	local share = most > least and (shown(self) - least) / (most - least) or 0
@@ -212,7 +212,7 @@ end
 local function layout(self)
 	local kit = self.kit
 	local options = kit.options
-	local measures = Theme.Size("slider", options.size)
+	local measures = Theme.Size("range", options.size)
 	local room = (Registry.Room(self))
 	kit.room = room
 	local width = options.width or room or DEFAULT
@@ -285,7 +285,7 @@ local function paint(self)
 end
 
 Registry.Add({
-	name = "Slider", family = "Choices", kind = "Button",
+	name = "Range", family = "Choices", kind = "Button",
 	variants = { { id = "free", text = "text-1" }, { id = "with-steps", text = "text-1" } },
 	sizes = { "sm", "md" },
 	states = { "hover", "pressed", "dragged" },
@@ -325,7 +325,7 @@ Registry.Add({
 		kit.parts.texts = { kit.number, kit.unit }
 		-- the ring of the keyboard goes around the handle
 		kit.parts.shape, kit.parts.area = "switch", kit.handle
-		kit.parts.height = Theme.Size("slider", "md").handle
+		kit.parts.height = Theme.Size("range", "md").handle
 
 		kit.area:SetScript("OnEnter", enter)
 		kit.area:SetScript("OnLeave", leave)

@@ -85,7 +85,7 @@ end
 
 -- The choices of a list as the kit keeps them: a copy of each, with an `id` that can be read. One without it is left out, and said; so is an
 -- icon that does not exist.
--- With `headers` (a menu, a Navigation) a choice with `header = true` is a title over the choices after it: of it only the words are kept, so
+-- With `headers` (a menu, a Nav) a choice with `header = true` is a title over the choices after it: of it only the words are kept, so
 -- that nothing can press or choose it, and it is kept only when a choice comes under it. Without `headers` the word says nothing.
 function Options.Choices(list, name, headers)
 	local out, title = {}, nil

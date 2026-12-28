@@ -29,7 +29,7 @@ function Showcase.Build(what, parent, make)
 	for _, child in ipairs({ parent:GetChildren() }) do
 		if not shown[child] then pcall(child.Hide, child) end
 	end
-	return Widgets.Text(parent, { variant = "body", token = "err", text = L["COMPONENT_FAILED"]:format(what) })
+	return Widgets.Text(parent, { variant = "body", token = "danger", text = L["COMPONENT_FAILED"]:format(what) })
 end
 
 -- What opens over the page when its option says so: opened there, it would lie over the other cases.
@@ -110,10 +110,10 @@ local function column(parent, gap, things)
 	return Widgets.Layout(parent, { variant = "column", gap = gap, align = "start", children = things })
 end
 
-function SHOWCASE.FormField(parent)
+function SHOWCASE.Field(parent)
 	local function field(options, control)
 		options.width, options.children = 260, { control }
-		return Widgets.FormField(parent, options)
+		return Widgets.Field(parent, options)
 	end
 	return column(parent, "lg", {
 		field({ text = L["DATA_HOW_MANY"], hint = L["DATA_HOW_MANY_HINT"], required = true },
@@ -128,10 +128,10 @@ function SHOWCASE.Form(parent)
 	local function field(text, control, more)
 		local options = { text = text, children = { control } }
 		for key, value in pairs(more or {}) do options[key] = value end
-		return Widgets.FormField(parent, options)
+		return Widgets.Field(parent, options)
 	end
 	local notices = Widgets.Checkbox(parent, { text = L["DATA_NOTICES"], value = true })
-	local often = Widgets.SegmentedButtons(parent, { choices = choicesOf(L["DATA_OFTEN_CHOICES"]), value = 1 })
+	local often = Widgets.ButtonGroup(parent, { choices = choicesOf(L["DATA_OFTEN_CHOICES"]), value = 1 })
 	local sound = Widgets.Switch(parent, { text = L["DATA_SOUND"] })
 	local who = Widgets.Select(parent, { choices = choicesOf(L["DATA_WHO_CHOICES"]), value = 1 })
 	local buttons = Widgets.Layout(parent, { variant = "row", gap = "sm", justify = "end", children = {
@@ -226,7 +226,7 @@ local function openWindow(page, variant, words)
 	-- titles over two groups of pages: words, and a line in the narrow form
 	table.insert(choices, 5, { header = true, text = words.text })
 	table.insert(choices, 1, { header = true, text = words.text })
-	local pages = Widgets.Navigation(content, { variant = narrow and "icons-only" or "side-menu", choices = choices, value = 2, form = form,
+	local pages = Widgets.Nav(content, { variant = narrow and "icons-only" or "side-menu", choices = choices, value = 2, form = form,
 		width = narrow and 44 or 200 })
 	pages:SetPoint("TOPLEFT")
 	pages:SetPoint("BOTTOMLEFT")
@@ -237,7 +237,7 @@ local function openWindow(page, variant, words)
 	end })
 	window:TitleBar():Add(lock)
 	local list = { Widgets.Text(content, { variant = "body", text = words.long, wrap = true }) }
-	for i, one in ipairs({ { "Dialog", "confirmation" }, { "SidePanel", "right" } }) do
+	for i, one in ipairs({ { "Dialog", "confirmation" }, { "Drawer", "right" } }) do
 		list[i + 1] = Widgets.Button(content, { text = one[1], form = form, onClick = function()
 			if page.opened then page.opened:Release() end
 			over(page, Registry.Get(one[1]), one[2], words, window)
@@ -251,7 +251,7 @@ end
 
 -- The buttons for that, one for each variant.
 local function openers(plan, page, component, words, window)
-	local covers, piles, stands = component.options.veil, component.options.seconds and component.options.closable, component.options.resizable
+	local covers, piles, stands = component.options.backdrop, component.options.seconds and component.options.closable, component.options.resizable
 	if not (covers or piles or stands) then return end
 	for _, variant in ipairs(component.variants) do
 		plan[#plan + 1] = { component.name .. " " .. variant.id, function(parent)

@@ -1,4 +1,4 @@
--- The family Navigation: Menu, Tabs and Navigation, what each does beside what every component does (test_components.lua) and every menu (test_popup.lua).
+-- The family Navigation: Menu, Tabs and Nav, what each does beside what every component does (test_components.lua) and every menu (test_popup.lua).
 local ns, Kit, W, choose, prefixes, words = nil, nil, nil, nil, 0, nil
 
 local function load(style)
@@ -104,7 +104,7 @@ describe("a menu", function()
 		notNil(panel())
 		Mock.Click(row)
 		isNil(panel(), "the click that closes it does not open it again")
-		menu:Set("side", "right")
+		menu:Set("placement", "right")
 		Mock.Click(row)
 		near(panel():GetLeft(), row:GetRight() + 4, 0.01)
 		row:Hide()
@@ -395,7 +395,7 @@ describe("tabs", function()
 		truthy(tab(one, 1).kit.badge:GetLeft() >= tab(one, 1).kit.label:GetRight())
 		truthy(tab(one, 1).kit.badge:GetRight() <= tab(one, 1):GetRight())
 		truthy(tab(one, 3).kit.dot:IsShown())
-		painted(tab(one, 3).kit.dot, "err")
+		painted(tab(one, 3).kit.dot, "danger")
 		Mock.Click(tab(one, 2))
 		eq(one:Get("value"), "requests")
 		list[1].badge = "3"
@@ -489,7 +489,7 @@ describe("the pages of a window", function()
 		local frame = window(400, height or 300)
 		options.choices = options.choices or pages()
 		options.variant = narrow and "icons-only" or nil
-		local one = W.Navigation(frame, options)
+		local one = W.Nav(frame, options)
 		one:SetPoint("TOPLEFT")
 		if height then one:SetPoint("BOTTOMLEFT") end
 		Mock.NextFrame()
@@ -881,7 +881,7 @@ describe("a title over pages", function()
 		local frame = window(400, height or 300)
 		options.choices = options.choices or grouped()
 		options.variant = narrow and "icons-only" or nil
-		local one = W.Navigation(frame, options)
+		local one = W.Nav(frame, options)
 		one:SetPoint("TOPLEFT")
 		if height then one:SetPoint("BOTTOMLEFT") end
 		Mock.NextFrame()

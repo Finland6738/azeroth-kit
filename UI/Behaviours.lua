@@ -23,7 +23,7 @@
 -- A key that is held down does not confirm: it relies on I16 of docs/client-facts.md (seen in the game), a held key runs OnKeyDown once. The
 -- guard of 0.4 s alone would not stop a repeat that began after it.
 --
--- A description with `still = true` does not shrink when it is pressed: what holds other things (a header of a Disclosure). One with
+-- A description with `still = true` does not shrink when it is pressed: what holds other things (a header of an Accordion). One with
 -- `plainWithoutClick = true` answers to the pointer, and is in its form, only when it has `onClick` (a Card).
 local _, ns = ...
 local Kit = ns.Kit

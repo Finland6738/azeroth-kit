@@ -25,14 +25,14 @@ A family is a folder of the kit, and an addon loads only the families it uses. A
 
 | Family | First version | Later | Future |
 |---|---|---|---|
-| **Base** | Text, Icon, Divider, Layout, Skeleton, Spinner, ScrollArea, Keyboard | — | Image, Announcer |
-| **Actions** | Button, IconButton, SegmentedButtons, Toolbar | — | MinimapButton, ActionPrompt |
-| **Choices** | Checkbox, RadioGroup, Switch, Select, Slider | RangeSlider, NumberStepper, Rating, TransferList, IconGrid | Knob, XYPad, ColorPicker |
-| **Inputs** | TextBox, TextArea, CopyBox, FormField, Form, AppearanceForm | TagInput | CodeInput, RichEditor, CommandLine, QueryBuilder |
-| **Navigation** | Navigation, Menu, Tabs | Breadcrumb, Stepper, Wizard, Pagination, CommandPalette, Tree | MenuBar, Dock |
-| **Feedback** | Badge, Chip, Message, Toast, Notice, EmptyState, ProgressBar, Tooltip | ProgressRing, Popover, CoachMark, Guide | NotificationCenter |
-| **Windows** | Window, TitleBar, Dialog, SidePanel | SplitView | Workspace, Dashboard, Splash |
-| **Content** | Card, Disclosure, List, Sheet | Avatar, Timeline, News | DiffView, Logo, Carousel |
+| **Base** | Text, Icon, Divider, Layout, Placeholder, Spinner, ScrollArea, Keyboard | — | Image, Announcer |
+| **Actions** | Button, IconButton, ButtonGroup, Toolbar | — | MinimapButton, ActionPrompt |
+| **Choices** | Checkbox, RadioGroup, Switch, Select, Range | RangeSlider, NumberStepper, Rating, TransferList, IconGrid | Knob, XYPad, ColorPicker |
+| **Inputs** | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm | TagInput | CodeInput, RichEditor, CommandLine, QueryBuilder |
+| **Navigation** | Nav, Menu, Tabs | Breadcrumb, Stepper, Wizard, Pagination, CommandPalette, Tree | MenuBar, Dock |
+| **Feedback** | Badge, Chip, Message, Toast, Alert, EmptyState, Progress, Tooltip | ProgressRing, Popover, CoachMark, Guide | NotificationCenter |
+| **Windows** | Window, TitleBar, Dialog, Drawer | SplitView | Workspace, Dashboard, Splash |
+| **Content** | Card, Accordion, List, Sheet | Avatar, Timeline, News | DiffView, Logo, Carousel |
 | **Data** | Table | — | — |
 | **Charts** | LineChart | BarChart, DonutChart, Heatmap | ScatterPlot, BoxPlot, Treemap, RadarChart, SankeyDiagram, NodeGraph, CandlestickChart, WordCloud, Plot3D |
 | **Dates** | — | Calendar, DatePicker | Scheduler, RecurrencePicker, Clock |
@@ -52,18 +52,18 @@ clicked and are not repeated.
 | **Icon** | outlined, filled | with a text beside it | sm, md | K3.1 |
 | **Divider** | horizontal, vertical | — | — | K3.1 |
 | **Layout** | row, column, flow, grid | goes to a new line when narrow | — | K3.1 |
-| **Skeleton**, **Spinner** | line, block; ring | — | sm, md | K3.1 |
+| **Placeholder**, **Spinner** | line, block; ring | — | sm, md | K3.1 |
 | **Button** | primary, secondary, outline, text, danger | loading, chosen; click twice to confirm; opens a menu | sm, md, lg | K3.2 |
 | **IconButton** | plain, filled, close | chosen | sm, md | K3.2 |
-| **Badge** | neutral, accent, ok, warn, err, number, dot | — | sm, md | K3.2 |
+| **Badge** | neutral, accent, success, warning, danger, number, dot | — | sm, md | K3.2 |
 | **Chip** | filter, choice, label | chosen, removable | sm, md | K3.2 |
 | **Card** | plain, outlined, with title, with a number | clickable | — | K3.2 |
-| **Disclosure** | one, accordion | open, closed | — | K3.2 |
-| **ProgressBar** | accent, ok, warn, err | value | sm, md | K3.2 |
+| **Accordion** | one, accordion | open, closed | — | K3.2 |
+| **Progress** | accent, success, warning, danger | value | sm, md | K3.2 |
 | **Checkbox**, **RadioGroup** | with text, group | chosen, half chosen, error | sm, md | K3.3 |
 | **Switch** | with words | on, off | sm, md | K3.3 |
-| **SegmentedButtons** | text, icon | chosen; more rows | sm, md | K3.3 |
-| **Slider** | free, with steps | value shown | sm, md | K3.3 |
+| **ButtonGroup** | text, icon | chosen; more rows | sm, md | K3.3 |
+| **Range** | free, with steps | value shown | sm, md | K3.3 |
 | **Tabs** | text, icon, second level | chosen, new; a menu for those that do not fit | sm, md | K3.4 |
 | **Menu** | from a button, from a right click, for sorting | chosen, disabled with its reason; scroll, keys | sm, md | K3.4 |
 | **Select** | one, more than one, with search | open, error | sm, md | K3.4 |
@@ -72,28 +72,28 @@ clicked and are not repeated.
 | **ScrollArea** | with its bar | — | — | K3.5 |
 | **List** | plain, with icons | chosen, disabled; thousands of rows | sm, md | K3.5 |
 | **Tooltip** | text, title and lines | — | — | K3.6 |
-| **Dialog** | message, confirmation, question with a text, without veil | — | sm, md | K3.6 |
-| **SidePanel** | right, left | open, closed | — | K3.6 |
-| **Message**, **Toast**, **Notice** | info, ok, warn, err | pause under the pointer, close | — | K3.6 |
+| **Dialog** | message, confirmation, question with a text, without backdrop | — | sm, md | K3.6 |
+| **Drawer** | right, left | open, closed | — | K3.6 |
+| **Message**, **Toast**, **Alert** | info, success, warning, danger | pause under the pointer, close | — | K3.6 |
 | **EmptyState** | empty, error, offline, no permission | with an action | — | K3.6 |
 | **TitleBar** | full, compact | — | sm, md | K3.7 |
 | **Window** | full, compact | moved, resized, locked, scaled | sm, md | K3.7 |
-| **Navigation** | side menu, icons only | chosen, new, groups | md | K3.7 |
+| **Nav** | side menu, icons only | chosen, new, groups | md | K3.7 |
 | **Table** | plain, tree | sorted, filtered, chosen row; columns shown or hidden; header always visible | sm, md | K3.8 |
 | **Sheet** | text, list, name and value | long lines go to a new line | md | K3.8 |
 | **CopyBox** | one line, text | — | md | K3.8 |
 | **LineChart** | one or more lines | tooltip on a point | md | K3.8 |
-| **FormField** | any control with label, hint, error | required, error | — | K3.9 |
+| **Field** | any control with label, hint, error | required, error | — | K3.9 |
 | **Form**, **Toolbar** | — | rows that depend on another one | — | K3.9 |
 | **AppearanceForm** | — | theme, palette, contrast, size of the text, animations, font: the same page of settings in every addon | md | K3.9 |
 | **StatusBar** | health, resource, experience, shield, plain | takes values the game keeps secret | sm, md | K3.9 |
 | **IconSlot** | item, ability, buff, debuff | with a count | sm, md | K3.9 |
 
-A component with — under *Variants*, and FormField, whose cell says what it holds, have one variant, called `plain` in the code.
+A component with — under *Variants*, and Field, whose cell says what it holds, have one variant, called `plain` in the code.
 
 **Keyboard** is behaviour of all of them, not a component: focus that is seen, Tab, Enter, Escape for one layer (K2.6).
 
-*Checkbox*, *RadioGroup*, *Spinner*, *Disclosure*, *StatusBar* and *IconSlot* are not in the common widgets of any copy. They are in the first version because an addon draws them by hand, or because the
+*Checkbox*, *RadioGroup*, *Spinner*, *Accordion*, *StatusBar* and *IconSlot* are not in the common widgets of any copy. They are in the first version because an addon draws them by hand, or because the
 others need them.
 
 ## Later and future

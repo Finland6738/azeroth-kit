@@ -63,7 +63,7 @@ end
 local function plain(stage, at, id, title)
 	local made = stage.Window({ id = id, title = title or L["TOUR_WINDOW"], minWidth = 420, minHeight = 300 }, at or PLACE)
 	local content, form = made:Content(), made:Form()
-	local pages = stage.Make("Navigation", content, { choices = grouped("TOUR_PAGES", ICONS, "TOUR_PAGES_TITLES"), value = 1, width = 150,
+	local pages = stage.Make("Nav", content, { choices = grouped("TOUR_PAGES", ICONS, "TOUR_PAGES_TITLES"), value = 1, width = 150,
 		form = form })
 	pages:SetPoint("TOPLEFT")
 	pages:SetPoint("BOTTOMLEFT")
@@ -176,24 +176,24 @@ local function dense(content)
 	end
 	buttons[6] = Widgets.Button(content, { text = L["SAMPLE_WORD"], disabled = true })
 	local badges = {}
-	for i, variant in ipairs({ "neutral", "accent", "ok", "warn", "err" }) do
+	for i, variant in ipairs({ "neutral", "accent", "success", "warning", "danger" }) do
 		badges[i] = Widgets.Badge(content, { variant = variant, text = L["SAMPLE_WORD"] })
 	end
 	badges[6] = Widgets.Chip(content, { variant = "filter", text = L["DATA_LOW"], chosen = true })
 	badges[7] = Widgets.Chip(content, { variant = "label", text = L["DATA_ENOUGH"], closable = true })
 	local bars = {}
-	for i, one in ipairs({ { "accent", 30 }, { "ok", 60 }, { "warn", 80 }, { "err", 15 } }) do
-		bars[i] = Widgets.ProgressBar(content, { variant = one[1], value = one[2], max = 100, width = 120 })
+	for i, one in ipairs({ { "accent", 30 }, { "success", 60 }, { "warning", 80 }, { "danger", 15 } }) do
+		bars[i] = Widgets.Progress(content, { variant = one[1], value = one[2], max = 100, width = 120 })
 	end
 	return { row(content, buttons), row(content, badges), row(content, bars),
-		Widgets.Message(content, { variant = "ok", text = L["TOUR_CONFIRMED"], seconds = 0 }),
-		Widgets.Notice(content, { variant = "warn", title = L["DATA_HOW"], text = L["DATA_HOW_TEXT"] }),
-		Widgets.Notice(content, { variant = "err", title = L["DATA_HOW"], text = L["DATA_HOW_MANY_ERROR"] }),
+		Widgets.Message(content, { variant = "success", text = L["TOUR_CONFIRMED"], seconds = 0 }),
+		Widgets.Alert(content, { variant = "warning", title = L["DATA_HOW"], text = L["DATA_HOW_TEXT"] }),
+		Widgets.Alert(content, { variant = "danger", title = L["DATA_HOW"], text = L["DATA_HOW_MANY_ERROR"] }),
 		examples.StatusBar(content),
 		row(content, { Widgets.TextBox(content, { value = "60", error = L["DATA_HOW_MANY_ERROR"] }),
 			Widgets.Select(content, { choices = choices("DATA_WHO_CHOICES"), value = 1 }),
 			Widgets.Checkbox(content, { text = L["DATA_SOUND"], value = true }), Widgets.Switch(content, { text = L["DATA_SOUND"], value = true }),
-			Widgets.Slider(content, { min = 0, max = 100, value = 40, width = 200 }) }),
+			Widgets.Range(content, { min = 0, max = 100, value = 40, width = 200 }) }),
 		Widgets.Tabs(content, { choices = choices("TOUR_PAGES", ICONS), value = 1, width = 500 }),
 		row(content, { Widgets.Card(content, { variant = "with-number", title = L["DATA_COUNT"], note = L["DATA_ENOUGH"], width = 160 }),
 			Widgets.Card(content, { variant = "with-title", title = L["DATA_HOW"], width = 240,
@@ -239,13 +239,13 @@ local PARTS = {
 				return { opener(content, L["TOUR_AGAIN_PANEL"], function() panel:Set("open", true) end), text(content, long(10)) }
 			end)
 			local main = stage.main
-			panel = stage.Make("SidePanel", main, { variant = "right", title = L["DATA_HOW"], text = L["DATA_HOW_TEXT"], open = true,
+			panel = stage.Make("Drawer", main, { variant = "right", title = L["DATA_HOW"], text = L["DATA_HOW_TEXT"], open = true,
 				children = { Widgets.Checkbox(main, { text = L["DATA_NOTICES"] }), text(main, long(6)) },
 				actions = { { text = L["DATA_SEND"], variant = "primary" } } })
 		end },
 		{ id = "toasts", scene = function(stage)
 			local function send()
-				for i, variant in ipairs({ "info", "ok", "warn", "err" }) do
+				for i, variant in ipairs({ "info", "success", "warning", "danger" }) do
 					Widgets.Toast(nil, { variant = variant, text = i .. ". " .. L["SAMPLE_WORD"] .. "\n" .. L["DATA_HOW_TEXT"],
 						actions = { { text = L["SAMPLE_WORD"] } } })
 				end
@@ -289,7 +289,7 @@ local PARTS = {
 			local made = stage.Window({ id = "gallery-protected", title = L["TOUR_PROTECTED"], minWidth = 420, minHeight = 300 }, PLACE)
 			local content = made:Content()
 			local box = Widgets.Checkbox(content, { text = L["DATA_NOTICES"], value = true })
-			local field = Widgets.FormField(content, { text = L["DATA_WHO_NAME"], children = { Widgets.TextBox(content, {}) } })
+			local field = Widgets.Field(content, { text = L["DATA_WHO_NAME"], children = { Widgets.TextBox(content, {}) } })
 			-- the button is one of the things of the form, as an addon would have it: the form is protected with it
 			local button = secureButton(stage, content)
 			local form = stage.Make("Form", content, { width = 360, children = { box, { field, needs = box, hide = true }, button } })
@@ -335,10 +335,10 @@ local PARTS = {
 		end },
 		{ id = "choices", scene = function(stage)
 			window(stage, function(content)
-				return { Widgets.Slider(content, { min = 0, max = 100, value = 40, width = 300 }),
-					Widgets.Slider(content, { variant = "with-steps", min = 0, max = 100, step = 25, value = 50, stepButtons = true, width = 300 }),
+				return { Widgets.Range(content, { min = 0, max = 100, value = 40, width = 300 }),
+					Widgets.Range(content, { variant = "with-steps", min = 0, max = 100, step = 25, value = 50, stepButtons = true, width = 300 }),
 					Widgets.Switch(content, { text = L["DATA_SOUND"] }),
-					Widgets.SegmentedButtons(content, { choices = choices("DATA_OFTEN_CHOICES"), value = 1 }),
+					Widgets.ButtonGroup(content, { choices = choices("DATA_OFTEN_CHOICES"), value = 1 }),
 					Widgets.Checkbox(content, { text = L["DATA_NOTICES"] }),
 					Widgets.RadioGroup(content, { choices = choices("DATA_WHO_CHOICES"), value = 1 }) }
 			end)

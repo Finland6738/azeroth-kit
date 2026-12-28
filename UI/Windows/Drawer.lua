@@ -2,16 +2,16 @@
 -- UI/Windows/Overlay.lua and Sheet.lua, from the side sheet of Azeroth Accord (UI/Widgets/Core.lua: a title, a cross, 400 at most) and of
 -- Azeroth Unspoken (UI/Widgets/Controls.lua: it slides in from its side); same owner, GPL-3.0. The look is that of the approved page.
 --
---   local detail = Kit.Widgets.SidePanel(window, { variant = "right", title = item.name, open = true, children = { note, field },
+--   local detail = Kit.Widgets.Drawer(window, { variant = "right", title = item.name, open = true, children = { note, field },
 --     actions = { { text = L["REQUEST"], variant = "primary", onClick = ask } } })
 --
 -- Its window is the parent it is made on. `text` are words over its `children`, on more lines when they are long. `open`: true, it slides in
--- over the window from the side of its variant, as high as what is seen of it; false, closed; not said, it lies in the page where it is put. With `veil` what is under it takes neither the mouse nor the
+-- over the window from the side of its variant, as high as what is seen of it; false, closed; not said, it lies in the page where it is put. With `backdrop` what is under it takes neither the mouse nor the
 -- wheel; without it, the usual, the rest of the window is in use.
 --
 -- A button calls `onClick(button, "LeftButton")` of its action and leaves it open. The cross (not with `closable = false`) and Escape close
--- it: then `open` is false and `onClose(panel)` is told, as when its window is closed; never after a Set. With `closable = false` and no veil
--- Escape is for what is under it. The keyboard goes into it, out of a fight, when it has a veil or a key opened it, and is back where it was
+-- it: then `open` is false and `onClose(panel)` is told, as when its window is closed; never after a Set. With `closable = false` and no backdrop
+-- Escape is for what is under it. The keyboard goes into it, out of a fight, when it has a backdrop or a key opened it, and is back where it was
 -- when it goes. Higher than the window, its things scroll, and its title and buttons stay in sight. `width` is 260 when nobody says it, never
 -- wider than what is seen of the window.
 local _, ns = ...
@@ -78,12 +78,12 @@ local function open(self)
 	local kit = self.kit
 	local box = kit.box
 	local byKey = Keys.On()   -- asked before anything takes the keyboard away
-	local veil = kit.options.veil and true or false
+	local backdrop = kit.options.backdrop and true or false
 	box:SetParent(kit.layer)
 	box:EnableMouse(true)
 	box:EnableMouseWheel(true)
 	kit.layer:SetClipsChildren(true)   -- it slides in from the edge of the window, not from outside it
-	local fresh = Overlay.Open(kit.layer, veil, kit.options.closable)
+	local fresh = Overlay.Open(kit.layer, backdrop, kit.options.closable)
 	box:Show()
 	layout(self)
 	if not fresh then return end
@@ -91,7 +91,7 @@ local function open(self)
 	Motion.Slide(box, sideOf(self) == "left" and width or -width, 0, there, "slow")
 	local part = box.kitSheet
 	local target = part.fields[1] and part.fields[1].kit.edit or part.buttons[1] or part.cross
-	Overlay.Keyboard(kit.layer, target, veil or byKey)
+	Overlay.Keyboard(kit.layer, target, backdrop or byKey)
 end
 
 local function show(self)
@@ -133,7 +133,7 @@ local LAYER = {
 }
 
 Registry.Add({
-	name = "SidePanel", family = "Windows",
+	name = "Drawer", family = "Windows",
 	variants = { { id = "right" }, { id = "left" } },
 	options = {
 		title = { kind = "text" },
@@ -142,7 +142,7 @@ Registry.Add({
 		children = { kind = "children" },
 		open = { kind = "flag" },
 		closable = { kind = "flag", usual = true },
-		veil = { kind = "flag", usual = false },
+		backdrop = { kind = "flag", usual = false },
 		width = { kind = "number", least = 0 },
 		onClose = { kind = "call" },
 	},

@@ -16,7 +16,7 @@ local LEAST = { sm = 32 }         -- the least width in points, unless `minWidth
 local OTHERWISE = 64
 
 -- The face that asks for the second click: that of `danger`, also over a chosen button, whose state `on` would else win.
-local ASKS = { fill = "err", text = "on-error", look = { on = { fill = "err", text = "on-error" } } }
+local ASKS = { fill = "danger", text = "on-danger", look = { on = { fill = "danger", text = "on-danger" } } }
 
 local Button = {}
 
@@ -94,7 +94,7 @@ Registry.Add({
 		{ id = "primary", fill = "accent", text = "on-accent", look = { hover = { fill = "accent-hover", layer = 0 } } },
 		{ id = "outline", line = "outline", text = "text-1" },
 		{ id = "text", text = "accent-text", flat = true },
-		{ id = "danger", fill = "err", text = "on-error" },
+		{ id = "danger", fill = "danger", text = "on-danger" },
 	},
 	sizes = { "sm", "md", "lg" },
 	states = { "loading" },

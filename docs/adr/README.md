@@ -7,7 +7,7 @@ replaces it, and the old one says so.
 |---|---|---|
 | [0001](0001-how-the-kit-reaches-an-addon.md) | How the kit reaches an addon | accepted (point 6 amended by 0002); `Kit.xml` is there since K2.3, no addon uses it yet |
 | [0002](0002-one-look-for-the-whole-family.md) | One look for the whole family | accepted |
-| [0003](0003-how-a-component-is-described.md) | How a component is described | accepted; point 11 (the names) approved on 2026-12-28, points 12 to 15 decided with the code of K3.1 |
+| [0003](0003-how-a-component-is-described.md) | How a component is described | accepted; point 11 (the names) approved on 2026-12-28, points 12 to 15 decided with the code of K3.1, point 16 (the names of Bootstrap) approved on 2026-12-28 |
 | [0004](0004-the-rules-of-the-look.md) | The rules of the look | accepted; the page of K2.2 is approved |
 | [0005](0005-how-strict-the-mock-client-is.md) | How strict the mock client is | accepted |
 | [0006](0006-how-the-code-is-built.md) | How the code is built: layers, classes, patterns | accepted; used by K2.3, K3.1, K3.3 and K3.5, with what each taught |

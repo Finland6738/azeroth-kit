@@ -1,7 +1,7 @@
 -- Component: a page of text that is read: paragraphs and headings, a list with a dot in front of each line, or names and their values (family
 -- Content). Lua 5.1. GPL-3.0. Written for the kit, from the sheets of Azeroth Accord and Azeroth Unspoken (UI/Widgets/Sheet.lua: a page of
 -- lines that scrolls, long lines that go to a new line); same owner, GPL-3.0. The look is that of the approved page of the looks. It is
--- not what a Dialog and a SidePanel draw (UI/Windows/Sheet.lua, Kit.Sheet).
+-- not what a Dialog and a Drawer draw (UI/Windows/Sheet.lua, Kit.Sheet).
 --
 --   Kit.Widgets.Sheet(parent, { variant = "name-and-value", text = L["..."], rows = { { title = L["..."] }, { text = name, value = v } } })
 --

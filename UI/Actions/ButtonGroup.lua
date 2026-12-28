@@ -306,7 +306,7 @@ local function paint(self)
 end
 
 Registry.Add({
-	name = "SegmentedButtons", family = "Actions", kind = "Button",
+	name = "ButtonGroup", family = "Actions", kind = "Button",
 	variants = { { id = "text" }, { id = "icon" } },
 	sizes = { "sm", "md" },
 	behaviours = { "disableable", "focusable", "tooltip" },
@@ -327,7 +327,7 @@ Registry.Add({
 	fill = function(self, options, changed)
 		local kit = self.kit
 		if changed.choices then
-			options.choices = Options.Choices(options.choices, "SegmentedButtons")
+			options.choices = Options.Choices(options.choices, "ButtonGroup")
 			kit.choices, kit.at = options.choices, nil
 		end
 		if changed.value and type(options.value) == "table" then

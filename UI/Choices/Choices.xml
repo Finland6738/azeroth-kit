@@ -6,6 +6,6 @@
 	<Script file="Checkbox.lua"/>
 	<Script file="RadioGroup.lua"/>
 	<Script file="Switch.lua"/>
-	<Script file="Slider.lua"/>
+	<Script file="Range.lua"/>
 	<Script file="Select.lua"/>
 </Ui>

@@ -33,8 +33,8 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `glow` | `neon`, `neon-core` and the gradient `grad-1` to `grad-4` | ornament: at most one glow in a view, none in compact windows, none with the effects off. Its strength is in `glow` of the data file: 45 % behind things, 55 % around the letters of a title, where only a dark theme has it (the value of Accord, Threatwarden and Unspoken today; it was not on the approved page) |
 | `container` | `secondary-container` chosen row and tab, with `on-secondary-container` on it; `inverse-surface` snackbar | inside a chosen row the colours of outcomes give way to `on-secondary-container` |
 | `control` | `control-active`: **whatever is on**, in every control: switch, checkbox, radio, slider, chosen segment, ring of the focus | the text or the tick on it is `surface-1` |
-| `outcome` | `ok`, `warn`, `err`: how something went | always with its icon |
-| `outcome-ink` | `on-error`, the text on a button that destroys | |
+| `outcome` | `success`, `warning`, `danger`: how something went | always with its icon |
+| `outcome-ink` | `on-danger`, the text on a button that destroys | |
 | `level` | six steps from "nothing for you" to "too hard": quests, recipes, enemies | next to it the number, the word or the dots |
 | `alert` | what calls the player from the corner of the screen | the same dark ground also in Aurora: it lies over the game |
 | `graph` | nine colours for the points of a graph | with a name or a legend |
@@ -73,17 +73,17 @@ The colours of the classes and of the quality of an item are the game's: the kit
 |---|---|---|
 | `text-1`, `text-2` on every surface | 4.5 | 7 |
 | `text-3` on every surface | 4.5 | 6.5 |
-| Every other text, also `ok`, `warn`, `err`, a level and a voice | 4.5 | 4.5 |
+| Every other text, also `success`, `warning`, `danger`, a level and a voice | 4.5 | 4.5 |
 | Edge of a control, icon that means something, bar, point of a graph, line of a chart | 3 | 3; `outline` 6.5 |
 | A text that is disabled | 3 | 3 |
 
-Limits to know when a component is made: under the pointer, `ok`, `warn` and `err` are allowed on `bg` and `surface-1` only; levels go on every surface and on a chosen row; voices and the `near` colours go on `bg`, `surface-1` and `surface-2`.
+Limits to know when a component is made: under the pointer, `success`, `warning` and `danger` are allowed on `bg` and `surface-1` only; levels go on every surface and on a chosen row; voices and the `near` colours go on `bg`, `surface-1` and `surface-2`.
 
 - **Nothing with an edge in `outline` lies on `raised`** (it would be 2.8 in Nebula): a dialog is on `surface-3`.
 - The line under the chosen tab is `control-active` beside `secondary-container`: a pair of the list, as an edge (3).
 - **No text lies on the colour of a bar.** A number is beside the bar, or on a ground of its own in `surface-1`.
 - Every bar of a health, a resource, an experience or a shield is drawn on `vital-back` and on no other ground. Mana, rage, energy, experience and shield have the colours known from the game; a health says [whose it is](#the-bars-of-who-is-on-the-screen).
-- **A toast says how something went with its icon and its words**, the icon in `alert-accent`. `ok`, `warn` and `err` are not read on `alert-surface`: in Aurora they would be dark on dark.
+- **A toast says how something went with its icon and its words**, the icon in `alert-accent`. `success`, `warning` and `danger` are not read on `alert-surface`: in Aurora they would be dark on dark.
 
 How far apart the colours of a group are, and the exceptions, is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances). `python -X utf8 Tests/test_look.py --measures` prints what each one reaches.
 
@@ -100,9 +100,9 @@ Comet starts from the theme *Warden*. Here is what changed, so that the page of 
 | `raised` | `#1E3B3E` | `#1F3B39` |
 | `accent-text` | `#D9B57A` | `#D8B67D` |
 | `scrim` | `#02090C` 72 % | `#020908` 72 % |
-| `err`, red-green | `#DC8C81` | `#D58F89` |
-| `ok`, blue-yellow | `#31E1C7` | `#45E7CE` |
-| `warn`, blue-yellow | `#F3BEE6` | `#FDC9F5` |
+| `danger`, red-green | `#DC8C81` | `#D58F89` |
+| `success`, blue-yellow | `#31E1C7` | `#45E7CE` |
+| `warning`, blue-yellow | `#F3BEE6` | `#FDC9F5` |
 
 Every other token of the theme *Warden* is the same in Comet. Notices, graph, levels, voices and the snackbar have no value in *Warden*: they are new.
 
@@ -110,13 +110,13 @@ Every other token of the theme *Warden* is the same in Comet. Notices, graph, le
 |---|---|---|
 | One surface from the next | 1.08, 1.11, 1.13, 1.15 | 1.13, 1.13, 1.12, 1.13 |
 | Tone of the surfaces (180 green, 240 blue) | 186 to 198 | 176 to 180 |
-| `accent` from `warn`: standard, red-green, blue-yellow | 10.5, 17.5, 14.1 | 10.5, 17.5, 16.7 |
-| `accent` from `err`: the same | 25.3, **8.3**, 11.8 | 25.3, 10.8, 11.8 |
-| `accent-text` from `warn`: the same | 9.7, 15.0, **8.2** | 10.3, 15.3, 10.1 |
-| `ok` from `control-active`: the same | 14.3, 14.8, 10.1 | 14.3, 14.8, 11.4 |
-| The two closest of `ok`, `warn`, `err`: the same | 31.1, 22.8, 21.7 | 31.1, 24.7, 24.2 |
+| `accent` from `warning`: standard, red-green, blue-yellow | 10.5, 17.5, 14.1 | 10.5, 17.5, 16.7 |
+| `accent` from `danger`: the same | 25.3, **8.3**, 11.8 | 25.3, 10.8, 11.8 |
+| `accent-text` from `warning`: the same | 9.7, 15.0, **8.2** | 10.3, 15.3, 10.1 |
+| `success` from `control-active`: the same | 14.3, 14.8, 10.1 | 14.3, 14.8, 11.4 |
+| The two closest of `success`, `warning`, `danger`: the same | 31.1, 22.8, 21.7 | 31.1, 24.7, 24.2 |
 
-The first row is contrast, the others but the tone are CIEDE2000, the worst of the eyes each palette is for. The [comparison](comparison/theme-and-media.md#the-third-theme-accord-against-warden) says 7.7 and 4.3 for `accent` and `ok` seen by a tritanope: those are
+The first row is contrast, the others but the tone are CIEDE2000, the worst of the eyes each palette is for. The [comparison](comparison/theme-and-media.md#the-third-theme-accord-against-warden) says 7.7 and 4.3 for `accent` and `success` seen by a tritanope: those are
 the *standard* colours. With the palette made for them they were already far enough.
 
 ## States
@@ -128,7 +128,7 @@ and the edge of an error are added to any of them.
 |---|---|
 | `disabled` | text and icon in `text-1` at 55 %, ground `text-1` at 12 %, no colour, no click. The tooltip still works and says why |
 | `loading` | the icon turns, the width does not change, no click |
-| `error` | edge of 2 points in `err`, and under it a message with the icon |
+| `error` | edge of 2 points in `danger`, and under it a message with the icon |
 | `focus` | ring of 2 points in `control-active`, 2 points outside, and a layer of 10 %. Only when the keyboard is used |
 | `dragged` | layer of 16 % |
 | `pressed` | layer of 10 %, and the component shrinks to 97 % if the animations are on |
@@ -172,8 +172,8 @@ points of the interface. The table has the measures that components share, and t
 | `iconSlot` | height 24, icon 22 | height 36, icon 34 | — |
 | `menuRow` | height 24, click 24, font body-medium, icon 14, padding 8 | height 32, click 32, font body-medium, icon 18, padding 12 | — |
 | `progress` | height 3 | height 4 | — |
+| `range` | height 24, click 24, filled 4, handle 12, track 2 | height 32, click 32, filled 6, handle 16, track 2 | — |
 | `row` | height 20, click 20, font body-medium, icon 14, padding 8 | height 32, click 32, font body-medium, icon 18, padding 12, twoLines 44, withButton 36 | — |
-| `slider` | height 24, click 24, filled 4, handle 12, track 2 | height 32, click 32, filled 6, handle 16, track 2 | — |
 | `spinner` | height 16 | height 24 | — |
 | `statusBar` | height 10 | height 16, font number-small | — |
 | `switch` | height 16, click 24, clickWidth 32, handle 10, handleOn 12, width 28 | height 20, click 32, clickWidth 40, handle 12, handleOn 14, width 40 | — |
@@ -751,10 +751,10 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `inverse-surface` | `#E9E2F0` | `#24303D` | `#EDE6D3` |
 | `inverse-on-surface` | `#251B30` | `#EEF3F7` | `#13241F` |
 | `control-active` | `#36B7AE` | `#00695F` | `#39B8AA` |
-| `ok` | `#46C28F` | `#156A44` | `#5CCB8D` |
-| `warn` | `#F2B33D` | `#835300` | `#F2B33D` |
-| `err` | `#FF6369` | `#B02329` | `#FC7C6B` |
-| `on-error` | `#3D0509` | `#FFFFFF` | `#3D0702` |
+| `success` | `#46C28F` | `#156A44` | `#5CCB8D` |
+| `warning` | `#F2B33D` | `#835300` | `#F2B33D` |
+| `danger` | `#FF6369` | `#B02329` | `#FC7C6B` |
+| `on-danger` | `#3D0509` | `#FFFFFF` | `#3D0702` |
 | `level-1` | `#A59BB4` | `#4F5D6B` | `#B3AC98` |
 | `level-2` | `#4FD08F` | `#146440` | `#62D694` |
 | `level-3` | `#F7E34F` | `#665800` | `#F7E34F` |
@@ -799,9 +799,9 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 
 | Token | Nebula, red-green | Nebula, blue-yellow | Aurora, red-green | Aurora, blue-yellow | Comet, red-green | Comet, blue-yellow |
 |---|---|---|---|---|---|---|
-| `ok` | `#268AF5` | `#19EBBF` | `#065BB5` | `#0C4C38` | `#6DABDF` | `#45E7CE` |
-| `warn` | `#FBC837` | `#FAA7DE` | `#7D4D05` | `#9F0F80` | `#FFD404` | `#FDC9F5` |
-| `err` | `#CA765F` | `#FE431E` | `#845144` | `#B12307` | `#D58F89` | `#F87962` |
+| `success` | `#268AF5` | `#19EBBF` | `#065BB5` | `#0C4C38` | `#6DABDF` | `#45E7CE` |
+| `warning` | `#FBC837` | `#FAA7DE` | `#7D4D05` | `#9F0F80` | `#FFD404` | `#FDC9F5` |
+| `danger` | `#CA765F` | `#FE431E` | `#845144` | `#B12307` | `#D58F89` | `#F87962` |
 | `level-1` | `#9D9C8E` | `#9D9C8E` | `#3F3E32` | `#423C31` | `#B8B9AA` | `#B8B9AA` |
 | `level-2` | `#5E99FD` | `#19EBBF` | `#044CB6` | `#045B48` | `#4AB8FD` | `#1BEDC2` |
 | `level-3` | `#FBF51B` | `#F2BCE3` | `#676004` | `#AB0C94` | `#B8B40B` | `#FCC6ED` |
@@ -931,16 +931,16 @@ What changed in Nebula and Aurora, and why:
 
 | Theme, palette | Token | Was | Is | Why |
 |---|---|---|---|---|
-| Nebula | `control-active` | `#2EC4A6` | `#36B7AE` | farther from `ok` |
+| Nebula | `control-active` | `#2EC4A6` | `#36B7AE` | farther from `success` |
 | Nebula | `level-6` | `#CC66FF` | `#D36FFF` | readable on a chosen row |
 | Nebula, red-green | `level-6` | `#BE6DC7` | `#CD7FCB` | the same |
 | Nebula, blue-yellow | `level-4`, `level-6` | `#FE6C8F`, `#D056F5` | `#FC809C`, `#D66DFF` | `level-4` was 4.1 from `level-5`; readable on a chosen row |
 | Nebula, blue-yellow | `graph-2`, `graph-6`, `graph-8`, `graph-9` | `#E87DA7`, `#39EA6C`, `#83CAFB`, `#E67A2A` | `#D78CB0`, `#38EB6E`, `#85C8F9`, `#EE7924` | the closest two were 7.5 apart, now 10.3 |
 | Aurora, blue-yellow | `graph-1`, `graph-2`, `graph-4`, `graph-9` | `#2A9887`, `#CF6BA1`, `#B48427`, `#3A95B9` | `#308877`, `#D769A2`, `#AF832B`, `#0B9CC8` | the closest two were 4.0 apart, now 10.3 |
-| Aurora | `ok` | `#176A46` | `#156A44` | K2.2: `control-active` was 9.6 from it, now 10.2 |
+| Aurora | `success` | `#176A46` | `#156A44` | K2.2: `control-active` was 9.6 from it, now 10.2 |
 | Aurora | `graph-3`, `graph-4`, `graph-8` | `#6E9F2E`, `#2E9A35`, `#8037C2` | `#729D30`, `#159B36`, `#8737C3` | K2.2: the closest two were 8.8 apart, now 10.3 |
 | Aurora | `series-3`, `series-5` | `#B5127B`, `#1A2F8F` | `#B61A7B`, `#1B2F90` | K2.2: with red-green they were 6.6 apart, now 7.3 |
-| Aurora, blue-yellow | `ok` | `#146350` | `#0C4C38` | K2.2: "on" and "it worked" were 2.6 apart, now 10.2 |
+| Aurora, blue-yellow | `success` | `#146350` | `#0C4C38` | K2.2: "on" and "it worked" were 2.6 apart, now 10.2 |
 
 The colours over the enemies, the same in every theme, changed with K2.8:
 
@@ -964,5 +964,5 @@ For the steps that change the addons (K4).
 | palette `standard`, `red-green`, `blue-yellow` | `normal`, `rg`, `by`; `standard`, `redgreen`, `blueyellow` |
 | `highContrast`, `effects`, `animations` | the choices of accessibility, *Neon effects*, *Animations* |
 | `states` | the table `STATE` of opacities. The threat colours that one addon calls `STATE` are the group `state` |
-| `series-1` to `series-6` | the older list `SERIES`, made of `accent`, `neon`, `ok`, `warn` and others, is not used any more: a line of a chart must not look like an outcome |
+| `series-1` to `series-6` | the older list `SERIES`, made of `accent`, `neon`, `success`, `warning` and others, is not used any more: a line of a chart must not look like an outcome |
 | icons | the short names (`cross`, `gear`, `eye`) are not used any more: the name is Material's |

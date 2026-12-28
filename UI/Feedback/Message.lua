@@ -2,7 +2,7 @@
 -- Unspoken (UI/Widgets/Controls.lua: 4 seconds, 6 for a long line, it waits under the pointer, issue 507) and the tone of that of Azeroth
 -- Accord (UI/Widgets/Controls.lua); same owner, GPL-3.0. The look is that of the approved page of the looks.
 --
---   Kit.Widgets.Message(window, { variant = "ok", text = L["SENT"], actions = { { text = L["UNDO"], onClick = undo } } }):SetPoint("BOTTOM", 0, 16)
+--   Kit.Widgets.Message(window, { variant = "success", text = L["SENT"], actions = { { text = L["UNDO"], onClick = undo } } }):SetPoint("BOTTOM", 0, 16)
 --
 -- One line, cut. It goes away by itself (hidden, not released) after `seconds`: 4 without it, 6 from 60 characters; 0, never. The time runs
 -- while it is seen, and begins again when the pointer leaves it or it is shown again. A click on one of its words calls `onClick(message,
@@ -16,7 +16,7 @@ local PAD_X, PAD_Y, GAP = D.space.lg, D.space.md, D.space.md
 local SHORT, LONG, CHARS = 4, 6, 60
 local HIDDEN = 120
 
-local ICONS = { info = "info", ok = "check_circle", warn = "warning", err = "error" }
+local ICONS = { info = "info", success = "check_circle", warning = "warning", danger = "error" }
 
 local function seconds(self)
 	local options = self.kit.options
@@ -82,7 +82,7 @@ local function variant(id) return { id = id } end
 
 Registry.Add({
 	name = "Message", family = "Feedback",
-	variants = { variant("info"), variant("ok"), variant("warn"), variant("err") },
+	variants = { variant("info"), variant("success"), variant("warning"), variant("danger") },
 	options = {
 		text = { kind = "text", needed = true },
 		actions = { kind = "list" },

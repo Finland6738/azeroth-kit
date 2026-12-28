@@ -22,7 +22,7 @@ each milestone.
   form fields, forms, toolbars, the page of the look, status bars and icon slots (K3.9, not seen in the game): the last of the 46;
   [the complete gallery](Gallery/README.md#the-check-of-the-components-in-order) (K3.10, not seen in the game): the window of the components, a walk
   through them in six parts and one report. Its two boxes stay open until the owner ran the list;
-  titles in menus and pages, and the other answers of the owner (K3.11, not seen in the game).
+  titles in menus and pages, and the other answers of the owner (K3.11, not seen in the game); the names of Bootstrap (K3.12, not seen in the game).
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved, with the colours of a player's bars. The page of the bars and their signs was approved the same day (K2.8).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).

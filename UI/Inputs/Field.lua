@@ -1,7 +1,8 @@
 -- Component: a control with its label, the help under it and what is wrong with it (family Inputs). Lua 5.1. GPL-3.0. Written for the kit; the
 -- look is that of the approved page of the looks.
 --
---   Kit.Widgets.FormField(parent, { text = L["Name"], required = true, hint = L["..."], children = { box } })
+--   Kit.Widgets.Field(parent, { text = L["Name"], required = true, hint = L["..."], children = { box } })
+-- Not `ns.Kit.Field` of UI/Field.lua, what a field where the player writes does: this is `ns.Kit.Widgets.Field`.
 --
 -- The label `text` is over the control, with the word of a field that cannot stay empty after it when `required` (the text of the addon
 -- KIT_REQUIRED, else an asterisk). `children` is the control, or more than one thing under it: what takes a width is as wide as the field, but
@@ -218,7 +219,7 @@ local function release(self)
 end
 
 Registry.Add({
-	name = "FormField", family = "Inputs",
+	name = "Field", family = "Inputs",
 	variants = { { id = "plain" } },
 	states = { "error" },
 	options = {

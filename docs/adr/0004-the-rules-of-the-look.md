@@ -3,6 +3,8 @@
 - Status: Accepted. Points marked **(K2.2)** were proposals: the owner accepted them on the page of K2.2 on 2026-12-27, with the corrections of Aurora ([K2.2](../roadmap/K2-look.md)). The [colours of a player's bars](#the-colours-of-a-players-bars) and [the bars of who is on the screen](#the-bars-of-who-is-on-the-screen) were chosen on the same day
 - Date: 2026-12-27
 
+*Names since K3.12 ([the table](../components.md)): the tokens `ok`, `warn` and `err` are `success`, `warning` and `danger`. The table of the least distances, which a test reads, has the new names; the text keeps those of its day.*
+
 ## Context
 
 Five addons describe their look in five documents that disagree on fourteen points
@@ -52,10 +54,10 @@ sign beside its colour. This table and the data file must say the same: **a mini
 
 | Colours | At least | Exceptions |
 |---|---|---|
-| `ok` to `err` | 10 | none |
-| `accent` from `warn`, `err` | 10 | none |
-| `accent-text` from `warn` | 9 | none |
-| `control-active` from `ok` | 10 | none |
+| `success` to `danger` | 10 | none |
+| `accent` from `warning`, `danger` | 10 | none |
+| `accent-text` from `warning` | 9 | none |
+| `control-active` from `success` | 10 | none |
 | `control-active` from `state-safe` | 10 | none |
 | `level-1` to `level-6` | 7 | none |
 | `graph-1` to `graph-9` | 10 | none |

@@ -28,7 +28,7 @@ local function shut()
 	closeLook()
 end
 
--- The window where theme, palette, contrast, text, font, animations and scale are changed: apart and with no veil, so that the page under it
+-- The window where theme, palette, contrast, text, font, animations and scale are changed: apart and with no backdrop, so that the page under it
 -- is seen while they change.
 function Components.Appearance()
 	if page.look then return closeLook() end

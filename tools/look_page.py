@@ -147,7 +147,7 @@ def css_state_colours(look):
     return (".look,.alt{"
             f"--on-fill:{token(s['on']['fill'])};--on-text:{token(s['on']['text'])};"
             f"--sel-fill:{token(s['selected']['fill'])};--sel-text:{token(s['selected']['text'])};"
-            f"--ring:{token(s['focus']['ring'])};--err-line:{token(s['error']['line'])};"
+            f"--ring:{token(s['focus']['ring'])};--error-line:{token(s['error']['line'])};"
             f"--ro-fill:{token(s['readonly']['fill'])};--ro-line:{token(s['readonly']['line'])};"
             f"--off-fill:{token(d['fill'], d['fillOpacity'])};--off-text:{token(d['text'], d['textOpacity'])};"
             f"--menu-chosen:{token('control-active', look['veils']['menuChosen'])};--text-chosen:{token('control-active', look['veils']['textSelected'])}}}")

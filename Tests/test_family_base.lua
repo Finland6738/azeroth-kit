@@ -1,4 +1,4 @@
--- The family Base: Text, Icon, Divider, Layout, Skeleton and Spinner, what each does beside what every component does (test_components.lua).
+-- The family Base: Text, Icon, Divider, Layout, Placeholder and Spinner, what each does beside what every component does (test_components.lua).
 local ns, Kit, W, choose, prefixes = nil, nil, nil, nil, 0
 
 local function load(style, family)
@@ -275,13 +275,13 @@ describe("what waits", function()
 	end
 
 	it("pulses from the moment it is made, stops with the animations off, and leaves no opacity when it is released", function()
-		local one = put(W.Skeleton(UIParent))
+		local one = put(W.Placeholder(UIParent))
 		one:Release()
 		local ground = one.kit.ground
 		eq(ground:GetAlpha(), 1)
 		choose("animations", false)
 		eq(ground:GetAlpha(), 1)
-		put(W.Skeleton(UIParent, { variant = "block", width = 50 }))
+		put(W.Placeholder(UIParent, { variant = "block", width = 50 }))
 		near(ground:GetAlpha(), .675)
 		eq(one:GetWidth(), 50)
 		eq(one:GetHeight(), 64)

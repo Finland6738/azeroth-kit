@@ -53,7 +53,7 @@ end
 -- --- the parts --------------------------------------------------------------------------------------------------------------
 
 -- Gives a component the box its states are drawn on: `shape` is a kind of thing (ThemeData.radius), `height` that of a round one. The box
--- is as large as the component, or as `area`, a region of it (the header of a Disclosure): the ground, the layer and the ring are there.
+-- is as large as the component, or as `area`, a region of it (the header of an Accordion): the ground, the layer and the ring are there.
 function States.Box(widget, shape, height, area)
 	local parts = widget.kit.parts
 	parts.shape, parts.height, parts.area = shape, height, area

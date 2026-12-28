@@ -46,7 +46,7 @@ local function buildDialog()
 	local first, second = Parts.edit(dialog, 316), Parts.edit(dialog, 316)
 	first:SetPoint("TOPLEFT", 12, -80)
 	second:SetPoint("TOPLEFT", 12, -116)
-	local heard = Parts.label(dialog, "label-medium", "ok", 316)
+	local heard = Parts.label(dialog, "label-medium", "success", 316)
 	heard:SetPoint("TOPLEFT", 12, -156)
 	form = Keys.Form(dialog, function()
 		Sample.confirmed = (Sample.confirmed or 0) + 1

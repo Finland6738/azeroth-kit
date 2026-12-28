@@ -169,6 +169,8 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   Not seen in the game.
 - The owner's answers (K3.11): a menu, also that of a button and of a table, and a Navigation take titles among their choices (`header = true`);
   a SidePanel takes `text` and has no `side`; Menu, Dialog, SidePanel and Window have no `onOpen` in the names. Not seen in the game.
+- The names of Bootstrap (K3.12): `Drawer`, `Range`, `ButtonGroup`, `Progress`, `Placeholder`, `Alert`, `Accordion`, `Field` and `Nav`; the outcomes `success`, `warning` and `danger`;
+  the options `backdrop` and `placement` ([old and new](docs/components.md)). No look and no behaviour changed; nothing was released, so no addon has anything to do. Not seen in the game.
 
 **What an addon must do** (when it uses AppearanceForm or a required FormField): give the words of the page of the look and `KIT_REQUIRED`, of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
 Without them there are no labels.

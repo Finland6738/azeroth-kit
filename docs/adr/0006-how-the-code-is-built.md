@@ -3,6 +3,8 @@
 - Status: Accepted. Decided on paper and from the code of today; used first by K2.3, with [what it taught](#what-k23-taught), then by the base of the components, with [what that taught](#what-k31-taught)
 - Date: 2026-12-27
 
+*Names since K3.12 ([the table](../components.md)): `Slider` is `Range` and `Skeleton` is `Placeholder`. The text below keeps the names of its day.*
+
 ## Context
 
 The owner asked that the project follows design patterns and handles its classes well. Part of it is already decided (settings given by the addon, themes as data, components that register themselves), but

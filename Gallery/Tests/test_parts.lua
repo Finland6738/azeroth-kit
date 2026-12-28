@@ -259,12 +259,12 @@ end)
 
 -- What must be there at a stop, beside its window.
 local THERE = {
-	["windows move"] = function() eq(#onScreen("Window"), 1) eq(#onScreen("Navigation"), 1) end,
+	["windows move"] = function() eq(#onScreen("Window"), 1) eq(#onScreen("Nav"), 1) end,
 	["windows two"] = function() eq(#onScreen("Window"), 2) end,
 	["over menu"] = function() eq(#onScreen("Select"), 2) eq(#onScreen("Menu"), 1) end,
 	["over dialog"] = function() eq(#onScreen("Dialog"), 1) end,
 	["over question"] = function() eq(#onScreen("Dialog"), 1) end,
-	["over side"] = function() eq(#onScreen("SidePanel"), 1) end,
+	["over side"] = function() eq(#onScreen("Drawer"), 1) end,
 	["over toasts"] = function() truthy(#onScreen("Toast") >= 3) end,
 	["over tips"] = function() eq(#onScreen("IconButton") >= 2, true) end,
 	["fight protected"] = function() eq(#onScreen("Form"), 1) end,
@@ -682,7 +682,7 @@ describe("the stops that need a hand", function()
 		truthy(window:IsProtected())
 		truthy(form:IsProtected())
 		local box = onScreen("Checkbox")[1]
-		local field = onScreen("FormField")[1]
+		local field = onScreen("Field")[1]
 		Mock.EnterCombat()
 		Mock.Click(box)
 		truthy(field:IsShown())

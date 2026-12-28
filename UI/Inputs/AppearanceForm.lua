@@ -188,10 +188,10 @@ local function build(self)
 		row.note = text(self, "caption", page.note and Settings.Text(page.note))
 		if page.key == "scale" then
 			local scale = D.choices.scale
-			row.control = Widgets.Slider(self, { min = scale.least, max = scale.most, step = scale.step, format = percent, onCommit = committed })
+			row.control = Widgets.Range(self, { min = scale.least, max = scale.most, step = scale.step, format = percent, onCommit = committed })
 		else
 			local choices, variant = choicesOf(page.key)
-			row.control = Widgets.SegmentedButtons(self, { variant = variant, choices = choices, onChange = chosen })
+			row.control = Widgets.ButtonGroup(self, { variant = variant, choices = choices, onChange = chosen })
 			row.control.kit.kitChoices = choices
 		end
 		row.control.kit.kitKey = page.key

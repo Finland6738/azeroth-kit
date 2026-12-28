@@ -96,7 +96,7 @@ local function buildPanel()
 	frame.where:SetPoint("TOPLEFT", 12, -34)
 	frame.look = Parts.label(frame, "body-medium", "text-1", 306)
 	frame.look:SetPoint("TOPLEFT", 12, -58)
-	frame.heard = Parts.label(frame, "label-medium", "ok", 306)
+	frame.heard = Parts.label(frame, "label-medium", "success", 306)
 	frame.heard:SetPoint("TOPLEFT", frame.look, "BOTTOMLEFT", 0, -8)
 
 	frame.note = Parts.edit(frame, 306)

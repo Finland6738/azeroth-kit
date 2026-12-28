@@ -3,7 +3,7 @@
 	<Include file="..\Actions\Actions.xml"/>
 	<!-- components -->
 	<Script file="Card.lua"/>
-	<Script file="Disclosure.lua"/>
+	<Script file="Accordion.lua"/>
 	<Script file="List.lua"/>
 	<Script file="Sheet.lua"/>
 </Ui>

@@ -53,6 +53,13 @@ The owner wants the project made for the whole catalogue, because many of those 
 15. **The states a component has** are those of its behaviours and those it names. `disabled`, `loading`, `error`, `readonly` and `indeterminate` bring an option of their own name; `chosen` is the option of what the addon chooses.
     What a state draws is in the data of the look, and a variant or a component may say otherwise in its description.
 
+### The names of Bootstrap
+
+*The owner's rule and table, approved on 2026-12-28 (K3.12).*
+
+16. **A name is Bootstrap's when [Bootstrap](https://getbootstrap.com/docs/6.0/) has one for the same thing, else the one we propose**, and it enters with the owner's yes. Names only: structure and
+    behaviour are ours. The names that changed for it are in [the page of the components](../components.md). This changes some names of point 11 and of point 10.
+
 ## Consequences
 
 - The names `style`, `kind`, `dense` and `compact` of today become `variant` and `size`. K3.1 lists every old option with its new name.

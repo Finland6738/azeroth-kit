@@ -5,7 +5,7 @@
 	<!-- components -->
 	<Script file="Button.lua"/>
 	<Script file="IconButton.lua"/>
-	<Script file="SegmentedButtons.lua"/>
+	<Script file="ButtonGroup.lua"/>
 	<!-- compositions -->
 	<Script file="Toolbar.lua"/>
 </Ui>

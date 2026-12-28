@@ -1,4 +1,4 @@
--- The family Content: Card and Disclosure, what each does beside what every component does (test_components.lua).
+-- The family Content: Card and Accordion, what each does beside what every component does (test_components.lua).
 local ns, Kit, W, choose, prefixes = nil, nil, nil, nil, 0
 
 local function load(style)
@@ -206,7 +206,7 @@ describe("a disclosure", function()
 		local thing = words("Under it")
 		local all = { title = "More", children = { thing } }
 		for key, value in pairs(options or {}) do all[key] = value end
-		return put(W.Disclosure(parent or UIParent, all)), thing
+		return put(W.Accordion(parent or UIParent, all)), thing
 	end
 
 	local function arrow(one) return Mock.Look(one.kit.arrow).rotation or 0 end
@@ -334,7 +334,7 @@ describe("a disclosure", function()
 		box:SetSize(300, 400)
 		box:SetPoint("CENTER")
 		local thing = words(LONG .. " " .. LONG)
-		local one = W.Disclosure(box, { title = LONG, children = { thing }, open = true })
+		local one = W.Accordion(box, { title = LONG, children = { thing }, open = true })
 		one:SetPoint("TOPLEFT")
 		one:SetPoint("TOPRIGHT")
 		Mock.NextFrame()
@@ -348,7 +348,7 @@ describe("a disclosure", function()
 		local one, thing = closed({ open = true })
 		one:Release()
 		raises(function() thing:Set("text", "x") end, "released")
-		local again = W.Disclosure(UIParent, { title = "Other" })
+		local again = W.Accordion(UIParent, { title = "Other" })
 		eq(again, one)
 		eq(again:Get("open"), false)
 		eq(again:GetHeight(), 32)
@@ -360,7 +360,7 @@ describe("the lines of an accordion", function()
 	before_boot(function() load() end)
 
 	local function item(parent, title, variant)
-		return W.Disclosure(parent, { variant = variant or "accordion", title = title })
+		return W.Accordion(parent, { variant = variant or "accordion", title = title })
 	end
 
 	-- Which of them have a line under them.
@@ -810,7 +810,7 @@ describe("a sheet", function()
 	before_boot(function() load() end)
 
 	local ROWS = { { title = "How to ask" }, { text = "Level", value = "70" }, { text = "A much longer name of a thing", value = LONG },
-		"Bring potions.", { text = LONG, token = "warn" } }
+		"Bring potions.", { text = LONG, token = "warning" } }
 
 	local function blocks(one)
 		local out = {}
@@ -856,7 +856,7 @@ describe("a sheet", function()
 		truthy(name:GetWidth() <= 142, "at most half")
 		truthy(words_[4]:GetStringHeight() > name:GetStringHeight() or words_[5]:GetStringHeight() > name:GetStringHeight(), "long lines go on")
 		painted(Mock.Look(name).textColor, "text-3")
-		painted(Mock.Look(words_[7]).textColor, "warn")
+		painted(Mock.Look(words_[7]).textColor, "warning")
 		near(words_[6]:GetWidth(), 300, 0.01, "a text is as wide as the page")
 		one:Set("wrap", false)
 		words_ = blocks(one)

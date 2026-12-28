@@ -1,8 +1,8 @@
-<!-- The Slider alone, for a family that needs it and cannot include the list of Choices, which includes that family: Inputs, for the scale of
+<!-- The Range alone, for a family that needs it and cannot include the list of Choices, which includes that family: Inputs, for the scale of
      AppearanceForm. Choices lists the same file, and a component that registers twice is one (ADR 0003, point 14). It needs Actions, for its
      buttons of one less and one more. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Include file="..\Actions\Actions.xml"/>
 	<!-- components -->
-	<Script file="Slider.lua"/>
+	<Script file="Range.lua"/>
 </Ui>

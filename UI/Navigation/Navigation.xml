@@ -6,5 +6,5 @@
 	<!-- components -->
 	<Script file="Menu.lua"/>
 	<Script file="Tabs.lua"/>
-	<Script file="Navigation.lua"/>
+	<Script file="Nav.lua"/>
 </Ui>
