@@ -7,14 +7,15 @@ An addon asks for them through [UI/Media.lua](../UI/Media.lua), by name, never b
 
 | Folder | What | On disk | Compressed |
 |---|---|---|---|
-| `Fonts/` | Outfit (Regular, Medium, SemiBold), JetBrains Mono (Regular, Medium), Orbitron Bold | 0.3 MB | 0.16 MB |
-| `Icons/` | the 238 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 5.3 MB | 0.34 MB |
+| `Fonts/` | Outfit (Regular, Medium, SemiBold), JetBrains Mono (Regular, Medium), Orbitron Bold, Atkinson Hyperlegible Next (Regular, Medium, SemiBold), Roboto Condensed (Regular, Medium) | 0.5 MB | 0.25 MB |
+| `Icons/` | the 280 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 10.5 MB | 0.45 MB |
 | `Shapes/` | the pieces cut in nine for each radius, the circle, the shadow and two glows | 0.4 MB | 0.03 MB |
 | `Alphabets/` | Noto Sans for Latin, Greek and Cyrillic, Korean, two Chinese and Japanese. **An addon may leave it out** | 9.1 MB | 5.0 MB |
 
-Each addon has its own copy: **15.1 MB** on disk and about 5.5 MB to download with the other alphabets, **6.0 MB** and about 0.5 MB without
+Each addon has its own copy: **20.5 MB** on disk and about 5.7 MB to download with the other alphabets, **11.4 MB** and about 0.73 MB without
 them. Without them, almost all is the two icon sheets, which are not compressed (the format the addons have proven in the game) and are
-mostly empty, so they weigh little in a download.
+mostly empty, so they weigh little in a download. Before K3.16 (the 42 icons and the two families the owner chose) they were 15.1 MB and 5.6 MB,
+6.0 MB and 0.56 MB without the other alphabets. The compressed weight is that of a zip.
 
 ## The other alphabets in an addon
 
@@ -69,15 +70,18 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 
 ## To know before using them
 
+- **Atkinson Hyperlegible Next** (the font `readable`) has no `µ Ŋ ŋ Ō ō Ŗ ŗ Ŭ ŭ ← ↑ → ↓`, **Roboto Condensed** (tables in the size
+  `sm`) no `← ↑ → ↓ ▲ ▼`: a text with one of them is written in the usual font (`lacks` of `UI/MediaData.lua`, which a test compares with
+  the files). The digits of Atkinson have no single width, so numbers stay in JetBrains Mono; those of Roboto Condensed have one.
 - **Orbitron** has no `ø č ł ő ű Ğ ğ İ ş Ș ț Ț · « »`, arrows or triangles: a title with one of them is written in `text-strong` (Polish,
   Czech, Hungarian, Turkish and Romanian among others). The theme engine does it: what the font draws is the list `letters` of `UI/MediaData.lua`, which a test compares
   with the file. Its licence does not let the file be cut or filled in. **Outfit** has no `▲ ▼`:
   use an icon.
 - **Icons.** The sheet of 24 px cells serves up to 28 pixels of the screen, the other above. A cell is the square of the symbol; an empty
-  line is between two cells. 363 cells of 400 are used. Above 48 pixels of the screen (an icon of 24 points at 150 % on a 1440p screen,
-  say) the large sheet is stretched and looks softer: a third sheet, 4 MB more, was not made.
+  line is between two cells. Each sheet is twice as high as wide: 430 cells of 800 are used. Above 48 pixels of the screen (an icon of 24 points at 150 % on a 1440p screen,
+  say) the large sheet is stretched and looks softer: a third sheet, 8 MB more, was not made.
 - **Shapes.** White with an alpha channel, cut in nine with the margin of `UI/MediaData.lua`, in pixels of the file.
-- Not seen in the game: the fonts, the icons and the shapes on the screen.
+- Not seen in the game: the fonts, the icons and the shapes on the screen; the two families of K3.16, and the sheets twice as high.
 
 ## Fonts
 
@@ -92,6 +96,13 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 | `Fonts/JetBrainsMono-OFL.txt` | its `OFL.txt` | The JetBrains Mono Project Authors | the licence | `b2fe5e8987594e9ffd1d2ca52a2f5d73eb8335243893c5d6254b5ad69269591d` |
 | `Fonts/Orbitron-Bold.ttf` | `Orbitron Bold.ttf` of theleagueof/orbitron, whole and unmodified | Matt McInerney | OFL 1.1, the name *Orbitron* reserved | `ed4acd72c6ef9ff4d1a2558ba72f2b85b411830a8aa2eb59f1c20b3a1127990c` |
 | `Fonts/Orbitron-OFL.txt` | its `Open Font License.markdown` | Matt McInerney | the licence | `e0dcb396bc35a553c0d7bd8e471434444834f2d3afe91cf40aab1dffe6a75ac1` |
+| `Fonts/AtkinsonHyperlegibleNext-Regular.ttf` | `ofl/atkinsonhyperlegiblenext` of google/fonts: an instance of one weight, cut to Latin | The Atkinson Hyperlegible Next Project Authors | OFL 1.1 | `74117b4621d1066bc414802692e894e5ece5171e2a0748410de497805ff38b68` |
+| `Fonts/AtkinsonHyperlegibleNext-Medium.ttf` | `ofl/atkinsonhyperlegiblenext` of google/fonts: an instance of one weight, cut to Latin | The Atkinson Hyperlegible Next Project Authors | OFL 1.1 | `dd84bffeb95a666769280e35bafa52ec1b99d528c3db6aef075a913523be6911` |
+| `Fonts/AtkinsonHyperlegibleNext-SemiBold.ttf` | `ofl/atkinsonhyperlegiblenext` of google/fonts: an instance of one weight, cut to Latin | The Atkinson Hyperlegible Next Project Authors | OFL 1.1 | `d5674a79c6b4406dfe3d34be125517365e032007912de00b27279b845cccfd3d` |
+| `Fonts/AtkinsonHyperlegibleNext-OFL.txt` | its `OFL.txt` | The Atkinson Hyperlegible Next Project Authors | the licence | `aca6a428580965d2297d1b718042dd427c2a9443ece3b0d02d758e161e0c4030` |
+| `Fonts/RobotoCondensed-Regular.ttf` | `ofl/robotocondensed` of google/fonts: an instance of one weight, cut to Latin | The Roboto Project Authors | OFL 1.1 | `bafe3c58cd647dbb18644373f4fc59e38d3a846a42ded40a680d487f02a473b5` |
+| `Fonts/RobotoCondensed-Medium.ttf` | `ofl/robotocondensed` of google/fonts: an instance of one weight, cut to Latin | The Roboto Project Authors | OFL 1.1 | `70535f871a1385edede07c68c89f2ccd7faebdd16b0997e19b20eb18cee8ad45` |
+| `Fonts/RobotoCondensed-OFL.txt` | its `OFL.txt` | The Roboto Project Authors | the licence | `0e4cc6ece88573545be2ed25835363662a6182ba4a4c1b5c8feda52add30e8a6` |
 
 ## The other alphabets
 
@@ -112,8 +123,8 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 
 | File | Source | Author | Licence | SHA-256 |
 |---|---|---|---|---|
-| `Icons/icons_24.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `7307102cc0ebc5f0ed538176ba394f65608cc4fcfb145d91239726e2ca5d6ac6` |
-| `Icons/icons_48.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `cabd00d703f899535d0971a4479f9c7d605896e96c10d374019a355d8c3d5e51` |
+| `Icons/icons_24.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `b12f323a253944c6ab91e353da34b5fe073732c36501aeaecb6abe5e41c0eb5e` |
+| `Icons/icons_48.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `c8a656426fa9d862a8a645b7ccaaee0418a8278374f48fa1729955152671c547` |
 | `Icons/MaterialSymbols-LICENSE.txt` | `LICENSE` of google/material-design-icons | Google | the licence | `58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd` |
 
 ## Shapes

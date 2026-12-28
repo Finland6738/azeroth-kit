@@ -1,5 +1,6 @@
 -- Every style of text in the fonts of the kit, with the font of the game beside it, then a line for each other alphabet. A title whose
--- font lacks a sign is written in the strong text font, and the last title shows it.
+-- font lacks a sign is written in the strong text font, and the last title shows it. At the end, the fonts that take the place of the
+-- kit's (the readable one, the one of narrow tables), each beside the usual one.
 local _, ns = ...
 local Theme, Media, Kit = ns.Kit.Theme, ns.Kit.Media, ns.Kit
 local Parts, Look, L = ns.Parts, ns.Look, ns.L
@@ -11,6 +12,58 @@ ns.TextKinds = { "big-word", "display-large", "display", "display-medium", "disp
 ns.Alphabets = { "latin", "greek", "cyrillic", "hangul", "hans", "hant", "japanese" }
 
 local KIT_X, GAME_X = 150, 500
+
+-- The fonts that take another's place: the table of ThemeData, the words over its lines, and { font, kind of text for its size }.
+local OTHERS = {
+	{ field = "readableFonts", words = "FONT_READABLE", lines = { { "text", "body-medium" }, { "text-medium", "label-large" },
+		{ "text-strong", "title-small" }, { "title", "display-medium" } } },
+	{ field = "narrowFonts", words = "FONT_NARROW", lines = { { "text", "body-medium" }, { "text-medium", "label-large" },
+		{ "number", "number-small" }, { "number-medium", "number" } } },
+}
+
+local function sample(font)
+	if font == "title" then return L["SAMPLE_TITLE_GAME"] end
+	return L[font:find("number", 1, true) and "SAMPLE_NUMBERS" or "SAMPLE_TEXT"]
+end
+
+-- The lines of one of OTHERS; what it gives places them from `y` down and says where they end.
+local function others(content, group)
+	local heads = { Parts.label(content, "label-medium", "accent-text"), Parts.label(content, "label-medium", "accent-text") }
+	heads[1]:SetText(L[group.words])
+	heads[2]:SetText(L["FONT_KIT"])
+	local out = {}
+	for i, one in ipairs(group.lines) do
+		local font, kind = one[1], one[2]
+		local name = Parts.label(content, "label-small", "text-3", 140)
+		name:SetText(font)
+		local other, usual = content:CreateFontString(nil, "OVERLAY"), content:CreateFontString(nil, "OVERLAY")
+		Theme.Text(other, "text-1")
+		Theme.Text(usual, "text-2")
+		out[i] = { kind = kind, name = name, other = other, usual = usual, font = font }
+	end
+	return function(y)
+		for i, head in ipairs(heads) do
+			head:ClearAllPoints()
+			head:SetPoint("TOPLEFT", i == 1 and KIT_X or GAME_X, -y)
+		end
+		y = y + 20
+		for _, one in ipairs(out) do
+			local points = Parts.points(one.kind)
+			Media.SetFont(one.other, Kit.ThemeData[group.field][one.font], points, "", "kit")
+			Media.SetFont(one.usual, one.font, points, "", "kit")
+			one.other:SetText(sample(one.font))
+			one.usual:SetText(sample(one.font))
+			one.name:ClearAllPoints()
+			one.name:SetPoint("TOPLEFT", 0, -y - 2)
+			one.other:ClearAllPoints()
+			one.other:SetPoint("TOPLEFT", KIT_X, -y)
+			one.usual:ClearAllPoints()
+			one.usual:SetPoint("TOPLEFT", GAME_X, -y)
+			y = y + math.floor(points * 1.4) + 10
+		end
+		return y + 8
+	end
+end
 
 -- One line of a kind of text in one size: the name, the sample in the font of the kit, and in the font of the game.
 local function line(content, kind, size)
@@ -61,6 +114,8 @@ Look.Add("texts", function(content)
 		Theme.Text(text, "text-1")
 		alphabets[i] = { script = script, name = name, text = text }
 	end
+	local swapped = {}
+	for i, group in ipairs(OTHERS) do swapped[i] = others(content, group) end
 
 	return function()
 		local y = 24
@@ -91,6 +146,8 @@ Look.Add("texts", function(content)
 			one.text:SetPoint("TOPLEFT", KIT_X, -y)
 			y = y + math.floor(points * 1.4) + 10
 		end
-		return y + 8
+		y = y + 8
+		for _, place in ipairs(swapped) do y = place(y) end
+		return y
 	end
 end)

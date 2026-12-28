@@ -109,7 +109,9 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 | what a call cannot say | `Theme.Changed:Listen(frame, Class.OnTheme)`: the function receives the frame and what changed |
 | a value | `Theme.Colour`, `Theme.Size`, `Theme.State`, `Theme.Radius`, `Theme.Frame`, `Theme.Ambient`, `Theme.Now` |
 
-- **`Theme.Font` before the text is set, and a title always with `Theme.SetText`**: it puts the title in capitals and looks at its letters. A Turkish title comes in capitals from the addon.
+- **`Theme.Font` before the text is set, and every text that may change with `Theme.SetText`**: it puts a title in capitals and looks at the letters. A text with a letter its font lacks is written whole in the usual one
+  ([the rules](../docs/look.md#fonts)); this works only on what is written with `Theme.SetText`. A Turkish title comes in capitals from the addon.
+- `Theme.Font(fontString, kind, size, true)` for a text of a column of a table: in the size `sm` it is in the narrow font.
 - A token that does not exist is an error that names the theme, the palette and the token.
 - An edge with square corners is of real pixels; a round one is a drawn ring, of 1 or 2 points.
 - A text in another alphabet (Korean, Chinese, Russian…) is not given another font by the engine yet: `Media.SetAlphabetFont` does it, for who calls it.

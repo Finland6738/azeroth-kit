@@ -444,7 +444,7 @@ local function draw(self, part, entry)
 		shown = i
 		cell:SetShown(wide >= 1)
 		if wide >= 1 then
-			Theme.Font(cell, column.align == "end" and "number" or measures.font, options.size)
+			Theme.Font(cell, column.align == "end" and "number" or measures.font, options.size, true)
 			cell:SetJustifyH(JUSTIFY[column.align])
 			cell:SetWidth(wide)
 			Theme.SetText(cell, said(entry.datum, column))
@@ -596,7 +596,7 @@ local function drawHead(self, high, pad)
 		local arrow, label = part.kit.arrow, part.kit.label
 		local extra = part.kit.sorted and side + GAP or 0
 		local room = math.max(place.width - 2 * pad - extra, 1)
-		Theme.Font(label, measures.font, options.size)
+		Theme.Font(label, measures.font, options.size, true)
 		label:SetWidth(0)
 		Theme.SetText(label, one.title)
 		local wide = room

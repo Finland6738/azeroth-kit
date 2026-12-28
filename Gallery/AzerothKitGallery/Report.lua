@@ -72,6 +72,24 @@ end
 
 local SAMPLE = "Azeroth Kit 0123456789 WMli"
 
+-- Every font file of the look, each once: the kit's, and those that take their place (readable, narrow tables).
+local function looks()
+	local out, seen = {}, {}
+	for _, field in ipairs({ "fonts", "readableFonts", "narrowFonts" }) do
+		local ids = {}
+		for id in pairs(ns.Kit.ThemeData[field]) do ids[#ids + 1] = id end
+		table.sort(ids)
+		for _, id in ipairs(ids) do
+			local spec = ns.Kit.ThemeData[field][id]
+			if not seen[spec.file] then
+				seen[spec.file] = true
+				out[#out + 1] = spec
+			end
+		end
+	end
+	return out
+end
+
 -- Every font of the kit on a text, so through a font object, and the width it takes beside the one of the game's font.
 local function fonts()
 	local probe = UIParent:CreateFontString(nil, "OVERLAY")
@@ -80,19 +98,17 @@ local function fonts()
 	probe:SetAlpha(0)   -- shown, so that it is measured, and not seen
 	game:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", 0, 0)
 	game:SetAlpha(0)
-	local ids, widths, bad = {}, {}, 0
-	for id in pairs(ns.Kit.ThemeData.fonts) do ids[#ids + 1] = id end
-	table.sort(ids)
-	for _, id in ipairs(ids) do
-		if ns.Kit.Media.SetFont(probe, id, 12, "") ~= "kit" then bad = bad + 1 end
+	local all, widths, bad = looks(), {}, 0
+	for _, spec in ipairs(all) do
+		if ns.Kit.Media.SetFont(probe, spec, 12, "") ~= "kit" then bad = bad + 1 end
 		probe:SetText(SAMPLE)
-		ns.Kit.Media.SetFont(game, id, 12, "", "game")
+		ns.Kit.Media.SetFont(game, spec, 12, "", "game")
 		game:SetText(SAMPLE)
-		widths[#widths + 1] = ("%s %.2f (game %.2f)"):format(ns.Kit.ThemeData.fonts[id].file, probe:GetStringWidth(), game:GetStringWidth())
+		widths[#widths + 1] = ("%s %.2f (game %.2f)"):format(spec.file, probe:GetStringWidth(), game:GetStringWidth())
 	end
 	probe:Hide()
 	game:Hide()
-	local said = bad == 0 and ("all " .. #ids .. " are there") or (bad .. " of " .. #ids .. " are not there")
+	local said = bad == 0 and ("all " .. #all .. " are there") or (bad .. " of " .. #all .. " are not there")
 	-- a file that is there and is not drawn raises nothing: a width like the game's says it
 	return said .. "; widths through a font object: " .. table.concat(widths, ", ")
 end
@@ -117,16 +133,8 @@ end
 local function probe()
 	local known = ns.Kit.Client.GameFont("GameFontNormal", ns.Kit.MediaData.lastFont)
 	local files = { { "the game's", known }, { "not there", ns.Kit.Media.Path("fonts", "NoSuchFont.ttf") } }
-	local ids = {}
-	for id in pairs(ns.Kit.ThemeData.fonts) do ids[#ids + 1] = id end
-	table.sort(ids)
-	local seen = {}
-	for _, id in ipairs(ids) do
-		local name = ns.Kit.ThemeData.fonts[id].file
-		if not seen[name] then
-			seen[name] = true
-			files[#files + 1] = { name, ns.Kit.Media.Path("fonts", name .. ".ttf") }
-		end
+	for _, spec in ipairs(looks()) do
+		files[#files + 1] = { spec.file, ns.Kit.Media.Path("fonts", spec.file .. ".ttf") }
 	end
 	local text = UIParent:CreateFontString(nil, "OVERLAY")
 	text:Hide()

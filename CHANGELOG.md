@@ -172,7 +172,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The names of Bootstrap (K3.12): `Drawer`, `Range`, `ButtonGroup`, `Progress`, `Placeholder`, `Alert`, `Accordion`, `Field` and `Nav`; the outcomes `success`, `warning` and `danger`;
   the options `backdrop` and `placement` ([old and new](docs/components.md)). No look and no behaviour changed; nothing was released, so no addon has anything to do. Not seen in the game.
 - A [page to choose more icons and fonts](docs/media-choices.html) (K3.15), made by `tools/media_choice_page.py` from pinned sources. The owner
-  [chose on 2026-12-28](docs/roadmap/K3-widgets.md#k315--more-icons-and-fonts). Nothing of it is in the kit yet.
+  [chose on 2026-12-28](docs/roadmap/K3-widgets.md#k315--more-icons-and-fonts). It enters with K3.16.
 - The mock client has the [domains](Mock/README.md#domains) a test takes when it needs them (K1.9): units, group, chat, guild, items, spells and
   `C_EncodingUtil`, with what two addons or more use. A tooltip of one's own can be made (`CreateFrame("GameTooltip", ..., "GameTooltipTemplate")`),
   a button takes a highlight texture and a group of animations `SetToFinalAlpha` (the button of LibDBIcon on the minimap asks both),
@@ -180,6 +180,13 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   chain of frames anchored by two points took twice as long to place for each frame of the chain. Accord's tests were run on it on a copy
   ([what came out](docs/mock-on-accord.md)). Nothing of this step was seen in the game: the new facts are read or chosen, and three are guessed.
   What an addon must do: in its tests take the domains it uses, `Mock.Use("guild")`; without them their names raise, as every missing name.
+- The icons and fonts the owner chose (K3.16): 42 more [icons](docs/look.md#icons), 280 in all, in the same two sheets, twice as high; a third
+  value of the player's `font`, `readable`, in Atkinson Hyperlegible Next, and Roboto Condensed in the tables of the size `sm` ([fonts](docs/look.md#fonts)).
+  A text with a letter its font lacks is written whole in the usual font. The [media](Media/README.md) are about 20.5 MB in each addon, 11.4
+  without the other alphabets (5.7 MB and 0.7 MB zipped). Not seen in the game.
+
+**What an addon must do** (when it uses AppearanceForm): give `KIT_FONT_READABLE` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks). Without it
+the third font shows as `readable`.
 
 **What an addon must do** (when it uses AppearanceForm or a required FormField): give the words of the page of the look and `KIT_REQUIRED`, of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
 Without them there are no labels.

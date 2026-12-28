@@ -25,7 +25,8 @@ themes to come later.
 5. **Every group of colours lives in the kit**, also one that a single addon uses (threat, quests, professions, graphs, voices of the narrator, families of badges). Otherwise a new theme, or a
    palette, would be missing in that addon.
 6. **The same fonts**: Outfit for text, JetBrains Mono for numbers, Orbitron for titles, Noto Sans for the other alphabets, with one scale of sizes. The fonts of the other alphabets are a part
-   that an addon may leave out of its package.
+   that an addon may leave out of its package. Since K3.16 the player may choose a font that is easier to read, and a narrow table has a
+   narrow one ([ADR 0004](0004-the-rules-of-the-look.md#the-fonts-that-take-the-place-of-others)): the same in every addon too.
 7. **The same icons**: one atlas, Material Symbols, and one meaning for each icon in every addon. A sign that Material does not have, such as those of the threat, is drawn in the same style and
    enters the same atlas.
 8. **The same components**, described as in [ADR 0003](0003-how-a-component-is-described.md). The compact windows over the game use a smaller size of the same components, not another look.

@@ -3,23 +3,37 @@
 -- Every kind of text (ThemeData.type) is one font object of the client, made when the first text asks for it. A text follows its font
 -- object, so another font, size of the text or theme changes a few objects and reaches every text.
 --
--- A title is in capitals, in a font that has few letters. A title with a letter that font does not draw is written in `text-strong`, whole:
--- one word in two fonts is worse than another font. The check is here, where the text is set, and not in the component or in the addon, so
--- that nobody can forget it. The letters of the font are a list (MediaData.letters) that a test compares with the file: the game cannot
--- say which letters a font has.
+-- The font of a kind of text is that of its theme; with the player's choice `readable`, the readable one of ThemeData.readableFonts; in a
+-- narrow table with the kit's fonts, the one of ThemeData.narrowFonts.
+--
+-- A font may lack letters. A text with a letter its font does not draw is written whole in the usual font, never one letter alone: a
+-- word in two fonts is worse than another font. The usual font of a title is `text-strong`, that of another text its own, both those of
+-- the theme. The check is here, where the text is set, and not in the component or in the addon, so that nobody can forget it: it works
+-- on what is written with Theme.SetText. What a font draws or lacks is a list (MediaData.letters, MediaData.lacks) that a test compares
+-- with the files: the game cannot say which letters a font has. A title is also in capitals.
 --
 -- The text sizes come from UI/Theme.lua of Azeroth Unspoken, the least size as drawn from Azeroth Accord; same owner, GPL-3.0.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Client, Media, Settings, Theme = Kit.ThemeData, Kit.Client, Kit.Media, Kit.Settings, Kit.Theme
-local letters = Kit.MediaData.letters
+local letters, lacks = Kit.MediaData.letters, Kit.MediaData.lacks
 local inside = Theme.inside
 local now, may = inside.now, inside.may
 
 -- --- font objects -----------------------------------------------------------------------------------------------------------
 
 local STRONG = "text-strong"   -- what a title is written in when its font lacks a letter
-local objects = {}             -- name -> { object, spec, size, strong }
+local objects = {}             -- name -> { object, spec, size, narrow, usual }
+
+-- The font { file, game } of `id` (ThemeData.fonts) in the look of now. With the font of the game only `game` of it is used.
+local function fontOf(id, narrow)
+	if now.font == "readable" and D.readableFonts[id] then return D.readableFonts[id] end
+	if now.font == "kit" and narrow and D.narrowFonts[id] then return D.narrowFonts[id] end
+	return may("font", id)
+end
+
+-- What a text of the kind `spec` is written in when that font lacks one of its letters.
+local function usualOf(spec) return may("font", spec.capitals and STRONG or spec.font) end
 
 -- The size in points: with the size of the text the player chose, and never drawn under the least one once the scale of the window is
 -- counted.
@@ -29,38 +43,43 @@ local function points(size)
 end
 
 local function setFont(one)
-	Media.SetFont(one.object, may("font", one.strong and STRONG or one.spec.font), points(one.size), one.spec.flags or "", now.font)
+	local font = one.usual and usualOf(one.spec) or fontOf(one.spec.font, one.narrow)
+	Media.SetFont(one.object, font, points(one.size), one.spec.flags or "", now.font)
 end
 
-local function fontObject(kind, size, strong)
+local function fontObject(kind, size, narrow, usual)
 	local spec = D.type[kind]
 	local small = size == "sm" and spec.sm ~= nil
-	local name = Settings.prefix .. "KitFont-" .. kind .. (small and "-sm" or "") .. (strong and "-strong" or "")
+	local name = Settings.prefix .. "KitFont-" .. kind .. (small and "-sm" or "") .. (narrow and "-narrow" or "")
+		.. (usual and "-usual" or "")
 	local one = objects[name]
 	if not one then
-		one = { object = CreateFont(name), spec = spec, size = small and spec.sm or spec.size, strong = strong }
+		one = { object = CreateFont(name), spec = spec, size = small and spec.sm or spec.size, narrow = narrow, usual = usual }
 		objects[name] = one
 		setFont(one)
 	end
 	return one.object
 end
 
--- --- titles -----------------------------------------------------------------------------------------------------------------
+-- --- letters and titles -----------------------------------------------------------------------------------------------------
 
 local CHARACTER = "[%z\1-\127\194-\244][\128-\191]*"
-local drawn = {}   -- file of a font -> the set of its characters
+local listed = {}   -- file of a font -> the set of the characters of its list
 
--- Whether the font `file` draws every character of `text`. A font without a list draws what the kit writes with it.
+-- Whether the font `file` draws every character of `text`. MediaData.letters has all that a font with few letters draws,
+-- MediaData.lacks what another lacks of the usual one; a font in neither draws what the kit writes with it.
 local function draws(file, text)
-	if not letters[file] then return true end
-	local has = drawn[file]
-	if not has then
-		has = {}
-		for character in letters[file]:gmatch(CHARACTER) do has[character] = true end
-		drawn[file] = has
+	local list = letters[file] or lacks[file]
+	if not list then return true end
+	local set = listed[file]
+	if not set then
+		set = {}
+		for character in list:gmatch(CHARACTER) do set[character] = true end
+		listed[file] = set
 	end
+	local all = letters[file] ~= nil   -- the list is all it draws, not what it lacks
 	for character in text:gmatch(CHARACTER) do
-		if not has[character] then return false end
+		if (set[character] or false) ~= all then return false end
 	end
 	return true
 end
@@ -93,27 +112,30 @@ end
 local function capitals(text) return (text:gsub(CHARACTER, capital)) end
 Theme.Capitals = capitals   -- for who compares two texts whatever their case (the search of a menu)
 
-local titles = setmetatable({}, { __mode = "k" })   -- fontString -> { kind, size, text, strong }: those in a font with a list
+-- fontString -> { kind, size, narrow, text, usual }: the texts whose font may lack a letter
+local checked = setmetatable({}, { __mode = "k" })
 
-local function wear(fontString, kind, size, strong)
-	fontString:SetFontObject(fontObject(kind, size, strong))
+local function wear(fontString, kind, size, narrow, usual)
+	fontString:SetFontObject(fontObject(kind, size, narrow, usual))
 	inside.colours:Put(fontString)   -- a text takes the colour and the shadow of the font it is given
 	inside.letters:Put(fontString)
 end
 
-local function write(fontString, title)
-	local text, strong = title.text, false
+local function write(fontString, one)
+	local text, usual = one.text, false
+	local spec = D.type[one.kind]
+	local file = fontOf(spec.font, one.narrow).file
 	if Client.IsSecret(text) then
-		strong = true   -- nobody can read it, so nobody can say that the font has its letters
+		usual = letters[file] ~= nil   -- nobody can read it: a font with few letters cannot be said to have them
 	elseif text ~= nil then
 		text = tostring(text)
 		-- a code of the game ("|cff...", "|T...") would not work any more in capitals
-		if D.type[title.kind].capitals and not text:find("|", 1, true) then text = capitals(text) end
-		strong = not draws(may("font", D.type[title.kind].font).file, text)
+		if spec.capitals and not text:find("|", 1, true) then text = capitals(text) end
+		usual = not draws(file, text)
 	end
-	if strong ~= title.strong then
-		title.strong = strong
-		wear(fontString, title.kind, title.size, strong)
+	if usual ~= one.usual then
+		one.usual = usual
+		wear(fontString, one.kind, one.size, one.narrow, usual)
 	end
 	fontString:SetText(text)
 end
@@ -121,30 +143,37 @@ end
 -- --- what a component calls -------------------------------------------------------------------------------------------------
 
 -- Gives a text its font: `kind` is one of ThemeData.type; `size` "sm" where a compact window writes it smaller (without it, the size of the
--- addon's windows). It works on whatever has a font: a FontString, an edit box.
-function Theme.Font(fontString, kind, size)
-	if not D.type[kind] then error("no kind of text of this name: " .. tostring(kind), 2) end
+-- addon's windows). It works on whatever has a font: a FontString, an edit box. `inTable` is true for a text of a column of a table:
+-- in the size "sm" it is in a narrow font.
+function Theme.Font(fontString, kind, size, inTable)
+	local spec = D.type[kind]
+	if not spec then error("no kind of text of this name: " .. tostring(kind), 2) end
 	size = size or Settings.size
-	local before = titles[fontString]
-	if D.type[kind].capitals or letters[may("font", D.type[kind].font).file] then
-		titles[fontString] = { kind = kind, size = size, text = before and before.text, strong = false }
+	local narrow = inTable and size == "sm" and D.narrowFonts[spec.font] ~= nil or false
+	local one = checked[fontString]
+	local before = one and one.text
+	if spec.capitals or letters[may("font", spec.font).file] or D.readableFonts[spec.font] or narrow then
+		one = one or {}   -- the same table again: a list writes its texts at every turn of the wheel
+		one.kind, one.size, one.narrow, one.usual = kind, size, narrow, false
+		checked[fontString] = one
 	else
-		titles[fontString] = nil
+		checked[fontString] = nil
 	end
-	wear(fontString, kind, size, false)
-	if before and before.text ~= nil then Theme.SetText(fontString, before.text) end
+	wear(fontString, kind, size, narrow, false)
+	if before ~= nil then Theme.SetText(fontString, before) end
 	return fontString
 end
 
--- Writes a text. For a title it is this call that puts it in capitals and looks at its letters; for another text it is SetText.
+-- Writes a text. It is this call that puts a title in capitals and looks at the letters of a text; without a font that may lack
+-- some, it is SetText.
 function Theme.SetText(fontString, text)
-	local title = titles[fontString]
-	if not title then
+	local one = checked[fontString]
+	if not one then
 		fontString:SetText(text)
 		return
 	end
-	title.text = text
-	write(fontString, title)
+	one.text = text
+	write(fontString, one)
 end
 
 table.insert(inside.parts, 1, function(changed)   -- first: what follows may measure a text
@@ -152,9 +181,9 @@ table.insert(inside.parts, 1, function(changed)   -- first: what follows may mea
 	if differs or changed.font or changed.textSize or changed.scale then
 		for _, one in pairs(objects) do setFont(one) end
 	end
-	if differs then   -- the font of the titles may have other letters
-		for fontString, title in pairs(titles) do
-			if title.text ~= nil then Client.Call(write, fontString, title) end
+	if differs or changed.font then   -- the fonts may have other letters
+		for fontString, one in pairs(checked) do
+			if one.text ~= nil then Client.Call(write, fontString, one) end
 		end
 	end
 	inside.letters:Again()

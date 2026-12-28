@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11, K3.12 and K3.15 are written too (K3.15 is a page and the owner's choice); K3.13 and K3.14 are not written. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11, K3.12, K3.15 and K3.16 are written too (K3.15 is a page and the owner's choice); K3.13 and K3.14 are not written. K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
 boxes stay open until the owner ran the list in the game: nothing of it was seen there.*
 
@@ -174,8 +174,18 @@ change of theme while it is visible, a secret value where a text can come from t
 
 They enter in a step of its own, K3.16. Nothing was put in the kit here.
 
+### K3.16 — The icons and fonts the owner chose
+- Depends on: K3.12, K3.15
+- Scope: the 42 recommended icons of K3.15, with their filled forms, in the two sheets, now twice as high; Atkinson Hyperlegible Next as a third value of the setting `font`; Roboto Condensed for tables in the size `sm`. No Bootstrap icon and no fantasy font.
+- Proposed: Sonnet, high effort. The choice is made: the work is media, and a few rules for the texts.
+- Done when:
+  - [x] Each icon has its line in the rules of the look and its place inside both sheets.
+  - [x] The choice of the font reaches every kind of text, also with a window open. On the mock client, not in the game.
+- Nothing was seen in the game: [part 6 of the check of the components](../../Gallery/README.md#the-check-of-the-components-in-order) has a step for each new font.
+- For the owner's answer: the value `readable` and its text `KIT_FONT_READABLE`, and [how the two fonts are used](../adr/0004-the-rules-of-the-look.md#the-fonts-that-take-the-place-of-others).
+
 ### K3.R — Release
-- Depends on: K3.10 to K3.15
+- Depends on: K3.10 to K3.16
 - Scope: `v0.3.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.

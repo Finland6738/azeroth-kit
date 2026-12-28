@@ -56,7 +56,7 @@ installed again from another commit (the answers of the walk through the compone
 | 4 | `/kitg part 3` | a fight with a weak creature: a window, a menu, a dialog, a form with a protected button (2 steps) | 4 minutes |
 | 5 | `/kitg part 4` | writing and data: the keyboard, Ctrl+C, the wheel, a table of 1,000 rows, the lines of a chart, sliders and choices (8 steps) | 7 minutes |
 | 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (4 steps) | 4 minutes |
-| 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, and a look through every page (8 steps) | 6 minutes |
+| 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, the readable and the narrow one, and a look through every page (10 steps) | 7 minutes |
 | 8 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
 | 9 | `/kitg line 30`, then `50`, `51`, and `52` if a spell stops creatures | the lines still to ask that need a fight or a target | 4 minutes |
 | 10 | `/kitg paste` | line 7: select it from `/run` to its end, Ctrl+C, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
@@ -137,7 +137,7 @@ everything is painted again at once.
 | Page | What it shows |
 |---|---|
 | Colours | each token of each group, on the surfaces where it may lie, with its name; the pointer on a square says the pair |
-| Texts | every style in the fonts of the kit, with the font of the game beside it, a title whose font lacks a letter, and a line in each other alphabet |
+| Texts | every style in the fonts of the kit, with the font of the game beside it, a title whose font lacks a letter, a line in each other alphabet, and the readable and the narrow fonts beside the usual ones |
 | Icons | every icon at its two sizes and in its forms, on `surface-1` |
 | Shapes | radii with what has them, edges of one and two pixels, lines, the shadow, the glows, the gradients |
 | Bars | the bars of who is on the screen, large and small, with every relation, sign and control, on a dark, a light and a snowy ground |

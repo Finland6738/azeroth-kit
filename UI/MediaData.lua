@@ -24,6 +24,14 @@ ns.Kit.MediaData = {
 			.. "¡¢£¨°´¶¸¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝßàáâãäåæçèéêëìíîïñòóôõö÷ùúûüýÿıŒœŠšŸŽžˆˇ˘˙˚˜–—‘’“”•…€−",
 	},
 
+	-- The characters the usual fonts of the kit draw and these do not: those that take their place with ThemeData.readableFonts and
+	-- narrowFonts. A text with one of them is written in the usual font (ThemeText.lua). Tests/test_media.py compares with the files.
+	lacks = {
+		["AtkinsonHyperlegibleNext-Regular"] = "µŊŋŌōŖŗŬŭ←↑→↓", ["AtkinsonHyperlegibleNext-Medium"] = "µŊŋŌōŖŗŬŭ←↑→↓",
+		["AtkinsonHyperlegibleNext-SemiBold"] = "µŊŋŌōŖŗŬŭ←↑→↓",
+		["RobotoCondensed-Regular"] = "←↑→↓▲▼", ["RobotoCondensed-Medium"] = "←↑→↓▲▼",
+	},
+
 	-- The shapes cut in nine of which there is one file for each radius (fill_8, ring_8, ring2_8): their margin is the radius.
 	-- "Full", half the height, is among these radii for every height of ThemeData.sizes.
 	nine = { fill = true, ring = true, ring2 = true },

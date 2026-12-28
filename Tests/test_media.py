@@ -2,8 +2,8 @@
 
   python -X utf8 Tests/test_media.py
 
-The names of the icons are those of docs/look.md; the places of the atlas are inside it and do not overlap; every font of the look has its
-file and its licence; Media/README.md lists every file with its SHA-256; the tools make the same bytes again.
+The names of the icons are those of docs/look.md; the places of the atlas are inside it and do not overlap; no two names draw the same;
+every font of the look has its file and its licence; numbers have digits of one width; Media/README.md lists every file with its SHA-256; the tools make the same bytes again.
 
 It needs the Python package lupa. The tools need Pillow (icons and shapes) and fontTools (fonts), and the sources in tools/.cache/, which
 they download when run without --offline: where one of these is missing the rebuild is skipped, and the line says why.
@@ -143,6 +143,22 @@ class Atlas(unittest.TestCase):
                     row[x:x + cell] = bytes(cell)
             self.assertEqual(max(max(row) for row in left), 0, f"{sheet['file']}: ink outside the cells of the icons")
 
+    def test_no_two_names_draw_the_same(self):
+        width, _, rows = alpha("Media", "Icons", ICON_DATA["sheets"][-1]["file"] + ".tga")
+        cell, pitch, columns = ICON_DATA["sheets"][-1]["cell"], ICON_DATA["sheets"][-1]["pitch"], ICON_DATA["columns"]
+
+        def picture(place):
+            x, y = (place % columns) * pitch, (place // columns) * pitch
+            return b"".join(row[x:x + cell] for row in rows[y:y + cell])
+
+        drawn = {}
+        for name, place in ICON_DATA["places"].items():
+            drawn.setdefault(picture(place), []).append(name)
+        self.assertEqual([sorted(names) for names in drawn.values() if len(names) > 1], [])
+        # a later batch has a filled form only where it is another drawing
+        for name in make_icons.BATCHES[-1][1]:
+            self.assertNotEqual(picture(ICON_DATA["filled"][name]), picture(ICON_DATA["places"][name]), name)
+
     def test_the_sheets_are_from_the_smallest(self):
         sheets = ICON_DATA["sheets"]
         self.assertEqual([s["cell"] for s in sheets], sorted(s["cell"] for s in sheets))
@@ -174,9 +190,21 @@ class Shapes(unittest.TestCase):
                 self.assertEqual((sum(line) + 127) // 255, width, f"{kind}_{radius}: the width of its edge")
 
 
+def font_specs():
+    """Every { file, game } of the look: those of the kit, the readable ones and those of a narrow table."""
+    return [spec for field in ("fonts", "readableFonts", "narrowFonts") for spec in THEME_DATA[field].values()]
+
+
+def characters(file):
+    """What the font `file` of Media/Fonts draws, without the characters for private use."""
+    from fontTools.ttLib import TTFont
+    with TTFont(os.path.join(MEDIA, "Fonts", file + ".ttf")) as font:
+        return {chr(code) for code in font.getBestCmap() if code >= 32 and not 0xE000 <= code <= 0xF8FF}
+
+
 class Fonts(unittest.TestCase):
     def test_every_font_of_the_look_and_of_the_alphabets_has_its_file_and_no_other_is_there(self):
-        wanted = {f"Fonts/{spec['file']}.ttf" for spec in THEME_DATA["fonts"].values()}
+        wanted = {f"Fonts/{spec['file']}.ttf" for spec in font_specs()}
         wanted |= {f"Alphabets/{name}.ttf" for name in MEDIA_DATA["alphabets"].values()}
         self.assertEqual(sorted(wanted), [f for f in files_of_media() if f.endswith(".ttf")])
         for file in wanted:
@@ -186,6 +214,42 @@ class Fonts(unittest.TestCase):
         for file in (f for f in files_of_media() if f.endswith(".ttf")):
             licence = read("Media", file.rsplit("-", 1)[0] + "-OFL.txt")
             self.assertRegex(licence, rb"(?i)SIL Open Font License,? Version 1\.1", file)
+
+    def test_no_cut_family_reserves_its_name(self):
+        for family in make_fonts.LATIN_FAMILIES:
+            licence = read("Media", "Fonts", family + "-OFL.txt")
+            self.assertNotIn(b"Reserved Font Name", licence.split(b"This Font Software", 1)[0], family)
+
+    def test_the_readable_and_the_narrow_fonts_take_the_place_of_fonts_there_are(self):
+        for field in ("readableFonts", "narrowFonts"):
+            self.assertEqual(set(THEME_DATA[field]) - set(THEME_DATA["fonts"]), set(), field)
+            for spec in THEME_DATA[field].values():
+                self.assertEqual(set(spec), {"file", "game"}, field)
+
+    def test_the_digits_of_a_number_have_one_width(self):
+        if not importlib.util.find_spec("fontTools"):
+            self.skipTest("the Python package fontTools is not installed")
+        from fontTools.ttLib import TTFont
+        numbers = {spec["font"] for name, spec in THEME_DATA["type"].items() if spec["font"].startswith("number")}
+        files = {THEME_DATA[field][font]["file"] for font in numbers for field in ("fonts", "readableFonts", "narrowFonts")
+                 if font in THEME_DATA[field]}
+        self.assertGreater(len(files), 2)
+        for file in files:
+            with TTFont(os.path.join(MEDIA, "Fonts", file + ".ttf")) as font:
+                cmap, widths = font.getBestCmap(), font["hmtx"]
+                self.assertEqual(len({widths[cmap[ord(digit)]][0] for digit in "0123456789"}), 1, file)
+
+    def test_what_a_font_in_the_place_of_another_lacks_is_listed(self):
+        if not importlib.util.find_spec("fontTools"):
+            self.skipTest("the Python package fontTools is not installed")
+        replaced = {}
+        for field in ("readableFonts", "narrowFonts"):
+            for font, spec in THEME_DATA[field].items():
+                if font != "title":   # a title with a lacking letter is written in text-strong: that is its list
+                    replaced.setdefault(spec["file"], set()).add(THEME_DATA["fonts"][font]["file"])
+        lacks = {file: "".join(sorted(set().union(*map(characters, usual)) - characters(file))) for file, usual in replaced.items()}
+        self.assertEqual({file: "".join(sorted(listed)) for file, listed in MEDIA_DATA["lacks"].items()},
+                         {file: missing for file, missing in lacks.items() if missing})
 
     def test_the_icons_have_their_licence(self):
         licence = read("Media", "Icons", make_icons.LICENCE)

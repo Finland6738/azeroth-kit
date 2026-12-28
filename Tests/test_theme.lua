@@ -642,6 +642,136 @@ describe("a title", function()
 	end)
 end)
 
+describe("a font that is easier to read, and a narrow one", function()
+	local FONTS = KIT .. "Media\\Fonts\\"
+	local GAME = "Fonts\\FRIZQT__.TTF"
+	local function ttf(name) return FONTS .. name .. ".ttf" end
+	-- a text of this kind, and the file it is written in
+	local function text(Kit, kind, size, inTable) return Kit.Theme.Font(UIParent:CreateFontString(), kind, size, inTable) end
+	local function file(one) return (one:GetFont()) end
+
+	it("reaches every kind of text that is not a number, also in a window that is seen, and goes back", function()
+		local Kit, choose = load()
+		local all, before = {}, {}
+		for kind in pairs(Kit.ThemeData.type) do
+			all[kind] = text(Kit, kind)
+			Kit.Theme.SetText(all[kind], "abc")
+			before[kind] = file(all[kind])
+		end
+		choose("font", "readable")
+		local readable, numbers = 0, 0
+		for kind, one in pairs(all) do
+			if Kit.ThemeData.type[kind].font:find("^number") then
+				eq(file(one), before[kind], kind .. ": the digits of a column keep one width")
+				matches(file(one), "JetBrainsMono%-", kind)
+				numbers = numbers + 1
+			else
+				matches(file(one), "AtkinsonHyperlegibleNext%-", kind)
+				readable = readable + 1
+			end
+			eq(one:GetText(), Kit.ThemeData.type[kind].capitals and "ABC" or "abc", kind)
+		end
+		truthy(readable > 5 and numbers > 1, "both sorts were seen")
+		-- a text made after the choice too
+		eq(file(text(Kit, "body-medium")), ttf("AtkinsonHyperlegibleNext-Regular"))
+		eq(file(text(Kit, "display")), ttf("AtkinsonHyperlegibleNext-SemiBold"))
+		choose("font", "kit")
+		for kind, one in pairs(all) do eq(file(one), before[kind], kind) end
+		deepEq(Mock.errors, {})
+	end)
+
+	it("takes the place of a theme's own font too, and the game's font wins over it", function()
+		local Kit, choose = load({ theme = "plate" }, plate())
+		local title = text(Kit, "display")
+		choose("font", "readable")
+		eq(file(title), ttf("AtkinsonHyperlegibleNext-SemiBold"))
+		choose("font", "game")
+		eq(file(title), GAME)
+		eq(file(text(Kit, "body-medium")), GAME)
+		eq(file(text(Kit, "body-medium", "sm", true)), GAME, "over the narrow one too")
+	end)
+
+	it("that was kept as something else is the kit's", function()
+		local Kit = load({ font = "comic" })
+		eq(Kit.Settings.Get("font"), "kit")
+		eq(file(text(Kit, "body-medium")), ttf("Outfit-Regular"))
+	end)
+
+	it("is narrow only for a text of a table, in the size sm, with the kit's own fonts", function()
+		local Kit, choose = load()
+		local cell, number = text(Kit, "body-medium", "sm", true), text(Kit, "number", "sm", true)
+		local wide, elsewhere = text(Kit, "body-medium", "md", true), text(Kit, "body-medium", "sm")
+		eq(file(cell), ttf("RobotoCondensed-Regular"))
+		eq(file(number), ttf("RobotoCondensed-Medium"))
+		eq(file(text(Kit, "number-small", "sm", true)), ttf("RobotoCondensed-Regular"))
+		eq(file(wide), ttf("Outfit-Regular"))
+		eq(file(elsewhere), ttf("Outfit-Regular"))
+		eq(select(2, cell:GetFont()), select(2, elsewhere:GetFont()), "the same size")
+		choose("font", "readable")
+		eq(file(cell), ttf("AtkinsonHyperlegibleNext-Regular"))
+		matches(file(number), "JetBrainsMono%-")
+		choose("font", "kit")
+		eq(file(cell), ttf("RobotoCondensed-Regular"))
+		-- an addon with small windows: its tables are narrow without saying their size
+		local small = load({}, nil, "compact")
+		eq(file(text(small, "body-medium", nil, true)), ttf("RobotoCondensed-Regular"))
+	end)
+
+	it("writes a text with a letter it lacks whole in the usual font, and the next one in itself", function()
+		local Kit, choose = load({ font = "readable" })
+		local body, title = text(Kit, "body-medium"), text(Kit, "display")
+		for _, words in ipairs({ "A → B", "Ōsaka" }) do
+			Kit.Theme.SetText(body, words)
+			eq(file(body), ttf("Outfit-Regular"), words)
+			eq(body:GetText(), words)
+			Kit.Theme.SetText(body, "abc")
+			eq(file(body), ttf("AtkinsonHyperlegibleNext-Regular"), words .. ", then a plain one")
+		end
+		Kit.Theme.SetText(title, "A → B")
+		eq(file(title), ttf("Outfit-SemiBold"), "a title in text-strong")
+		choose("font", "kit")
+		eq(file(title), ttf("Outfit-SemiBold"))
+		Kit.Theme.SetText(title, "abc")
+		eq(file(title), ttf("Orbitron-Bold"))
+	end)
+
+	it("looks again at the letters of a text when the player changes the font", function()
+		local Kit, choose = load()
+		local body, plain = text(Kit, "body-medium"), text(Kit, "body-medium")
+		Kit.Theme.SetText(body, "← back")
+		Kit.Theme.SetText(plain, "back")
+		choose("font", "readable")
+		eq(file(body), ttf("Outfit-Regular"), "the readable font has no arrow")
+		eq(file(plain), ttf("AtkinsonHyperlegibleNext-Regular"))
+		eq(body:GetText(), "← back")
+		choose("font", "kit")
+		eq(file(plain), ttf("Outfit-Regular"))
+		deepEq(Mock.errors, {})
+	end)
+
+	it("looks at the letters of a text of a narrow table too, also of a number", function()
+		local Kit = load()
+		local cell, number = text(Kit, "body-medium", "sm", true), text(Kit, "number", "sm", true)
+		Kit.Theme.SetText(cell, "▲ 3")
+		Kit.Theme.SetText(number, "▲ 3")
+		eq(file(cell), ttf("Outfit-Regular"))
+		eq(file(number), ttf("JetBrainsMono-Medium"))
+		Kit.Theme.SetText(cell, "3")
+		Kit.Theme.SetText(number, "3")
+		eq(file(cell), ttf("RobotoCondensed-Regular"))
+		eq(file(number), ttf("RobotoCondensed-Medium"))
+	end)
+
+	it("shows a secret, whose letters nobody can read", function()
+		local Kit = load({ font = "readable" })
+		local body = text(Kit, "body-medium")
+		Kit.Theme.SetText(body, Mock.Secret("Name"))
+		eq(file(body), ttf("AtkinsonHyperlegibleNext-Regular"), "as a name in the kit's font: what it lacks is rare")
+		eq(Mock.Reveal(body:GetText()), "Name")
+		deepEq(Mock.errors, {})
+	end)
+end)
+
 describe("what the data say", function()
 	it("of a size, a state and a bar", function()
 		local Kit, choose = load()

@@ -8,8 +8,8 @@ ns.Kit.IconData = {
 	-- from the smallest cell; `pitch` is from a cell to the next; `upTo` is the size on the screen, in pixels, up to which a
 	-- sheet is used
 	sheets = {
-		{ file = "icons_24", cell = 24, pitch = 25, width = 512, height = 512, upTo = 28 },
-		{ file = "icons_48", cell = 48, pitch = 50, width = 1024, height = 1024 },
+		{ file = "icons_24", cell = 24, pitch = 25, width = 512, height = 1024, upTo = 28 },
+		{ file = "icons_48", cell = 48, pitch = 50, width = 1024, height = 2048 },
 	},
 	places = {
 		add = 0, remove = 1, check = 2, close = 3, cancel = 4, edit = 5, delete = 6, delete_sweep = 7, save = 8,
@@ -50,7 +50,13 @@ ns.Kit.IconData = {
 		loss_silenced = 230, loss_locked = 231, loss_disarmed = 232, loss_taunted = 233, loss_rooted = 234, loss_slowed = 235,
 		loss_immune = 236, loss_rising = 237, ["call-flame"] = 345, ["call-wave"] = 346, ["call-leaf"] = 347,
 		["call-bolt"] = 348, ["call-bell"] = 349, ["call-key"] = 350, ["call-feather"] = 351, ["call-hammer"] = 352,
-		["call-tower"] = 353, ["call-horn"] = 354, ["call-rose"] = 355, ["call-snow"] = 356,
+		["call-tower"] = 353, ["call-horn"] = 354, ["call-rose"] = 355, ["call-snow"] = 356, redo = 364, content_paste = 365,
+		sort = 366, send = 367, reply = 368, sync = 369, stop = 370, fast_forward = 371, fast_rewind = 372, menu = 373,
+		unfold_more = 374, unfold_less = 375, release_alert = 376, volume_up = 377, bedtime = 378, do_not_disturb_on = 379,
+		verified = 380, wifi_off = 381, alarm = 382, supervisor_account = 383, mail = 384, mark_chat_unread = 385,
+		thumb_up = 386, theater_comedy = 387, map = 388, my_location = 389, flight = 390, pets = 391, directions_run = 392,
+		castle = 393, target = 394, front_hand = 395, auto_fix_high = 396, home_repair_service = 397, casino = 398,
+		move_to_inbox = 399, outbox = 400, sell = 401, folder = 402, newspaper = 403, accessibility_new = 404, contrast = 405,
 	},
 	-- the filled form, for what says "this one"
 	filled = {
@@ -69,7 +75,11 @@ ns.Kit.IconData = {
 		shopping_bag = 318, receipt_long = 319, redeem = 320, inbox = 321, inventory_2 = 322, back_hand = 323, eco = 324,
 		menu_book = 325, history_edu = 326, auto_stories = 327, queue_music = 328, music_note = 329, list = 330, list_alt = 331,
 		checklist = 332, assignment = 333, fact_check = 334, difference = 335, grid_view = 336, psychology = 337, settings = 338,
-		tune = 339, palette = 340, extension = 341, key = 342, guard_magic = 343, guard_full = 344,
+		tune = 339, palette = 340, extension = 341, key = 342, guard_magic = 343, guard_full = 344, send = 406, stop = 407,
+		fast_forward = 408, fast_rewind = 409, release_alert = 410, volume_up = 411, bedtime = 412, do_not_disturb_on = 413,
+		verified = 414, alarm = 415, supervisor_account = 416, mail = 417, mark_chat_unread = 418, thumb_up = 419,
+		theater_comedy = 420, map = 421, castle = 422, front_hand = 423, home_repair_service = 424, casino = 425,
+		move_to_inbox = 426, outbox = 427, sell = 428, folder = 429,
 	},
 	-- the shape under a sign with no ground of its own, a little larger: drawn dark, beneath it and at the same size
 	under = {

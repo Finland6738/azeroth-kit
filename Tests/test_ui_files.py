@@ -51,6 +51,15 @@ class Files(unittest.TestCase):
         in_test = re.search(r"local FILES = \{(.*?)\}", read("Tests/test_theme.lua"), re.S)[1]
         self.assertEqual(re.findall(r'"([^"]+)"', in_test), files())
 
+    def test_an_arrow_or_a_triangle_is_an_icon_never_a_letter(self):
+        # The readable and the narrow font lack them: a widget would fall back to another font to write one (ThemeText.lua).
+        for top in ("UI", "Gallery"):
+            for folder, _, names in os.walk(os.path.join(ROOT, top)):
+                for name in names:
+                    path = os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, "/")
+                    if name.endswith(".lua") and path != "UI/MediaData.lua":   # the list of what a font lacks
+                        self.assertNotRegex(read(path), "[\u2190-\u2193\u25b2\u25bc]", path)
+
     def test_loading_asks_nothing_of_the_game_and_writes_only_in_the_kit(self):
         lua = lua51.LuaRuntime(encoding=None)
         load = lua.eval(b"""(function()

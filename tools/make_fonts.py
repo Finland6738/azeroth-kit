@@ -1,7 +1,9 @@
 """Makes the fonts of Media/Fonts/ and Media/Alphabets/ from the sources of tools/media_sources.py.
 
-  Media/Fonts/      Outfit (Regular, Medium, SemiBold) and JetBrains Mono (Regular, Medium): static instances of the variable
-                    fonts, cut to Latin. Neither declares a Reserved Font Name, so a cut file may keep the name.
+  Media/Fonts/      Outfit (Regular, Medium, SemiBold), JetBrains Mono (Regular, Medium), Atkinson Hyperlegible Next (Regular,
+                    Medium, SemiBold: the font that is easier to read) and Roboto Condensed (Regular, Medium: tables in the size sm):
+                    static instances of the variable fonts, cut to Latin. None declares a Reserved Font Name, so a cut file may
+                    keep the name.
                     Orbitron Bold: the author's file, WHOLE AND UNMODIFIED, because its licence reserves the name "Orbitron".
   Media/Alphabets/  Noto Sans for the other alphabets, one weight (400) each: Latin, Greek and Cyrillic; Korean; Simplified
                     and Traditional Chinese; Japanese. An addon that does not speak them leaves this folder out. The only
@@ -26,6 +28,9 @@ FONTS, ALPHABETS = os.path.join("Media", "Fonts"), os.path.join("Media", "Alphab
 LATIN_FAMILIES = {
     "Outfit": ("Outfit", "Outfit", {"Regular": 400, "Medium": 500, "SemiBold": 600}),
     "JetBrainsMono": ("JetBrainsMono", "JetBrains Mono", {"Regular": 400, "Medium": 500}),
+    "AtkinsonHyperlegibleNext": ("AtkinsonHyperlegibleNext", "Atkinson Hyperlegible Next",
+                                 {"Regular": 400, "Medium": 500, "SemiBold": 600}),
+    "RobotoCondensed": ("RobotoCondensed", "Roboto Condensed", {"Regular": 400, "Medium": 500}),
 }
 ALPHABET_FAMILIES = ("NotoSans", "NotoSansKR", "NotoSansSC", "NotoSansTC", "NotoSansJP")
 ORBITRON = "Orbitron"
@@ -35,7 +40,7 @@ def span(first, last):
     return set(range(first, last + 1))
 
 
-# What Outfit and JetBrains Mono keep: ASCII, Latin-1, Latin Extended-A, the Romanian letters with a comma, the punctuation,
+# What the Latin families keep: ASCII, Latin-1, Latin Extended-A, the Romanian letters with a comma, the punctuation,
 # the middle dot, the arrows and the two triangles the addons write.
 LATIN_TEXT = (span(0x20, 0x7E) | span(0xA0, 0x17F) | span(0x218, 0x21B) | span(0x2190, 0x2193)
               | {0x2013, 0x2014, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2026, 0x20AC, 0x2212, 0x25B2, 0x25BC})
@@ -122,7 +127,7 @@ def saved(font):
 
 
 def latin(data, family, style, weight):
-    """One static instance of Outfit or JetBrains Mono, cut to Latin, named after its family and style."""
+    """One static instance of a Latin family, cut to Latin, named after its family and style."""
     font = instance(data, weight)
     cut(font, LATIN_TEXT, [0, 1, 2, 3, 4, 5, 6, 13, 14], ["kern", "liga", "calt", "tnum", "ccmp", "locl"])
     words = {1: family, 2: style, 4: f"{family} {style}", 6: f"{family}-{style}".replace(" ", "")}

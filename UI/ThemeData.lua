@@ -582,6 +582,23 @@ D.fonts = {
 	title = { file = "Orbitron-Bold", game = "GameFontNormal" },
 }
 
+-- The fonts that take the place of some of those above, also of a theme's own. A text with a letter they lack is written whole in the
+-- usual font (ThemeText.lua). `readableFonts`: with the player's choice `readable`, a font that is easier to read, for texts, labels
+-- and titles; numbers keep theirs, whose digits have one width. `narrowFonts`: in a table in the size `sm`, with the kit's own fonts,
+-- so that more fits in a column.
+D.readableFonts = {
+	text = { file = "AtkinsonHyperlegibleNext-Regular", game = "GameFontNormal" },
+	["text-medium"] = { file = "AtkinsonHyperlegibleNext-Medium", game = "GameFontNormal" },
+	["text-strong"] = { file = "AtkinsonHyperlegibleNext-SemiBold", game = "GameFontNormal" },
+	title = { file = "AtkinsonHyperlegibleNext-SemiBold", game = "GameFontNormal" },
+}
+D.narrowFonts = {
+	text = { file = "RobotoCondensed-Regular", game = "GameFontNormal" },
+	["text-medium"] = { file = "RobotoCondensed-Medium", game = "GameFontNormal" },
+	number = { file = "RobotoCondensed-Regular", game = "NumberFontNormal" },
+	["number-medium"] = { file = "RobotoCondensed-Medium", game = "NumberFontNormal" },
+}
+
 -- The least size of a text, and the least that is drawn after the scale of the window and the size of the text are counted.
 D.leastText = { md = 12, sm = 10, drawn = 10 }
 
@@ -687,7 +704,7 @@ D.choices = {
 	highContrast = { default = false, values = { false, true } },
 	effects = { default = true, values = { true, false } },   -- glow and gradients
 	animations = { default = true, values = { true, false } },
-	font = { default = "kit", values = { "kit", "game" } },
+	font = { default = "kit", values = { "kit", "game", "readable" } },
 	textSize = { default = 100, values = { 100, 115, 130 } },   -- per cent
 	scale = { default = 100, least = 80, most = 150, step = 10 },   -- per cent
 }

@@ -151,8 +151,8 @@ They write [Media/](../Media/README.md), and `make_icons.py` also `UI/IconData.l
 packages installed for the user. What they download is kept in `tools/.cache/`, which git ignores, and checked against the SHA-256 in
 `media_sources.py`: with `--offline` nothing is downloaded. `--cache <folder>` reads another cache, `--out <folder>` writes elsewhere.
 
-- **A new icon:** its line in [docs/look.md](../docs/look.md), its name in `NAMES` of `make_icons.py` (and in `FILLED` when its filled form
-  is used), a drawing in `own_glyphs.py` if Material Symbols has none, then run the tool and write the new SHA-256 in `Media/README.md`.
+- **A new icon:** its line in [docs/look.md](../docs/look.md), its name at the end of the last batch of `BATCHES` in `make_icons.py`, so that no
+  icon changes its place (and in the filled names of that batch when its filled form is used), a drawing in `own_glyphs.py` if Material Symbols has none, then run the tool and write the new SHA-256 in `Media/README.md`.
   `Tests/test_media.py` says what was forgotten.
 - **A new radius or shape:** `make_shapes.py` and `UI/MediaData.lua`.
 

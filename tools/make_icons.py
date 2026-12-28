@@ -1,15 +1,17 @@
 """Makes the icon atlas of Media/Icons/ and the table that gives each name its place, UI/IconData.lua.
 
-  Media/Icons/icons_24.tga    512 x 512, cells of 24 px every 25, for icons drawn small on the screen
-  Media/Icons/icons_48.tga    1024 x 1024, cells of 48 px every 50, for larger ones
+  Media/Icons/icons_24.tga    512 x 1024, cells of 24 px every 25, for icons drawn small on the screen
+  Media/Icons/icons_48.tga    1024 x 2048, cells of 48 px every 50, for larger ones
   Media/Icons/MaterialSymbols-LICENSE.txt   Apache 2.0, the licence of the glyphs from Material Symbols
 Both sheets hold the same icons at the same places, 20 in a row: 32-bit uncompressed TGA, white with an alpha channel, so that
-the theme tints them. The icons of docs/look.md (NAMES) are first, at rest (solid for those in SOLID); then the filled form of those in FILLED; then the
-twelve call signs; then the shape under those in UNDER, drawn dark beneath the sign so that it is seen on a light ground. A glyph of Material Symbols Rounded is drawn at weight 400, grade 0, optical size 24; the drawings of the
+the theme tints them. BATCHES has the icons of docs/look.md: of the first batch, at rest (solid for those in SOLID), then the
+filled form of those that have one; then the twelve call signs; then the shape under those in UNDER, drawn dark beneath the sign
+so that it is seen on a light ground; then each later batch, at rest and filled. A glyph of Material Symbols Rounded is drawn at weight 400, grade 0, optical size 24; the drawings of the
 owner come from tools/own_glyphs.py. A cell is the square of the symbol: most leave 2 units of 24 empty around them, a few reach its
 edges, so an empty line of 1 unit is between two cells and no icon shows a piece of its neighbour.
 
-To add an icon: its line in docs/look.md, its name in NAMES (and in FILLED when it has a filled form that is used), run the tool.
+To add an icon: its line in docs/look.md, its name at the end of the last batch of BATCHES (and among its filled ones when it has a
+filled form that is used), run the tool. So no icon that is there changes its place.
 Tests/test_media.py compares the page, the tool and the table.
 
 Adapted from tools/make_icons.py of Azeroth Accord, same owner, GPL-3.0.
@@ -27,12 +29,12 @@ TABLE = os.path.join("UI", "IconData.lua")
 LICENCE = "MaterialSymbols-LICENSE.txt"
 
 COLUMNS, SUPERSAMPLE = 20, 8
-# file, cell, width and height, and the size in pixels of the screen up to which the sheet is used (none: the last one)
-SHEETS = (("icons_24", 24, 512, 28), ("icons_48", 48, 1024, None))
+# file, cell, width, height, and the size in pixels of the screen up to which the sheet is used (none: the last one)
+SHEETS = (("icons_24", 24, 512, 1024, 28), ("icons_48", 48, 1024, 2048, None))
 WEIGHT, GRADE, OPTICAL_SIZE = 400, 0, 24
 
-# The names of docs/look.md, in its order.
-NAMES = (
+# The names of docs/look.md: one batch each time some were added, the first one before the call signs and the shapes under.
+_FIRST = (
     # doing something
     "add", "remove", "check", "close", "cancel", "edit", "delete", "delete_sweep", "save", "content_copy",
     "select_all", "undo", "refresh", "restart_alt", "search", "manage_search", "filter_alt", "share", "link",
@@ -82,7 +84,7 @@ NAMES = (
     "loss_stunned", "loss_afraid", "loss_charmed", "loss_asleep", "loss_changed", "loss_disoriented", "loss_unknown",
     "loss_silenced", "loss_locked", "loss_disarmed", "loss_taunted", "loss_rooted", "loss_slowed", "loss_immune", "loss_rising",
 )
-FILLED = (
+_FIRST_FILLED = (
     "refresh", "share", "push_pin", "warning", "info", "block", "hourglass_top",
     "pending_actions", "notifications", "schedule", "calendar_month", "event", "history", "timeline", "analytics",
     "leaderboard", "show_chart", "trending_up", "military_tech", "emoji_events", "crown", "workspace_premium",
@@ -97,6 +99,31 @@ FILLED = (
     "queue_music", "music_note", "list", "list_alt", "checklist", "assignment", "fact_check", "difference",
     "grid_view", "psychology", "settings", "tune", "palette", "extension", "key", "guard_magic", "guard_full",
 )
+# K3.16: the icons the owner chose on 2026-12-28 from the page of K3.15.
+_SECOND = (
+    # doing something
+    "redo", "content_paste", "sort", "send", "reply", "sync", "stop", "fast_forward", "fast_rewind",
+    # parts of a component
+    "menu", "unfold_more", "unfold_less",
+    # how something went or is
+    "release_alert", "volume_up", "bedtime", "do_not_disturb_on", "verified", "wifi_off",
+    # time, people, talking
+    "alarm", "supervisor_account", "mail", "mark_chat_unread", "thumb_up", "theater_comedy",
+    # places and dangers of the game
+    "map", "my_location", "flight", "pets", "directions_run", "castle", "target", "front_hand",
+    # things and work
+    "auto_fix_high", "home_repair_service", "casino", "move_to_inbox", "outbox", "sell",
+    # pages and texts, settings
+    "folder", "newspaper", "accessibility_new", "contrast",
+)
+_SECOND_FILLED = (
+    "send", "stop", "fast_forward", "fast_rewind", "release_alert", "volume_up", "bedtime", "do_not_disturb_on", "verified",
+    "alarm", "supervisor_account", "mail", "mark_chat_unread", "thumb_up", "theater_comedy", "map", "castle", "front_hand",
+    "home_repair_service", "casino", "move_to_inbox", "outbox", "sell", "folder",
+)
+BATCHES = ((_FIRST, _FIRST_FILLED), (_SECOND, _SECOND_FILLED))
+NAMES = tuple(name for names, _ in BATCHES for name in names)
+FILLED = tuple(name for _, filled in BATCHES for name in filled)
 
 # Solid also at rest: its outline is an empty ring, which is what `radio_button_unchecked` says ("off").
 SOLID = ("fiber_manual_record",)
@@ -116,7 +143,12 @@ def pitch(cell):
 
 def cells():
     """[(name, form)] in the order of the cells. The form is "places" (at rest), "filled" or "under", the names of the table."""
-    return [(n, "places") for n in NAMES] + [(n, "filled") for n in FILLED] + [(n, "places") for n in CALLS] + [(n, "under") for n in UNDER]
+    out = []
+    for i, (names, filled) in enumerate(BATCHES):
+        out += [(n, "places") for n in names] + [(n, "filled") for n in filled]
+        if i == 0:
+            out += [(n, "places") for n in CALLS] + [(n, "under") for n in UNDER]
+    return out
 
 
 def code_points(text):
@@ -155,15 +187,15 @@ def draw_cell(name, form, cell, fonts, points):
     return mask.resize((cell, cell), Image.LANCZOS)
 
 
-def sheet(cell, width, data, points):
+def sheet(cell, width, height, data, points):
     from PIL import Image
 
     todo = cells()
     step = pitch(cell)
-    if len(todo) > COLUMNS * (width // step):
-        raise SystemExit(f"{len(todo)} cells do not fit a sheet of {width} px with cells of {cell}")
+    if COLUMNS * step > width or len(todo) > COLUMNS * (height // step):
+        raise SystemExit(f"{len(todo)} cells do not fit a sheet of {width} x {height} px with cells of {cell}")
     fonts = {filled: symbols(data, cell * SUPERSAMPLE, filled) for filled in (False, True)}
-    alpha = Image.new("L", (width, width), 0)
+    alpha = Image.new("L", (width, height), 0)
     for i, (name, form) in enumerate(todo):
         mask = draw_cell(name, form, cell, fonts, points)
         if not mask.getbbox():
@@ -197,9 +229,9 @@ def table_text():
     """UI/IconData.lua: the sheets, and the place of every name in them, counted from 0 by rows."""
     todo = cells()
     places, filled, under = ([(n, i) for i, (n, form) in enumerate(todo) if form == one] for one in ("places", "filled", "under"))
-    sheets = "\n".join(f'\t\t{{ file = "{f}", cell = {c}, pitch = {pitch(c)}, width = {w}, height = {w}'
+    sheets = "\n".join(f'\t\t{{ file = "{f}", cell = {c}, pitch = {pitch(c)}, width = {w}, height = {h}'
                        f'{"" if up is None else f", upTo = {up}"} }},'
-                       for f, c, w, up in SHEETS)
+                       for f, c, w, h, up in SHEETS)
     return ("-- The icons: the sheets of Media/Icons/ and the place of each name in them, counted from 0 by rows of `columns`.\n"
             "-- Made by tools/make_icons.py: do not edit. Lua 5.1, no function. GPL-3.0; the glyphs of Material Symbols are Apache 2.0.\n"
             "local _, ns = ...\n"
@@ -226,8 +258,8 @@ def files(cache, download):
     unknown = [n for n in NAMES if n not in points and n not in own_glyphs.NAMES]
     if unknown:
         raise SystemExit(f"neither Material Symbols nor own drawings have: {unknown}")
-    for name, cell, width, _ in SHEETS:
-        yield os.path.join(ICONS, name + ".tga"), sheet(cell, width, data, points)
+    for name, cell, width, height, _ in SHEETS:
+        yield os.path.join(ICONS, name + ".tga"), sheet(cell, width, height, data, points)
     yield os.path.join(ICONS, LICENCE), sources.licence_text(sources.fetch("symbols-LICENSE", cache, download))
     yield TABLE, table_text().encode("utf-8")
 

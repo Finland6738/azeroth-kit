@@ -167,6 +167,16 @@ Corrected with the measures, on the page beside what was there:
 | `guard-magic`, red-green | `#CDB8FF` | `#C39FF3` | 4.4 from `loss-control` |
 | `mark-less` | `#FF6A5A` | `#FF6F63` | 6.7 from the red of an enemy in blue-yellow |
 
+### The fonts that take the place of others
+
+The owner chose two more families on 2026-12-28 ([K3.16](../roadmap/K3-widgets.md#k316--the-icons-and-fonts-the-owner-chose)). How they are used is proposed (K3.16):
+
+23. **Atkinson Hyperlegible Next is a third value of the player's `font`, `readable`**, for texts, labels and titles, in every theme, also over a theme's own font. **Numbers stay in JetBrains Mono**: the digits of Atkinson do
+    not have one width, and a column would move. The sizes are the same.
+24. **Roboto Condensed is not a choice**: a table in the size `sm` uses it, with the kit's own fonts. A component brings no new option.
+25. **A text with a letter its font lacks is written whole in the usual font**, never one letter alone. It is decided where the text is set (`ThemeText.lua`), from lists a test compares with the files, so no component and no
+    addon has to think of it. A secret, which nobody can read, keeps its font, except in a title. An arrow or a triangle is an icon, never a letter.
+
 ### What an addon gives
 
 11. The names of `ns.KitSettings` are fixed in [the rules of the look](../look.md#what-an-addon-gives-kitsettings). It gives no colour, font or icon.

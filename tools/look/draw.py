@@ -706,7 +706,7 @@ def appearance_form(look):
              setting("Animazioni", segments(("Sì", "No"), 0, name=("moves", ("yes", "no")))),
              setting("Bagliori", segments(("Sì", "No"), 0, name=("effects", ("yes", "no")))))
     rest = (setting("Misura del testo", segments([f"{n} %" for n in look["choices"]["textSize"]["values"]], 0)),
-            setting("Carattere", segments(("Del kit", "Del gioco"), 0), "Quello del gioco si vede solo nella galleria"),
+            setting("Carattere", segments(("Del kit", "Del gioco", "Più leggibile"), 0), "Il carattere si cambia solo nella galleria"),
             setting("Scala", slider(29, shown=f"{look['choices']['scale']['default']} %")))
     return parts, rest
 

@@ -140,8 +140,8 @@ describe("an icon", function()
 
 	it("is a cell of the sheet that fits the size it is drawn at", function()
 		local Media = load()
-		deepEq({ Media.Icon("add") }, { LARGE, 0, 48 / 1024, 0, 48 / 1024 })
-		deepEq({ Media.Icon("add", false, 16) }, { SMALL, 0, 24 / 512, 0, 24 / 512 })
+		deepEq({ Media.Icon("add") }, { LARGE, 0, 48 / 1024, 0, 48 / 2048 })
+		deepEq({ Media.Icon("add", false, 16) }, { SMALL, 0, 24 / 512, 0, 24 / 1024 })
 		eq(Media.Icon("add", false, 28), SMALL)
 		eq(Media.Icon("add", false, 29), LARGE)
 	end)
@@ -151,7 +151,26 @@ describe("an icon", function()
 		local index, columns = Kit.IconData.places.refresh, Kit.IconData.columns
 		local _, left, _, top = Media.Icon("refresh")
 		eq(left, index % columns * 50 / 1024)
-		eq(top, math.floor(index / columns) * 50 / 1024)
+		eq(top, math.floor(index / columns) * 50 / 2048)
+	end)
+
+	it("is a square cell inside its sheet, for every name and form, though a sheet is higher than wide", function()
+		local Media, Kit = load()
+		local Icons, seen = Kit.IconData, 0
+		for _, sheet in ipairs(Icons.sheets) do
+			local pixels = sheet.upTo or 100
+			for _, one in ipairs({ { Icons.places }, { Icons.filled, true }, { Icons.under, "under" } }) do
+				for name in pairs(one[1]) do
+					local file, left, right, top, bottom = Media.Icon(name, one[2], pixels)
+					contains(file, sheet.file)
+					truthy(left >= 0 and right <= 1 and top >= 0 and bottom <= 1, name .. " is outside its sheet")
+					eq((right - left) * sheet.width, sheet.cell, name)
+					eq((bottom - top) * sheet.height, sheet.cell, name)
+					seen = seen + 1
+				end
+			end
+		end
+		truthy(seen > 800, "every cell of both sheets")
 	end)
 
 	it("is filled where there is a filled one", function()

@@ -1238,6 +1238,30 @@ describe("the page of the appearance", function()
 		deepEq(Mock.errors, {})
 	end)
 
+	it("offers the readable font as a third choice of its own accord, in more lines when three do not fit", function()
+		words.KIT_FONT, words.KIT_FONT_KIT, words.KIT_FONT_GAME, words.KIT_FONT_READABLE = "Font", "Of the kit", "Of the game", "Easier to read"
+		local page = put(W.AppearanceForm(box(600, 900), {}))
+		local font = controls(page).font
+		eq(#font:Get("choices"), 3)
+		eq(font:Get("choices")[3].text, "Easier to read")
+		eq(font.kit.lines, 1)
+		page:Set("width", 200)
+		truthy(font.kit.lines > 1, "three choices go to more lines")
+		truthy(font:GetWidth() <= 200.01)
+		for i = 1, 3 do
+			local segment = choice(font, i)
+			truthy(segment:IsVisible() and segment:GetLeft() >= page:GetLeft() - .01 and segment:GetRight() <= page:GetRight() + .01, "inside " .. i)
+		end
+		Mock.Click(choice(font, 3))
+		eq(Kit.Settings.Get("font"), "readable")
+		eq(font:Get("value"), "readable")
+		Mock.NextFrame()
+		truthy(font:GetWidth() <= 200.01, "its own words in the new font")
+		choose("font", "kit")
+		for key in pairs(words) do words[key] = nil end
+		deepEq(Mock.errors, {})
+	end)
+
 	it("has a new theme by itself, and lets go all it made when it is released, also from a choice", function()
 		local themes = Kit.ThemeData.themes
 		local more = {}

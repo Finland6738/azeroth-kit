@@ -61,7 +61,7 @@ class Drawings:
     def __init__(self):
         from PIL import Image
         self.places = {(name, "" if form == "places" else form): i for i, (name, form) in enumerate(make_icons.cells())}
-        self.sheets = [(Image.open(os.path.join(ROOT, "Media", "Icons", file + ".tga")).getchannel("A"), cell) for file, cell, _, _ in make_icons.SHEETS]
+        self.sheets = [(Image.open(os.path.join(ROOT, "Media", "Icons", file + ".tga")).getchannel("A"), cell) for file, cell, _, _, _ in make_icons.SHEETS]
 
     def cell(self, place, large):
         sheet, cell = self.sheets[large]

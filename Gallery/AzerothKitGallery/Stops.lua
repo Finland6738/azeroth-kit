@@ -155,14 +155,14 @@ local function secureButton(stage, parent)
 end
 
 -- A table as long as a guild bank.
-local function thousand(parent)
+local function thousand(parent, size)
 	local names, rows = split(L["DATA_ITEMS"]), {}
 	for i = 1, 1000 do
 		local count = (i * 37) % 1000
 		rows[i] = { id = i, name = names[(i - 1) % #names + 1] .. " " .. i, count = count,
 			note = count < 100 and L["DATA_LOW"] or L["DATA_ENOUGH"] }
 	end
-	return Widgets.Table(parent, { width = 500, visibleRows = 10, search = true, rows = rows,
+	return Widgets.Table(parent, { size = size, width = 500, visibleRows = 10, search = true, rows = rows,
 		columns = { { id = "name", title = L["DATA_ITEM"] }, { id = "count", title = L["DATA_COUNT"], width = 90, align = "end" },
 			{ id = "note", title = L["DATA_NOTE"], width = 130 } } })
 end
@@ -365,7 +365,7 @@ local PARTS = {
 			window(stage, function(content) return { examples.Form(content) } end, nil, place(-140, 0, 440, 520))
 		end },
 	} },
-	{ id = "themes", minutes = 6, stops = {
+	{ id = "themes", minutes = 7, stops = {
 		{ id = "nebula", scene = themes },
 		{ id = "aurora", theme = "aurora", scene = themes },
 		{ id = "comet", theme = "comet", scene = themes },
@@ -373,6 +373,10 @@ local PARTS = {
 		{ id = "blueyellow", theme = "comet", palette = "blue-yellow", scene = themes },
 		{ id = "contrast", highContrast = true, textSize = 130, scene = themes },
 		{ id = "game", font = "game", animations = false, effects = false, scene = themes },
+		{ id = "readable", font = "readable", scene = themes },
+		{ id = "narrow", scene = function(stage)
+			window(stage, function(content) return { thousand(content, "sm") } end, nil, place(-140, 20, 560, 480))
+		end },
 		{ id = "browse", scene = function(stage)
 			ns.Components.Open()
 			stage.Later(ns.Components.Close)

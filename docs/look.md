@@ -215,6 +215,23 @@ points of the interface. The table has the measures that components share, and t
 | `number`, `number-medium` | JetBrains Mono Regular, Medium | numbers in columns, times, percentages: the digits have one width |
 | `title` | Orbitron Bold | title of a window or a page and big words, in capitals. It lacks some signs, like the middle dot and the arrows, and other alphabets: there `text-strong` takes its place |
 
+Two other sets of fonts take the place of some of those above, in every theme (`readableFonts` and `narrowFonts` in the data):
+
+| Name | With the player's choice `readable` | In a table in the size `sm`, with the kit's fonts |
+|---|---|---|
+| `text` | Atkinson Hyperlegible Next Regular | Roboto Condensed Regular |
+| `text-medium` | Atkinson Hyperlegible Next Medium | Roboto Condensed Medium |
+| `text-strong`, `title` | Atkinson Hyperlegible Next SemiBold | no other |
+| `number` | no other | Roboto Condensed Regular |
+| `number-medium` | no other | Roboto Condensed Medium |
+
+- **Easier to read** (`readable`) is a choice of the player: letters that are hard to mistake for one another. Numbers stay in JetBrains Mono, because the digits of Atkinson Hyperlegible Next do not have one width. The sizes are the same.
+- **Narrow** is not a choice: a table in the size `sm` writes its titles and its cells in it, so that more fits in a column. With the font of the game or the readable one, those win.
+- **A letter a font lacks:** the whole text is written in the usual font (a title in `text-strong`), never one letter alone. A secret, whose letters nobody can read, stays in the font it has, except in a title. The readable font lacks some rare Latin letters and the arrows, the narrow one the arrows and the triangles.
+- An arrow or a triangle is **an icon** in the kit, never a letter.
+
+*Proposed (K3.16), for the owner: the name `readable` and its text `KIT_FONT_READABLE`; titles in the readable font too; numbers kept; the narrow font in the size `sm` of a Table, with no new option.*
+
 Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/0002-one-look-for-the-whole-family.md)). With the font of the game, sizes stay the same. The files enter with K2.4.
 
 | Text | Font | Points | In `sm` |
@@ -248,7 +265,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 One name, one icon, one meaning, in every addon. The drawings are [Material Symbols Rounded](https://fonts.google.com/icons) (Apache 2.0) at weight 400, in one atlas; what Material does not have is drawn in the same style and enters the same
 atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without a word always has a tooltip.
 
-238 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
+280 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
 
 ### Doing something
 
@@ -288,6 +305,15 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `arrow_forward` | One step forward |
 | `arrow_back` | Back; one step back |
 | `done_all` | All done, all read |
+| `redo` | One change forward again, after an undo |
+| `content_paste` | Paste |
+| `sort` | Choose the order |
+| `send` | Send a message |
+| `reply` | Answer a message |
+| `sync` | Make two copies the same |
+| `stop` | Stop |
+| `fast_forward` | Go forward fast |
+| `fast_rewind` | Go back fast |
 
 ### Parts of a component
 
@@ -307,6 +333,9 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `radio_button_unchecked` | An empty dot: off, nothing known |
 | `progress_activity` | Working, wait a moment |
 | `keyboard` | A key of the keyboard |
+| `menu` | Open the menu at the side |
+| `unfold_more` | Open every row |
+| `unfold_less` | Close every row |
 
 ### How something went or is
 
@@ -328,6 +357,12 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `notifications` | Notices |
 | `notifications_off` | No notices |
 | `volume_off` | Silent |
+| `release_alert` | Something new |
+| `volume_up` | Sound on |
+| `bedtime` | Away from the keyboard |
+| `do_not_disturb_on` | Busy: do not disturb |
+| `verified` | Checked: it is genuine |
+| `wifi_off` | Not connected |
 
 ### Time
 
@@ -343,6 +378,7 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `event_repeat` | It comes again |
 | `history` | What happened before |
 | `timeline` | A log, in order of time |
+| `alarm` | A reminder |
 
 ### Numbers
 
@@ -389,6 +425,7 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `sensors` | Online now |
 | `sports_esports` | Plays with a controller |
 | `mouse` | Plays with mouse and keyboard |
+| `supervisor_account` | Who leads the group or the raid |
 
 ### Talking
 
@@ -408,6 +445,10 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `how_to_vote` | Vote |
 | `ballot` | A poll with its answers |
 | `quiz` | A quiz |
+| `mail` | The mail of the game |
+| `mark_chat_unread` | Messages not read yet |
+| `thumb_up` | Praise or recommend a person |
+| `theater_comedy` | Roleplay |
 
 ### Places and dangers of the game
 
@@ -426,6 +467,14 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `visibility_off` | Hide |
 | `security` | The safety of a guild |
 | `privacy_tip` | Privacy, consent |
+| `map` | The map |
+| `my_location` | Where you are now |
+| `flight` | A flight between two places |
+| `pets` | An animal: a pet or a mount |
+| `directions_run` | Run away, move off |
+| `castle` | A city or a fortress |
+| `target` | The target |
+| `front_hand` | A cast that can be interrupted |
 
 ### Things and work
 
@@ -457,6 +506,12 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `back_hand` | A hand that takes |
 | `eco` | A beginner; something that grows |
 | `train` | A train |
+| `auto_fix_high` | An enchantment on an item |
+| `home_repair_service` | Repair; the durability of equipment |
+| `casino` | A roll of the dice |
+| `move_to_inbox` | A deposit: put something in |
+| `outbox` | A withdrawal: take something out |
+| `sell` | A price; for sale |
 
 ### Pages and texts
 
@@ -479,6 +534,8 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `grid_view` | A grid, a bingo card |
 | `view_kanban` | People put in columns |
 | `psychology` | Character and traits |
+| `folder` | A group of things kept together |
+| `newspaper` | News: what has changed |
 
 ### Settings
 
@@ -494,6 +551,8 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `database` | Saved data |
 | `key` | A key that proves who you are |
 | `bug_report` | Report a problem |
+| `accessibility_new` | Accessibility |
+| `contrast` | High contrast |
 
 ### Threat and other own drawings
 
@@ -688,11 +747,12 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_FONT` | the page of the look: the label of the font | Font | no label |
 | `KIT_FONT_KIT` | the font `kit` | Of the kit | its value |
 | `KIT_FONT_GAME` | the font `game` | Of the game | its value |
+| `KIT_FONT_READABLE` | the font `readable` | Easier to read | its value |
 | `KIT_SCALE` | the page of the look: the label of the scale | Size of the windows | no label |
 | `KIT_YES` | the yes of the page of the look | Yes | a tick, with a cross for no (both texts are needed) |
 | `KIT_NO` | its no | No | a cross, with a tick for yes |
 
-*Approved by the owner, 2026-12-28: the first four keys (K3.4), the two of a copy box (K3.8) and the others (K3.9).*
+*Approved by the owner, 2026-12-28: the first four keys (K3.4), the two of a copy box (K3.8) and the others (K3.9). `KIT_FONT_READABLE` is proposed (K3.16).*
 
 ### What the player chooses
 
@@ -705,7 +765,7 @@ The keys the kit asks to `get` and `set`. The values are in `choices` in the dat
 | `highContrast` | yes, no | no |
 | `effects` | yes, no: glow and gradients | yes |
 | `animations` | yes, no | yes |
-| `font` | `kit`, `game` | `kit` |
+| `font` | `kit`, `game`, `readable` | `kit` |
 | `textSize` | 100, 115, 130 % | 100 |
 | `scale` | 80 to 150 %, by 10 | 100 |
 | `window.<id>` | place and size of a window, as the player left it: `{ x, y, width, height }`, the last two only if the player pulled it ([ADR 0008](adr/0008-where-a-window-is.md)) | — |
