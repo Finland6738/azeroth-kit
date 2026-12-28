@@ -172,6 +172,23 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 46. **A part that is a component goes back with its owner.** A chip that kept its badge when released made the pool depend on the order: the same page made new frames at a third visit. The test of
     the gallery found it.
 
+### What K3.14 taught
+
+47. **What the kit cannot compare, it makes in every form, and the game picks.** Nobody can say which scale a hidden health needs, so the marks of all of them are made ready and frames that cut show one. The cost comes from
+    how many forms are possible, not from what is seen. So the marks are off by default, and those over 100,000 of health are asked for apart (`large`).
+48. **A hidden value given again counts as another one.** The kit cannot see that it is the same, so a hidden `max` given with each `value` has all its marks filled again each time. Who uses a component gives what changed.
+49. **The cost of the marks of one StatusBar**, 200 points long in `md`, on the mock client and on the owner's computer with other programs running (`Tests/measure_components.py marks:`, the least of three runs). The milliseconds are of
+    the mock with the kit and **are not those of the game**:
+
+    | The greatest health | StatusBars | Textures of marks and worth | Made and placed, ms | KB | A bar used again, ms | Another greatest health, ms |
+    |---|---|---|---|---|---|---|
+    | can be read | 0 | 47 | 1.9 | 116 | 0.5 | 0.4 |
+    | is hidden | 103 | 108 | 9.7 | 705 | 4.8 | 3.0 |
+    | is hidden, with `large` | 149 | 159 | 19.0 | 1,029 | 7.3 | 4.3 |
+
+    Another `value` alone costs what it costs without marks. In the game the same marks on the bars of the gallery, before they were moved here, took at most 2 ms for one bar to make and 0.5 to fill
+    ([client facts](../client-facts.md)); the report of the gallery now says the mean for one bar.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

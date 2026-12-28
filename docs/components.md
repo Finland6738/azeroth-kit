@@ -147,6 +147,8 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `empty` | text | what is said when there are no rows | List, Table, LineChart | A P `emptyText`; A `empty` |
 | `series` | list | the lines of a chart: `{ text, token, points }` | LineChart | A `points`, `alts` |
 | `power` | choice | whose bar it is, and of what: the colours follow | StatusBar | T `fill`, `state` |
+| `marks` | flag | the marks along the health, and what the smallest one is worth | StatusBar | none |
+| `large` | flag | a hidden health may be over 100,000, as that of an elite or a boss | StatusBar | none |
 
 ### What it tells
 
@@ -242,7 +244,14 @@ them as any option it does not have; the step that brings them takes its line aw
 
 **A menu has no separators**: the approved page has none, and [a title](#what-the-player-chooses-or-writes) parts its choices.
 
-**A StatusBar has no marks of the health** along it yet. They will be its option `marks`: approved 2026-12-28, not written yet (K3.14).
+**The marks along the health (K3.14).** The option `marks` of a StatusBar was approved by the owner on 2026-12-28, with [the look and the scale of the marks](look.md#the-bars-of-who-is-on-the-screen). The rest here is proposed, for the owner's answer.
+
+- **`marks` draws short and long marks along the health**, also when the game hides `max`: then the game places them itself, a frame or more later, and nobody reads the value. The bar draws none for a variant that is not `health`, for a `min` that is not 0, and without `max`.
+- **What the smallest mark is worth is under the bar, at its left**, because a StatusBar has no square with the level. So the bar is higher by 17 points in `md` and 15 in `sm`; always when `max` is hidden, because nobody knows whether there are marks.
+- **`large`**: a hidden health has marks up to 100,000, and with `large` up to 1,000,000. The marks of every scale are made ready, so it costs half as much again. Over the limit there is no mark and no worth.
+- **On a short bar** the short marks go away first, then all of them, when two would be nearer than the 2.9 points of the rules.
+- **Give `max` when it changes, not together with each `value`.** Nobody can say whether a hidden `max` is the one of before, so each one takes the marks away until the game has placed them again.
+- **Two texts**, `KIT_WORTH_THOUSANDS` and `KIT_WORTH_MILLIONS`, for "2k" and "2m" ([the texts the kit asks](look.md#the-texts-the-kit-asks)).
 
 **A row of chips, and the words of a field at its left (K3.13).** The component `ChipGroup` and the variant `horizontal` of a Field were approved by the owner on 2026-12-28. The rest here is proposed, for the owner's answer.
 
@@ -887,6 +896,8 @@ Family Game; variants `health`, `resource`, `experience`, `shield`, `plain`; siz
 | `size` | `sm`, `md` | `md` |
 | `format` | call | — |
 | `height` | number from 1 | — |
+| `large` | flag | `false` |
+| `marks` | flag | `false` |
 | `max` | number | `100` |
 | `min` | number | `0` |
 | `power` | `self`, `ally`, `neutral`, `hostile`, `tapped`, `unknown`, `mana`, `rage`, `energy` | — |

@@ -174,10 +174,12 @@ function SHOWCASE.AppearanceForm(parent, page)
 	return column(parent, "lg", { open, Widgets.AppearanceForm(parent, {}) })
 end
 
--- Bars of every colour with the numbers an addon would write on them, and the health of the player now, which the game hides.
+-- Bars of every colour with the numbers an addon would write on them, and the health of the player now, which the game hides. A health has its
+-- marks; that of the enemy is hidden here, as the game hides it, so the game places them.
 function SHOWCASE.StatusBar(parent)
+	local hide = _G.secretwrap or function(value) return value end
 	local bars = { { "health", "self", 3120, 4500, "3 120 / 4 500" }, { "health", "ally", 2040, 3000, "68 %" },
-		{ "health", "neutral", 900, 900, "900" }, { "health", "hostile", 0, 45000, "0" }, { "resource", "mana", 1210, 2200, "1 210" },
+		{ "health", "neutral", 900, 900, "900" }, { "health", "hostile", hide(27000), hide(45000), "60 %" }, { "resource", "mana", 1210, 2200, "1 210" },
 		{ "experience", nil, 6400, 12000, "53 %" }, { "shield", nil, 300, 4500, "300" } }
 	local names, things = list(L["DATA_BARS"]), {}
 	local function line(name, options)
@@ -185,8 +187,9 @@ function SHOWCASE.StatusBar(parent)
 		things[#things + 1] = column(parent, "xs", { Widgets.Text(parent, { variant = "caption", text = name }),
 			Widgets.StatusBar(parent, options) })
 	end
-	for i, bar in ipairs(bars) do line(names[i], { variant = bar[1], power = bar[2], value = bar[3], max = bar[4], text = bar[5] }) end
-	line(L["DATA_HEALTH_NOW"], { value = _G.UnitHealth and _G.UnitHealth("player"), max = _G.UnitHealthMax and _G.UnitHealthMax("player"),
+	for i, bar in ipairs(bars) do line(names[i], { variant = bar[1], power = bar[2], value = bar[3], max = bar[4], text = bar[5],
+		marks = bar[1] == "health" }) end
+	line(L["DATA_HEALTH_NOW"], { marks = true, value = _G.UnitHealth and _G.UnitHealth("player"), max = _G.UnitHealthMax and _G.UnitHealthMax("player"),
 		format = function(value) return value end })
 	return column(parent, "md", things)
 end

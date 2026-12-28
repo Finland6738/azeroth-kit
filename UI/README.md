@@ -39,7 +39,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm; it includes `Choices/Range.xml`, the Range alone ([ADR 0006](../docs/adr/0006-how-the-code-is-built.md), point 40) |
 | | `Data/` | Table; it includes Inputs, for its search field |
 | | `Charts/` | LineChart |
-| | `Game/` | StatusBar, IconSlot |
+| | `Game/` | StatusBar, IconSlot; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
 

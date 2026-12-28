@@ -14,7 +14,7 @@ local controls, seen = {}, {}
 local cost = { n = 0, total = 0, most = 0, hidden = 0, redraws = 0, redrawMost = 0, bars = 0 }
 local made = { n = 0, on = 0, total = 0, most = 0 }      -- the StatusBars of the marks the game places
 local filled = { n = 0, total = 0, most = 0 }
-local hung = { n = 0 }                                   -- frames hung on a hidden fill
+local hung = { n = 0, total = 0 }                                   -- frames hung on a hidden fill
 local frames = { n = 0, total = 0, most = 0, waited = 0 }  -- the frames that made or filled marks
 local texts = {}                                         -- health and resource as texts: taken, refused and why
 local of = setmetatable({}, { __mode = "k" })            -- bar -> the time its StatusBars took
@@ -144,7 +144,7 @@ local function levelsOf(one)
 		return "not known"
 	end
 	return ("plate %d, bar %d, health %d, marks %d, signs %d; the plate merges its layers: %s, the game's frame: %s"):format(
-		plate:GetFrameLevel(), widget:GetFrameLevel(), widget.health:GetFrameLevel(), widget.ticks:GetFrameLevel(),
+		plate:GetFrameLevel(), widget:GetFrameLevel(), widget.health:GetFrameLevel(), widget.marks.frame:GetFrameLevel(),
 		widget.over:GetFrameLevel(), merged(plate), merged(rawget(plate, "UnitFrame")))
 end
 
@@ -152,7 +152,7 @@ end
 function Trace.Drawn(began, one)
 	local took = Trace.Clock() - began
 	cost.n, cost.total, cost.most = cost.n + 1, cost.total + took, math.max(cost.most, took)
-	if one.widget.case.greatestHidden then cost.hidden = cost.hidden + 1 end
+	if Client.IsSecret(one.widget.case.greatest) then cost.hidden = cost.hidden + 1 end
 	local ok, said = pcall(levelsOf, one)
 	if ok then layers = said end
 end
@@ -163,29 +163,27 @@ function Trace.Redrawn(began, n)
 	cost.redraws, cost.redrawMost, cost.bars = cost.redraws + 1, math.max(cost.redrawMost, took), math.max(cost.bars, n)
 end
 
--- `count` StatusBars were made for the bar `widget`, from `began`.
-function Trace.Made(began, widget, count)
-	local took = Trace.Clock() - began
+-- `count` StatusBars were made for the bar `widget`.
+function Trace.Made(took, widget, count)
 	if not of[widget] then made.on = made.on + 1 end
 	of[widget] = (of[widget] or 0) + took
 	made.n, made.total, made.most = made.n + count, made.total + took, math.max(made.most, of[widget])
 end
 
--- The StatusBars of one scale were given a hidden health, from `began`.
-function Trace.Filled(began)
-	local took = Trace.Clock() - began
+-- The StatusBars of one bar were given a hidden health; `frame` hangs on one of them.
+function Trace.Filled(took, _, _, frame)
+	Trace.Read(frame)
 	filled.n, filled.total, filled.most = filled.n + 1, filled.total + took, math.max(filled.most, took)
 end
 
--- The client took, or raised at, a frame hung on the fill of a StatusBar.
-function Trace.Hung(ok, why)
-	hung.n = hung.n + 1
+-- The marks of one bar were placed: the client took, or raised at, a frame hung on the fill of a StatusBar.
+function Trace.Hung(took, _, ok, why)
+	hung.n, hung.total = hung.n + 1, hung.total + took
 	if not ok and not hung.why then hung.why = tostring(why) end
 end
 
 -- One frame made or filled the marks of `done` bars, and `left` still wait.
-function Trace.Frame(began, done, left)
-	local took = Trace.Clock() - began
+function Trace.Frame(took, done, left)
 	frames.n, frames.total = frames.n + 1, frames.total + took
 	frames.most, frames.waited = math.max(frames.most, took), math.max(frames.waited, done + left)
 end
@@ -211,6 +209,10 @@ function Trace.Read(frame)
 		hung.width = Client.IsSecret(width) and ("a secret " .. type(width)) or ("%.1f"):format(width or 0)
 	end
 end
+
+-- What the kit says of the marks the game places, on these bars and on every StatusBar with `marks` (UI/Game/Marks.lua).
+local TOLD = { made = "Made", hung = "Hung", filled = "Filled", frame = "Frame" }
+ns.Kit.Marks.Worked:Listen(Trace, function(_, what, ms, ...) Trace[TOLD[what]](ms, ...) end)
 
 -- --- the report ---------------------------------------------------------------------------------------------------------------------
 
@@ -247,6 +249,10 @@ function Trace.Lines(out)
 		.. "at most %.3f"):format(made.n, made.on, made.total, made.most, filled.n, filled.total, filled.most)
 	out[#out + 1] = ("  frames hung on a hidden fill: %d times, %s; the width of one: %s"):format(hung.n,
 		hung.why and ("raised: " .. hung.why) or "taken", hung.width or "not asked")
+	if made.on > 0 and hung.n > 0 and filled.n > 0 then
+		out[#out + 1] = ("  the marks of one bar, as a mean: %.0f StatusBars; %.3f ms to make them, %.3f to place them, %.3f to fill them again"):format(
+			made.n / made.on, made.total / made.on, hung.total / hung.n, filled.total / filled.n)
+	end
 	out[#out + 1] = ("  frames that made or filled marks: %d, %.3f ms as a mean, %.3f at most; up to %d bars waited"):format(frames.n,
 		frames.n > 0 and frames.total / frames.n or 0, frames.most, frames.waited)
 	for _, what in ipairs({ "health", "resource" }) do

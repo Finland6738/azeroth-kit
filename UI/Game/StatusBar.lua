@@ -13,10 +13,15 @@
 -- longer than the bar; in `sm` it is beside it. No text lies on the colour of a bar. A change of value moves there, unless the animations are
 -- off, the value is hidden, or the bar was not seen: the addon says nothing for that.
 --
+-- `marks` draws the short and long marks along a health, and under the bar what the smallest one is worth (Marks.lua): only for the variant
+-- `health`, from a `min` of 0. The bar is higher by that line. Where the game hides `max` it places them itself, a frame or more later, up to
+-- 100,000 of health, and with `large` (an elite, a boss) up to 1,000,000. Every `max` that is hidden may be another one, and the marks go away
+-- until they are placed again: give `max` when it changes, not together with each `value`.
+--
 -- It is as wide as `width` says or its anchors, else DEFAULT; `height` is that of the bar.
 local _, ns = ...
 local Kit = ns.Kit
-local D, Client, Motion, Registry, Theme = Kit.ThemeData, Kit.Client, Kit.Motion, Kit.Registry, Kit.Theme
+local D, Client, Marks, Motion, Registry, Theme = Kit.ThemeData, Kit.Client, Kit.Marks, Kit.Motion, Kit.Registry, Kit.Theme
 
 local DEFAULT, HIDDEN, SHORTEST = 200, 40, 24
 local GAP, PAD = D.space.sm, D.space.xs
@@ -115,6 +120,23 @@ local function fillBar(self)
 	end
 end
 
+-- --- the marks ---------------------------------------------------------------------------------------------------------------
+
+-- Draws them on the bar `length` long and `height` high, `y` from the top, with their worth from `under`. Gives the room that takes.
+local function drawMarks(self, length, y, height, under)
+	local kit = self.kit
+	local options, size = kit.options, kit.options.size
+	local low, high = values(options)
+	if not options.marks or kit.variant.id ~= "health" or Client.IsSecret(low) or low ~= 0 then
+		if kit.marks then kit.marks:Hide() end
+		return 0
+	end
+	kit.marks = kit.marks or Marks.New(self)
+	local edge = D.line.edge   -- the line of the bar stays whole
+	return kit.marks:Draw({ size = size, x = 0, y = y + edge, length = length, height = math.max(height - 2 * edge, 1), left = 0, under = under },
+		high, kit.most, options.large)
+end
+
 -- --- drawn --------------------------------------------------------------------------------------------------------------------
 
 local function layout(self)
@@ -166,7 +188,7 @@ local function layout(self)
 	elseif beside then
 		number:SetPoint("RIGHT", self, "TOPLEFT", width, -total / 2)
 	end
-	Registry.Resize(self, width, total)
+	Registry.Resize(self, width, total + drawMarks(self, bar, (total - height) / 2, height, total))
 end
 
 local function paint(self)
@@ -190,6 +212,8 @@ Registry.Add({
 		power = { kind = "choice", values = POWERS },
 		format = { kind = "call" },
 		text = { kind = "text" },
+		marks = { kind = "flag", usual = false },
+		large = { kind = "flag", usual = false },
 		width = { kind = "number", least = 0 },
 		height = { kind = "number", least = 1 },
 	},
@@ -212,6 +236,7 @@ Registry.Add({
 	fill = function(self, options, changed)
 		local kit = self.kit
 		kit.over:SetFrameLevel(self:GetFrameLevel() + 3)   -- over the bar and its line
+		if changed.max then kit.most = (kit.most or 0) + 1 end   -- maybe another health, also of who has the bar now
 		if changed.value or changed.min or changed.max then fillBar(self) end
 		layout(self)
 	end,
@@ -230,6 +255,7 @@ Registry.Add({
 	clear = function(self)
 		local kit = self.kit
 		kit.tween, kit.drawn, kit.low, kit.high = nil, nil, nil, nil
+		if kit.marks then kit.marks:Hide() end
 		Theme.SetText(kit.number, nil)
 	end,
 })

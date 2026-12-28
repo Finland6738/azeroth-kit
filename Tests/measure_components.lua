@@ -50,6 +50,43 @@ describe("cost", function()
 		local again, more = cost(make, some)
 		skip(("%.1f %.1f %.1f %.1f %.1f %.1f"):format(first, kb, again, more, release, theme))
 	end)
+	-- the marks along the health of one StatusBar, as a mean of MARKED bars
+	for _, way in ipairs({ { "can be read" }, { "is hidden", true }, { "is hidden, large", true, true } }) do
+		it("marks: " .. way[1], function()
+			local MARKED = 20
+			local ns, all = load(), {}
+			local function greatest(value) return way[2] and Mock.Secret(value) or value end
+			local function each(fn) return (cost(function(i)
+				fn(i)
+				-- the frame that makes and fills this one, alone
+				if all[i].kit.marks and all[i].kit.marks.job then Mock.NextFrame() end
+			end, MARKED)) / MANY end
+			for i = 1, MARKED do all[i] = ns.Kit.Widgets.StatusBar(UIParent, { max = greatest(9096), width = 200, large = way[3] }) end
+			local value = each(function(i) all[i]:Set("value", i) end)
+			collectgarbage()
+			collectgarbage()
+			local _, before = clock()
+			local made = each(function(i) all[i]:Set("marks", true) end)
+			local _, after = clock()
+			local again = each(function(i)
+				all[i]:Release()
+				all[i] = ns.Kit.Widgets.StatusBar(UIParent, { max = greatest(9096), width = 200, large = way[3], marks = true })
+			end)
+			local most = each(function(i) all[i]:Set("max", greatest(4200)) end)
+			local alone = each(function(i) all[i]:Set("value", 100 + i) end)
+			local bars, frames, textures = 0, 0, 0
+			local function count(frame)
+				if frame:GetObjectType() == "StatusBar" then bars = bars + 1 else frames = frames + 1 end
+				for _, region in ipairs({ frame:GetRegions() }) do
+					-- not the fill of each StatusBar
+					if region:GetObjectType() == "Texture" and frame:GetObjectType() ~= "StatusBar" then textures = textures + 1 end
+				end
+				for _, child in ipairs({ frame:GetChildren() }) do count(child) end
+			end
+			count(all[1].kit.marks.frame)
+			skip(("%d %d %d %.3f %.1f %.3f %.3f %.3f %.3f"):format(bars, frames, textures, made, (after - before) / MARKED, again, most, alone, value))
+		end)
+	end
 	for _, name in ipairs(ns.Kit.Registry.Names()) do
 		it(name, function()
 			local ns, all = load(), {}

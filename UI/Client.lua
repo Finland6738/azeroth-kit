@@ -62,6 +62,12 @@ end
 -- `fn()` runs at the next frame.
 function Client.NextFrame(fn) Client.After(0, fn) end
 
+-- The milliseconds of the clock that also goes on inside a frame, to say how long some work took; nothing on a client without it.
+function Client.Clock()
+	local fn = _G.debugprofilestop
+	return fn and fn() or nil
+end
+
 -- The edit box the keys of the player go to now, one of the kit or not; nothing when there is none.
 function Client.Focused()
 	local fn = _G.GetCurrentKeyBoardFocus

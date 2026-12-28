@@ -91,7 +91,7 @@ local function add(unit)
 		widgets[plate] = widget
 	end
 	local one = { plate = plate, widget = widget }
-	ns.Marks.Changed(unit)   -- the name of a nameplate goes from one unit to another
+	Live.Changed(unit)   -- the name of a nameplate goes from one unit to another
 	bars[unit] = one
 	draw(unit, one)
 	local frame = gameFrame(plate)

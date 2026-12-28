@@ -637,7 +637,7 @@ every case in `build/bars.html`. The component comes with StatusBar and UnitFram
 - **The square changes its shape** when magic does not hurt (`guard_magic`) or nothing does (`guard_full`), and the edge of the bar takes the same colour, 2 points wide. If both are true, the second.
 - **Above the square**, more and less armour and magic resistance, with a dark line around them and no ground: less at the left, more at the right.
 - **Along the health**, short and long marks on everybody (`healthMarks`). Up to 100 of greatest health a short one every 20. Over it a short one every 200 and a long one every 1,000 up to 10,000; then ten times as much for each ten times. So never more than 9 long and 40 short, and from 101 to 200 there is none, by choice: no mark, no ruler and no number. In `sm` there are short ones only up to 1,000 (*proposed*). A mark at the very end of the bar is its edge. No two marks are nearer than 2.9 points.
-- **Under the square**, what the smallest mark drawn is worth: `ruler` and the number, short: "20", "200", "2k", "20k", "200k", "2m" ("1k", "10k" where only long marks are drawn). The number is a text of the translations. It goes first after the numbers when there is no room.
+- **Under the square**, what the smallest mark drawn is worth: `ruler` and the number, short: "20", "200", "2k", "20k", "200k", "2m" ("1k", "10k" where only long marks are drawn). The number is a text of the translations. It goes first after the numbers when there is no room. In a StatusBar of the kit, which has no square, it is under the bar at its left (*proposed*).
 - **The numbers**, only on your own bar and on your target's: one line under the bars. At the left, from the inner edge of the bar, the health now and in all, "5.9K / 9.1K"; at the right the resource now, for who has one, in its colour made lighter. `bar-number`, with a dark outline. They are written by the game from what may be hidden (`AbbreviateNumbers`); when it refuses, there is no number and nothing is guessed. When the target changes the line leaves the old bar at once. Beside the line the worth of a mark ends before the inner edge of the bar (*proposed*).
 - **Over the bar**, rows centred on the health bar, which is the middle of the nameplate: the square is not counted (`healthRows`). From the bar upwards: the name, 2 points over it; the advice of an addon, 1 point over the name, 12 high (its mark, short words, then the icon and the name of the spell); the icon of a call of an addon, 14, 2 points over the advice. A row with nothing takes no room, so a call alone comes down to where the advice would be. Each row is one line, as wide as the health bar less 4 points at each end (140 in `md`, 110 in `sm`), so a long one does not reach the signs of armour and resistance; what does not fit is cut with "…" by the game, also when it is hidden and nobody can measure it. The raid marker has no place yet. The measures are *proposed*.
 - **The name** is name and surname for a player, as on WoW Forever, and only the name for a creature or a pet. No realm is written.
@@ -733,6 +733,8 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_COPY` | the tooltip of the button of a copy box | Copy | no tooltip |
 | `KIT_COPY_ALL` | the button of a copy box of many lines | Copy all | its icon alone |
 | `KIT_REQUIRED` | after the label of a field that cannot stay empty | required | an asterisk |
+| `KIT_WORTH_THOUSANDS` | what a mark along a health is worth, in thousands; `%d` is how many | %dk | the whole number |
+| `KIT_WORTH_MILLIONS` | the same, in millions | %dm | the whole number |
 | `KIT_THEME` | the page of the look: the label of the themes | Theme | no label |
 | `KIT_PALETTE` | the page of the look: the label of the palettes | Colours | no label |
 | `KIT_PALETTE_NOTE` | under that label | For those who see some colours badly | no note |
@@ -752,7 +754,7 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_YES` | the yes of the page of the look | Yes | a tick, with a cross for no (both texts are needed) |
 | `KIT_NO` | its no | No | a cross, with a tick for yes |
 
-*Approved by the owner, 2026-12-28: the first four keys (K3.4), the two of a copy box (K3.8) and the others (K3.9). `KIT_FONT_READABLE` is proposed (K3.16).*
+*Approved by the owner, 2026-12-28: the first four keys (K3.4), the two of a copy box (K3.8) and the others (K3.9). `KIT_FONT_READABLE` is proposed (K3.16), and so are the two of the worth (K3.14).*
 
 ### What the player chooses
 

@@ -10,8 +10,8 @@
 --   spell: the icon of the spell of a control, as the game gives it, hidden or not.
 --
 -- A bar of a unit of the game is `live` (Live.lua): its health and resource are not parts but StatusBars laid over the troughs, so
--- nothing is filled here, and the marks go above them, on `frame.ticks`. `frame.box` says where they are. When the game hides the
--- greatest health, Marks.lua draws the marks.
+-- nothing is filled here. `frame.box` says where they are. The marks along the health and their worth are those of the kit (UI/Game/Marks.lua),
+-- `frame.marks`: also when the game hides `greatest`, and then `key` and `large` say what the kit cannot know of it.
 --
 -- The order holds by the level of the frames and, should the client merge the layers of a nameplate, by the draw layers too: the
 -- grounds in BORDER, the fill of a live bar and then the marks at the bottom of ARTWORK, the signs over them.
@@ -26,31 +26,6 @@ local TONES = { self = { "health-self", "health-self-back" }, ally = { "health-a
 	hostile = { "plate-hostile", "plate-hostile-back" }, neutral = { "plate-neutral", "plate-neutral-back" },
 	tapped = { "plate-tapped", "plate-other-back" }, unknown = { "plate-unknown", "plate-other-back" } }
 local EDGE, STRONG = 1, 2
-
--- (a short mark, a long one) in health.
-function Bar.Scale(greatest)
-	local rule = Kit.ThemeData.healthMarks
-	if greatest <= rule.little.upTo then return rule.little.short, rule.little.short * rule.longEvery end
-	local short, limit = rule.short, rule.upTo
-	while greatest > limit do short, limit = short * rule.times, limit * rule.times end
-	return short, short * rule.longEvery
-end
-
--- What lies between one mark and the next in the size `size`, which is also what is written under the square, and the worth of a long
--- one. In a size with few short marks only the long ones are drawn over a greatest health of theirs.
-function Bar.Step(greatest, size)
-	local short, long = Bar.Scale(greatest)
-	local limit = Kit.ThemeData.healthMarks.shortUpTo[size]
-	if limit and greatest > limit then return long, long end
-	return short, long
-end
-
--- Short, so that it takes little room: 20, 200, 2k, 200k, 2m.
-function Bar.Worth(number)
-	if number >= 1000000 then return L["WORTH_MILLIONS"]:format(number / 1000000) end
-	if number >= 1000 then return L["WORTH_THOUSANDS"]:format(number / 1000) end
-	return L["WORTH"]:format(number)
-end
 
 -- --- the pools --------------------------------------------------------------------------------------------------------------------
 -- A redraw takes the textures and texts of the last one again.
@@ -78,15 +53,13 @@ local function take(frame, kind, parent)
 	return one
 end
 
--- `kind` "mark": over the StatusBars of a live bar.
-local function rect(frame, x, y, width, height, token, sublevel, kind)
+local function rect(frame, x, y, width, height, token, sublevel)
 	if width <= 0 or height <= 0 then return end
-	local one = take(frame, kind or "rect", kind and frame.ticks or frame)
-	one:SetDrawLayer(kind and "ARTWORK" or "BORDER", sublevel)
+	local one = take(frame, "rect", frame)
+	one:SetDrawLayer("BORDER", sublevel)
 	one:SetPoint("TOPLEFT", x, -y)
 	one:SetSize(width, height)
 	Theme.Fill(one, token)
-	return one
 end
 
 -- A disc `side` wide with its middle at x, y.
@@ -119,39 +92,20 @@ local function text(frame, kind, size, token, words, point, x, y)
 	return one
 end
 
--- Over the bar: its StatusBars at one level above it (Live.lua), the marks at two, the signs at three. The game changes the level of
--- a nameplate, so they are set again at each draw.
-local function levels(frame)
-	local level = frame:GetFrameLevel()
-	frame.ticks:SetFrameLevel(level + 2)
-	frame.over:SetFrameLevel(level + 3)
-end
+-- Over the bar: its StatusBars at one level above it (Live.lua), the marks at two (the kit puts them there), the signs at three. The game
+-- changes the level of a nameplate, so they are set again at each draw.
+local function levels(frame) frame.over:SetFrameLevel(frame:GetFrameLevel() + 3) end
 
 function Bar.New(parent)
 	local frame = CreateFrame("Frame", nil, parent)
-	frame.ticks, frame.over = CreateFrame("Frame", nil, frame), CreateFrame("Frame", nil, frame)
-	frame.ticks:SetAllPoints()
+	frame.marks, frame.over = Kit.Marks.New(frame), CreateFrame("Frame", nil, frame)
 	frame.over:SetAllPoints()
 	levels(frame)
-	frame.pools = { rect = {}, mark = {}, disc = {}, sign = {}, text = {}, spell = {} }
+	frame.pools = { rect = {}, disc = {}, sign = {}, text = {}, spell = {} }
 	return frame
 end
 
 -- --- the drawing --------------------------------------------------------------------------------------------------------------------
-
--- Gives what was drawn between one mark and the next; nothing when no mark was.
-local function marks(frame, case, m, size, x, y, length, height)
-	local rule = Kit.ThemeData.healthMarks
-	if not case.greatest or case.greatest == 0 then return end
-	local step, long = Bar.Step(case.greatest, size)
-	for amount = step, case.greatest - 1, step do
-		local isLong = amount % long == 0
-		local width = rule.width[isLong and size ~= "sm" and "long" or "short"]
-		rect(frame, x + length * amount / case.greatest - width / 2, y, width, height * (isLong and 1 or rule.shortHeight), rule.colour,
-			case.live and -1 or 3, case.live and "mark" or nil)
-	end
-	if step < case.greatest then return step end
-end
 
 -- Who it is, on the bottom edge. Whether a player is flagged for PvP can be hidden and is then not read: both signs lie there, and the
 -- game shows one. Gives where the sign ends.
@@ -193,45 +147,6 @@ local function square(frame, case, m, signs, cx, middle, top, tone, inside, edge
 		sign(frame, name, token, m.mark, x, top - m.mark * 0.68, false, 5)
 	end
 	return low
-end
-
--- What a mark is worth, `step`, under the square: the ruler and the number, with their middle under the one of the square, or ending
--- before the inner edge of the bar when the line of numbers lies beside them (proposed: the owner has not seen it). `regions` keeps the
--- three it is made of, on `parent`, whose places are those of `frame`.
-function Bar.WriteWorth(frame, parent, regions, m, size, step)
-	local box = frame.box
-	if not regions.text then
-		regions.under = parent:CreateTexture(nil, "ARTWORK", nil, 6)
-		regions.sign = parent:CreateTexture(nil, "ARTWORK", nil, 7)
-		regions.text = parent:CreateFontString(nil, "OVERLAY")
-	end
-	local name, token = unpack(Kit.ThemeData.healthSigns.worth)
-	local number = regions.text
-	Theme.Font(number, "worth-number", size)
-	Theme.Text(number, token)
-	number:SetShadowColor(Theme.Colour("vital-back"))
-	number:SetShadowOffset(1, -1)
-	number:SetText(Bar.Worth(step))
-	-- Inside a frame that hangs on a hidden fill the game may hide the width too, which was not tried: then it is judged by the digits.
-	local ok, whole = pcall(function() return m.ruler + 1 + number:GetStringWidth() end)
-	if not ok then whole = m.ruler + 1 + #Bar.Worth(step) * 7 end
-	local left = box.side / 2 - whole / 2
-	if box.line then left = math.min(left, box.side - 2 - whole) end
-	local middle = box.under + 1 + m.ruler / 2
-	for region, how in pairs({ [regions.under] = { "vital-back", "under" }, [regions.sign] = { token, false } }) do
-		Parts.dress(region, name, m.ruler, how[2])
-		Theme.Tint(region, how[1])
-		region:ClearAllPoints()
-		region:SetPoint("CENTER", frame, "TOPLEFT", left + m.ruler / 2, -middle)
-		region:Show()
-	end
-	number:ClearAllPoints()
-	number:SetPoint("LEFT", frame, "TOPLEFT", left + m.ruler + 1, -middle)
-	number:Show()
-end
-
-local function hideWorth(regions)
-	for _, region in pairs(regions) do region:Hide() end
 end
 
 -- The line of numbers of an example, under the bars: the health at the left, the resource at the right. The one of a live bar is
@@ -381,7 +296,6 @@ function Bar.Draw(frame, case, size, over)
 			rect(frame, x + EDGE, y + height + EDGE, length * case.resource[2], resource, case.resource[1], 2)
 		end
 	end
-	local step = marks(frame, case, m, size, x + EDGE, y, length, height)
 	frame.box = { x = x + EDGE, y = y, length = length, height = height, resource = resource, resourceY = y + height + EDGE,
 		tone = tone, middle = middle, right = x + width, side = side, percent = m.percent,
 		resourceText = case.resource and case.resource[1] .. "-text" or nil }
@@ -389,16 +303,11 @@ function Bar.Draw(frame, case, size, over)
 	if case.numbers then frame.box.line = math.max(y + bars + 2, middle + m.loss / 2) end
 
 	local low = square(frame, case, m, signs, cx, middle, top, tone, inside, edge)
-	frame.box.under = low
-	local bottom = low + 2
-	frame.worth = frame.worth or {}
-	if step then
-		Bar.WriteWorth(frame, frame.over, frame.worth, m, size, step)
-	else
-		hideWorth(frame.worth)
-	end
-	-- room for the worth, which the game may show on a bar whose greatest health is hidden
-	if step or case.greatestHidden then bottom = low + m.ruler + 3 end
+	-- the worth has its middle under the one of the square, or ends before the inner edge of the bar when the line of numbers lies beside it
+	-- (proposed: the owner has not seen it)
+	local room = frame.marks:Draw({ size = size, x = x + EDGE, y = y, length = length, height = height, under = low, middle = side / 2,
+		most = case.numbers and side - 2 or nil }, case.greatest, case.key, case.large)
+	local bottom = low + math.max(room, 2)
 	if case.numbers then
 		bottom = math.max(bottom, frame.box.line + Parts.points("bar-number", size) + 2)
 		if type(case.numbers) == "table" then Bar.WriteLine(frame, size, unpack(case.numbers)) end

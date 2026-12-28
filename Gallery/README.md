@@ -146,7 +146,7 @@ everything is painted again at once.
 | Keys | a window, a menu above it and a dialog with two edit boxes above that, for Escape, Tab and Enter |
 
 The others are plain frames of the gallery painted with the theme, not components of the kit. The bars are drawn here from the data of the kit (sizes,
-marks, signs): the component comes in K3. One thing is not as the page: the ring of a control is whole and does not empty.
+signs), with the marks of the kit: the component comes in K3. One thing is not as the page: the ring of a control is whole and does not empty.
 
 `/kitg walk` is the check of K2.7, under ten minutes with one character. A panel at the right goes through 19 stops: every theme with every palette,
 high contrast and large text, a change of the scale of the interface, Escape and Tab and Enter, and a fight with a window open. Each stop says what to
@@ -170,10 +170,10 @@ What the game says without hiding it gives the colour, the square, the sign of w
 `StatusBar` as they are, and there is no strip of a resource under who has none. Under your bar and your target's there is a line of numbers, the
 health now and in all and the resource now, which the game writes from what may be hidden.
 
-**The greatest health of every other unit is hidden**, of players too, so the game places the marks ([Marks.lua](AzerothKitGallery/Marks.lua)),
+**The greatest health of every other unit is hidden**, of players too, so the game places the marks (with [Marks.lua](../UI/Game/Marks.lua) of the kit),
 short and long, picks the scale up to 100,000 of health (1,000,000 for an elite, a boss or a unit of unknown level) and writes under the square what
 a mark is worth. Half a mark is cut at the end of the bar. Because the game picks, the marks of every scale are made ready on each nameplate, about
-100 StatusBars and 150 for an elite, two nameplates at each frame. The page of the bars shows four with a health made and hidden there: what each
+100 StatusBars and 150 for an elite, one nameplate after another for about 2 ms of a frame. The page of the bars shows four with a health made and hidden there: what each
 should show is written over them, and tells whether the cutting works.
 
 **A control** shows the chain at the right end, with the icon of its spell in the disc and the chain small beside it (proposed, not approved) when the
@@ -187,7 +187,7 @@ client takes the icon ([Control.lua](AzerothKitGallery/Control.lua)).
 - a raid icon or anything else the game draws inside its own bar is made transparent with it.
 
 **The report says what the bars heard**, with no name of anybody ([Trace.lua](AzerothKitGallery/Trace.lua)): for each kind of unit whether the
-greatest health could be read and the first value, how long a bar takes to draw and its marks to make, whether the numbers were taken, the levels of
+greatest health could be read and the first value, how long a bar takes to draw and its marks to make, to place and to fill again, whether the numbers were taken, the levels of
 its frames, and for the first controls what each of the two ways of asking answered and whether the icon was taken. So after some minutes with the new bars on, `/kitg report` is enough.
 
 ## The checks

@@ -276,6 +276,17 @@ def status_bar(value, tone, words="", w=200, secret=False):
               raw(words, "beside") if words and not secret else "", w=w)
 
 
+def marked_bar(value, greatest, look, w=200):
+    """A health with its marks, and under it what the smallest one is worth: as docs/look.md says for the bars, in the two sizes."""
+    from look.bars import brief, scale, step   # it draws with this file
+    rule, (sign, token) = look["healthMarks"], look["healthSigns"]["worth"]
+    short, long = scale(rule, greatest)
+    ticks = [el("notch" if amount % long == 0 else "notch little", tag="i", style=f"left:{100 * amount / greatest:.2f}%") for amount in range(short, greatest, short)]
+    worth = [el(f"worth-of only-{size}", ic(sign), brief(step(rule, greatest, size)), tag="span", style=f"color:var(--c-{token})") for size in ("md", "sm")]
+    drawn = f"--long:{rule['width']['long']};--short:{rule['width']['short']};--part:{rule['shortHeight']};--tick:var(--c-{rule['colour']})"
+    return el("stack", el("sline", el("status st-health", el("", tag="i", style=f"width:{value}%"), *ticks, style=drawn)), *worth, w=w)
+
+
 def slot(icon, kind="item", at="normal", count="", sign=""):
     return el(f"slot slot-{kind} lay{state(at)}", ic(icon, True, "big"), raw(count, "count") if count else "", ic(sign, True, "sign") if sign else "", tag="span",
               **live(at))
@@ -749,11 +760,12 @@ def appearance_cases(look):
             Case(card(setting(LONG, segments(("Sì", "No"), 0)), cls="outlined", w=560), long=True, note="lungo")]
 
 
-def status_cases():
+def status_cases(look):
     says = {"health": (72, "3.120"), "resource": (45, "45 %"), "experience": (30, "30 %"), "shield": (55, "820"), "plain": (60, "60 %")}
     return [Case(status_bar(n, v, w), v) for v, (n, w) in says.items()] + [
         Case(status_bar(66, "health", secret=True), "health", shows=("takes values the game keeps secret",), note="valore segreto: si riempie, senza numero"),
-        Case(status_bar(80, "resource", "12.345.678 / 15.000.000"), "resource", long=True, note="numero lungo")]
+        Case(status_bar(80, "resource", "12.345.678 / 15.000.000"), "resource", long=True, note="numero lungo"),
+        Case(marked_bar(72, 4300, look), "health", shows=("marks along the health",), note="tacche lungo la vita, e quanto vale la più piccola")]
 
 
 def slot_cases():
@@ -818,6 +830,6 @@ def components(look):
         C("Sheet", "Content", "Un testo da leggere: paragrafi, elenchi, nome e valore.", MIDDLE, sheet_cases),
         C("Table", "Data", "Righe e colonne, da ordinare e filtrare.", SMALL, table_cases),
         C("LineChart", "Charts", "Come un numero cambia nel tempo.", MIDDLE, chart_cases),
-        C("StatusBar", "Game", "Salute, risorsa, esperienza.", SMALL, status_cases),
+        C("StatusBar", "Game", "Salute, risorsa, esperienza.", SMALL, lambda: status_cases(look)),
         C("IconSlot", "Game", "L'icona di un oggetto o di un'abilità. Qui i disegni sono segnaposto: in gioco sono quelli del gioco.", SMALL, slot_cases),
     ]

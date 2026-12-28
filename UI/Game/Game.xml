@@ -1,5 +1,8 @@
 <!-- The family Game: the pieces of what the game shows. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- base -->
+	<Script file="MarkScale.lua"/>
+	<Script file="Marks.lua"/>
 	<!-- components -->
 	<Script file="StatusBar.lua"/>
 	<Script file="IconSlot.lua"/>

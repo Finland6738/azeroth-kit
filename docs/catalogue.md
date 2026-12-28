@@ -87,7 +87,7 @@ clicked and are not repeated.
 | **Field** | plain, horizontal | any control with label; required, hint, error | — | K3.9 |
 | **Form**, **Toolbar** | — | rows that depend on another one | — | K3.9 |
 | **AppearanceForm** | — | theme, palette, contrast, size of the text, animations, font: the same page of settings in every addon | md | K3.9 |
-| **StatusBar** | health, resource, experience, shield, plain | takes values the game keeps secret | sm, md | K3.9 |
+| **StatusBar** | health, resource, experience, shield, plain | takes values the game keeps secret; marks along the health | sm, md | K3.9, K3.14 |
 | **IconSlot** | item, ability, buff, debuff | with a count | sm, md | K3.9 |
 
 A component with — under *Variants* has one variant, called `plain` in the code.

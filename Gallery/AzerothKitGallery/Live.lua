@@ -1,7 +1,7 @@
 -- A bar of the gallery filled by the game: the drawing of Bar.lua with what the game says of a unit. The level, the classification, the
 -- reaction, "taken by others" and the threat are never hidden in a way that changes them (docs/client-facts.md, V4 and V5): they give
 -- the colour, the square and the sign. Health and resource may be hidden: they go to a StatusBar or a text as they are, and are never
--- read, compared or used in a sum; a hidden greatest health gives the marks of Marks.lua, a control the sign of Control.lua. A trial
+-- read, compared or used in a sum; a hidden greatest health gives marks the game places, a control the sign of Control.lua. A trial
 -- of the look: the component is StatusBar (K3.9).
 local _, ns = ...
 local Theme, Client = ns.Kit.Theme, ns.Kit.Client
@@ -56,6 +56,13 @@ local function resource(unit)
 	return Client.IsSecret(now) or (now or 0) > 0
 end
 
+local changes = {}   -- unit -> how many times its greatest health may have changed
+
+-- The greatest health of `unit` may be another one: its marks are placed again at its next draw.
+function Live.Changed(unit)
+	if unit then changes[unit] = (changes[unit] or 0) + 1 end
+end
+
 -- What Bar.Draw is told of a unit. Signs of armour, resistance and protections are not there: the game hides them, or line 51 of the
 -- checks is not answered yet.
 function Live.Case(unit)
@@ -81,14 +88,9 @@ function Live.Case(unit)
 	elseif class == "elite" then
 		case.who = "elite"
 	end
-	local greatest = ask("UnitHealthMax", unit)
-	if Client.IsSecret(greatest) then
-		-- hidden for every other unit, player or creature (V3); these can have more than 100,000
-		case.greatest, case.greatestHidden = 0, true
-		case.large = class == "elite" or class == "rareelite" or class == "worldboss" or not (level and level > 0)
-	else
-		case.greatest = greatest or 0
-	end
+	-- hidden for every other unit, player or creature (V3); these can have more than 100,000
+	case.greatest, case.key = ask("UnitHealthMax", unit), unit .. " " .. (changes[unit] or 0)
+	case.large = class == "elite" or class == "rareelite" or class == "worldboss" or not (level and level > 0)
 	local control = ns.Control.Ask(unit)
 	if control then case.loss, case.spell = "unknown", control.spell end
 	if resource(unit) then
@@ -211,11 +213,6 @@ function Live.Draw(widget, unit, size)
 	else
 		widget.power:Hide()
 	end
-	if widget.case.greatestHidden then
-		ns.Marks.Draw(widget, widget.case, size, (ask("UnitHealthMax", unit)), ns.Marks.Key(unit))
-	else
-		ns.Marks.Hide(widget)
-	end
 	write(widget.name, size)
 	write(widget.percent, size)
 	ns.Bar.PutText(widget.name, widget, ns.Bar.Rows(box, { name = true }).name)
@@ -245,14 +242,13 @@ end
 -- cuts is seen with nobody in sight. Gives whether the client can make one.
 function Live.Sample(widget, amount, size)
 	if not _G.secretwrap then return false end
-	widget.case = { live = true, tone = "hostile", level = "??", greatest = 0, greatestHidden = true, large = true }
+	widget.case = { live = true, tone = "hostile", level = "??", greatest = secretwrap(amount), key = "sample " .. amount, large = true }
 	Bar.Draw(widget, widget.case, size)
 	local box = widget.box
 	lay(widget.health, widget, box.y, box.height, box.tone)
 	widget.health:SetMinMaxValues(0, 1)
 	widget.health:SetValue(1)
 	for _, one in ipairs({ widget.power, widget.percent, widget.now, widget.left }) do one:Hide() end
-	ns.Marks.Draw(widget, widget.case, size, secretwrap(amount), "sample " .. amount)
 	widget:Show()
 	return true
 end
@@ -273,8 +269,8 @@ function Live.Listen(owner, fn)
 	listening[owner] = true
 	for event, what in pairs(EVENTS) do
 		pcall(Client.Listen, event, owner, function(_, unit)
-			if event == "UNIT_MAXHEALTH" then ns.Marks.Changed(unit) end
-			if event == "PLAYER_TARGET_CHANGED" then ns.Marks.Changed("target") end
+			if event == "UNIT_MAXHEALTH" then Live.Changed(unit) end
+			if event == "PLAYER_TARGET_CHANGED" then Live.Changed("target") end
 			fn(what, unit)
 		end)
 	end

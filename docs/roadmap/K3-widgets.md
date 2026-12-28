@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11, K3.12, K3.13, K3.15 and K3.16 are written too (K3.15 is a page and the owner's choice); K3.14 is not written. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
 boxes stay open until the owner ran the list in the game: nothing of it was seen there.*
 
@@ -155,8 +155,10 @@ change of theme while it is visible, a secret value where a text can come from t
 - Scope: the option `marks` of the StatusBar, from `Gallery/AzerothKitGallery/Marks.lua` and `Bar.lua`.
 - Proposed: Opus, high effort. The client places marks on values nobody can read, and the cost for each bar counts.
 - Done when:
-  - [ ] The common tests pass, and the gallery shows them.
-  - [ ] The cost of the marks of one bar is measured.
+  - [x] The common tests pass, and the gallery shows them.
+  - [x] The cost of the marks of one bar is measured. On [the mock client](../adr/0006-how-the-code-is-built.md#what-k314-taught); the report of the gallery has a line for the one of the game.
+- Nothing of it was seen in the game in a StatusBar. The owner saw these marks there on the bars of the gallery, which now use the same code.
+- For the owner's answer: [the option `large`, where the worth is, and the two texts](../components.md#not-there-yet).
 
 ### K3.15 — More icons and fonts
 - Depends on: K3.12
