@@ -196,6 +196,8 @@ Each in a step of its own, before the release.
 - [x] The game answered otherwise than the mock client on 2026-12-28: a field with a hidden value the client refuses shows nothing and raises nothing, and `IconSlot` draws its sign for a file the client does not have ([facts](../client-facts.md), I17, G11). Tested on the mock client.
 - [x] The owner's first walk through the components (2026-12-28): the grounds of 19 components covered the whole screen, because of a written `nil` given to `SetAllPoints` ([facts](../client-facts.md), G12, seen in the game). The gallery has the theme's ground behind what it shows. Tested on the mock client.
 - [ ] The corners of the Switch and of the segments of a ButtonGroup looked square in the game: the code and the files of the shapes are round. To be looked at in the game.
+- [ ] The scroll bars did not follow the mouse (2026-12-28). Corrected on a likely cause: they answered on 10 points and now on 16, drawn as before. To be tried in the game: part 4 `wheel`, a page of `/kitg look`, `/kitg report plain`.
+- [ ] Words could not be selected with the mouse in a TextArea (2026-12-28). Corrected on a likely cause: a press set the colours of the box again and could scroll it, and does neither now ([facts](../client-facts.md), I21). To be tried in the game: part 4 `area`.
 
 ### K3.R — Release
 - Depends on: K3.10 to K3.16, and the corrections above

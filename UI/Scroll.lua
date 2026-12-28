@@ -9,6 +9,7 @@
 --   pane:Length(points)                            how long what it holds is: the offset stays inside it
 --   pane:To(offset), pane:By(points), pane:Offset(), pane:Reveal(top, bottom)
 --   pane:Answer(on)                                the wheel and the thumb answer, or not (a disabled component)
+--   A length the game hides (a text with a health in it) is not reckoned with: the pane keeps the one it had.
 --   pane:Rest()                                    released: the drag ends, and it is at the top
 --   Kit.Scroll.Reveal(widget)                      every pane that holds `widget` scrolls until it is seen
 -- `pane.virtual`: what is in content does not move, and the owner places it by pane:Offset() (rows made only where they are seen).
@@ -23,7 +24,11 @@ local Scroll = {}
 Kit.Scroll = Scroll
 
 local BAR = D.measures.scrollbarWidth
-local LANE = D.space.xs + BAR   -- what answers the mouse, and the room beside the content
+local LANE = D.space.xs + BAR   -- the room beside the content
+-- What answers the mouse is wider than what is drawn: the lane, and as much over the content and beyond the edge as makes it 16 points, as
+-- in Azeroth Accord. The bar is over the content, or what is in it would take the part they share.
+local INSIDE, OUTSIDE, OVER = D.space.xs / 2, D.space.xs, 10
+local NEAR = D.space.xs         -- a press this near to an end of the thumb takes it
 local LEAST = 24                -- the shortest thumb
 local STEP = 48                 -- a notch of the wheel
 local MARGIN = D.space.xs       -- room around what comes into sight: its ring of the keyboard
@@ -48,7 +53,12 @@ end
 local function paint(self)
 	local shown = self.length > self.high + 0.5 and self.high > 0
 	self.bar:SetShown(shown)
-	self.frame:EnableMouseWheel(shown and not self.off)
+	-- only when it changes: a drag comes here at each frame, and nothing of the mouse is set again under the hand
+	local turns = shown and not self.off
+	if turns ~= self.turns then
+		self.turns = turns
+		self.frame:EnableMouseWheel(turns)
+	end
 	if not shown then return end
 	local size, top = thumb(self)
 	self.thumb:ClearAllPoints()
@@ -66,7 +76,7 @@ function Pane:Offset() return self.offset end
 
 -- Scrolls to `offset`, kept inside. Gives whether it moved. In a fight an area with something protected in it stays where it is.
 function Pane:To(offset)
-	if Client.Locked(self.view) then return false end
+	if Client.IsSecret(offset) or Client.Locked(self.view) then return false end
 	offset = math.min(math.max(offset, 0), most(self))
 	if offset == self.offset then return false end
 	self.offset = offset
@@ -75,11 +85,11 @@ function Pane:To(offset)
 	return true
 end
 
-function Pane:By(points) return self:To(self.offset + points) end
+function Pane:By(points) return not Client.IsSecret(points) and self:To(self.offset + points) end
 
 -- Scrolls the least that shows what lies between `top` and `bottom`, from the top of the content; what is higher than the view shows its top.
 function Pane:Reveal(top, bottom)
-	if most(self) == 0 then return end
+	if most(self) == 0 or Client.IsSecret(top) or Client.IsSecret(bottom) then return end
 	if top < self.offset then
 		self:To(top)
 	elseif bottom > self.offset + self.high then
@@ -89,7 +99,7 @@ end
 
 -- How long what it holds is: the offset stays inside it.
 function Pane:Length(points)
-	self.length = math.max(points, 0)
+	self.length = math.max(Client.Plain(points, self.length), 0)
 	self.content:SetHeight(math.max(self.virtual and self.high or self.length, self.high, 1))
 	self.offset = math.min(self.offset, most(self))
 	apply(self)
@@ -97,13 +107,15 @@ end
 
 -- Where the pane is in its owner. With `lane`, room for the bar is left beside the content. Gives the width of the content.
 function Pane:Place(x, y, width, height, lane)
-	self.high = math.max(height, 0)
+	width, height = Client.Plain(width, self.wide), Client.Plain(height, self.high)
+	self.wide, self.high = width, math.max(height, 0)
 	local inner = math.max(width - (lane and LANE or 0), 1)
 	self.frame:ClearAllPoints()
 	self.frame:SetPoint("TOPLEFT", self.owner, "TOPLEFT", x, -y)
 	self.frame:SetSize(math.max(width, 1), math.max(height, 1))
 	self.view:SetSize(inner, math.max(height, 1))
 	self.content:SetWidth(inner)
+	self.bar:SetFrameLevel(self.frame:GetFrameLevel() + OVER)
 	self:Length(self.length)
 	return inner
 end
@@ -139,7 +151,7 @@ local function down(bar, button)
 	local at = pointer(self)
 	if not at then return end
 	local size, top = thumb(self)
-	if at < top or at > top + size then   -- on the track: one page towards the pointer
+	if at < top - NEAR or at > top + size + NEAR then   -- on the track: one page towards the pointer
 		self:By(at < top and -self.high or self.high)
 		return
 	end
@@ -184,6 +196,7 @@ function Scroll.New(owner, scrolled)
 	bar:SetWidth(LANE)
 	bar:SetPoint("TOPRIGHT", frame, "TOPRIGHT")
 	bar:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT")
+	bar:SetHitRectInsets(-INSIDE, -OUTSIDE, 0, 0)
 	local track = bar:CreateTexture(nil, "BACKGROUND")
 	track:SetWidth(BAR)
 	track:SetPoint("TOPRIGHT")
@@ -194,7 +207,7 @@ function Scroll.New(owner, scrolled)
 	Theme.Shape(moving, "fill", "scrollbar", BAR)
 
 	local self = Class.Object(Pane, { owner = owner, frame = frame, view = view, content = content, bar = bar, thumb = moving,
-		scrolled = scrolled, length = 0, high = 0, offset = 0 })
+		scrolled = scrolled, length = 0, wide = 0, high = 0, offset = 0 })
 	frame.kitPane, content.kitPane, bar.kitPane = self, self, self
 	bar:SetScript("OnMouseDown", down)
 	bar:SetScript("OnMouseUp", up)

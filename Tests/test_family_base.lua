@@ -579,6 +579,78 @@ describe("a scroll area", function()
 		deepEq(Mock.errors, {})
 	end)
 
+	it("has a bar that is easy to take: it answers on 16 points, over what is beside it and past the edge, and draws 6", function()
+		local one, pane = area(30)
+		one:ClearAllPoints()
+		one:SetPoint("CENTER")
+		-- something of the page that takes the mouse up to the end of its line
+		local beside = CreateFrame("Button", nil, pane.content)
+		beside:SetAllPoints(pane.content)
+		local scale, right, top = pane.bar:GetEffectiveScale(), pane.frame:GetRight(), pane.frame:GetTop()
+		local function under(x, y) return Mock.Under((right + x) * scale, (top - y) * scale, "mouse") end
+		eq(pane.thumb:GetWidth(), 6)
+		eq(pane.view:GetWidth(), 190, "the room of the content is as it was")
+		for _, x in ipairs({ 3.5, -0.5, -9, -11.5 }) do eq(under(x, 5), pane.bar, x .. " from the edge") end
+		eq(under(-13, 5), beside)
+		-- taken past the edge, and a little under the thumb
+		local size = pane.thumb:GetHeight()
+		eq(Mock.PressAt((right + 3) * scale, (top - size - 2) * scale), pane.bar)
+		eq(one:Offset(), 0, "not a page")
+		Mock.MoveMouse((right + 60) * scale, (top - size - 32) * scale)
+		Mock.NextFrame()
+		near(one:Offset(), 30 / (100 - size) * (pane.length - pane.high), 0.01)
+		Mock.MouseUp(pane.bar)
+	end)
+
+	it("has its bar over the content also after what holds it goes to another level", function()
+		local frame = holder()
+		local one, pane = area(30)
+		one:SetParent(frame)
+		one:Arrange()
+		local beside = CreateFrame("Button", nil, pane.content)
+		beside:SetAllPoints(pane.content)
+		local scale = pane.bar:GetEffectiveScale()
+		local x, y = (pane.frame:GetRight() - 11.5) * scale, (pane.frame:GetTop() - 5) * scale
+		for _, level in ipairs({ 500, 900, 3 }) do
+			Kit.Client.SetLevel(frame, level)
+			eq(Mock.Under(x, y, "mouse"), pane.bar, "level " .. level)
+			eq(pane.bar:GetFrameLevel() - pane.frame:GetFrameLevel(), 10)
+		end
+	end)
+
+	it("sets nothing of the mouse again while the thumb is held", function()
+		local one, pane = area(30)
+		local calls, frame = 0, pane.frame
+		hooksecurefunc(frame, "EnableMouseWheel", function() calls = calls + 1 end)
+		point(pane, 2)
+		Mock.MouseDown(pane.bar)
+		for y = 10, 60, 10 do
+			point(pane, y)
+			Mock.NextFrame()
+		end
+		truthy(one:Offset() > 0)
+		eq(calls, 0)
+		Mock.MouseUp(pane.bar)
+	end)
+
+	it("lives with a measure the game hides: what it knew stays, and it still scrolls", function()
+		local one, pane = area(30)
+		local length, wide = pane.length, pane.view:GetWidth()
+		one:ScrollTo(50)
+		pane:Length(Mock.Secret(900))
+		eq(pane.length, length)
+		eq(pane:Place(0, 0, Mock.Secret(300), Mock.Secret(80), true), wide)
+		eq(pane.high, 100)
+		pane:Reveal(Mock.Secret(1), Mock.Secret(2))
+		pane:Reveal(500, Mock.Secret(2))
+		falsy(pane:To(Mock.Secret(4)))
+		falsy(pane:By(Mock.Secret(4)))
+		eq(one:Offset(), 50)
+		Mock.Wheel(pane.content, -1)
+		eq(one:Offset(), 98)
+		deepEq(Mock.errors, {})
+	end)
+
 	it("stays at a right place when what it holds becomes shorter or longer", function()
 		local list = rows(20)
 		local one = put(W.ScrollArea(UIParent, { width = 200, height = 100, children = list }))

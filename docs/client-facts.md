@@ -201,8 +201,9 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | I16 | a key that is held down runs `OnKeyDown` once | not measured | `Mock.Key` is one press | gallery | seen |
 | I17 | `SetText` of an edit box refuses a secret text, and keeps none | not measured | as the fact; the words of the error are ours | gallery, line 54, on 2026-12-28 | seen |
 | I18 | `GetCursorPosition` of an edit box gives where the cursor is, in bytes | A U P: in bytes | as the fact | wiki, `EditBox:GetCursorPosition` | read |
-| I19 | a click and the wheel go to the frame above under the pointer that takes them: strata, then level | not measured | `Mock.Under` says which one; what a scroll frame cuts off is not left out | wiki, `EnableMouse` and `Frame Strata` | read |
+| I19 | a click and the wheel go to the frame above under the pointer that takes them: strata, then level | not measured | `Mock.Under` says which one, with the hit insets of each; what a scroll frame cuts off is not left out | wiki, `EnableMouse` and `Frame Strata` | read |
 | I20 | `GetCurrentKeyBoardFocus` gives the edit box that has the keys, nil without one | no copy asks it | as the fact; the kit also lives without the function | gallery, line 55, on 2026-12-28 | seen |
+| I21 | what a script does to an edit box while the player selects with the mouse (text, cursor, selection, colours, a scroll inside `OnCursorChanged`) may lose the selection | not measured | it always loses it, the stricter answer: `Mock.Select` | the owner's walk: words could not be selected in a TextArea on 2026-12-28, and this is a likely cause | chosen |
 
 ## Animations
 

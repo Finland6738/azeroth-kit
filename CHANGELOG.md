@@ -208,6 +208,9 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   as large as their components was not seen in the game yet.
 - Gallery: the ground of the theme is behind everything that is to be judged, and away in a fight and where the world is needed. The pages of the look and
   the plain box of the report scroll with the kit's own scrolling: the game's template raised an error on a hidden number in a fight. Not seen in the game.
+- Scroll bars answer the mouse on 16 points and draw 6 as before, a press near an end of the thumb takes it, and a hidden measure is not reckoned with. A press
+  in a field does not disturb the selection of words any more. Both are corrected on a likely cause, not a proved one. The page of the motion says of each
+  movement whether it moves. In the mock client a press goes to who is there (`Mock.PressAt`), and the mouse selects words (`Mock.Select`). Not checked in the game.
 
 **What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
 [this order](UI/README.md#the-families-in-an-addon). `tools/kit.py check-addon` prints the lines that are missing. In its tests, a file loaded twice for one namespace is an error: `Mock.LoadFamily` loads a family with what it needs.

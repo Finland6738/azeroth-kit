@@ -2,10 +2,10 @@
 --
 -- Imitates: EnableMouse, EnableMouseWheel, IsMouseOver, EnableKeyboard, SetPropagateKeyboardInput, IsKeyboardEnabled,
 -- GetPropagateKeyboardInput, IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown, IsMouseButtonDown, GLOBAL_MOUSE_DOWN,
--- UISpecialFrames. Facts I1 to I16 of docs/client-facts.md.
+-- UISpecialFrames. Facts I1 to I16, I19 to I21 of docs/client-facts.md.
 --
 -- For the tests: Mock.Hover, Mock.Unhover, Mock.MouseDown, Mock.MouseUp, Mock.Click, Mock.MoveMouse, Mock.Drag, Mock.Wheel,
--- Mock.Slide, Mock.Key, Mock.Type, Mock.Link, Mock.Modifiers, Mock.Under. A helper that acts on a widget the player could not reach
+-- Mock.Slide, Mock.PressAt, Mock.Select, Mock.Key, Mock.Type, Mock.Link, Mock.Modifiers, Mock.Under. A helper that acts on a widget the player could not reach
 -- is an error of the test.
 local Mock, G, H = ...
 local lua = H.lua
@@ -41,6 +41,15 @@ local function over(record)
 	local scale = ui.effectiveScale(record.object)
 	local x, y = ui.cursor.x / scale, ui.cursor.y / scale
 	return x >= left and x <= left + width and y >= bottom and y <= bottom + height
+end
+
+-- Whether a press at this point of the screen falls on it: its rectangle, less its hit insets (more, where they are under 0).
+local function takes(record, x, y)
+	local left, bottom, width, height = ui.rect(record.object)
+	if not left then return false end
+	local insets, scale = record.look.hitInsets or {}, ui.effectiveScale(record.object)
+	local function inset(i) return (insets[i] or 0) * scale end
+	return x >= left + inset(1) and x <= left + width - inset(2) and y >= bottom + inset(4) and y <= bottom + height - inset(3)
 end
 function ui.ScriptRegion.methods.IsMouseOver(self)
 	local record = ui.rec(self, "IsMouseOver")
@@ -226,13 +235,38 @@ function Mock.Under(x, y, kind)
 	local top
 	for _, record in pairs(records) do
 		if record[kind] and ui.visible(record.object) then
-			local left, bottom, width, height = ui.rect(record.object)
-			if left and x >= left and x <= left + width and y >= bottom and y <= bottom + height and (not top or above(record, top)) then
-				top = record
-			end
+			if takes(record, x, y) and (not top or above(record, top)) then top = record end
 		end
 	end
 	return top and top.object
+end
+
+-- A press at this point of the screen, given to who is there and not to whom the test would like. Gives that frame, for Mock.MouseUp.
+function Mock.PressAt(x, y, button)
+	Mock.MoveMouse(x, y)
+	local widget = Mock.Under(x, y, "mouse")
+	if widget then Mock.MouseDown(widget, button) end
+	return widget
+end
+
+-- The player selects with the mouse, from after the byte `from` to after the byte `to` of an edit box. Gives the text that is selected at the
+-- end: "" when a script disturbed the client while it selected (ui.disturb in controls.lua, stricter than what is known).
+function Mock.Select(widget, from, to)
+	local record = clickable(widget, "Mock.Select")
+	if not ui.isa(record.kind, "EditBox") then error("Mock.Select: not an edit box", 2) end
+	Mock.Hover(widget)
+	held.LeftButton = record
+	ui.selecting = record
+	widget:SetFocus()
+	ui.selectTo(record, from, from)
+	Mock.MouseDown(widget)
+	Mock.NextFrame()
+	ui.selectTo(record, from, to)
+	Mock.NextFrame()
+	local whole = ui.selecting == record
+	ui.selecting = nil
+	Mock.MouseUp(widget)
+	return whole and lua.string.sub(record.text, lua.math.min(from, to) + 1, lua.math.max(from, to)) or ""
 end
 
 -- The game's own function: every shown frame of the list is hidden at once (I8). Game code is not stopped by the protection.

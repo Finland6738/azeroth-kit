@@ -114,6 +114,36 @@ describe("the window of the look", function()
 		eq(#Mock.blocked, 0)
 	end)
 
+	it("says of each movement whether it moves: with the animations off none does, and what jumps is said to jump", function()
+		command("look motion")
+		local said = {}
+		for i, sample in ipairs(ns.MotionSamples) do
+			Mock.Click(sample.button)
+			said[i] = sample.answer:GetText()
+		end
+		local moves, still = ns.L["MOTION_MOVES"], ns.L["MOTION_AT_ONCE"]
+		deepEq(said, { moves, moves, moves, moves, moves, moves })
+		Mock.Advance(2)
+		Kit.Settings.Set("animations", false)
+		Mock.NextFrame()
+		truthy(texts(window())[ns.L["ANIMATIONS"]:format(ns.L["OFF"]) .. "\n" .. ns.L["MOTION_OFF"]])
+		for _ = 1, 2 do   -- there and back
+			for i, sample in ipairs(ns.MotionSamples) do
+				eq(_ == 2 or sample.answer:GetText() == "", true, "the answer of before is gone")
+				local thing = sample.thing
+				Mock.Click(sample.button)
+				said[i] = sample.answer:GetText()
+				truthy(thing:IsShown())
+				local alpha, left = thing:GetAlpha(), thing:GetLeft()
+				Mock.Advance(0.3)
+				eq(thing:GetAlpha(), alpha)
+				eq(thing:GetLeft(), left)
+			end
+			deepEq(said, { still, still, still, still, still, still })
+		end
+		eq(#Mock.errors, 0)
+	end)
+
 	it("says it when there is no such page, and closes when a check runs", function()
 		command("look nothing")
 		contains(table.concat(Mock.output, "\n"), "no page of this name")

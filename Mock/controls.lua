@@ -3,7 +3,8 @@
 -- Imitates: Button, CheckButton, EditBox, Slider, StatusBar, ScrollFrame and the template UIPanelScrollFrameTemplate (as a
 -- plain scroll frame: what the template adds in the game is not here). Facts I1 to I5, I10 and W15 of docs/client-facts.md.
 --
--- Gives the parts after it: ui.click(record, button, down) and ui.insert(record, text) for what the player does.
+-- Gives the parts after it: ui.click(record, button, down) and ui.insert(record, text) for what the player does,
+-- ui.selectTo(record, from, to) and ui.disturb(record) for a selection with the mouse.
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, ipairs, floor, max, min = lua.type, lua.error, lua.ipairs, lua.math.floor, lua.math.max, lua.math.min
@@ -129,10 +130,30 @@ function ui.backspace(record)
 	change(record, sub(record.text, 1, from - 1) .. sub(record.text, record.cursor + 1), from - 1, true)
 end
 
+-- While the player selects with the mouse (Mock.Select) the client is at work in the box. What a script may do to it then without losing the
+-- selection is not known (I21), so whatever sets the text, the cursor, the selection, the colours or the place of the box loses it here.
+function ui.disturb(record) if ui.selecting == record then ui.selecting = nil end end
+for _, name in ipairs({ "SetTextColor", "SetFont", "SetFontObject" }) do
+	local set = e[name]
+	e[name] = function(self, ...)
+		ui.disturb(ui.rec(self, name))
+		return set(self, ...)
+	end
+end
+
+-- The client moves the end of the selection, and tells where the cursor is: a script that scrolls the box inside that call disturbs it.
+function ui.selectTo(record, from, to)
+	record.look.highlight, record.cursor = { from, to }, to
+	record.telling = true
+	cursorMoved(record)
+	record.telling = nil
+end
+
 function e.SetText(self, value)
 	local record = ui.rec(self, "SetText")
 	-- I17: refused, and the box keeps what it had. The words of the error are ours.
 	if G.issecretvalue(value) then error("EditBox:SetText(): a secret value is refused", 2) end
+	ui.disturb(record)
 	value = ui.text(value, "SetText")
 	change(record, value, #value, false)
 end
@@ -141,6 +162,7 @@ function e.HasText(self) return ui.rec(self, "HasText").text ~= "" end
 function e.GetCursorPosition(self) return ui.rec(self, "GetCursorPosition").cursor end   -- I18
 function e.SetCursorPosition(self, at)
 	local record = ui.rec(self, "SetCursorPosition")
+	ui.disturb(record)
 	record.cursor = max(0, min(floor(ui.number(at, "SetCursorPosition")), #record.text))
 	cursorMoved(record)
 end
@@ -167,8 +189,14 @@ function e.IsMultiLine(self) return ui.rec(self, "IsMultiLine").multiLine or fal
 ui.keep(edit, "SetAutoFocus", "autoFocus", ui.check.flag)
 ui.keep(edit, "SetAltArrowKeyMode", "altArrowKeyMode", ui.check.flag)
 ui.keep(edit, "SetHighlightColor", "highlightColor", ui.check.numbers(3))
+local inkOf = e.SetHighlightColor
+function e.SetHighlightColor(self, ...)
+	ui.disturb(ui.rec(self, "SetHighlightColor"))
+	return inkOf(self, ...)
+end
 ui.keep(edit, "SetTextInsets", "textInsets", ui.check.numbers(4))
 function e.HighlightText(self, from, to)
+	ui.disturb(ui.rec(self, "HighlightText"))
 	ui.rec(self, "HighlightText").look.highlight = { ui.optional(from, "HighlightText") or 0, ui.optional(to, "HighlightText") or -1 }
 end
 function e.ClearHistory(self) ui.rec(self, "ClearHistory") end
@@ -284,6 +312,12 @@ function sf.SetVerticalScroll(self, offset)
 	local record = ui.rec(self, "SetVerticalScroll")
 	if ui.blocked(record, "SetVerticalScroll") then return end
 	record.vscroll = ui.number(offset, "SetVerticalScroll")
+	local busy = ui.selecting
+	local up = busy and busy.telling and busy.parent
+	while up do
+		if up == self then ui.disturb(busy) end
+		up = records[up].parent
+	end
 end
 function sf.GetVerticalScroll(self) return ui.rec(self, "GetVerticalScroll").vscroll end
 function sf.GetVerticalScrollRange(self)

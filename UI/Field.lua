@@ -177,11 +177,13 @@ local function gained(edit)
 	kit.flags.focus = true
 	-- the keyboard, not the pointer, brought the player here: he goes on from the end
 	local text = edit:GetText()
-	if not kit.over.edit and not Client.IsSecret(text) then edit:SetCursorPosition(#text) end
+	local byMouse = kit.over.edit or Client.MouseHeld("LeftButton") and Client.Plain(edit:IsMouseOver(), false)
+	if not byMouse and not Client.IsSecret(text) then edit:SetCursorPosition(#text) end
 	if kit.flags.readonly then edit:HighlightText() end
 	Field.Hint(self)
 	States.Draw(self)
-	Scroll.Reveal(self)
+	-- a page that moves under a press would choose other words than those pressed: after it
+	if byMouse and Client.MouseHeld("LeftButton") then kit.reveal = true else Scroll.Reveal(self) end
 	if kit.focusTold then kit.focusTold(self, true) end
 	if kit.options.onFocus then kit.options.onFocus(self, true) end
 end
@@ -229,8 +231,13 @@ end
 local function editDown(edit, button) press(edit.kitOwner, button) end
 -- `kit.whole`: a click leaves the whole text chosen, not a place of the cursor (a box to copy).
 local function editUp(edit)
-	if edit.kitOwner.kit.whole then edit:HighlightText() end
-	States.Put(edit.kitOwner, "pressed", false)
+	local self = edit.kitOwner
+	if self.kit.whole then edit:HighlightText() end
+	States.Put(self, "pressed", false)
+	if self.kit.reveal then
+		self.kit.reveal = nil
+		Scroll.Reveal(self)
+	end
 end
 
 -- The scripts of the frame around the box: a press on the room around it goes into it.
@@ -345,16 +352,24 @@ function Field.Under(self, top, width)
 	return high > 0 and high + D.space.xs or 0
 end
 
--- The colours of the box: the text, the placeholder, the counter, what is selected.
+-- The colours of the box: the text, the placeholder, the counter, what is selected. Those of the edit box are set only when they are others:
+-- this runs at each press and each movement of the pointer, while the client selects with the mouse.
 function Field.Paint(self)
 	local kit = self.kit
 	local off = kit.flags.disabled
 	local faded = off and D.states.disabled.textOpacity or 1
-	Theme.Text(kit.edit, "text-1", faded)
+	if kit.faded ~= faded then
+		kit.faded = faded
+		Theme.Text(kit.edit, "text-1", faded)
+	end
 	Theme.Text(kit.hint, off and "text-1" or "text-3", faded)
 	Theme.Text(kit.counter, off and "text-1" or "text-3", faded)
 	local r, g, b = Theme.Colour("control-active")
-	kit.edit:SetHighlightColor(r, g, b, D.veils.textSelected)
+	local chosen = kit.chosenInk
+	if not chosen or chosen[1] ~= r or chosen[2] ~= g or chosen[3] ~= b then
+		kit.chosenInk = { r, g, b }
+		kit.edit:SetHighlightColor(r, g, b, D.veils.textSelected)
+	end
 end
 
 function Field.Clear(self)
@@ -365,7 +380,7 @@ function Field.Clear(self)
 	Field.Write(self, "")
 	kit.edit:SetMaxLetters(0)
 	kit.edit:SetEnabled(true)
-	kit.text, kit.over, kit.within, kit.whole = nil, {}, nil, nil
+	kit.text, kit.over, kit.within, kit.whole, kit.reveal = nil, {}, nil, nil, nil
 	Theme.SetText(kit.hint, nil)
 	Theme.SetText(kit.counter, nil)
 end

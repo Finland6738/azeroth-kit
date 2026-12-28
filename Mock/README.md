@@ -90,7 +90,7 @@ end)
 | allow a name to be missing, or take one away | `Mock.MayAsk("Name")`, `Mock.Remove("C_Timer.NewTicker")` |
 | send a game event | `Mock.Fire(event, ...)`; `Mock.KnowEvent(name)` for one the mock client does not know |
 | see what only the eye sees | `Mock.Look(widget)`: colours, textures, settings, the lines of a tooltip or of a message frame |
-| use the mouse | `Mock.Click(widget, button)`, `Mock.Hover`, `Mock.Unhover`, `Mock.MouseDown`, `Mock.MouseUp`, `Mock.Drag(widget, dx, dy)`, `Mock.MoveMouse(x, y)`, `Mock.Wheel(widget, delta)`, `Mock.Slide(slider, value)`, `Mock.Link(widget, link)` |
+| use the mouse | `Mock.Click(widget, button)`, `Mock.Hover`, `Mock.Unhover`, `Mock.MouseDown`, `Mock.MouseUp`, `Mock.Drag(widget, dx, dy)`, `Mock.MoveMouse(x, y)`, `Mock.PressAt(x, y)` (who is there takes it), `Mock.Select(editBox, from, to)`, `Mock.Wheel(widget, delta)`, `Mock.Slide(slider, value)`, `Mock.Link(widget, link)` |
 | use the keyboard | `Mock.Key("ESCAPE")`, `Mock.Type(text)`, `Mock.Modifiers({ shift = true })` |
 | fight | `Mock.EnterCombat()`, `Mock.LeaveCombat()`; `Mock.AllowBlocked()` and `Mock.blocked` for a test that wants a protected call to be refused |
 | change the screen or lose a file | `Mock.SetScreen(width, height, uiScale)`, `Mock.MissingFile(path)` |

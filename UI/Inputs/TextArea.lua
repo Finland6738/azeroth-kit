@@ -36,10 +36,18 @@ end
 
 local hooks = { after = fit }
 
+-- While the player selects with the mouse the client moves the cursor by itself: the box follows at the next frame, not inside its work.
 local function cursor(edit, _, y, _, height)
 	local self = edit.kitOwner
-	self.kit.top, self.kit.bottom = -y, -y + height
-	show(self)
+	local kit = self.kit
+	kit.top, kit.bottom = -y, -y + height
+	if not Client.MouseHeld("LeftButton") then return show(self) end
+	if kit.follows then return end
+	kit.follows = true
+	Client.NextFrame(function()
+		kit.follows = nil
+		if not kit.released then show(self) end
+	end)
 end
 
 local function layout(self)
