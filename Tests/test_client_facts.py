@@ -58,6 +58,13 @@ class ClientFacts(unittest.TestCase):
 
     def test_what_is_guessed_or_unknown_is_asked_to_the_game(self):
         asked = set(re.findall(r'"([A-Z]\d+)"', " ".join(check[1] for check in self.checks)))
+        # or by a step of the walk through the components, which the fact names
+        steps = set(re.findall(r'\bid = "(\w+)"', read("Gallery/AzerothKitGallery/Stops.lua")))
+        for fact in self.facts:
+            named = set(re.findall(r"[Tt]he step `(\w+)` of the gallery", fact[4]))
+            self.assertLessEqual(named, steps, fact[0])
+            if named:
+                asked.add(fact[0])
         self.assertLessEqual(asked, set(self.ids))
         self.assertEqual([fact[0] for fact in self.facts if fact[5] in ("guessed", "unknown") and fact[0] not in asked], [])
 

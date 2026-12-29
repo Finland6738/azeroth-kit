@@ -274,7 +274,15 @@ function Client.Crisp(texture)
 	return texture
 end
 
--- Puts a picture on a texture, cut in nine with `margin`, in pixels of the file (0: not cut).
+-- The colour of a texture and its opacity, each with its own call. In the game a ground made while its window entered was drawn full: the
+-- opacity given with SetVertexColor was lost, while that of the layer over it, given with SetAlpha, was not (docs/client-facts.md, G14).
+function Client.Colour(texture, r, g, b, opacity)
+	texture:SetVertexColor(r, g, b)
+	texture:SetAlpha(opacity)
+end
+
+-- Puts a picture on a texture, cut in nine with `margin`, in pixels of the file (0: not cut). A texture smaller than the file, in points, is
+-- drawn smaller as a whole, corners and lines too (docs/client-facts.md, G13): Media.Shape gives a file for that.
 function Client.Slice(texture, file, margin)
 	texture:SetTexture(file)
 	if texture.SetTextureSliceMargins then

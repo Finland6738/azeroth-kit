@@ -125,7 +125,7 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 |---|---|
 | colour a white picture, an icon or an edge | `Theme.Tint(texture, "accent")`; `Theme.Ink` when somebody else moves its opacity |
 | a plain square colour | `Theme.Fill(texture, "surface-1")` |
-| a round one | `Theme.Shape(texture, "fill", "card")`, then `Theme.Tint` |
+| a round one | `Theme.Shape(texture, "fill", "card")`, then `Theme.Tint`; what is round to half its height also says it: `Theme.Shape(texture, "fill", "button", 32)` |
 | a border | `Theme.Edge(frame, "field", "outline")`; `edge:SetPixels(2)` |
 | an icon of the kit | `Theme.Icon(texture, "star", 16, filled)`: from the sheet that fits its size in pixels, chosen again when that changes |
 | a line of one real pixel | `Theme.Line(texture)`, then `Theme.Fill` |
@@ -141,6 +141,8 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 - `Theme.Font(fontString, kind, size, true)` for a text of a column of a table: in the size `sm` it is in the narrow font.
 - A token that does not exist is an error that names the theme, the palette and the token.
 - An edge with square corners is of real pixels; a round one is a drawn ring, of 1 or 2 points.
+- A shape needs room for its file, or the client draws it smaller with its corners ([facts](../docs/client-facts.md), G13): 16 points for the radii 4 and 8, 32 for 12 and 16, 64 for 28. *Full* has a drawing for each height, and is for what is at least as wide as high.
+- An opacity goes to the client by `Client.Colour(texture, r, g, b, opacity)`, never as the fourth value of `SetVertexColor`, which can be lost while a window enters (G14).
 - A text in another alphabet (Korean, Chinese, Russian…) is not given another font by the engine yet: `Media.SetAlphabetFont` does it, for who calls it.
 - An object that will show a picture of the game: `Theme.Forget(texture)` first.
 

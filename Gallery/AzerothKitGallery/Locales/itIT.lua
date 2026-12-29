@@ -399,6 +399,7 @@ L["TOUR_typing_table"] = "Una tabella di 1.000 righe: scorrila con rotellina e b
 L["TOUR_typing_chartsmall"] = "All'80%: le due linee sono intere e spesse uguali, e la seconda ha un buco."
 L["TOUR_typing_chartlarge"] = "Al 150%: le linee restano pulite. Metti il mouse sul grafico: dice i valori."
 L["TOUR_typing_choices"] = "Trascina il cursore e lascialo fuori, prova la rotellina, l'interruttore e le scelte; scegli due chip. Le cose rotonde sono rotonde, non quadrate."
+L["TOUR_things_shapes"] = "B e H sono i nostri, gli altri sono prove. B: le estremità sono mezzi cerchi come in C e le linee hanno tutte lo stesso spessore. H: un grigio tenue. Prima fai una foto a tutta la finestra, col mouse lontano da D-H. Poi passa sopra D, E, F, G e H, e rispondi."
 L["TOUR_things_bars"] = "Barre di ogni colore, numeri leggibili su tutte. Lungo la vita ci sono le tacche e sotto quanto vale la più corta: 200, e 2k per il nemico, messe dal gioco. L'ultima è la tua vita, come nel tuo riquadro."
 L["TOUR_things_icons"] = "I numeri sulle icone si leggono. La casella vuota ha un segno disegnato, l'icona che il gioco non ha il punto di domanda del gioco: niente buchi o quadrati verdi."
 L["TOUR_things_appearance"] = "Cambia tema, testo e carattere: cambiano subito. Trascina la grandezza delle finestre: non si muove niente finché non lasci."

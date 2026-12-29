@@ -169,39 +169,66 @@ local function seen(of)
 	return out
 end
 
--- What was seen in the game: a ground at .12 had lost its opacity at the first drawing, and painting it again put it right. Why is not known,
--- so the mock client does not do it: the test takes the opacity away itself.
+-- What was seen in the game (G14): a ground at .12 made while its window entered had lost its opacity, and painting it again after the entry put
+-- it right. Why is not known, so the mock client does not do it: the test takes the opacity away itself.
 describe("a colour that lets see through", function()
-	it("is put again at the next frame, whatever took its opacity", function()
+	it("has its opacity from a call of its own, on a texture and on the lines of an edge, never on the frame of the edge", function()
 		local Kit = load()
 		local frame = CreateFrame("Frame", nil, UIParent)
-		local ground, other = frame:CreateTexture(), frame:CreateTexture()
-		Kit.Theme.Tint(ground, "text-1", .12)
-		Kit.Theme.Fill(other, "text-1", .16)
-		ground:SetAlpha(1)
-		other:SetAlpha(1)
-		Mock.NextFrame()
-		near(ground:GetAlpha(), .12)
-		near(other:GetAlpha(), .16)
-	end)
-
-	it("is the last thing written when the picture changes", function()
-		local Kit = load()
-		local texture = CreateFrame("Frame", nil, UIParent):CreateTexture()
-		Kit.Theme.Shape(texture, "fill", "button", 32)
-		Kit.Theme.Tint(texture, "text-1", .12)
-		local last
-		for _, name in ipairs({ "SetTexture", "SetVertexColor" }) do
+		local texture = frame:CreateTexture()
+		local wrote = {}
+		for _, name in ipairs({ "SetVertexColor", "SetAlpha" }) do
 			local real = texture[name]
-			texture[name] = function(...)
-				last = name
-				return real(...)
+			texture[name] = function(self, ...)
+				wrote[#wrote + 1] = { name, select("#", ...), (select(select("#", ...), ...)) }
+				return real(self, ...)
 			end
 		end
-		Kit.Theme.Shape(texture, "fill", "button", 24)
-		eq(last, "SetVertexColor")
-		Kit.Theme.Icon(texture, "close", 16)
-		eq(last, "SetVertexColor")
+		Kit.Theme.Tint(texture, "text-1", .12)
+		eq(#wrote, 2)
+		eq(wrote[1][1], "SetVertexColor")
+		eq(wrote[1][2], 3, "a colour and no opacity")
+		deepEq(wrote[2], { "SetAlpha", 1, .12 })
+		deepEq(vertex(texture), rgb("#F3EEF7", .12))
+		for _, kind in ipairs({ "card", "field" }) do
+			local edge = Kit.Theme.Edge(frame, kind, "border")
+			eq(edge:GetAlpha(), 1)
+			for _, region in ipairs({ edge:GetRegions() }) do near(region:GetAlpha(), .14) end
+		end
+	end)
+
+	it("is put again when what holds it has come, whatever took its opacity on the way, and nothing outside it", function()
+		local Kit = load()
+		for _, way in ipairs({ "Rise", "FadeIn" }) do
+			local window, other = CreateFrame("Frame", nil, UIParent), CreateFrame("Frame", nil, UIParent)
+			Kit.Motion[way](window)
+			local inner = CreateFrame("Frame", nil, window)
+			local ground, away = inner:CreateTexture(), other:CreateTexture()
+			local edge, text = Kit.Theme.Edge(inner, "card", "border"), inner:CreateFontString()
+			Kit.Theme.Tint(ground, "text-1", .12)
+			Kit.Theme.Tint(away, "text-1", .12)
+			Kit.Theme.Font(text, "body-medium")
+			Kit.Theme.Text(text, "text-1", .55)
+			ground:SetAlpha(1)
+			away:SetAlpha(1)
+			edge:GetRegions():SetAlpha(1)
+			text:SetTextColor(1, 1, 1, 1)
+			Mock.Advance(1)
+			near(ground:GetAlpha(), .12, 1e-6, way)
+			near(edge:GetRegions():GetAlpha(), .14, 1e-6, way)
+			near(ink(text)[4], .55, 1e-6, way)
+			eq(away:GetAlpha(), 1, way)
+		end
+	end)
+
+	it("waits on no timer and at no frame once it has come", function()
+		local Kit = load()
+		local window = CreateFrame("Frame", nil, UIParent)
+		Kit.Theme.Tint(window:CreateTexture(), "text-1", .12)
+		eq(Mock.PendingTimers(), 0)
+		Kit.Motion.Rise(window)
+		Mock.Advance(2)
+		eq(Mock.PendingTimers(), 0)
 	end)
 end)
 
@@ -269,7 +296,7 @@ describe("after a change", function()
 
 	it("an object that fails stops no other", function()
 		local Kit, choose = load()
-		local bad, good = { SetVertexColor = function() end }, {}
+		local bad, good = { SetVertexColor = function() end, SetAlpha = function() end }, {}
 		Kit.Theme.Tint(bad, "accent")
 		for i = 1, 20 do good[i] = Kit.Theme.Tint(UIParent:CreateTexture(), "surface-1") end
 		bad.SetVertexColor = function() error("wanted") end
@@ -299,7 +326,8 @@ describe("what is remembered", function()
 	it("does not keep an object alive", function()
 		local Kit, choose = load()
 		local painted, alive = 0, setmetatable({}, { __mode = "k" })
-		local methods = { SetVertexColor = function() painted = painted + 1 end, SetTextColor = function() painted = painted + 1 end }
+		local methods = { SetVertexColor = function() painted = painted + 1 end, SetTextColor = function() painted = painted + 1 end,
+			SetAlpha = function() end }
 		methods.__index = methods
 		do   -- stand-ins: the mock client holds its own widgets, as the game does
 			for i = 1, 50 do
@@ -535,10 +563,10 @@ describe("an edge", function()
 			return out
 		end
 		local button, card = Kit.Theme.Edge(frame, "button", "outline", 1, 32), Kit.Theme.Edge(frame, "card")
-		deepEq(drawn(button), { KIT .. "Media\\Shapes\\ring_16.tga" })
+		deepEq(drawn(button), { KIT .. "Media\\Shapes\\round_32.tga" })
 		button:SetPixels(2)
 		button:SetRound(40)
-		deepEq(drawn(button), { KIT .. "Media\\Shapes\\ring2_20.tga" })
+		deepEq(drawn(button), { KIT .. "Media\\Shapes\\round2_40.tga" })
 		deepEq(drawn(card), { KIT .. "Media\\Shapes\\ring_12.tga" })
 		choose("theme", "plate")
 		deepEq(drawn(card), { WHITE, WHITE, WHITE, WHITE })
@@ -554,11 +582,52 @@ describe("a shape", function()
 		raises(function() Theme.Radius("wheel") end, "no shape for a kind of thing named wheel")
 		raises(function() Theme.Radius("button") end, "button is round: its height is needed")
 		raises(function() Theme.Shape(texture, "fill") end, "a fill needs a kind of thing")
+		raises(function() Theme.Shape(texture, "fill", "button") end, "button is round: its height is needed")
 		Theme.Shape(texture, "fill", "card")
 		deepEq(Mock.Look(texture).sliceMargins, { 12, 12, 12, 12 })
 		Theme.Fill(texture, "accent")
 		deepEq(Mock.Look(texture).sliceMargins, { 0, 0, 0, 0 })
 		eq(texture:GetTexture(), WHITE)
+	end)
+
+	-- G13: what the client makes of a file on a thing smaller than it. The ground and the line of a thing have to be the same shape.
+	it("has the corners of the look at every size, and its edge the same corners and a line of 1 or 2 points", function()
+		local Kit = load()
+		local Theme, D = Kit.Theme, Kit.ThemeData
+		for _, file in ipairs(Mock.List("Media/Shapes")) do
+			if file:find("%.tga$") then
+				local head = Mock.Read(file)
+				Mock.FileSize(KIT .. file:gsub("/", "\\"), head:byte(13) + 256 * head:byte(14), head:byte(15) + 256 * head:byte(16))
+			end
+		end
+		local seen = 0
+		for kind, radius in pairs(D.radius) do
+			for _, height in ipairs(radius == "full" and Kit.MediaData.heights or { 16, 20, 24, 32, 64, 200 }) do
+				local want = radius == "full" and height / 2 or radius
+				-- nothing of the kit with corners of 12 or more is lower than 32: test_components.lua looks at each
+				if want > 0 and (radius == "full" or height >= (want <= 8 and 16 or want <= 16 and 32 or 64)) then
+					local what = kind .. " " .. height
+					local frame = CreateFrame("Frame", nil, UIParent)
+					frame:SetSize(200, height)
+					frame:SetPoint("CENTER")
+					local ground = frame:CreateTexture()
+					ground:SetAllPoints()
+					Theme.Shape(ground, "fill", kind, height)
+					local wide, high = Mock.Slice(ground)
+					near(wide, want, radius == 28 and .01 or 1.01, what)   -- a pixel of the file is left for the middle
+					eq(wide, high, what)
+					for points = 1, 2 do
+						local ring = Theme.Edge(frame, kind, "outline", points, height).kit.ring
+						local w, h, scale = Mock.Slice(ring)
+						near(w, wide, 1e-6, what .. ": the edge has other corners than the ground")
+						eq(w, h, what)
+						if radius ~= "full" then eq(scale, 1, what .. ": the line would be thinner") end
+					end
+					seen = seen + 1
+				end
+			end
+		end
+		truthy(seen > 80)
 	end)
 end)
 
@@ -833,7 +902,7 @@ describe("what the data say", function()
 			Theme.Layer(texture, state)
 			deepEq(vertex(texture), rgb("#F3EEF7", opacity))
 		end
-		eq(texture:GetTexture(), KIT .. "Media\\Shapes\\fill_16.tga")
+		eq(texture:GetTexture(), KIT .. "Media\\Shapes\\circle.tga")
 	end)
 end)
 

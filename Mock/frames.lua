@@ -2,7 +2,7 @@
 -- and Azeroth Threatwarden (Tests/mock/20_frames.lua), same owner, GPL-3.0.
 --
 -- Imitates: CreateFrame, UIParent, Minimap; Show, Hide, SetShown, IsShown, IsVisible, OnShow, OnHide; SetParent, GetChildren,
--- GetRegions; the frame level and strata, Raise, Lower; SetAlpha, SetAlphaFromBoolean, SetScale; RegisterEvent,
+-- GetRegions; the frame level and strata, Raise, Lower; SetAlpha, SetAlphaFromBoolean, GetEffectiveAlpha, SetScale; RegisterEvent,
 -- RegisterUnitEvent, UnregisterEvent, OnEvent; OnUpdate; SetMovable, StartMoving, StartSizing, StopMovingOrSizing and the
 -- settings of a window. Facts W4 to W6, W8 to W11, W13, W15 and G8 of docs/client-facts.md.
 --
@@ -231,6 +231,20 @@ local function carry(record, by)
 	end
 end
 
+-- The opacity of a frame with that of what holds it, up to one that does not follow its parent (Blizzard's documentation of SimpleFrameAPI).
+-- A hidden value anywhere hides the answer.
+function f.GetEffectiveAlpha(self)
+	ui.rec(self, "GetEffectiveAlpha")
+	local alpha, hidden, widget = 1, false, self
+	while widget do
+		local record = records[widget]
+		local own = record.alpha or 1
+		if G.issecretvalue(own) then own, hidden = Mock.Reveal(own), true end
+		alpha = alpha * own
+		widget = not record.look.ignoreParentAlpha and record.parent or nil
+	end
+	return hidden and Mock.Secret(alpha) or alpha
+end
 function f.GetFrameLevel(self) ui.rec(self, "GetFrameLevel") return level(self) end
 function f.SetFrameLevel(self, value)
 	local record = ui.rec(self, "SetFrameLevel")

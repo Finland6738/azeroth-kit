@@ -23,10 +23,13 @@ function Theme.Radius(kind, height)
 	return height / 2
 end
 
-local shapes = Painter.New()
+-- The same as Media.Shape wants it: what is round has files of its own.
+local function radiusFor(kind, height)
+	local radius = Theme.Radius(kind, height)
+	return may("shape", kind) == "full" and "full" or radius
+end
 
--- The colour is put again after a picture: whatever the client keeps of it when the picture changes, the colour is the last thing written.
-local function coloured(texture) inside.colours:Put(texture) end
+local shapes = Painter.New()
 
 -- What Media.Shape draws: a fill, a ring of one or two points, a shadow, a glow, a circle.
 local pieces = {}
@@ -37,17 +40,14 @@ local function pieceOf(drawing)
 			mix = function(style)
 				local radius
 				if style.what ~= "" then
-					radius = Theme.Radius(style.what, style.how)
+					radius = radiusFor(style.what, style.how ~= 0 and style.how or nil)
 				elseif Kit.MediaData.nine[drawing] then
 					error("a " .. drawing .. " needs a kind of thing", 0)
 				end
 				local file, margin = Media.Shape(drawing, radius, style.how)
 				style.file, style.margin = file or Client.WHITE, margin   -- a radius of 0 has no file: a plain square
 			end,
-			put = function(texture, style)
-				Client.Slice(texture, style.file, style.margin)
-				coloured(texture)
-			end,
+			put = function(texture, style) Client.Slice(texture, style.file, style.margin) end,
 		}
 		pieces[drawing] = piece
 	end
@@ -73,7 +73,6 @@ local ICON = {
 		texture:SetTexture(file)
 		texture:SetTexCoord(left, right, top, bottom)
 		texture:SetSize(points, points)
-		coloured(texture)
 	end,
 	leave = function(texture) texture:SetTexCoord(0, 1, 0, 1) end,
 }
@@ -176,7 +175,7 @@ local function sides(edge)
 	for i = 1, 4 do
 		local side = edge:CreateTexture(nil, "BORDER")
 		Client.Slice(side, Client.WHITE, 0)
-		if kit.r then side:SetVertexColor(kit.r, kit.g, kit.b, kit.a) end
+		if kit.r then Client.Colour(side, kit.r, kit.g, kit.b, kit.a) end
 		kit.sides[i] = side
 	end
 	return kit.sides
@@ -209,16 +208,15 @@ end
 -- Chooses between the lines and the ring, for the radius of now.
 function Edge:Reshape()
 	local kit = self.kit
-	kit.radius = Theme.Radius(kit.kind, kit.height)
+	kit.radius = radiusFor(kit.kind, kit.height)
 	local round = kit.radius ~= 0
 	if round then
 		if not kit.ring then
 			kit.ring = self:CreateTexture(nil, "BORDER")
 			kit.ring:SetAllPoints()
-			if kit.r then kit.ring:SetVertexColor(kit.r, kit.g, kit.b, kit.a) end
+			if kit.r then Client.Colour(kit.ring, kit.r, kit.g, kit.b, kit.a) end
 		end
-		Client.Slice(kit.ring, Media.Shape(kit.pixels > 1 and "ring2" or "ring", kit.radius))
-		if kit.r then kit.ring:SetVertexColor(kit.r, kit.g, kit.b, kit.a) end
+		Client.Slice(kit.ring, Media.Shape(kit.pixels > 1 and "ring2" or "ring", kit.radius, kit.height))
 	else
 		self:Measure()
 	end
@@ -247,12 +245,12 @@ function Edge:SetRound(height)
 	self:Reshape()
 end
 
--- What Theme.Tint calls: an edge is painted like a texture.
+-- What Theme.Tint calls: an edge is painted like a texture. The opacity is that of its lines, never of the frame.
 function Edge:SetVertexColor(r, g, b, a)
 	local kit = self.kit
 	kit.r, kit.g, kit.b, kit.a = r, g, b, a
-	if kit.ring then kit.ring:SetVertexColor(r, g, b, a) end
-	for _, side in ipairs(kit.sides or {}) do side:SetVertexColor(r, g, b, a) end
+	if kit.ring then Client.Colour(kit.ring, r, g, b, a) end
+	for _, side in ipairs(kit.sides or {}) do Client.Colour(side, r, g, b, a) end
 end
 
 -- An edge on `parent`, as large as it: who calls may place it elsewhere. `kind` is a kind of thing (ThemeData.radius), `token` its colour

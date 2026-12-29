@@ -40,6 +40,7 @@ PageComponents.lua
 Components.lua
 Walk.lua
 Pointer.lua
+Tries.lua
 Stops.lua
 Tour.lua
 Measures.lua

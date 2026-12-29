@@ -399,6 +399,7 @@ L["TOUR_typing_table"] = "A table of 1,000 rows: scroll it with the wheel and th
 L["TOUR_typing_chartsmall"] = "At 80%: the two lines are whole and of even thickness, and the second has a gap."
 L["TOUR_typing_chartlarge"] = "At 150%: the lines are still clean. Put the mouse on the chart: it says the values."
 L["TOUR_typing_choices"] = "Drag the slider and let go outside it, try the wheel, the switch and the choices; choose two chips. Round things are round, not square."
+L["TOUR_things_shapes"] = "B and H are ours, the others are tries. B: the ends are half circles as in C, and every line is as thick. H: a faint grey. Take a picture of the whole window first, with the mouse away from D to H. Then pass over D, E, F, G and H, and answer."
 L["TOUR_things_bars"] = "Bars of each colour, numbers readable on all. Along the health there are marks, and under it what the shortest is worth: 200, and 2k for the enemy, placed by the game. The last one is your health, as in your own frame."
 L["TOUR_things_icons"] = "The numbers on the icons can be read. The empty slot has a drawn sign, the icon the game does not have the question mark of the game: no hole, no green square."
 L["TOUR_things_appearance"] = "Change theme, text and font: they change at once. Drag the size of the windows: nothing moves until you let go."

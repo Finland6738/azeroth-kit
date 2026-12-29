@@ -175,6 +175,46 @@ for _, name in ipairs(names) do
 			deepEq(Mock.errors, {})
 		end)
 
+		-- G13: a picture smaller than its file is drawn smaller, corners and lines too. Only what is round is made for that, at its own height.
+		it("draws every shape as large as its file, or round at its own height, in every case", function()
+			local parent, wrong = window(), {}
+			local data, sides = Kit.MediaData, {}
+			for _, disc in ipairs(data.discs) do sides[disc[2]] = disc[1] end
+			local function look(region, note)
+				local file = region:GetObjectType() == "Texture" and region:GetTexture()
+				local name = type(file) == "string" and file:match("Media\\Shapes\\(.-)%.tga$")
+				local cut = name and Mock.Look(region).sliceMargins
+				if not cut or cut[1] == 0 or data.pieces[name] and name ~= "circle" then return end
+				local low = math.min(region:GetWidth(), region:GetHeight())
+				local height, radius = name:match("^round2?_(%d+)$"), name:match("^[fr]i[ln][lg]2?_(%d+)$")
+				local good
+				if height then
+					good = math.abs(low - height) < 1.01
+				elseif radius then
+					good = low >= (tonumber(radius) <= 8 and 16 or tonumber(radius) <= 16 and 32 or 64) - .01
+				else
+					good = low <= sides[name] + .01
+				end
+				if not good then wrong[#wrong + 1] = ("%s: %s on %.1f x %.1f"):format(note, name, region:GetWidth(), region:GetHeight()) end
+			end
+			local function visit(frame, note)
+				for _, region in ipairs({ frame:GetRegions() }) do
+					if region:IsVisible() then look(region, note) end
+				end
+				for _, child in ipairs({ frame:GetChildren() }) do visit(child, note) end
+			end
+			for _, case in ipairs(ns.Cases.Of(component, WORDS)) do
+				-- a dialog with nothing in it is only its padding, and one of 40 points has no room for its title: nobody opens them
+				if name == "Dialog" then
+					case.options.title, case.options.text = case.options.title or WORDS.text, case.options.text or WORDS.text
+					case.options.height = case.options.height and 120
+				end
+				local widget = made(component, case, parent)
+				visit(widget, case.label)
+			end
+			deepEq(wrong, {})
+		end)
+
 		-- G12: a part anchored to a nil would be as large as the screen. A shadow and the ring of the keyboard have their own measure.
 		it("draws no ground, layer or edge larger than what it is of, in every case", function()
 			local parent, wrong = window(), {}

@@ -94,6 +94,7 @@ end)
 | use the keyboard | `Mock.Key("ESCAPE")`, `Mock.Type(text)`, `Mock.Modifiers({ shift = true })` |
 | fight | `Mock.EnterCombat()`, `Mock.LeaveCombat()`; `Mock.AllowBlocked()` and `Mock.blocked` for a test that wants a protected call to be refused |
 | change the screen or lose a file | `Mock.SetScreen(width, height, uiScale)`, `Mock.MissingFile(path)` |
+| ask how large the corners of a texture cut in nine are drawn (G13) | `Mock.FileSize(path, width, height)` says how large the file is, then `Mock.Slice(texture)`: the width and the height of a corner, and the scale |
 
 The assertions are listed at the top of `tests.lua`, and each part says at its top what it gives to the tests.
 

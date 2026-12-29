@@ -27,7 +27,7 @@ local function nothing() end
 local Widget = {}
 for name in ([[SetVertexColor SetTextColor SetTexture SetTextureSliceMargins SetTextureSliceMode SetSnapToPixelGrid SetTexelSnappingBias
 	SetAllPoints SetPoint ClearAllPoints SetHeight SetWidth SetShown SetBlendMode SetShadowColor SetShadowOffset SetGradient SetFontObject
-	SetScript SetText SetFont RegisterEvent]]):gmatch("%S+") do Widget[name] = nothing end
+	SetScript SetText SetFont RegisterEvent SetAlpha]]):gmatch("%S+") do Widget[name] = nothing end
 Widget.__index = Widget
 local function new() return setmetatable({}, Widget) end
 Widget.CreateTexture, Widget.CreateFontString = new, new

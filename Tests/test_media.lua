@@ -221,8 +221,8 @@ describe("a shape", function()
 
 	it("is the piece of its radius", function()
 		local Media = load()
-		deepEq({ Media.Shape("fill", 8) }, { path("fill_8"), 8 })
-		deepEq({ Media.Shape("ring", 16) }, { path("ring_16"), 16 })
+		deepEq({ Media.Shape("fill", 8) }, { path("fill_8"), 7 })
+		deepEq({ Media.Shape("ring", 16) }, { path("ring_16"), 15 })
 		deepEq({ Media.Shape("ring2", 28) }, { path("ring2_28"), 28 })
 		deepEq({ Media.Shape("fill", 3) }, { path("fill_4"), 4 })
 		deepEq({ Media.Shape("fill", 0) }, { nil, 0 })
@@ -232,16 +232,37 @@ describe("a shape", function()
 		raises(function() Media.Shape("square", 8) end, "no shape")
 	end)
 
+	it("is a disc for what is round, as large as its height asks, and its edge is that of the height", function()
+		local Media = load()
+		deepEq({ Media.Shape("fill", "full", 6) }, { path("disc_16"), 7 })
+		deepEq({ Media.Shape("fill", "full", 20) }, { path("disc_32"), 15 })
+		deepEq({ Media.Shape("fill", "full", 32) }, { path("circle"), 31 })
+		deepEq({ Media.Shape("ring", "full", 24) }, { path("round_24"), 15 })
+		deepEq({ Media.Shape("ring2", "full", 40) }, { path("round2_40"), 31 })
+		deepEq({ Media.Shape("ring", "full", 37) }, { path("round_40"), 31 }, "the nearest height")
+	end)
+
+	-- The client makes a picture smaller than its file whole (G13): the corner is `margin` at the height over the side of the file.
 	it("is round at the ends for every height of the look", function()
 		local Media, Kit = load()
+		local sides, listed = { [path("circle")] = 64 }, {}
+		for _, disc in ipairs(Kit.MediaData.discs) do sides[path(disc[2])] = disc[1] end
+		for _, height in ipairs(Kit.MediaData.heights) do listed[height] = true end
+		local focus = Kit.ThemeData.states.focus
+		local out = 2 * (focus.ringWidth + focus.ringGap)
 		local Look, seen = Kit.ThemeData, 0
 		-- the sizes of a kind of thing that are written under another name; a scroll bar has none
 		local sizedAs = { button = "control", segment = "control", radio = "checkbox" }
 		for kind, radius in pairs(Look.radius) do
 			for size, values in pairs(Look.sizes[sizedAs[kind] or kind] or {}) do
 				if radius == "full" then
-					local _, margin = Media.Shape("fill", "full", values.height)
-					eq(margin, values.height / 2, kind .. " " .. size)
+					local what = kind .. " " .. size
+					local file, margin = Media.Shape("fill", "full", values.height)
+					local side = sides[file]
+					notNil(side, what .. ": " .. file)
+					truthy(side >= values.height, what .. ": the disc is lower than it")
+					near(margin * values.height / side, values.height / 2, 1, what)   -- a pixel of the file is left for the middle
+					truthy(listed[values.height] and listed[values.height + out], what .. ": its edge and the ring around it are drawn for it")
 					seen = seen + 1
 				end
 			end
@@ -254,7 +275,7 @@ describe("a shape", function()
 		for _, radius in ipairs(Kit.ThemeData.radii) do
 			if radius ~= "full" and radius ~= 0 then
 				local _, margin = Media.Shape("fill", radius)
-				eq(margin, radius)
+				truthy(margin <= radius and margin >= radius - 1)
 			end
 		end
 	end)

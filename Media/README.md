@@ -9,10 +9,10 @@ An addon asks for them through [UI/Media.lua](../UI/Media.lua), by name, never b
 |---|---|---|---|
 | `Fonts/` | Outfit (Regular, Medium, SemiBold), JetBrains Mono (Regular, Medium), Orbitron Bold, Atkinson Hyperlegible Next (Regular, Medium, SemiBold), Roboto Condensed (Regular, Medium) | 0.5 MB | 0.25 MB |
 | `Icons/` | the 280 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 10.5 MB | 0.45 MB |
-| `Shapes/` | the pieces cut in nine for each radius, the circle, the shadow and two glows | 0.4 MB | 0.03 MB |
+| `Shapes/` | the pieces cut in nine for each radius, the discs and their edges for what is round, the shadow and two glows | 0.5 MB | 0.05 MB |
 | `Alphabets/` | Noto Sans for Latin, Greek and Cyrillic, Korean, two Chinese and Japanese. **An addon may leave it out** | 9.1 MB | 5.0 MB |
 
-Each addon has its own copy: **20.5 MB** on disk and about 5.7 MB to download with the other alphabets, **11.4 MB** and about 0.73 MB without
+Each addon has its own copy: **20.6 MB** on disk and about 5.7 MB to download with the other alphabets, **11.5 MB** and about 0.73 MB without
 them. Without them, almost all is the two icon sheets, which are not compressed (the format the addons have proven in the game) and are
 mostly empty, so they weigh little in a download. Before K3.16 (the 42 icons and the two families the owner chose) they were 15.1 MB and 5.6 MB,
 6.0 MB and 0.56 MB without the other alphabets. The compressed weight is that of a zip.
@@ -61,7 +61,7 @@ each file is the owner (Finland6738), with Claude models as co-authors.
 | `tools/make_fonts.py` | `tools/make_fonts.py` of Azeroth Unspoken, `tools/make_script_fonts.py` of Azeroth Accord. The five Noto files are byte for byte those of Accord |
 | `tools/make_icons.py` | `tools/make_icons.py` of Azeroth Accord; which names are filled, also from Azeroth Unspoken and Azeroth Prestige |
 | `tools/own_glyphs.py` | `tools/make_media.py` of Azeroth Threatwarden; the dragon from `tools/make_icons.py` of Accord. `near_ghost` and the signs of the bars are new |
-| `tools/make_shapes.py` | `tools/make_media.py` of Azeroth Accord. The shadow, the glows, the circle and the shapes of radius 16 and 28 are byte for byte those of Accord |
+| `tools/make_shapes.py` | `tools/make_media.py` of Azeroth Accord. The shadow, the glows, the circle and the shapes of radius 28 are byte for byte those of Accord |
 
 Logos, badges, emblems and effects of the addons stay out, and so does anything of Blizzard's.
 
@@ -80,7 +80,11 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 - **Icons.** The sheet of 24 px cells serves up to 28 pixels of the screen, the other above. A cell is the square of the symbol; an empty
   line is between two cells. Each sheet is twice as high as wide: 430 cells of 800 are used. Above 48 pixels of the screen (an icon of 24 points at 150 % on a 1440p screen,
   say) the large sheet is stretched and looks softer: a third sheet, 8 MB more, was not made.
-- **Shapes.** White with an alpha channel, cut in nine with the margin of `UI/MediaData.lua`, in pixels of the file.
+- **Shapes.** White with an alpha channel, cut in nine with the margin of `UI/MediaData.lua`, in pixels of the file. On a thing smaller than its file, in points, the client draws the
+  whole picture smaller, corners and lines too ([facts](../docs/client-facts.md), G13). So the file of a radius is as small as its corners let it be (16 pixels for 4 and 8, 32 for
+  12 and 16, 64 for 28) and is right on what is at least as large; and what is round, half its height, has a disc that shrinks with it (`disc_16`, `disc_32`, `circle`) and an edge for each
+  height (`round_14` to `round_48`, 2 points wide in `round2_`), whose line is 1 point wide on that height. A new height of a round thing is one more number in `HEIGHTS` of the tool and in `heights` of the data.
+- The gallery has two shapes of its own, `before_fill.tga` and `before_ring.tga`: those of radius 16 as they were until 2026-12-29, drawn by the same tool, for a step that compares them.
 - Not seen in the game: the fonts, the icons and the shapes on the screen; the two families of K3.16, and the sheets twice as high.
 
 ## Fonts
@@ -132,33 +136,45 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 | File | Source | Author | Licence | SHA-256 |
 |---|---|---|---|---|
 | `Shapes/circle.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `f9e70a65a4c2e623a7f3bd03c1caea1ed94b5c3dbb04c2151fe3f2f0b43b272e` |
-| `Shapes/fill_10.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `5aa480ddcb43311758aaeb8f3aeb1d68d310dc0fd326fc54661e2088a2f1709c` |
+| `Shapes/disc_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `aa2e623b9fd474215241ae6f6c1de205215cb96a72a23a9af3ed494b0ca7a02d` |
+| `Shapes/disc_32.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `e023bd1d9e77d8905657d9cf57281cefde0bd72a3dedb9fb8743a8303dafe187` |
 | `Shapes/fill_12.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `a72fbe6e297af67654dec0a92fd82708a323079dc2ea3bc68fe9ff6c59f6c5a3` |
-| `Shapes/fill_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `48982b4a333dba0d9925e07b29e9d40ab11d1a3e5d37b031773265f2d3cb7d02` |
-| `Shapes/fill_20.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `b0fadc5cae429da38e3f1a8083f34841b8b0eb63dc3a525d8ee7bc85686620fc` |
+| `Shapes/fill_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `e023bd1d9e77d8905657d9cf57281cefde0bd72a3dedb9fb8743a8303dafe187` |
 | `Shapes/fill_28.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `0c2a585872d1e532a745323b2d22965ae5dbd3ac2b7757ebb121bb48579f4e0d` |
-| `Shapes/fill_4.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `a7a50d7c8cf2ba3dc91fa4c6acdff3d72c1c922a3e6f352d3d54739249728900` |
-| `Shapes/fill_7.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `9e8488ea469ab19f1abf410492afcd036fb1b2cb2e6b7fe74b90d30cb0edbd0a` |
-| `Shapes/fill_8.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `ca0bf2103899d67d165894b7af7b938cc9d7afb4583800858fd9bc5b2c8f2967` |
-| `Shapes/fill_9.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `f8ac343b78c9ff3edd464907fa292b0c60578befee97dcd6239e613efb6dee9f` |
+| `Shapes/fill_4.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `e420692e980335f7e9ad4a7d436e39262781ec7d47deca04a1697d7daebf320d` |
+| `Shapes/fill_8.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `aa2e623b9fd474215241ae6f6c1de205215cb96a72a23a9af3ed494b0ca7a02d` |
 | `Shapes/glow_l.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `fa812f9181625f3aa78c48153dec6cc5543df5c9bfa09088d67ec2fbf375b0a5` |
 | `Shapes/glow_s.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `b59bdf620388f101b816b11ca31cef71e7ab33a55ebcfc7006bbaafeff347d79` |
-| `Shapes/ring2_10.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `0fba86770015ad894f7a2b3ec06a3fa518d4f08bb7af618b5683746d38709f63` |
 | `Shapes/ring2_12.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `e033a19e8a371e3a9032d6b4dd3ae4c02692553a2aa93f23c8444b03d282c497` |
-| `Shapes/ring2_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `3e7f49f7f359fc836e7f80bba050b27775dc4b7067a7c55cbc63b8b7682f78d5` |
-| `Shapes/ring2_20.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `2ef1bc02102bc6be7e0f6230ac4c514b2c8a5983333feac45dd6adab3bcf2523` |
+| `Shapes/ring2_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `4afd398a806e50d89de4d7fa925db51c1ad1e611080354be07a573c0e9da51e8` |
 | `Shapes/ring2_28.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `9239349079c30ce8655ff43782e6af9d77ca3f5a37b189eef00fd4b690742eae` |
-| `Shapes/ring2_4.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `b20207bf038d9cbfc4f9290614927e03504a0480e929c38891ba0dc46bd8b1db` |
-| `Shapes/ring2_7.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `e25b55d8ce9b6f6643671c490fa983d9d8eb57681d129b77ca5d69b111899b7b` |
-| `Shapes/ring2_8.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `333eb9d6fab149cd5503d4b6640c75bf12a94eef39e60462acb9c52a62200d23` |
-| `Shapes/ring2_9.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `4616a24fc20aa3d5416214ee8c4de4a01f07373c52e2de28ec52d1c5f165ed91` |
-| `Shapes/ring_10.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `7cfb2afd3ecb643c6b8e366a6e06001cf8a2ef2ed925c78f6f1dd3c09cfef662` |
+| `Shapes/ring2_4.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `33dfa916635673e98ffc2b163a9478ccf6714e0931fa3ec5ff22e88f19665d1a` |
+| `Shapes/ring2_8.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `d24e81a7a07ed0be96b56b4491f0aafa7a5ab4234a734dc885579f9072c3f125` |
 | `Shapes/ring_12.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `0c946c8ce0018e074cbe406ca34a47991649bdfc2137535c169f9f785da0bdf1` |
-| `Shapes/ring_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `00e9a712596c8d74469cf7402c7e1493420638f9f521fcb7cc4159e7ded5c74a` |
-| `Shapes/ring_20.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `7960078f18cf2876990d0bb45b68e40fc912069166f4e4f17b68aa484283b7a5` |
+| `Shapes/ring_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `2b07cb2b7ecc1f2dd3157e6ea32697ce1d863db1d41d7eb9faf802529315419c` |
 | `Shapes/ring_28.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `02e0e8a9f72058e16ed5ed1c495aa3b1e2e7599b3664cea568884a9b9f406fa0` |
-| `Shapes/ring_4.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `8d81b201af2adac999ac3aad258d60c270f9e658e1253e33baf51deda2355b67` |
-| `Shapes/ring_7.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `b65c13516e5e8909aef14cb529907b2c8bfb123dbb4455704a4725ab75b1aae4` |
-| `Shapes/ring_8.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `cb1809026604a5bb7b5ca3037f869815e60aae00b09e4a938d6fdd79ed32d865` |
-| `Shapes/ring_9.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `6b10e7357225092d88d6f00546eb1ea246c2ec2ed5f23d11df88744295d9fb67` |
+| `Shapes/ring_4.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `9a34f693caac08043ee17194c1d8fc8b057e10d5932a70ae1059fd7c549fb9ef` |
+| `Shapes/ring_8.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `967dfc7dd2258c1fc23b2d50fb91e6787380a6a61b17c8e194ee72ef78b5e7d5` |
+| `Shapes/round2_14.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `105d80e9cab5e5b189f9e7dadd826fc3f4abd21542156c3a96a242d9b8694925` |
+| `Shapes/round2_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `eefbd367be4055f68e8d58410a7e0440e5b5ed6a7fe4f43b9b8a587f6115a040` |
+| `Shapes/round2_18.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `03d0e225988cf409227f14e00ab18885aaf6d47cbb276dddb68e1b94afca573b` |
+| `Shapes/round2_20.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `58a1420a9245fd08e294f8fb06dba5e9089cb23be75973e50f876e5672be54df` |
+| `Shapes/round2_22.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `38f00a6a6c9ac60cd16a1043bb354bffd3f5c7978d6f7cc88a37dd8aa3ac18db` |
+| `Shapes/round2_24.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `ff0c663a9bf9551a19800e8a9d7d84f4372f5726ce1b61275acf9e61eefa233b` |
+| `Shapes/round2_26.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `56f870f05299a67fdea4b81edec03e56255d0e63690f4069189ea766926ce715` |
+| `Shapes/round2_28.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `5865e45d09468ce5e337bd00ac1fc814b0f546b6ced8ecd7139ead230ae0ce5e` |
+| `Shapes/round2_32.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `483556a9e8991047529f439d5469681fbcfa02ab020445bb6ad5d430556f0091` |
+| `Shapes/round2_40.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `12582df7ef9bad0c982907ab20cff862542a603a929111a13bfc68fdbab226e5` |
+| `Shapes/round2_48.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `7b9ce54b9ee1b78fe4868cd2285dd503e2cb49991b334277ed111d86bdf7f11e` |
+| `Shapes/round_14.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `adadd6c7c89a734c190f33f5cd1429dda812bfef3fc541cafb43b9938858de17` |
+| `Shapes/round_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `4afd398a806e50d89de4d7fa925db51c1ad1e611080354be07a573c0e9da51e8` |
+| `Shapes/round_18.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `bff1ae7f36186429767c98b616cb003a09fcc4cf2e1158e1c1985439d1dd622a` |
+| `Shapes/round_20.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `2a272d97a89e6c5fbcb8db65fa485089c225d511bbab87274598ecbc86f816cb` |
+| `Shapes/round_22.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `e5441f6e9217c4e135c6c5820f3534847f124d5d1b341f878bfc526ca4af655f` |
+| `Shapes/round_24.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `e5441f6e9217c4e135c6c5820f3534847f124d5d1b341f878bfc526ca4af655f` |
+| `Shapes/round_26.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `3592be60469d95540166d35567c8b5dfbc805335dc5b1298477d26969fc5d595` |
+| `Shapes/round_28.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `3592be60469d95540166d35567c8b5dfbc805335dc5b1298477d26969fc5d595` |
+| `Shapes/round_32.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `24e13d13c37d75abd8655fcaa4cfdd00b18e96c0bb8cd64baad8b5305b55eac3` |
+| `Shapes/round_40.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `18c0ab9795ad1f138bac0e3c9e8a36ac48f5bf13f2c4b194494f6b74852b0f53` |
+| `Shapes/round_48.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `694be1bf709792cf96470a66b1125e9cb9df29125f9b59618562986838887cc9` |
 | `Shapes/shadow.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `862e3ac88055e2a480d896e9890bd8f53e890f49fece6ab14d3176e24b0603bc` |

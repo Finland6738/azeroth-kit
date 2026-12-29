@@ -11,6 +11,7 @@ The rebuild of the other alphabets, which takes minutes, is in test_media_alphab
 """
 import hashlib
 import importlib.util
+import math
 import os
 import re
 import struct
@@ -169,7 +170,12 @@ class Shapes(unittest.TestCase):
     def test_the_table_names_the_files_there_are(self):
         self.assertEqual(MEDIA_DATA["radii"], list(make_shapes.RADII))
         self.assertEqual(MEDIA_DATA["pieces"], {"circle": 0, **{n: v[4] for n, v in make_shapes.BLURRED.items()}})
+        self.assertEqual(MEDIA_DATA["margins"], [make_shapes.margin_of(r) for r in make_shapes.RADII])
+        self.assertEqual([side for side, _ in MEDIA_DATA["discs"]], list(make_shapes.DISCS))
+        self.assertEqual(MEDIA_DATA["heights"], list(make_shapes.HEIGHTS))
         wanted = [f"Shapes/{kind}_{radius}.tga" for kind in MEDIA_DATA["nine"] for radius in MEDIA_DATA["radii"]]
+        wanted += [f"Shapes/{name}.tga" for _, name in MEDIA_DATA["discs"] if name not in MEDIA_DATA["pieces"]]
+        wanted += [f"Shapes/{name}{height}.tga" for name in MEDIA_DATA["rounds"].values() for height in MEDIA_DATA["heights"]]
         wanted += [f"Shapes/{name}.tga" for name in MEDIA_DATA["pieces"]]
         self.assertEqual(sorted(wanted), [f for f in files_of_media() if f.startswith("Shapes/")])
 
@@ -180,14 +186,32 @@ class Shapes(unittest.TestCase):
             self.assertEqual(set(read("Media", file)[18:18 + width * height * 4:4]), {255}, file)
 
     def test_a_piece_is_round_and_its_margin_leaves_a_middle(self):
-        for radius in MEDIA_DATA["radii"]:
+        for radius, margin in zip(MEDIA_DATA["radii"], MEDIA_DATA["margins"]):
             side, _, rows = alpha("Media", "Shapes", f"fill_{radius}.tga")
-            self.assertLess(2 * radius, side)
-            self.assertEqual((rows[0][0], rows[side // 2][side // 2], rows[0][side // 2]), (0, 255, 255), radius)
+            self.assertLess(2 * margin, side)
+            self.assertLessEqual(side, max(16, 4 * radius - 1), "no larger than its corners ask: on a smaller thing they shrink with it (G13)")
+            self.assertEqual((rows[0][0], rows[side // 2][side // 2]), (0, 255), radius)
+            self.assertGreaterEqual(rows[0][side // 2], 250, radius)
             for kind, width in (("ring", 1), ("ring2", 2)):
                 _, _, ring = alpha("Media", "Shapes", f"{kind}_{radius}.tga")
                 line = [ring[y][side // 2] for y in range(side // 2)]
                 self.assertEqual((sum(line) + 127) // 255, width, f"{kind}_{radius}: the width of its edge")
+
+    def test_a_disc_and_the_edge_of_each_height_are_as_round_and_the_line_has_its_points(self):
+        for side, name in MEDIA_DATA["discs"]:
+            width, _, rows = alpha("Media", "Shapes", f"{name}.tga")
+            self.assertEqual(width, side)
+            area = sum(map(sum, rows)) / 255
+            self.assertAlmostEqual(area / (math.pi * side * side / 4), 1, delta=0.02, msg=name)
+        for height in MEDIA_DATA["heights"]:
+            for kind, points in (("ring", 1), ("ring2", 2)):
+                name = f"{MEDIA_DATA['rounds'][kind]}{height}"
+                side, _, rows = alpha("Media", "Shapes", f"{name}.tga")
+                self.assertEqual(side, make_shapes.disc_for(height), name)
+                self.assertGreaterEqual(side, height, name)
+                # it is drawn four times larger, so its line is right to a quarter of a pixel of the file
+                line = sum(rows[y][side // 2] for y in range(side // 2)) / 255
+                self.assertAlmostEqual(line * height / side, points, delta=0.15, msg=f"{name}: the width of its line, in points")
 
 
 def font_specs():

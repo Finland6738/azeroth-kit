@@ -119,7 +119,7 @@ Registry.Add({
 		local kit = self.kit
 		Registry.Pass(options, kit.label, "text", "width")
 		States.Height(self, kit.variant.height)
-		Registry.Resize(self, options.width or kit.label:GetWidth() + 24, kit.variant.height)
+		Registry.Resize(self, options.width or kit.label:GetWidth() + 32, kit.variant.height)
 	end,
 })
 """,

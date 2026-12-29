@@ -44,7 +44,7 @@ a copy of this folder.
 
 ## The check of the components, in order
 
-Nothing of the components was seen in the game yet. This is the whole list, in the order to do it in: about 50 minutes, with one character, in
+Nothing of the components was seen in the game yet. This is the whole list, in the order to do it in: about 51 minutes, with one character, in
 pieces on as many days as wanted. The report keeps what was answered, also after a `/reload` and on another day, as long as the gallery is not
 installed again from another commit (the answers of the walk through the components stay even then).
 
@@ -55,7 +55,7 @@ installed again from another commit (the answers of the walk through the compone
 | 3 | `/kitg part 2` | over the page: menus, lists, dialogs, veil, side panel, toasts, tooltips, Escape, Enter, Tab (8 steps) | 6 minutes |
 | 4 | `/kitg part 3` | a fight with a weak creature: a window, a menu, a dialog, a form with a protected button (2 steps) | 4 minutes |
 | 5 | `/kitg part 4` | writing and data: the keyboard, Ctrl+C, the wheel, a table of 1,000 rows, the lines of a chart, sliders and choices (8 steps) | 7 minutes |
-| 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (4 steps) | 4 minutes |
+| 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (5 steps); the first, `shapes`, wants a picture | 5 minutes |
 | 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, the readable and the narrow one, and a look through every page (10 steps) | 7 minutes |
 | 8 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
 | 9 | `/kitg line 51`, and `52` if a spell stops creatures | the lines still to ask that need a fight or a target | 2 minutes |
@@ -71,6 +71,10 @@ be**, **not as it should be** or **skip**, with a note. `/kitg walk components` 
 
 At the steps of part 4 on writing, copying and scrolling the gallery also writes in the report what the mouse and the wheel did in each box, list and
 bar ([Pointer.lua](AzerothKitGallery/Pointer.lua)): counts and places, never what is written there.
+
+The first step of part 5, `shapes`, asks two things of the client ([facts](../docs/client-facts.md), G13 and G14; [Tries.lua](AzerothKitGallery/Tries.lua)). Round ends made in three ways, at five heights,
+and disabled grounds made in five, each with a letter. **One picture of the whole window, with the pointer away from D to H, then the pointer over each of those five.** The picture says how round the ends are;
+the report has what the client says of the five grounds when made, a frame later, when the entry has ended and at the first pointer.
 
 If the window of the report does not open or does not copy, `/kitg report plain` shows it in a plain box of the gallery.
 

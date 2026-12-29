@@ -105,19 +105,49 @@ function Media.Icon(name, form, pixels)
 		x / sheet.width, (x + sheet.cell) / sheet.width, y / sheet.height, (y + sheet.cell) / sheet.height
 end
 
+-- The disc for a thing `height` points high: a quarter larger, because a point is often more than a pixel.
+local function discFor(height)
+	local disc
+	for _, one in ipairs(Data.discs) do
+		disc = one
+		if one[1] >= height * 1.25 then break end
+	end
+	return disc
+end
+
+-- What is round at its ends: a disc, or its edge. For a height that is not in the list the nearest: as round, its line a little thinner or
+-- thicker. Over 64 points, the largest disc, the ends are no longer half the height; nothing of the kit is.
+local function round(kind, height)
+	local file = Data.rounds[kind]
+	if not file then
+		local disc = discFor(height)
+		return disc[2], disc[1] / 2 - 1
+	end
+	local nearest = Data.heights[1]
+	for _, one in ipairs(Data.heights) do
+		if math.abs(one - height) < math.abs(nearest - height) then nearest = one end
+	end
+	return file .. nearest, discFor(nearest)[1] / 2 - 1
+end
+
 -- The texture of a shape and the margin of its nine slices, in pixels of the file. `kind` is "fill", "ring" (1 point) or "ring2"
 -- (2 points) with `radius`: a number, or "full" with the `height` it is half of. The piece is the largest that is not over the
 -- radius (the smallest under it). A radius of 0 has no piece, only a plain colour. Or `kind` is "circle", "shadow", "glow_s" or
 -- "glow_l", alone.
 function Media.Shape(kind, radius, height)
-	local margin = Data.pieces[kind]
-	if margin then return Media.Path("shapes", kind .. ".tga"), margin end
-	assert(Data.nine[kind], "no shape of this name")
-	if radius == "full" then radius = floor(height / 2) end
-	if radius == 0 then return nil, 0 end
-	local piece = Data.radii[1]
-	for _, one in ipairs(Data.radii) do
-		if one <= radius then piece = one end
+	local file, margin = kind, Data.pieces[kind]
+	if not margin then
+		assert(Data.nine[kind], "no shape of this name")
+		if radius == 0 then return nil, 0 end
+		if radius == "full" then
+			file, margin = round(kind, height)
+		else
+			local at = 1
+			for i, one in ipairs(Data.radii) do
+				if one <= radius then at = i end
+			end
+			file, margin = kind .. "_" .. Data.radii[at], Data.margins[at]
+		end
 	end
-	return Media.Path("shapes", kind .. "_" .. piece .. ".tga"), piece
+	return Media.Path("shapes", file .. ".tga"), margin
 end

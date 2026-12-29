@@ -1,11 +1,14 @@
 -- Part 11: textures, lines, masks and colours.
 --
--- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Facts G9 and V1
+-- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Facts G9, G11, G13 and V1
 -- of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
 --
 -- Gives the tests:
 --   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture answers true and keeps nothing (G11),
 --                                 SetAtlas answers false, SetFont raises
+--   Mock.FileSize(path, w, h)     how large a picture is, in pixels: the client knows it, the mock client opens no file
+--   Mock.Slice(texture)           how the client draws a texture cut in nine (G13), in points: how wide its left corner is and how high,
+--                                 and how many points a pixel of its corners is
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, ipairs, tostring, unpack = lua.type, lua.error, lua.ipairs, lua.tostring, lua.unpack
@@ -17,6 +20,19 @@ local missing = {}
 ui.missing = missing
 function Mock.MissingFile(...)
 	for _, path in ipairs({ ... }) do missing[path] = true end
+end
+
+local sizes = {}
+function Mock.FileSize(path, width, height) sizes[path] = { width, height or width } end
+
+function Mock.Slice(texture)
+	local record = records[texture]
+	if not record then error("Mock.Slice: a texture", 2) end
+	local file, cut = record.look.texture, record.look.sliceMargins
+	local size = sizes[file]
+	if not size then error("Mock.Slice: the size of " .. tostring(file) .. " is not known: say it with Mock.FileSize", 2) end
+	local scale = lua.math.min(1, texture:GetWidth() / size[1], texture:GetHeight() / size[2])   -- G13
+	return cut[1] * scale, cut[3] * scale, scale
 end
 
 -- Colours ---------------------------------------------------------------------------------------------------------------
@@ -72,6 +88,12 @@ function t.SetVertexColor(self, red, green, blue, alpha)
 	local record = ui.rec(self, "SetVertexColor")
 	record.look.vertexColor = ui.colour("SetVertexColor", red, green, blue, alpha)
 	record.alpha = record.look.vertexColor[4]
+end
+function t.SetAlpha(self, alpha)
+	ui.Region.methods.SetAlpha(self, alpha)
+	local record = ui.rec(self, "SetAlpha")
+	local c = record.look.vertexColor
+	if c then record.look.vertexColor = { c[1], c[2], c[3], record.alpha } end   -- a new one: a test may hold the other
 end
 function t.GetVertexColor(self)
 	local record = ui.rec(self, "GetVertexColor")

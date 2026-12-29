@@ -2,7 +2,7 @@
 -- rest stands on, first. A stop has an `id`, a `scene(stage)` that opens what is to be looked at, and what of its look is not the usual one
 -- (Tour.lua): `theme`, `palette`, `highContrast`, `textSize`, `scale`, `effects`, `animations`, `font`. `reload`: it asks a /reload.
 -- `check(stage, note)`: what the gallery sees by itself when the stop is answered. `watch`: what the pointer does there goes in the report
--- (Pointer.lua), with "note" that of the note of the panel too. Its words are L["TOUR_<part>_<stop>"].
+-- (Pointer.lua), with "note" that of the note of the panel too. `lines()`: more lines for the report (Tries.lua). Its words are L["TOUR_<part>_<stop>"].
 local _, ns = ...
 local Kit = ns.Kit
 local Client, Widgets = Kit.Client, Kit.Widgets
@@ -346,7 +346,8 @@ local PARTS = {
 			end)
 		end },
 	} },
-	{ id = "things", minutes = 4, stops = {
+	{ id = "things", minutes = 5, stops = {
+		{ id = "shapes", scene = ns.Tries.Open, lines = ns.Tries.Lines },
 		{ id = "bars", scene = function(stage)
 			window(stage, function(content) return { examples.StatusBar(content) } end, nil, place(-140, 0, 420, 520))
 		end },

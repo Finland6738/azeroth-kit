@@ -245,9 +245,9 @@ describe("the states", function()
 		Kit.States.Put(one, "focus", true)
 		Kit.States.Height(one, 24)
 		local parts = one.kit.parts
-		eq(parts.edge.kit.radius, 12)
-		eq(parts.ring.kit.radius, 16)
-		contains(Mock.Look(parts.ground).texture, "fill_12")
+		contains(Mock.Look(parts.edge.kit.ring).texture, "\\round_24.")
+		contains(Mock.Look(parts.ring.kit.ring).texture, "\\round2_32.")
+		contains(Mock.Look(parts.ground).texture, "\\disc_32.")
 	end)
 end)
 

@@ -60,7 +60,12 @@ local function finish(play)
 	play.group:Stop()
 	local done, leaving = play.done, play.leaving
 	play.done, play.leaving = nil, nil
-	if leaving then region:Hide() end
+	if leaving then
+		region:Hide()
+	elseif play.holds then
+		-- at the next frame: whether the client is through with it when it says so is not known
+		Client.NextFrame(function() Theme.PutAgain(region) end)
+	end
 	if done then Client.Call(done, region) end
 end
 
@@ -259,12 +264,17 @@ local function makeFade(group, play)
 	play.fade = animation(group, "Alpha", 1)
 end
 
+-- Whether it is a frame, with other things in it: their colours are put again when it has come.
+local DRAWN = { Texture = true, FontString = true, Line = true }
+local function holds(region) return not DRAWN[region:GetObjectType()] end
+
 local function fade(region, from, to, duration)
 	local play = playOf(region, "fade", makeFade)
 	play.from, play.to = from, to
 	play.fade:SetFromAlpha(from)
 	play.fade:SetToAlpha(to)
 	play.fade:SetDuration(duration)
+	play.holds = holds(region)
 	start(region, play)
 	return play
 end
@@ -349,6 +359,7 @@ function Motion.Rise(frame, speed)
 	play.fade:SetFromAlpha(from)
 	play.fade:SetToAlpha(play.to)
 	play.fade:SetDuration(duration)
+	play.holds = holds(frame)
 	start(frame, play)
 	return true
 end

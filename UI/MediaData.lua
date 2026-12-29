@@ -32,10 +32,18 @@ ns.Kit.MediaData = {
 		["RobotoCondensed-Regular"] = "←↑→↓▲▼", ["RobotoCondensed-Medium"] = "←↑→↓▲▼",
 	},
 
-	-- The shapes cut in nine of which there is one file for each radius (fill_8, ring_8, ring2_8): their margin is the radius.
-	-- "Full", half the height, is among these radii for every height of ThemeData.sizes.
+	-- The shapes cut in nine of which there is one file for each radius (fill_8, ring_8, ring2_8), and where each is cut (`margins`). The
+	-- client makes a picture smaller than its file whole, corners too (docs/client-facts.md, G13): each file is as small as its corners let it
+	-- be, and is right on what is at least as large: 16 points up to the radius 8, 32 up to 16, 64 for 28.
 	nine = { fill = true, ring = true, ring2 = true },
-	radii = { 4, 7, 8, 9, 10, 12, 16, 20, 28 },
+	radii = { 4, 8, 12, 16, 28 },
+	margins = { 4, 7, 12, 15, 28 },
+	-- What is "full", half the height, takes a disc that is made smaller: `discs`, the side of each and its file, for what is lower than
+	-- that. Its edge is a file for each height (round_32, round2_32), so that the line has the same width on all: `heights`, those of
+	-- ThemeData.sizes and each with the ring of the focus around it.
+	discs = { { 16, "disc_16" }, { 32, "disc_32" }, { 64, "circle" } },
+	rounds = { ring = "round_", ring2 = "round2_" },
+	heights = { 14, 16, 18, 20, 22, 24, 26, 28, 32, 40, 48 },
 	-- The other shapes, each one file, with its margin (0: it is not cut).
 	pieces = { circle = 0, shadow = 48, glow_s = 48, glow_l = 56 },
 }

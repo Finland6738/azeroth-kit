@@ -204,6 +204,8 @@ points of the interface. The table has the measures that components share, and t
 
 - In short: **what you press is round, what you fill in or choose from is square.**
 - An edge is one real pixel of the screen, at every scale. An error and a chosen thing have 2.
+- The line of a round thing is a drawing: 1 point, or 2, at every height. *Full* is a true half circle also in the lowest thing: the client draws a picture cut in nine smaller
+  when it is larger than its place ([facts](client-facts.md), G13), so each height a round thing has is drawn for itself ([media](../Media/README.md)). A new height of a round control is a new drawing.
 - A window has the line `border`, one pixel wide, a light on its top edge, no second line, no ornament and no band (`frame`).
 - A shadow is under a window, a dialog, a tooltip, a toast and a side panel. A menu has an edge in `outline` and no shadow, a card an edge in `border` and no shadow.
 

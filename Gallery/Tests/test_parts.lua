@@ -112,6 +112,7 @@ local THERE = {
 		eq(#rows:Get("rows"), 1000)
 	end,
 	["typing chartsmall"] = function() eq(#onScreen("LineChart"), 1) end,
+	["things shapes"] = function() eq(#onScreen("Button") >= 1, true) end,
 	["things bars"] = function() eq(#onScreen("StatusBar"), 8) end,
 	["things icons"] = function() eq(#onScreen("IconSlot"), 9) end,
 	["things appearance"] = function() eq(#onScreen("AppearanceForm"), 1) end,
@@ -173,6 +174,29 @@ describe("the walk through the components", function()
 		contains(text, "1.1 move: as it should be (")
 		truthy(#text <= 30000)
 		noNames(text)
+		clean()
+	end)
+
+	it("writes what the client said of each see-through ground at four moments, also when the step is shown again", function()
+		goTo("things", "shapes")
+		press("again")
+		Mock.Advance(1)
+		local button = onScreen("Button")[1]
+		Mock.Hover(button)
+		Mock.Unhover(button)
+		press("yes")
+		local lines = ns.Tour.Result(ns.Stops[5], ns.Stops[5].stops[1]).got
+		contains(lines[#lines - 5], "a point is ")
+		for i, name in ipairs({ "D", "E", "F", "G", "H" }) do
+			local line = lines[#lines - 5 + i]
+			contains(line, "ground " .. name .. ", ")
+			for _, moment in ipairs({ "made", "a frame later", "entry ended" }) do
+				contains(line, moment .. ": colour 0.953 0.933 0.969 0.120, alpha 0.120, around ")
+			end
+			contains(line, name == "H" and "pointer: colour" or "the pointer never came")
+			contains(line, "around 1.000")
+		end
+		press("stop")
 		clean()
 	end)
 

@@ -533,7 +533,7 @@ describe("nothing is held", function()
 		local nothing = function() end
 		local animationOf = setmetatable({}, { __index = function() return nothing end })
 		local one = {
-			IsVisible = function() return true end, Show = nothing, Hide = nothing, SetRotation = nothing,
+			IsVisible = function() return true end, GetObjectType = function() return "Frame" end, Show = nothing, Hide = nothing, SetRotation = nothing,
 			GetAlpha = function() return 1 end, SetAlpha = nothing,
 			CreateAnimationGroup = function()
 				local group = { Play = nothing, Stop = nothing, SetScript = nothing, SetLooping = nothing,

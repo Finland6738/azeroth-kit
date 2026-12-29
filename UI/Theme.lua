@@ -151,7 +151,16 @@ local function mixToken(style)
 	style.r, style.g, style.b, style.a = c[1], c[2], c[3], c[4] * style.how
 end
 
-local TINT = { mix = mixToken, put = function(object, style) object:SetVertexColor(style.r, style.g, style.b, style.a) end }
+-- An edge (ThemeShape.lua) is a frame and paints its own lines; a texture takes its opacity with a call of its own.
+local function putColour(object, style)
+	if object.kit then
+		object:SetVertexColor(style.r, style.g, style.b, style.a)
+	else
+		Client.Colour(object, style.r, style.g, style.b, style.a)
+	end
+end
+
+local TINT = { mix = mixToken, put = putColour }
 local FILL = { mix = mixToken, put = TINT.put }
 -- In the game the opacity of SetVertexColor and SetAlpha are one value: what somebody else moves is read and given back.
 local INK = { mix = mixToken, put = function(object, style)
@@ -182,35 +191,25 @@ local GRADIENT = {
 }
 local ways = {}   -- "to orientation" -> { to, orientation }
 
--- In the game, on 2026-12-28, a disabled button was white until the pointer went over it: its ground had its colour and not its opacity of
--- .12, and painting it again put it right. The kit writes nothing on it after the colour (the mock client says so), and why the client lost
--- it is not known. So a colour that lets see through is put once more at the next frame.
-local again, asked = setmetatable({}, { __mode = "k" }), false
-
-local function putAgain()
-	asked = false
-	for texture in pairs(again) do
-		again[texture] = nil
-		colours:Put(texture)
-	end
+-- In the game a disabled button was white until the pointer went over it: its ground, made while its window entered, had its colour and not its
+-- opacity of .12, and the same colour written after the entry put it right (docs/client-facts.md, G14). So when something that grew visible has
+-- come (Motion.lua) what lets see through in it, texts too, is put once more: whatever took an opacity on the way, it is there at the end.
+local function within(object, frame)
+	local parent = object:GetParent()
+	while parent and parent ~= frame do parent = parent:GetParent() end
+	return parent == frame
 end
 
-local function paint(texture, way, token, opacity)
-	colours:Set(texture, way, token, opacity)
-	if colours.of[texture].a < 1 then
-		again[texture] = true
-		if not asked then
-			asked = true
-			Client.After(0, putAgain)
-		end
+function Theme.PutAgain(frame)
+	for object, style in pairs(colours.of) do
+		if style.a and style.a < 1 and within(object, frame) then colours:Put(object) end
 	end
-	return texture
 end
 
 -- A white picture in the colour of `token`. `opacity` multiplies the one of the token.
 function Theme.Tint(texture, token, opacity)
 	need(token, 2)
-	return paint(texture, TINT, token, opacity or 1)
+	return colours:Set(texture, TINT, token, opacity or 1)
 end
 
 -- The same, for a picture whose opacity somebody else moves (SetAlpha, an animation): it keeps the one it has.
@@ -227,7 +226,7 @@ function Theme.Fill(texture, token, opacity)
 		inside.unshape(texture)
 		Client.Slice(texture, Client.WHITE, 0)
 	end
-	return paint(texture, FILL, token, opacity or 1)
+	return colours:Set(texture, FILL, token, opacity or 1)
 end
 
 -- The layer a state lays over a component (docs/look.md, "States"): `text-1` at the opacity of the state, nothing for a state without one.

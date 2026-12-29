@@ -1,23 +1,34 @@
 """Draws the shapes of Media/Shapes/: nothing comes from outside, everything is drawn here with Pillow.
 
 Every shape is white with an alpha channel, so that the theme tints it; all files are 32-bit uncompressed TGA with sides that
-are powers of two. For each radius R of RADII, a square of side_of(R) px, cut in nine with a margin of R:
+are powers of two. The client draws a texture cut in nine as it is, one pixel of the file for a point, only while the texture is as
+large as its file: on a smaller one it makes the whole picture smaller, corners and lines too, by the smaller of width and height over
+the side of the file (docs/client-facts.md, G13). So each file is as small as its corners let it be, and what is round has files of its own.
+
+For each radius R of RADII, a square of side_of(R) px, the smallest with two corners, cut in nine at margin_of(R):
 
   fill_R    a filled rounded rectangle
   ring_R    its edge, 1 point wide
   ring2_R   its edge, 2 points wide: an error, what is chosen, the ring of the focus
 
-The radii of the rules (docs/look.md) are 4, 8, 12, 16 and 28. "Full" is half the height: 7, 9 (radio), 8, 10 (badge and
-switch), 12, 16 and 20 (button and icon button of 24, 32 and 40). Besides them:
+"Full" is half the height, whatever that is. A disc cut in nine near its middle, on a thing lower than its
+file, is made smaller as a whole, and its ends stay half a disc:
 
-  circle    a filled circle of 64 px, for dots and handles
+  disc_S    a disc of S px, for the things up to S points high; that of 64 is `circle`
+  round_H   the edge of a disc for a thing H points high: its line is 1 point wide once it is made as small as that
+  round2_H  the same, 2 points wide
+
+Besides them:
+
+  circle    a filled circle of 64 px, for dots and handles too
   shadow    a blurred rounded rectangle of 128 px for the shadow under windows, cut in nine with a margin of 48
   glow_s    the same, tighter, for a glow (ADD blend), margin 48
   glow_l    the same, wider, margin 56
 
-The list and its margins are in UI/MediaData.lua too; Tests/test_media.py compares the two.
+The list and its margins are in UI/MediaData.lua too; Tests/test_media.py compares the two. The two shapes of before are for a step of the
+gallery only: the fill and the ring of radius 16 as they were until 2026-12-29, in a file too large for a button.
 Adapted from tools/make_media.py of Azeroth Accord, same owner, GPL-3.0: the shadow, the two glows, the circle and the
-rounded rectangles of 16 and 28 are byte for byte those of Accord.
+rounded rectangle of 28 are byte for byte those of Accord.
 
 Usage: python -X utf8 tools/make_shapes.py   (needs Pillow)
 """
@@ -31,15 +42,32 @@ import media_sources as sources
 SHAPES = os.path.join("Media", "Shapes")
 SUPERSAMPLE = 4
 
-RADII = (4, 7, 8, 9, 10, 12, 16, 20, 28)
+RADII = (4, 8, 12, 16, 28)
+DISCS = (16, 32, 64)
+# The heights of what has a round edge: the sizes of UI/ThemeData.lua, and each with the ring of the focus around it, 8 more.
+HEIGHTS = (14, 16, 18, 20, 22, 24, 26, 28, 32, 40, 48)
+BEFORE = os.path.join("Gallery", "AzerothKitGallery")
 # name -> (side, radius, inset, blur), and the margin of the nine pieces
 BLURRED = {"shadow": (128, 18, 40, 9, 48), "glow_s": (128, 14, 46, 5, 48), "glow_l": (128, 20, 34, 12, 56)}
 CIRCLE = 64
 
 
 def side_of(radius):
-    """The side of the squares of a radius: the smallest power of two that holds two corners and a middle."""
-    return 32 if radius <= 12 else 64
+    """The side of the squares of a radius: the smallest power of two that holds two corners, and not under 16."""
+    side = 16
+    while side < 2 * radius:
+        side *= 2
+    return side
+
+
+def margin_of(radius):
+    """Where the square of a radius is cut: at the end of the corner, and always with two pixels between two cuts."""
+    return min(radius, side_of(radius) // 2 - 1)
+
+
+def disc_for(height):
+    """The side of the disc for a thing `height` points high: a quarter larger, because a point is often more than a pixel."""
+    return next((side for side in DISCS if side >= height * 1.25), DISCS[-1])
 
 
 def rounded(side, radius, inset=0.0, ring=0.0):
@@ -89,6 +117,13 @@ def shapes():
         yield f"fill_{radius}", rounded(side, radius)
         yield f"ring_{radius}", rounded(side, radius, ring=1.0)
         yield f"ring2_{radius}", rounded(side, radius, ring=2.0)
+    for side in DISCS:
+        if side != CIRCLE:
+            yield f"disc_{side}", circle(side)
+    for height in HEIGHTS:
+        side = disc_for(height)
+        for kind, points in (("round", 1), ("round2", 2)):
+            yield f"{kind}_{height}", rounded(side, side / 2, ring=points * side / height)
     yield "circle", circle(CIRCLE)
     for name, (side, radius, inset, blur, _) in BLURRED.items():
         yield name, blurred(side, radius, inset, blur)
@@ -98,6 +133,8 @@ def files():
     """[(path from the root, bytes)]."""
     for name, mask in shapes():
         yield os.path.join(SHAPES, name + ".tga"), tga(mask)
+    yield os.path.join(BEFORE, "before_fill.tga"), tga(rounded(64, 16))
+    yield os.path.join(BEFORE, "before_ring.tga"), tga(rounded(64, 16, ring=1.0))
 
 
 def main(argv=None):

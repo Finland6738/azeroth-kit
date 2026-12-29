@@ -213,8 +213,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - Scroll bars answer the mouse on 16 points and draw 6 as before, a press near an end of the thumb takes it, and a hidden measure is not reckoned with. A press
   in a field does not disturb the selection of words any more. Both are corrected on a likely cause, not a proved one. The page of the motion says of each
   movement whether it moves. In the mock client a press goes to who is there (`Mock.PressAt`), and the mouse selects words (`Mock.Select`). Not checked in the game.
-- Fixed: in the game a disabled button was white until the pointer went over it: its ground had lost its opacity. Why is not known. A colour that lets
-  see through is now put again at the next frame, and the colour is written again after each new picture of a texture. Not checked in the game.
+- Fixed: in the game a disabled button was white until the pointer went over it: its ground had lost its opacity. Why is not known. Putting the colour again at
+  the next frame was not enough: the window is still entering then. The opacity now has a call of its own, and the colours are put again once, when the entry of what
+  holds them has ended. Not checked in the game.
+- Fixed: round buttons, badges, switches, radios, scroll bars and segments were not round enough in the game, and their line was thinner than a point. The client draws a picture cut in nine smaller, with its
+  corners, when its place is smaller than its file ([facts](docs/client-facts.md), G13; measured at one height). The shapes are now files as small as they can be, and *full* has a drawing for each height a control has, 14 to 48. Not checked in the game.
+- Gallery: a new step, `shapes`, the first of part 5: the same round ends and disabled grounds made in different ways, for a picture and for the report.
   What an addon must do: in its tests, let some frames pass before it counts the timers left, as the kit may have one for the next frame.
 - The owner's check of the gallery of 2026-12-28 is [written](docs/roadmap/K3-widgets.md#k310--the-complete-gallery). In a fight your own armour is
   hidden, as that of a creature is, and the resistance of a creature is not ([V6](docs/client-facts.md)).

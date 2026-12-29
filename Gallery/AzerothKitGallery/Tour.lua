@@ -219,6 +219,9 @@ function Tour.Answer(mark)
 	if stop.watch then
 		for _, line in ipairs(Pointer.Lines()) do got[#got + 1] = line end
 	end
+	if stop.lines then
+		for _, line in ipairs(stop.lines()) do got[#got + 1] = line end
+	end
 	answers[part.id][stop.id] = { mark = mark, note = note, got = got, day = date("%Y-%m-%d"), version = ns.Version() }
 	panel.note:ClearFocus()
 	if run.stop < #part.stops then
