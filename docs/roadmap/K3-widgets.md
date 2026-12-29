@@ -6,7 +6,7 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 was added on 2026-12-29 and is not started.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 is written too, and not seen in the game.*
 
 The 47 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -210,10 +210,13 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
 - Not here: the component `UnitFrame` ([the catalogue](../catalogue.md), *future*), the groups that the game orders by itself, the colours of the classes on a bar. A friend has `health-ally`, as approved.
 - Proposed: Opus, high effort. What the game protects and what it writes again are hard to judge, and a mistake shows only in a fight.
 - Done when:
-  - [ ] Tests on the mock client: the three things follow a change of theme, palette, contrast and font while they are seen, nothing of the kit is written on a frame it did not make, and a fight that starts blocks nothing.
-  - [ ] [The page of the interface](../../UI/README.md) says how to put the look on a frame of the addon and on one of the game, and what the addon does by itself.
-  - [ ] The owner tried it in the game with one character, in a few minutes: a click on the frame chooses yourself, out of a fight and in it; the theme changed in a fight reaches all three; the frame of the game comes back as it was.
-  - [ ] What was not seen in the game is written, a real party and a real raid first.
+  - [x] Tests on the mock client: the three things follow a change of theme, palette, contrast and font while they are seen, nothing of the kit is written on a frame it did not make, and a fight that starts blocks nothing.
+  - [x] [The page of the interface](../../UI/README.md#on-a-frame-that-is-not-of-the-kit) says how to put the look on a frame of the addon and on one of the game, and what the addon does by itself.
+  - [ ] The owner tried it in the game with one character, in a few minutes: a click on the frame chooses yourself, out of a fight and in it; the theme changed in a fight reaches all three; the frame of the game comes back as it was. It is `/kitg part 7`, 4 minutes.
+  - [x] What was not seen in the game is written, a real party and a real raid first.
+- **Not seen in the game (2026-12-29), all of it.** First a real party and a real raid, which one character cannot show. Then: which of the three round or square fills the client draws well when it is short; whether the click works in a fight; whether the game blocks something
+  or writes on the plate of the zone at other moments; whether that text, 12 points high, holds the larger sizes.
+- Chosen in the step: the skin is the plate with the name of the zone over the minimap, for the reasons in [the page of the gallery](../../Gallery/README.md#frames-that-are-not-of-the-kit). Proposed, for the owner to confirm: the names `/kitg frames` and `Theme.Again`, and the look of the frame of a unit, which is only of the gallery.
 
 ### Corrections from the check in the game
 Each in a step of its own, before the release.

@@ -2,7 +2,8 @@
 -- rest stands on, first. A stop has an `id`, a `scene(stage)` that opens what is to be looked at, and what of its look is not the usual one
 -- (Tour.lua): `theme`, `palette`, `highContrast`, `textSize`, `scale`, `effects`, `animations`, `font`. `reload`: it asks a /reload.
 -- `check(stage)`: what the gallery sees by itself when the stop is answered. `watch`: what the pointer does there goes in the report
--- (Pointer.lua), with "note" that of the note of the panel too. `lines()`: more lines for the report (Tries.lua). Its words are L["TOUR_<part>_<stop>"].
+-- (Pointer.lua), with "note" that of the note of the panel too. `lines()`: more lines for the report (Tries.lua). A part with `world` leaves the world
+-- of the game in sight. Its words are L["TOUR_<part>_<stop>"].
 local _, ns = ...
 local Kit = ns.Kit
 local Client, Widgets = Kit.Client, Kit.Widgets
@@ -196,6 +197,12 @@ local function secureButton(stage, parent)
 	return secure
 end
 
+-- The look on frames that are not of the kit: the same at each stop, which says what to look at.
+local function frames(stage)
+	ns.Frames.On()
+	stage.Later(ns.Frames.Off)
+end
+
 -- A table as long as a guild bank.
 local function thousand(parent, size)
 	local names, rows = split(L["DATA_ITEMS"]), {}
@@ -308,7 +315,7 @@ local PARTS = {
 			end, nil, place(-140, 20, 480, 320))
 		end },
 	} },
-	{ id = "fight", minutes = 4, stops = {
+	{ id = "fight", minutes = 4, world = true, stops = {
 		{ id = "window", scene = function(stage)
 			local made
 			window(stage, function(content)
@@ -432,6 +439,12 @@ local PARTS = {
 			ns.Components.Open()
 			stage.Later(ns.Components.Close)
 		end },
+	} },
+	{ id = "frames", minutes = 4, world = true, stops = {
+		{ id = "unit", scene = frames, lines = ns.Frames.Lines },
+		{ id = "bars", scene = frames, lines = ns.Frames.Lines },
+		{ id = "skin", scene = frames, lines = ns.Frames.Lines },
+		{ id = "fight", scene = frames, lines = ns.Frames.Lines },
 	} },
 }
 

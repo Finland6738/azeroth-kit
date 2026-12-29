@@ -257,6 +257,17 @@ local function parts(out)
 	end
 end
 
+-- What the gallery saw of the look on frames that are not of the kit.
+local function frames(out)
+	local seen = ns.Frames.Lines()
+	if #seen == 0 then
+		out[#out + 1] = "frames that are not of the kit: not opened (/kitg frames)"
+		return
+	end
+	out[#out + 1] = "frames that are not of the kit (/kitg frames):"
+	for _, one in ipairs(seen) do out[#out + 1] = "  " .. one end
+end
+
 local function ms(value) return value and ("%.0f ms"):format(value) or "?" end
 
 local function kilobytes(value) return value and ("%.0f"):format(value) or "?" end
@@ -364,6 +375,7 @@ local function whole(short)
 		listed(out, "components that raised an error", ns.Showcase.failed)
 		parts(out)
 		walked(out)
+		frames(out)
 		measures(out)
 		out[#out + 1] = "fonts of the kit: " .. fonts()
 		listed(out, "what the kit wrote in its report", ns.Kit.Report)

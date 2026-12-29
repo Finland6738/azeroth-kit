@@ -12,7 +12,7 @@ It is built and installed on the owner's computer only, **never published**. One
 |---|---|
 | `.pkgmeta`, `kit.toml`, `tools/kit.py` | what every addon has ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)). `tools/kit.py` is a copy of the one of the kit |
 | `AzerothKitGallery/` | the addon: its `.toc`, the languages (enUS, itIT), `KitSettings.lua`, the checks, the pages of the look, the window of the components and the walk through them. `gallery_addon.py` writes in the `.toc` one line for each family of components |
-| `Tests/test_*.lua` | its tests, on the mock client of the kit it fetched: the checks, the look, the walk through the components, the measures. The two that make every component, `test_look_components.lua` and `test_components_window.lua`, are files of their own, so that they run beside the others |
+| `Tests/test_*.lua` | its tests, on the mock client of the kit it fetched: the checks, the look, the walk through the components, the frames that are not of the kit, the measures. The two that make every component, `test_look_components.lua` and `test_components_window.lua`, are files of their own, so that they run beside the others |
 
 `.pkgmeta` takes the kit and, as a second library, the fonts of the other alphabets (`Media/Alphabets`): the gallery shows a line in each.
 
@@ -44,7 +44,7 @@ a copy of this folder.
 
 ## The check of the components, in order
 
-Nothing of the components was seen in the game yet. This is the whole list, in the order to do it in: about 51 minutes, with one character, in
+Nothing of the components was seen in the game yet. This is the whole list, in the order to do it in: about 55 minutes, with one character, in
 pieces on as many days as wanted. The report keeps what was answered, also after a `/reload` and on another day, as long as the gallery is not
 installed again from another commit (the answers of the walk through the components stay even then).
 
@@ -57,10 +57,11 @@ installed again from another commit (the answers of the walk through the compone
 | 5 | `/kitg part 4` | writing and data: the keyboard, Ctrl+C, the wheel, a table of 1,000 rows, the lines of a chart, sliders and choices (8 steps) | 7 minutes |
 | 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (5 steps); the first, `shapes`, wants a picture | 5 minutes |
 | 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, the readable and the narrow one, and a look through every page (10 steps) | 7 minutes |
-| 8 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
-| 9 | `/kitg line 51`, and `52` if a spell stops creatures | the lines still to ask that need a fight or a target | 2 minutes |
-| 10 | `/kitg paste` | the box holds line 7 alone, from `/run` to its end: copy all of it, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
-| 11 | `/kitg report` | the report: **Copy all** ("Copia tutto"), Ctrl+C, and hand it back with the picture of line 7 | 1 minute |
+| 8 | `/kitg part 7` | [frames that are not of the kit](#frames-that-are-not-of-the-kit): your own frame, plain bars, the zone name over the minimap, all three in a fight with a weak creature (4 steps); the second, `bars`, wants a picture | 4 minutes |
+| 9 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
+| 10 | `/kitg line 51`, and `52` if a spell stops creatures | the lines still to ask that need a fight or a target | 2 minutes |
+| 11 | `/kitg paste` | the box holds line 7 alone, from `/run` to its end: copy all of it, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
+| 12 | `/kitg report` | the report: **Copy all** ("Copia tutto"), Ctrl+C, and hand it back with the picture of line 7 | 1 minute |
 
 The parts can be done in any order; this one puts first what the rest stands on. `/kitg part` alone lists them, with what is done. A part
 started again goes on at its first step with no answer. **Stop** puts everything back; so does the end of a part, and a `/reload` in the middle:
@@ -109,6 +110,7 @@ The fonts of the kit did not show in the first runs in the game because the kit 
 | `/kitg walk` | the walk through it, stop by stop; `/kitg walk 7` begins at the seventh |
 | `/kitg plates` | the page of [the bars](#the-bars-over-the-real-units) |
 | `/kitg plates on`, `on small`, `off` | the new bars over the real units, large or small; off at every start |
+| `/kitg frames`, `frames off` | [frames that are not of the kit](#frames-that-are-not-of-the-kit); off at every start |
 | `/kitg stop` | stops what is running |
 | `/kitg help` | this list |
 
@@ -198,6 +200,27 @@ client takes the icon ([Control.lua](AzerothKitGallery/Control.lua)).
 **The report says what the bars heard**, with no name of anybody ([Trace.lua](AzerothKitGallery/Trace.lua)): for each kind of unit whether the
 greatest health could be read and the first value, how long a bar takes to draw and its marks to make, to place and to fill again, whether the numbers were taken, the levels of
 its frames, and for the first controls what each of the two ways of asking answered and whether the icon was taken. So after some minutes with the new bars on, `/kitg report` is enough.
+
+## Frames that are not of the kit
+
+`/kitg frames` puts the look of the theme on three things that are not components of the kit, to prove that it works on any frame ([ADR 0002](../docs/adr/0002-one-look-for-the-whole-family.md), point 11). `/kitg frames off`, `/kitg stop` and the
+cross of its window take them away. The code is [Frames.lua](AzerothKitGallery/Frames.lua).
+
+| What | Where |
+|---|---|
+| **The frame of a unit**: a protected button for your own character, with two `StatusBar` of the kit. A click makes you the target, in a fight too, and its edge lights up. Under it a made-up party of 4 and a raid of 10, plain frames with invented names, which cannot be clicked | at the left of the screen |
+| **Bars made with the client alone**, full, half, at 8% and at 2%: A square, B with the round fill of the kit, C a square fill cut by a round mask. Which the client draws well when it is short is not known | in the window |
+| **A skin**: the plate with the name of the zone. A button of the window gives it back and dresses it again | over the minimap |
+
+The plate of the zone was chosen because one character always sees it, also in a fight; it is not protected and holds nothing hidden; and the game writes on it all the time: its picture when the pointer comes and goes, its colour when the
+zone changes. So the two hard cases are tried in seconds.
+
+Four buttons in the window change theme, colours, contrast and font, also in a fight. What is protected is made, shown and hidden only out of one: opened in a fight your own frame comes when it ends, and closed in a fight it goes when it ends.
+
+The report says whether your frame is protected, how many clicks chose you in and out of a fight, how many times the look changed and which of the three had not the colours of the theme after it, how often the game painted the plate again, whether it was given
+back whole, and the actions the game blocked.
+
+**What it does not say:** how a real party and a real raid are. The groups the game orders by itself, the menu of the right click and the colours of the classes are not there either.
 
 ## The checks
 

@@ -133,6 +133,7 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 | a gradient, a glow | `Theme.Gradient(texture, "grad-1", "grad-2")`; `Theme.Glow(frame, "glow_s")`, `Theme.TextGlow(fontString)` |
 | a text | `Theme.Font(fontString, "body-medium")`, `Theme.Text(fontString, "text-2")`, `Theme.SetText(fontString, text)` |
 | a colour of the game: a class, a quality | `Theme.GameText(fontString, r, g, b)`: darker in a light theme |
+| what was painted, once more: the game wrote over it | `Theme.Again(object)`, [on a frame of the game](#on-a-frame-that-is-not-of-the-kit) |
 | what a call cannot say | `Theme.Changed:Listen(frame, Class.OnTheme)`: the function receives the frame and what changed |
 | a value | `Theme.Colour`, `Theme.Size`, `Theme.State`, `Theme.Radius`, `Theme.Frame`, `Theme.Ambient`, `Theme.Now` |
 
@@ -145,6 +146,45 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 - An opacity goes to the client by `Client.Colour(texture, r, g, b, opacity)`, never as the fourth value of `SetVertexColor`, which can be lost while a window enters (G14).
 - A text in another alphabet (Korean, Chinese, Russian…) is not given another font by the engine yet: `Media.SetAlphabetFont` does it, for who calls it.
 - An object that will show a picture of the game: `Theme.Forget(texture)` first.
+
+## On a frame that is not of the kit
+
+`Theme` and `Media` paint a texture or a text of anybody: no component and no window of the kit is needed ([ADR 0002](../docs/adr/0002-one-look-for-the-whole-family.md), point 11). They write no field on it and paint
+it again when the player changes the look. The three cases below are in the gallery, `/kitg frames` ([Frames.lua](../Gallery/AzerothKitGallery/Frames.lua)); tested on the mock client, not seen in the game.
+
+**A frame of the addon**: a bar, a row, the frame of a unit.
+
+```lua
+local back = frame:CreateTexture(nil, "BACKGROUND")
+back:SetAllPoints()
+Theme.Tint(Theme.Shape(back, "fill", "compactWindow"), "surface-1")
+Theme.Edge(frame, "compactWindow", "border")
+Theme.Text(Theme.Font(name, "label-medium"), "text-1")
+Theme.SetText(name, words)
+Theme.Fill(bar:GetStatusBarTexture(), "health-ally")   -- a StatusBar of the client, after its SetStatusBarTexture
+```
+
+Once, when it is made, and the value of a bar after its paint: nothing is to be done when the look changes. The first `Theme.Fill` or `Theme.Shape` of a texture shows its picture whole, whatever piece of another one was there; who wants a piece says it after
+(`SetTexCoord`), and keeps it when the look changes. A component of the kit can be put in it too.
+
+**The frame of a unit that is clicked** is protected, and that part is the addon's:
+
+- it is made with `SecureUnitButtonTemplate`, with the attributes `unit` and `type1` ([facts](../docs/client-facts.md), K9 and K10). What follows a click goes in `PostClick`: `SetScript("OnClick")` would take the work of the template away;
+- making, placing, sizing, showing and hiding it is done out of a fight, else with `Client.AfterFight(owner, fn)`;
+- **what holds it and what it is anchored to is protected with it** (K3): anchor it to the screen, or to a frame made for that, never to a window of the kit;
+- what is painted on it and put in it is not protected: colours, texts, edges and the `StatusBar` of the kit change in a fight too.
+
+**A frame of the game**, a skin:
+
+- **Leave the pictures of the game alone and make a ground of your own**, a texture and an edge on the same frame; make the game's transparent with `SetAlpha(0)`. A picture put in the place of the game's cannot be given back surely: its cut, its
+  coordinates and its atlas would have to be known.
+- Before the first paint keep what the game had: `GetFontObject`, `GetTextColor`, `GetAlpha`.
+- **The game paints again**, when the pointer comes, when a zone changes. Hear it with `frame:HookScript` or `hooksecurefunc` on a function of the game; there keep what the game wrote, then `Theme.Again(text)`, and `SetAlpha(0)` on its
+  pictures. `Theme.Again` puts back the picture, whole, the colour and the glow, not the font: call `Theme.Font` again if the game changed that. `hooksecurefunc(frame, "Method", fn)` writes a field on the frame of the game: prefer the other two.
+- A hook cannot be taken away: it asks first whether the skin is on.
+- The game writes its words with its own `SetText`, which does not look at the letters: `Theme.SetText(text, text:GetText())` after it, where the language may need another font.
+- To give it back: hide the ground and the edge, `Theme.Forget(text)`, then the font, the colour and the opacities **the game wanted last**. After `Theme.Forget` the kit writes there no more.
+- A frame that is protected, or forbidden (`IsForbidden`), is moved, sized, shown and hidden by the game alone. Painting on it is free, but for a forbidden one, which is left alone.
 
 ## Escape, Tab, Enter
 

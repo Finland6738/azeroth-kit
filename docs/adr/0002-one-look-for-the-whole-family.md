@@ -43,7 +43,9 @@ themes to come later.
     - **What stays with the addon.** What the game protects in a fight: the button that is clicked to choose or heal somebody, its place, and when it is shown. So does a frame of the game that the game paints again: the addon hears it and
       asks the kit for the same paint once more.
     - **The same rules hold there**: a colour is asked by its token and never written in the addon, and the frame of a unit follows [the bars of who is on the screen](../look.md#the-bars-of-who-is-on-the-screen).
-    - *Not proved yet:* it follows from how the engine is made, and nothing tests it on such frames. The proof is [K3.17](../roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit).
+    - *Proved on the mock client, not in the game* ([K3.17](../roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit)): the frame of a unit, a bar of the client alone and the name of the zone over the minimap follow every change of
+      the look, in a fight too, and the last is given back as the game wanted it. The engine lacked two things: `Theme.Again`, the same paint once more, and a `Theme.Forget` that leaves nothing behind. How to do it is in
+      [the page of the interface](../../UI/README.md#on-a-frame-that-is-not-of-the-kit).
 
 Finland Dragon Credit Points belongs to the family and gets the same look. Its name is not touched by this decision.
 

@@ -176,6 +176,11 @@ function Theme.SetText(fontString, text)
 	write(fontString, one)
 end
 
+function inside.unwrite(object)
+	checked[object] = nil
+	inside.letters:Forget(object)
+end
+
 table.insert(inside.parts, 1, function(changed)   -- first: what follows may measure a text
 	local differs = inside.differs("font")
 	if differs or changed.font or changed.textSize or changed.scale then

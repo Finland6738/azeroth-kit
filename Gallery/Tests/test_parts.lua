@@ -125,6 +125,8 @@ local THERE = {
 	["things appearance"] = function() eq(#onScreen("AppearanceForm"), 1) end,
 	["things form"] = function() eq(#onScreen("Form"), 1) end,
 	["themes nebula"] = function() eq(#onScreen("LineChart"), 1) eq(#onScreen("Table"), 1) end,
+	["frames unit"] = function() truthy(AzerothKitGalleryUnit:IsVisible()) end,
+	["frames bars"] = function() eq(#onScreen("StatusBar"), 20) end,   -- health and resource of five, health of ten
 	["themes browse"] = function() truthy(ns.Components.window:IsShown()) end,
 }
 
@@ -229,7 +231,7 @@ describe("the walk through the components", function()
 		command("part")
 		contains(said(), "Windows: 0 of 6 steps done")
 		command("part 9")
-		contains(said(), "no part of this number (1 to 6)")
+		contains(said(), "no part of this number (1 to 7)")
 		command("walk components 2")
 		eq(ns.Tour.running.part, 2)
 	end)

@@ -239,6 +239,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   checked in the game.
 - The mock client runs `OnCursorChanged` of a box of many lines at each frame while it has the keyboard ([I22](docs/client-facts.md)). With `Mock.CursorAgain(true)` it also answers a
   size given to such a box. A selection with the mouse is lost by a size, a place or a scroll given meanwhile.
+- **The look on frames that are not of the kit**, in the gallery: `/kitg frames`, and part 7 of the walk. A protected frame for your own character that chooses you with a click, a made-up party and raid, bars made with the client alone, and the name of the
+  zone over the minimap dressed and given back. How an addon does the same is in [the page of the interface](UI/README.md#on-a-frame-that-is-not-of-the-kit). Tested on the mock client. Not checked in the game: any of it, a real party and a real raid first.
+- `Theme.Again(object)` puts on a texture or a text once more what it was given, when the game painted over it: the picture (the white one of `Theme.Fill` too), whole, the glow and the colour.
+- Fixed: the first `Theme.Fill` or `Theme.Shape` on a texture that showed a piece of a picture of the game, as an atlas does, was cut to that piece. It is whole now. Found by reading; not seen in the game.
+- Fixed: `Theme.Forget` left the cut of a shape on the texture, so a picture of the game put there would have been cut too, and a text given back to the game was still written by the kit at a change of font. Found by reading; not seen in the game.
+- The mock client has `SecureUnitButtonTemplate` ([K9 and K10](docs/client-facts.md)): the button is protected, and `Mock.secured` holds what its clicks asked. It also has `GetAtlas` and `ClearTextureSlice` of a texture.
 
 **What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
 [this order](UI/README.md#the-families-in-an-addon). `tools/kit.py check-addon` prints the lines that are missing. In its tests, a file loaded twice for one namespace is an error: `Mock.LoadFamily` loads a family with what it needs.

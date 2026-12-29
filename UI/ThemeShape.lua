@@ -48,6 +48,7 @@ local function pieceOf(drawing)
 				style.file, style.margin = file or Client.WHITE, margin   -- a radius of 0 has no file: a plain square
 			end,
 			put = function(texture, style) Client.Slice(texture, style.file, style.margin) end,
+			leave = Client.Whole,
 		}
 		pieces[drawing] = piece
 	end
@@ -55,9 +56,12 @@ local function pieceOf(drawing)
 end
 
 -- Gives a texture the shape of a kind of thing: `drawing` is "fill", "ring" or "ring2", with its `kind` and, for a round one, its
--- `height`; or "circle", "shadow", "glow_s" or "glow_l", alone. The colour is a call apart: Theme.Tint.
+-- `height`; or "circle", "shadow", "glow_s" or "glow_l", alone. The colour is a call apart: Theme.Tint. The first shape of a texture is
+-- shown whole, whatever piece of a picture was there; who wants a piece of it says so after.
 function Theme.Shape(texture, drawing, kind, height)
-	return shapes:Set(texture, pieceOf(drawing), kind or "", height or 0)
+	local first = shapes.of[texture] == nil
+	shapes:Set(texture, pieceOf(drawing), kind or "", height or 0)
+	return first and Client.Uncropped(texture) or texture
 end
 
 -- --- icons ------------------------------------------------------------------------------------------------------------------
@@ -279,6 +283,13 @@ function inside.unshape(object)
 	shapes:Forget(object)
 	icons:Forget(object)
 	glows:Forget(object)
+end
+
+function inside.reshape(object)
+	if shapes.of[object] then Client.Uncropped(object) end
+	shapes:Put(object)
+	icons:Put(object)
+	glows:Put(object)
 end
 
 inside.parts[#inside.parts + 1] = function(changed)

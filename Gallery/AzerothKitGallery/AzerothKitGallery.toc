@@ -27,6 +27,7 @@ Trace.lua
 FontTries.lua
 Live.lua
 Nameplates.lua
+Frames.lua
 PageColours.lua
 PageText.lua
 PageIcons.lua

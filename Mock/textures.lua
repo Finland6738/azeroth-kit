@@ -76,6 +76,12 @@ function t.SetAtlas(self, atlas, useAtlasSize)
 	look.atlas, look.texture, look.color, look.useAtlasSize = atlas, nil, nil, ui.boolean(useAtlasSize)
 	return true
 end
+function t.GetAtlas(self) return ui.rec(self, "GetAtlas").look.atlas end
+-- The texture is not cut in nine any more.
+function t.ClearTextureSlice(self)
+	local look = ui.rec(self, "ClearTextureSlice").look
+	look.sliceMargins, look.sliceMode = nil, nil
+end
 function t.SetTexCoord(self, ...)
 	local n = lua.select("#", ...)
 	if n ~= 4 and n ~= 8 then error("SetTexCoord: 4 or 8 numbers", 2) end

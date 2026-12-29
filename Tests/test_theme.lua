@@ -368,6 +368,98 @@ describe("what is remembered", function()
 		eq(texture:GetTexture(), "Interface\\Icons\\X")
 	end)
 
+	it("is not cut any more when it is forgotten, nor when a shape gives way to a plain colour", function()
+		local Theme = load().Theme
+		local texture = Theme.Tint(Theme.Shape(UIParent:CreateTexture(), "fill", "card"), "accent")
+		deepEq(Mock.Look(texture).sliceMargins, { 12, 12, 12, 12 })
+		Theme.Forget(texture)
+		isNil(Mock.Look(texture).sliceMargins)
+		Theme.Fill(Theme.Shape(texture, "fill", "card"), "accent")
+		deepEq(Mock.Look(texture).sliceMargins, { 0, 0, 0, 0 })
+	end)
+
+	it("comes back with its picture when the game painted over it, and an object that was given nothing is left alone", function()
+		local Kit, choose = load()
+		local Theme = Kit.Theme
+		local fill, shape, icon, layer = Theme.Fill(UIParent:CreateTexture(), "accent"),
+			Theme.Tint(Theme.Shape(UIParent:CreateTexture(), "fill", "card"), "surface-1"),
+			Theme.Tint(Theme.Icon(UIParent:CreateTexture(), "star", 16), "text-1"), UIParent:CreateTexture()
+		choose("theme", "aurora")
+		local before = {}
+		for i, one in ipairs({ fill, shape, icon }) do before[i] = Mock.Look(one) end
+		for _, one in ipairs({ fill, shape, icon, layer }) do
+			one:SetTexture("Interface\\Game\\Bar")
+			one:SetTexCoord(0, .5, 0, .5)
+			one:SetVertexColor(0, 1, 0, .4)
+		end
+		local plain = Mock.Look(layer)
+		-- a plain colour alone does not give the white picture back: that is what Again is for
+		Theme.Fill(fill, "accent")
+		eq(fill:GetTexture(), "Interface\\Game\\Bar")
+		for _, one in ipairs({ fill, shape, icon, layer }) do Theme.Again(one) end
+		eq(fill:GetTexture(), WHITE)
+		for i, one in ipairs({ fill, shape, icon }) do
+			eq(one:GetTexture(), before[i].texture)
+			deepEq(vertex(one), before[i].vertexColor)
+			deepEq(Mock.Look(one).sliceMargins, before[i].sliceMargins)
+			deepEq(Mock.Look(one).texCoord, before[i].texCoord)
+		end
+		deepEq(Mock.Look(fill).texCoord, { 0, 1, 0, 1 })
+		deepEq(Mock.Look(shape).texCoord, { 0, 1, 0, 1 })
+		ne(table.concat(Mock.Look(icon).texCoord, " "), "0 1 0 1")
+		deepEq(Mock.Look(layer), plain)
+	end)
+
+	it("is whole at its first paint, whatever piece of a picture the game showed there, and later who cuts it keeps its cut", function()
+		local Kit, choose = load(nil, plate())   -- a theme with other shapes: every shape is put again
+		local Theme = Kit.Theme
+		for _, game in ipairs({ function(one) one:SetAtlas("some-atlas") end, function(one)
+			one:SetTexture("Interface\\Game\\Bar")
+			one:SetTexCoord(0, .5, 0, .5)
+		end, function(one)
+			one:SetAtlas("some-atlas")
+			one:SetTexCoord(.1, .1, .1, .4, .6, .1, .6, .4)
+		end }) do
+			for _, paint in ipairs({ function(one) Theme.Shape(one, "fill", "card") end, function(one) Theme.Fill(one, "accent") end }) do
+				local texture = UIParent:CreateTexture()
+				game(texture)
+				paint(texture)
+				isNil(Mock.Look(texture).atlas)
+				deepEq(Mock.Look(texture).texCoord, { 0, 1, 0, 1 })
+				texture:SetTexCoord(0, .5, 0, 1)
+				paint(texture)
+				choose("theme", "plate")
+				choose("theme", "nebula")
+				deepEq(Mock.Look(texture).texCoord, { 0, .5, 0, 1 })
+			end
+		end
+	end)
+
+	it("of a text comes back too, and a text given back to the game is written no more", function()
+		local Kit, choose = load({ font = "readable" })
+		local Theme = Kit.Theme
+		local text = UIParent:CreateFontString()
+		text:SetFontObject(GameFontHighlightSmall)
+		Theme.TextGlow(Theme.Text(Theme.Font(text, "label-medium"), "text-1"))
+		Theme.SetText(text, "Goldshire")
+		text:SetTextColor(0, 1, 0)
+		text:SetShadowColor(0, 0, 0, 1)
+		Theme.Again(text)
+		deepEq(ink(text), { Theme.Colour("text-1") })
+		near(Mock.Look(text).shadowColor[1], (Theme.Colour("accent")), .001)
+
+		Theme.Forget(text)
+		text:SetFontObject(GameFontHighlightSmall)
+		text:SetTextColor(0, 1, 0)
+		text:SetText("Stormwind")
+		for _, change in ipairs({ { "font", "kit" }, { "theme", "aurora" }, { "textSize", 130 }, { "font", "readable" } }) do
+			choose(change[1], change[2])
+			eq(text:GetText(), "Stormwind", change[1])
+			eq(text:GetFontObject(), GameFontHighlightSmall, change[1])
+			deepEq({ text:GetTextColor() }, { 0, 1, 0, 1 }, change[1])
+		end
+	end)
+
 	it("lets somebody else move the opacity of an ink", function()
 		local Kit, choose = load()
 		local texture = UIParent:CreateTexture()

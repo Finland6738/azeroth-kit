@@ -1,9 +1,9 @@
 -- Part 17: combat, secure frames and protected calls. Ideas from Azeroth Threatwarden (Tests/mock/76_secure.lua), same owner,
 -- GPL-3.0.
 --
--- Imitates: InCombatLockdown, PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED, the template SecureActionButtonTemplate, and what
--- a protected call does in combat: nothing, and ADDON_ACTION_BLOCKED inside the call; IsProtected. Facts K1 to K8 of
--- docs/client-facts.md.
+-- Imitates: InCombatLockdown, PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED, the templates SecureActionButtonTemplate and
+-- SecureUnitButtonTemplate, and what a protected call does in combat: nothing, and ADDON_ACTION_BLOCKED inside the call; IsProtected.
+-- Facts K1 to K10 of docs/client-facts.md.
 --
 -- A protected call in combat also makes the test fail, as an error would.
 --
@@ -12,6 +12,8 @@
 --   Mock.LeaveCombat()    no lockdown, then PLAYER_REGEN_ENABLED
 --   Mock.AllowBlocked()   this test wants a protected call to be refused: it does not fail for it
 --   Mock.blocked          every call that was refused: { addon, call }
+--   Mock.secured          what the clicks on the buttons of a unit asked the client to do: { action, unit }. Nothing else happens: who is
+--                         the target then is said by the test
 local Mock, G, H = ...
 local lua = H.lua
 local ipairs, error = lua.ipairs, lua.error
@@ -88,10 +90,43 @@ function ui.blocked(record, method)
 	return true
 end
 
-ui.templates.SecureActionButtonTemplate = {
+local function secured(record)
+	record.protected = true
+	secure[#secure + 1] = record
+end
+ui.templates.SecureActionButtonTemplate = { type = "Button", setup = secured }
+
+-- K9, K10: the button of a unit. Its click reads the attributes "type" and "unit" as the client looks for them: with the keys held down
+-- and the button of the mouse, with a star in place of either, then alone.
+Mock.secured = {}
+local SUFFIX = { LeftButton = "1", RightButton = "2", MiddleButton = "3", Button4 = "4", Button5 = "5" }
+local ACTIONS = set([[
+	action actionbar actionrelease assist attribute cancelaura click destroytotem equipmentset flyout focus item leavevehicle
+	macro mainassist maintank menu multispell outfit pet raidtarget returnhome spell stop target teleporthome togglemenu toy
+	visithouse worldmarker
+]])
+
+local function attribute(record, name, button)
+	local all = record.look.attributes or {}
+	local suffix = SUFFIX[button] or "-" .. lua.tostring(button)
+	local prefix = (G.IsAltKeyDown() and "alt-" or "") .. (G.IsControlKeyDown() and "ctrl-" or "")
+		.. (G.IsShiftKeyDown() and "shift-" or "")
+	for _, key in ipairs({ prefix .. name .. suffix, "*" .. name .. suffix, prefix .. name .. "*", "*" .. name .. "*", name }) do
+		if all[key] ~= nil then return all[key] end
+	end
+end
+
+ui.templates.SecureUnitButtonTemplate = {
 	type = "Button",
 	setup = function(record)
-		record.protected = true
-		secure[#secure + 1] = record
+		secured(record)
+		record.scripts.OnClick = function(_, button)
+			local action = attribute(record, "type", button)
+			if not action then return end
+			if not ACTIONS[action] then
+				error("the mock client does not know the action '" .. lua.tostring(action) .. "' of a secure button: add it to Mock/combat.lua")
+			end
+			Mock.secured[#Mock.secured + 1] = { action = action, unit = attribute(record, "unit", button) }
+		end
 	end,
 }

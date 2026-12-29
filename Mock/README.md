@@ -25,7 +25,7 @@ the real client does not have is an error here too, and what nobody knows is ref
 | `special.lua` | `SimpleHTML`, message frame, cooldown, `GameTooltip`, and a tooltip of your own |
 | `animations.lua` | animations, moved by the clock |
 | `input.lua` | the mouse and the keyboard of the test, `UISpecialFrames` |
-| `combat.lua` | combat, secure buttons, protected calls |
+| `combat.lua` | combat, secure buttons, the button of a unit, protected calls |
 | `units.lua` | the names of the units, with the surname of a player: `Mock.Name` |
 | `domains.lua` | which names each [domain](#domains) gives, and the events it makes known |
 | `tests.lua` | not the client: `describe`, `it` and the assertions |
@@ -92,7 +92,7 @@ end)
 | see what only the eye sees | `Mock.Look(widget)`: colours, textures, settings, the lines of a tooltip or of a message frame |
 | use the mouse | `Mock.Click(widget, button)`, `Mock.Hover`, `Mock.Unhover`, `Mock.MouseDown`, `Mock.MouseUp`, `Mock.Drag(widget, dx, dy)`, `Mock.MoveMouse(x, y)`, `Mock.PressAt(x, y)` (who is there takes it), `Mock.Select(editBox, from, to)`, `Mock.CursorAgain(true)` (a scroll, and a size given to an edit box, are answered with its scripts), `Mock.Wheel(widget, delta)`, `Mock.Slide(slider, value)`, `Mock.Link(widget, link)` |
 | use the keyboard | `Mock.Key("ESCAPE")`, `Mock.Type(text)`, `Mock.Modifiers({ shift = true })` |
-| fight | `Mock.EnterCombat()`, `Mock.LeaveCombat()`; `Mock.AllowBlocked()` and `Mock.blocked` for a test that wants a protected call to be refused |
+| fight | `Mock.EnterCombat()`, `Mock.LeaveCombat()`; `Mock.AllowBlocked()` and `Mock.blocked` for a test that wants a protected call to be refused; `Mock.secured`: what the clicks on the button of a unit asked the client |
 | change the screen or lose a file | `Mock.SetScreen(width, height, uiScale)`, `Mock.MissingFile(path)` |
 | ask how large the corners of a texture cut in nine are drawn (G13) | `Mock.FileSize(path, width, height)` says how large the file is, then `Mock.Slice(texture)`: the width and the height of a corner, and the scale |
 

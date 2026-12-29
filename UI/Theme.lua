@@ -224,7 +224,7 @@ function Theme.Fill(texture, token, opacity)
 	local before = colours.of[texture]
 	if not before or before.paint ~= FILL then
 		inside.unshape(texture)
-		Client.Slice(texture, Client.WHITE, 0)
+		Client.Uncropped(Client.Slice(texture, Client.WHITE, 0))
 	end
 	return colours:Set(texture, FILL, token, opacity or 1)
 end
@@ -326,10 +326,23 @@ function begin()
 	inside.follow()
 end
 
--- Forgets a colour, a shape and a glow: for an object that will show a picture of the game as it is.
+-- Puts on `object` once more what it was given here: its picture (the white one of Fill, a shape, an icon), whole, its glow, its colour. For a
+-- frame of the game, when the game painted it again (UI/README.md, "On a frame that is not of the kit"). What was given nothing stays as it
+-- is. A font is not remembered: who saw the game change it calls Theme.Font again. (PutAgain, above, is for what entered with a movement.)
+function Theme.Again(object)
+	local style = colours.of[object]
+	if style and style.paint == FILL then Client.Uncropped(Client.Slice(object, Client.WHITE, 0)) end
+	inside.reshape(object)
+	colours:Put(object)
+	inside.letters:Put(object)
+end
+
+-- Forgets a colour, a shape and a glow: for an object that will show a picture of the game as it is. A text keeps the font and the colour it
+-- has until who calls gives it others, and nothing of the kit is written on it any more.
 function Theme.Forget(object)
 	local before = colours.of[object]
 	colours:Forget(object)
 	if before and before.paint.put ~= TEXT.put then object:SetVertexColor(1, 1, 1, 1) end
 	inside.unshape(object)
+	inside.unwrite(object)
 end

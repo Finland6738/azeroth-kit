@@ -1,7 +1,7 @@
 -- The slash command of the gallery and the list of what it can do.
 local _, ns = ...
 local Runner, Report, Panel, Look, Walk, Plates, L = ns.Runner, ns.Report, ns.Panel, ns.Look, ns.Walk, ns.Plates, ns.L
-local Components, Tour, Measures = ns.Components, ns.Tour, ns.Measures
+local Components, Tour, Measures, Frames = ns.Components, ns.Tour, ns.Measures, ns.Frames
 
 local function say(text)
 	print(L["PREFIX"]:format(text))
@@ -22,11 +22,12 @@ local function clear()
 	Components.Close()
 	Look.Close()
 	Plates.Off()
+	Frames.Off()
 end
 
 function commands.help()
 	say(L["HELP"])
-	for i = 1, 14 do print(L["HELP_" .. i]) end
+	for i = 1, 15 do print(L["HELP_" .. i]) end
 end
 
 function commands.look(rest)
@@ -41,6 +42,7 @@ function commands.part(rest)
 	Runner.Stop()
 	Measures.Stop()
 	Plates.Off()
+	Frames.Off()
 	local n = tonumber(rest)
 	if not (n and Tour.Start(n)) then say(L["NO_PART"]:format(#ns.Stops)) end
 end
@@ -78,6 +80,22 @@ function commands.plates(rest)
 	else
 		say(L["PLATES_HOW"])
 	end
+end
+
+-- The look on frames that are not of the kit, and "frames off".
+function commands.frames(rest)
+	local word = rest:lower()
+	if word == "off" then
+		Frames.Off()
+		return say(L[ns.Kit.Client.InCombat() and "FRAMES_OFF_FIGHT" or "FRAMES_OFF"])
+	elseif word ~= "" then
+		return say(L["FRAMES_HOW"])
+	end
+	clear()
+	Runner.Stop()
+	Panel.Close()
+	say(L["FRAMES_BEGIN"])
+	Frames.On()
 end
 
 -- The measures alone, again: they are taken after the lines of "auto" too.

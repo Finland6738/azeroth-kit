@@ -138,7 +138,7 @@ function Tour.Go(p, n, resumed)
 		if Settings.Get(key) ~= want then Settings.Set(key, want) end
 	end
 	lines, keys, Stage.resumed = {}, {}, resumed
-	ns.Backdrop.World(part.id == "fight")   -- there the player picks a creature and fights it
+	ns.Backdrop.World(part.world)   -- there the player picks a creature and fights it
 	ns.Backdrop.Want("tour", true)
 	panel:Show()
 	paint()

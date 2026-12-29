@@ -1113,7 +1113,7 @@ describe("the ground behind the gallery", function()
 		falsy(up(), "the window is closed")
 	end)
 
-	it("is under the window of the components, the walk and each stop of the parts but those of a fight", function()
+	it("is under the window of the components, the walk and each stop of the parts but those that need the world", function()
 		command("components")
 		covers("components")
 		ns.Components.Close()
@@ -1131,7 +1131,7 @@ describe("the ground behind the gallery", function()
 			for n, stop in ipairs(part.stops) do
 				command("part " .. p)
 				ns.Tour.Go(p, n)
-				if part.id == "fight" then falsy(up(), part.id .. " " .. stop.id) else covers(part.id .. " " .. stop.id) end
+				if part.id == "fight" or part.id == "frames" then falsy(up(), part.id .. " " .. stop.id) else covers(part.id .. " " .. stop.id) end
 			end
 		end
 		ns.Tour.Stop()

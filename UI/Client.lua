@@ -291,3 +291,16 @@ function Client.Slice(texture, file, margin)
 	end
 	return Client.Crisp(texture)
 end
+
+-- The whole picture is drawn: a texture of the game may have shown a piece of its own. Not part of Slice, which runs again when a theme
+-- changes its shapes: a component may show a piece of ours (the round ends of a ButtonGroup), and would lose it.
+function Client.Uncropped(texture)
+	texture:SetTexCoord(0, 1, 0, 1)
+	return texture
+end
+
+-- The picture is not cut in nine any more: one of the game that comes in its place would be cut at the margins of ours.
+function Client.Whole(texture)
+	if texture.ClearTextureSlice then texture:ClearTextureSlice() end
+	return texture
+end
