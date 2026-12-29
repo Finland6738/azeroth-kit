@@ -106,7 +106,14 @@ local THERE = {
 	["over tips"] = function() eq(#onScreen("IconButton") >= 2, true) end,
 	["fight protected"] = function() eq(#onScreen("Form"), 1) end,
 	["typing boxes"] = function() eq(#onScreen("TextBox") >= 4, true) end,
-	["typing copy"] = function() eq(#onScreen("CopyBox"), 2) end,
+	["typing area"] = function()
+		eq(#onScreen("TextArea"), 1)
+		falsy(onScreen("ScrollArea")[1].kit.pane.bar:IsShown(), "both boxes are seen whole")
+	end,
+	["typing copy"] = function()
+		eq(#onScreen("CopyBox"), 2)
+		falsy(onScreen("ScrollArea")[1].kit.pane.bar:IsShown(), "all is seen")
+	end,
 	["typing table"] = function()
 		local rows = onScreen("Table")[1]
 		eq(#rows:Get("rows"), 1000)
@@ -294,7 +301,25 @@ describe("the walk through the components", function()
 		Mock.Key("ENTER")
 		truthy(heard("TOUR_CONFIRMED"))
 		goTo("typing", "copy")
-		panel().note:SetText("KIT-COPY-1234")
+		local function toPaste()
+			for _, one in ipairs(onScreen("TextArea")) do
+				if not one.kit.flags.readonly then return one.kit.edit end
+			end
+		end
+		press("skip")
+		contains(report(), "seen: " .. ns.L["TOUR_NOT_PASTED"])
+		goTo("typing", "copy")
+		Mock.Click(toPaste())
+		toPaste():SetCursorPosition(0)
+		falsy(heard("TOUR_NOT_PASTED"))
+		Mock.Type("KIT-COPY-1234")
+		truthy(heard("TOUR_PASTED_BESIDE"))
+		for _ = 1, 13 do Mock.Key("BACKSPACE") end
+		toPaste():SetCursorPosition(#toPaste():GetText())
+		while toPaste():GetText() ~= "" do Mock.Key("BACKSPACE") end
+		Mock.Type("KIT-COPY-1234")
+		truthy(heard("TOUR_PASTED"))
+		Mock.Click(onScreen("Window")[1].kit.cross)   -- closed before the answer
 		press("yes")
 		goTo("windows", "gamescale")
 		Mock.SetScreen(1920, 1080, 0.9)
@@ -350,10 +375,11 @@ describe("the walk through the components", function()
 		local text = report()
 		contains(text, "seen: box TextArea: pointer came 3, presses 2 (")
 		contains(text, "releases 2; keyboard taken 1, lost 0, there now yes; written 10; cursor told ")
-		contains(text, "within a frame of a wheel 1; held: cursor went 37 bytes at most, 37 at the end")
+		contains(text, "within a frame of a wheel 2; held: cursor went 37 bytes at most, 37 at the end")
 		contains(text, ("wheel 1 (moved 1, undone 0, at its end 0, still 0; last at "))
 		contains(text, "seen: bar List: pointer came 0, presses 1 (1 made over it, last at 7,5 of ")
-		contains(text, ("thumb taken 1, grab 5, hand 40, offset 0 > %.0f, a frame later %.0f"):format(at, at))
+		contains(text, ("thumb taken 1, grab 5, hand 40 (up 0, down 40), offset 0 > %.0f (between 0 and %.0f), a frame later %.0f"):format(at,
+			at, at))
 		contains(text, "seen: pane ScrollArea: ")
 		contains(text:match("4%.4 wheel.*"), " 336 seen", "the page is as high as its window, also when it is used again")
 		truthy(text:find("pane List: [^\n]* presses on what it holds 1\n"))
@@ -361,6 +387,59 @@ describe("the walk through the components", function()
 		falsy(text:match("4%.4 wheel.*"):find("TextArea", 1, true), "what an earlier stop left is not counted")
 		falsy(text:find("Secretword", 1, true))
 		noNames(text)
+		clean()
+	end)
+
+	it("counts apart what comes before and after the first letter, in the box of the kit and in the plain one of the game", function()
+		goTo("typing", "area")
+		local edit = onScreen("TextArea")[1].kit.edit
+		local plain
+		local function look(frame)
+			for _, child in ipairs({ frame:GetChildren() }) do
+				if child.galleryName then plain = child end
+				look(child)
+			end
+		end
+		look(onScreen("Window")[1])
+		eq(plain:GetText(), edit:GetText(), "the same words")
+		for _, box in ipairs({ edit, plain }) do
+			Mock.Click(box)
+			for _ = 1, 10 do Mock.NextFrame() end
+			ne(Mock.Select(box, 3, 40), "")
+			Mock.Type("Secretword")
+			for _ = 1, 5 do Mock.NextFrame() end
+			ne(Mock.Select(box, 50, 40), "")
+		end
+		-- somebody writes on the box while the button is held
+		Mock.MouseDown(plain)
+		plain:SetHeight(300)
+		Mock.NextFrame()
+		Mock.MouseUp(plain)
+		press("no")
+		-- and at another stop nothing is counted
+		plain:SetHeight(200)
+		command("stop")
+		local text = report()
+		local kit = text:match("seen: box TextArea: .-\n(.-)seen: box GameBox")
+		local game = text:match("seen: box GameBox: .-\n(.-)seen: pane")
+		contains(kit, "before the first letter: keyboard for 1.")
+		contains(kit, "cursor told 1")
+		contains(kit, "presses 2, held: cursor went 37 bytes at most, hand 0 at most; written on it: ")
+		contains(kit, "after the first letter: keyboard for ")
+		contains(kit, "presses 1, held: cursor went 10 bytes at most")
+		eq(select(2, kit:gsub("while the button was held: nothing", "")), 2, kit)
+		contains(game, "written on it: nothing; of that while the button was held: nothing")
+		contains(game, "presses 2, held: cursor went 10 bytes at most, hand 0 at most; written on it: SetHeight 1; of that while the button was "
+			.. "held: SetHeight 1")
+		contains(game, "OnSizeChanged 1")
+		falsy(text:find("Secretword", 1, true))
+		clean()
+		-- the plain box is one, and waits out of the way
+		falsy(plain:IsVisible())
+		goTo("typing", "area")
+		truthy(plain:IsVisible())
+		contains(report(), "seen: box GameBox: ")
+		command("stop")
 		clean()
 	end)
 
@@ -382,7 +461,9 @@ describe("the walk through the components", function()
 		contains(text, "moved 1, undone 1, at its end 0")
 		contains(text, "wheel that nothing took but the window: 1")
 		contains(text, "GetMouseFoci at a press: the client does not say 1")
-		contains(text, "seen: box TextBox: ")
+		contains(text, "seen: box TextBox, read only: ")
+		contains(text, "seen: box TextArea: ")
+		contains(text, "seen: box TextArea 2, read only: ")
 		contains(text, "box the note of the panel: ")
 		clean()
 	end)

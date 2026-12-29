@@ -198,6 +198,9 @@ local function place(record, point, to, toPoint, x, y)
 	record.points[#record.points + 1] = { point = point, to = to, toPoint = toPoint, x = x, y = y }
 end
 
+-- `method` gave a region a size or a place (controls.lua replaces it). Not a method around these: their errors would lose the line.
+function ui.placed() end
+
 -- G12: a region given as nil is the screen, which `to` nil is; with no argument for it, it is the parent. Seen in the game for
 -- SetAllPoints; for SetPoint it is our reading.
 function m.SetPoint(self, point, ...)
@@ -216,6 +219,7 @@ function m.SetPoint(self, point, ...)
 		if b ~= nil or c ~= nil then x, y = ui.number(b, "SetPoint(offsetX)"), ui.number(c, "SetPoint(offsetY)") end
 	end
 	place(record, point, to, toPoint, x, y)
+	ui.placed(record, "SetPoint")
 end
 
 function m.SetAllPoints(self, ...)
@@ -227,12 +231,14 @@ function m.SetAllPoints(self, ...)
 	record.points = {}
 	place(record, "TOPLEFT", to, "TOPLEFT", 0, 0)
 	place(record, "BOTTOMRIGHT", to, "BOTTOMRIGHT", 0, 0)
+	ui.placed(record, "SetAllPoints")
 end
 
 function m.ClearAllPoints(self)
 	local record = ui.rec(self, "ClearAllPoints")
 	if ui.blocked(record, "ClearAllPoints") then return end
 	record.points = {}
+	ui.placed(record, "ClearAllPoints")
 end
 
 function m.GetNumPoints(self) return #ui.rec(self, "GetNumPoints").points end
@@ -246,16 +252,19 @@ function m.SetSize(self, width, height)
 	if ui.blocked(record, "SetSize") then return end
 	width, height = ui.number(width, "SetSize(width)"), ui.number(height, "SetSize(height)")
 	record.width, record.height = width, height
+	ui.placed(record, "SetSize")
 end
 function m.SetWidth(self, width)
 	local record = ui.rec(self, "SetWidth")
 	if ui.blocked(record, "SetWidth") then return end
 	record.width = ui.number(width, "SetWidth(width)")
+	ui.placed(record, "SetWidth")
 end
 function m.SetHeight(self, height)
 	local record = ui.rec(self, "SetHeight")
 	if ui.blocked(record, "SetHeight") then return end
 	record.height = ui.number(height, "SetHeight(height)")
+	ui.placed(record, "SetHeight")
 end
 
 -- V13: is it the fill of a bar that holds a secret, or does it hang on one? `record.fillOf` is written by controls.lua.

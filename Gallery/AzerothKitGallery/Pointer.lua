@@ -6,8 +6,11 @@
 --   Pointer.Lines()           what was seen since then, as a list of texts
 --   Pointer.Stop()
 --
--- It only hooks scripts, and only those a frame of the kit has already: one more could make it take the mouse from what is under it. A hook
--- stays for as long as its frame, which the kit uses again, so each looks for what is watched now.
+-- It only hooks. Of the scripts of the mouse, only those a frame of the kit has already: one more could make it take the mouse from what is
+-- under it. A hook stays for as long as its frame, which the kit uses again, so each looks for what is watched now.
+--
+-- Of a box of many lines it counts apart, before and after the first letter the player writes, what the client tells and what is written on
+-- the box: in the game words could be selected before it and not after. An edit box of the gallery's own is watched too, by its `galleryName`.
 local _, ns = ...
 local Client = ns.Kit.Client
 
@@ -29,7 +32,7 @@ local function hook(frame, script, fn)
 	end)
 end
 
-local function add(thing, key) thing[key] = (thing[key] or 0) + 1 end
+local function add(thing, key, by) thing[key] = (thing[key] or 0) + (by or 1) end
 local function round(value) return ("%.0f"):format(value or 0) end
 
 -- Where the pointer is in `frame`, from its top left, and how large that is.
@@ -42,11 +45,12 @@ end
 
 local function over(region) return region:IsVisible() and Client.Plain(region:IsMouseOver(), false) or false end
 
--- How far the pointer went from where it was pressed, at most, in points.
+-- How far the pointer went from where it was pressed, at most, in points, and how far up and down.
 local function hand(thing, frame)
 	local x, y = Client.CursorX(frame), Client.CursorY(frame)
-	if not thing.fromX then thing.fromX, thing.fromY, thing.hand = x, y, 0 end
-	thing.hand = math.max(thing.hand, math.abs(x - thing.fromX), math.abs(y - thing.fromY))
+	if not thing.fromX then thing.fromX, thing.fromY, thing.hand, thing.up, thing.down = x, y, 0, 0, 0 end
+	thing.up, thing.down = math.max(thing.up, y - thing.fromY), math.max(thing.down, thing.fromY - y)
+	thing.hand = math.max(thing.hand, math.abs(x - thing.fromX), thing.up, thing.down)
 end
 
 -- The component of the kit a frame is in, the nearest; nothing for another frame.
@@ -90,7 +94,31 @@ local function hold(box)
 	box.went = math.abs(cursor - box.from)
 	box.most = math.max(box.most or 0, box.went)
 	hand(box, box.frame)
+	local part = box.part
+	part.went, part.hand = math.max(part.went or 0, box.went), math.max(part.hand or 0, box.hand)
 	if not Client.MouseHeld("LeftButton") then box.holding = nil end
+end
+
+-- What is written on a box and on the pane that holds it, by the kit or by anybody. The name in the report is that of the call.
+local WRITES = { "SetHeight", "SetWidth", "SetText", "SetCursorPosition", "HighlightText", "SetFontObject", "SetTextColor", "SetHighlightColor" }
+
+local function count(list, words) list[words] = (list[words] or 0) + 1 end
+
+local function wrote(box, call)
+	local part = box.part
+	count(part.calls, call)
+	if Client.MouseHeld("LeftButton") and (box.holding or over(box.view or box.frame)) then count(part.held, call) end
+end
+
+local function hookCall(frame, call, words)
+	local done = hooked[frame] or {}
+	hooked[frame] = done
+	if done[call] then return end
+	done[call] = true
+	hooksecurefunc(frame, call, function(self)
+		local box = now and now.of[self]
+		if box then wrote(box, words or call) end
+	end)
 end
 
 local BOX = {
@@ -98,6 +126,7 @@ local BOX = {
 	OnMouseDown = function(box, button)
 		if button ~= "LeftButton" then return end
 		add(box, "press")
+		add(box.part, "press")
 		box.where, box.fromX, box.holding, box.from = place(box.frame), nil, true, nil
 		hand(box, box.frame)
 	end,
@@ -109,10 +138,17 @@ local BOX = {
 	end,
 	OnEditFocusGained = function(box) add(box, "gained") end,
 	OnEditFocusLost = function(box) add(box, "lost") end,
+	-- what the kit does with the first letter is counted before it: the hook comes after the kit
 	OnTextChanged = function(box, byUser)
-		if byUser then add(box, "typed") end
+		if not byUser then return add(box.part, "changed") end
+		add(box, "typed")
+		box.part = box.after
 	end,
-	OnCursorChanged = function(box) add(box, "told") end,
+	OnCursorChanged = function(box)
+		add(box, "told")
+		if box.frame:HasFocus() then add(box.part, "told") end
+	end,
+	OnSizeChanged = function(box) add(box.part, "sized") end,
 }
 
 -- --- a pane and its bar --------------------------------------------------------------------------------------------------------------------
@@ -155,13 +191,15 @@ local BAR = {
 		one.where = place(one.pane.bar)
 		if not one.pane.grab then return end
 		add(one, "taken")
-		one.fromX, one.dragging, one.grab, one.start = nil, true, one.pane.grab, one.last
+		one.fromX, one.dragging, one.grab, one.start, one.low, one.high = nil, true, one.pane.grab, one.last, one.last, one.last
 		hand(one, one.pane.bar)
 	end,
 }
 
 local function drag(one)
 	hand(one, one.pane.bar)
+	local where = offset(one)
+	one.low, one.high = math.min(one.low, where), math.max(one.high, where)
 	if one.pane.grab then return end
 	one.dragging, one.stop = nil, offset(one)
 	Client.NextFrame(function() one.later = offset(one) end)
@@ -169,15 +207,13 @@ end
 
 -- --- together ----------------------------------------------------------------------------------------------------------------------------
 
-local function count(list, words) list[words] = (list[words] or 0) + 1 end
-
 -- Each press of the left button in the window or in the box beside it: what it was made over, whether or not it arrived there. A press on
 -- the buttons of the panel is not one.
 local function pressed(_, button)
 	if not now or button ~= "LeftButton" then return end
 	local seen, counts = now, now.top and over(now.top)
 	for _, box in ipairs(now.boxes) do
-		if over(box.frame) and (not box.pane or over(box.pane.pane.view)) then
+		if over(box.frame) and (not box.view or over(box.view)) then
 			counts = true
 			add(box, "made")
 		end
@@ -194,8 +230,9 @@ end
 
 local driver = CreateFrame("Frame")
 driver:Hide()
-driver:SetScript("OnUpdate", function()
+driver:SetScript("OnUpdate", function(_, elapsed)
 	for _, box in ipairs(now.boxes) do
+		if box.frame:HasFocus() then add(box.part, "seconds", elapsed) end
 		if box.holding then hold(box) end
 		box.before = box.told or 0
 	end
@@ -214,12 +251,20 @@ local function name(list, words)
 	return words, n > 1 and words .. " " .. n or words
 end
 
-local function watchBox(edit, words, pane)
-	local box = { frame = edit, pane = pane, before = 0 }
-	if pane then pane.box = box end
+-- `view`: what the box is seen through.
+local function watchBox(edit, words, pane, view)
+	local box = { frame = edit, pane = pane, view = view, before = 0, first = { calls = {}, held = {} }, after = { calls = {}, held = {} } }
+	box.part = box.first
 	box.of, box.name = name(now.boxes, words)
+	if edit.kitOwner and edit.kitOwner.kit.flags.readonly then box.name = box.name .. ", read only" end
 	now.boxes[#now.boxes + 1], now.of[edit] = box, box
 	for script, fn in pairs(BOX) do hook(edit, script, fn) end
+	for _, call in ipairs(WRITES) do hookCall(edit, call) end
+	if not pane then return end
+	pane.box = box
+	now.of[pane.pane.view], now.of[pane.pane.content] = box, box
+	hookCall(pane.pane.view, "SetVerticalScroll")
+	hookCall(pane.pane.content, "SetHeight", "SetHeight of the page")
 end
 
 local function watchPane(pane, words)
@@ -241,7 +286,10 @@ local function look(frame, inside)
 		if pane and pane.frame == child then within = watchPane(pane, component(child) or "frame") end
 		if child.kitOwner and child:GetObjectType() == "EditBox" and not gone(child.kitOwner) then
 			local words = child.kitOwner.kit.component.name
-			watchBox(child, words, inside and inside.of == words and inside or nil)
+			local mine = inside and inside.of == words and inside or nil
+			watchBox(child, words, mine, mine and mine.pane.view)
+		elseif child.galleryName then
+			watchBox(child, child.galleryName, nil, frame)
 		end
 		look(child, within)
 	end
@@ -266,11 +314,11 @@ end
 
 local function yes(value) return value and "yes" or "no" end
 
-local function told(list)
+local function told(list, none)
 	local out = {}
 	for words, times in pairs(list) do out[#out + 1] = words .. " " .. times end
 	table.sort(out)
-	return #out > 0 and table.concat(out, ", ") or "no press"
+	return #out > 0 and table.concat(out, ", ") or none
 end
 
 local function boxLine(box)
@@ -279,6 +327,15 @@ local function boxLine(box)
 		box.enter or 0, box.press or 0, box.made or 0, box.where and ", last at " .. box.where or "", box.release or 0, box.gained or 0,
 		box.lost or 0, yes(box.frame:HasFocus()), box.typed or 0, box.told or 0, box.toldAfter or 0, box.most or 0, box.went or 0,
 		round(box.press and box.hand))
+end
+
+-- The same box before and after the first letter the player wrote.
+local function partLine(part, words)
+	local seconds = part.seconds or 0
+	return ("    %s the first letter: keyboard for %.1f s, cursor told %s times each second; OnTextChanged without the player %d, "
+		.. "OnSizeChanged %d; presses %d, held: cursor went %d bytes at most, hand %s at most; written on it: %s; of that while the button "
+		.. "was held: %s"):format(words, seconds, seconds > 0 and ("%.1f"):format((part.told or 0) / seconds) or "?", part.changed or 0,
+		part.sized or 0, part.press or 0, part.went or 0, round(part.hand), told(part.calls, "nothing"), told(part.held, "nothing"))
 end
 
 local function paneLine(one)
@@ -293,19 +350,27 @@ end
 local function barLine(one)
 	return ("bar %s: pointer came %d, presses %d (%d made over it%s), thumb taken %d%s"):format(one.name, one.enter or 0, one.press or 0,
 		one.made or 0, one.where and ", last at " .. one.where or "", one.taken or 0,
-		one.taken and (", grab %s, hand %s, offset %s > %s, a frame later %s"):format(round(one.grab), round(one.hand), round(one.start),
-			round(one.stop or offset(one)), round(one.later or offset(one))) or "")
+		one.taken and (", grab %s, hand %s (up %s, down %s), offset %s > %s (between %s and %s), a frame later %s"):format(round(one.grab),
+			round(one.hand), round(one.up), round(one.down), round(one.start), round(one.stop or offset(one)), round(one.low),
+			round(one.high), round(one.later or offset(one))) or "")
 end
 
 function Pointer.Lines()
 	local out = {}
 	if not now then return out end
-	for _, box in ipairs(now.boxes) do out[#out + 1] = boxLine(box) end
+	for _, box in ipairs(now.boxes) do
+		out[#out + 1] = boxLine(box)
+		if box.frame:IsMultiLine() then
+			out[#out + 1] = partLine(box.first, "before")
+			out[#out + 1] = box.typed and partLine(box.after, "after") or "    nothing was written in it"
+		end
+	end
 	for _, one in ipairs(now.panes) do
 		out[#out + 1] = paneLine(one)
 		if one.pane.bar:IsShown() then out[#out + 1] = barLine(one) end
 	end
 	out[#out + 1] = "wheel that nothing took but the window: " .. (now.window or 0)
-	out[#out + 1] = "GetMouseFoci at a press: " .. told(now.press) .. "; a frame later, held: " .. told(now.held)
+	out[#out + 1] = "GetMouseFoci at a press: " .. told(now.press, "no press") .. "; a frame later, held: "
+		.. told(now.held, "no press")
 	return out
 end

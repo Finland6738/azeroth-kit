@@ -1,7 +1,7 @@
 -- Part 13: the types of frame that do something: buttons, edit box, slider, status bar, scroll frame.
 --
 -- Imitates: Button, CheckButton, EditBox, Slider, StatusBar, ScrollFrame and the template UIPanelScrollFrameTemplate (as a
--- plain scroll frame: what the template adds in the game is not here). Facts I1 to I5, I10, I22 and W15 of docs/client-facts.md.
+-- plain scroll frame: what the template adds in the game is not here). Facts I1 to I5, I10, I22, I23 and W15 of docs/client-facts.md.
 --
 -- Gives the parts after it: ui.click(record, button, down) and ui.insert(record, text) for what the player does,
 -- ui.selectTo(record, from, to) and ui.disturb(record) for a selection with the mouse.
@@ -131,8 +131,14 @@ function ui.backspace(record)
 end
 
 -- While the player selects with the mouse (Mock.Select) the client is at work in the box. What a script may do to it then without losing the
--- selection is not known (I21), so whatever sets the text, the cursor, the selection, the colours or the place of the box loses it here.
+-- selection is not known (I21), so whatever sets the text, the cursor, the selection, the colours, the size or the place of the box loses it
+-- here, and so does a new size or a scroll of what holds it.
 function ui.disturb(record) if ui.selecting == record then ui.selecting = nil end end
+local function disturbIn(holder)
+	local up = ui.selecting and ui.selecting.object
+	while up and up ~= holder do up = records[up].parent end
+	if up then ui.selecting = nil end
+end
 for _, name in ipairs({ "SetTextColor", "SetFont", "SetFontObject" }) do
 	local set = e[name]
 	e[name] = function(self, ...)
@@ -141,12 +147,10 @@ for _, name in ipairs({ "SetTextColor", "SetFont", "SetFontObject" }) do
 	end
 end
 
--- The client moves the end of the selection, and tells where the cursor is: a script that scrolls the box inside that call disturbs it.
+-- The client moves the end of the selection, and tells where the cursor is.
 function ui.selectTo(record, from, to)
 	record.look.highlight, record.cursor = { from, to }, to
-	record.telling = true
 	cursorMoved(record)
-	record.telling = nil
 end
 
 function e.SetText(self, value)
@@ -300,9 +304,10 @@ local scroll, sf = type_("ScrollFrame", nil, function(record) record.vscroll = 0
 ui.scripts(scroll, "", "OnVerticalScroll OnHorizontalScroll OnScrollRangeChanged")
 ui.templates.UIPanelScrollFrameTemplate = { type = "ScrollFrame" }
 
--- Mock.CursorAgain(true): the harsh client, which runs OnCursorChanged again, with the cursor where it was, for the box with the keyboard
--- when what holds it scrolls. Whether the client does is not known (I22), and without it the mock client does not.
-local tellsAgain = false
+-- A box of many lines that has the keyboard is told its cursor at each frame, also where it was (I22). Mock.CursorAgain(true) is the harsh
+-- client: it tells it again too when what holds the box scrolls, and it answers a size given to such a box, also the one it had, with
+-- OnTextChanged, not of the player, and OnCursorChanged at the next frame. Whether the client does either is not known (I23).
+local tellsAgain, sized = false, {}
 function Mock.CursorAgain(on) tellsAgain = on and true or false end
 local function again(scrolled)
 	local box = ui.focus
@@ -310,6 +315,21 @@ local function again(scrolled)
 	while up and up ~= scrolled do up = records[up].parent end
 	if up then cursorMoved(box) end
 end
+local SIZES = { SetHeight = true, SetWidth = true, SetSize = true }
+function ui.placed(record, method)
+	disturbIn(record.object)
+	if tellsAgain and record.multiLine and SIZES[method] then sized[record] = true end
+end
+Mock.OnFrame(function()
+	local list = sized
+	sized = {}
+	for record in lua.pairs(list) do
+		ui.run(record.object, "OnTextChanged", false)
+		cursorMoved(record)
+	end
+	local box = ui.focus
+	if box and box.multiLine and ui.visible(box.object) then cursorMoved(box) end
+end)
 
 function sf.SetScrollChild(self, child)
 	local record = ui.rec(self, "SetScrollChild")
@@ -324,12 +344,7 @@ function sf.SetVerticalScroll(self, offset)
 	if ui.blocked(record, "SetVerticalScroll") then return end
 	local before = record.vscroll
 	record.vscroll = ui.number(offset, "SetVerticalScroll")
-	local busy = ui.selecting
-	local up = busy and busy.telling and busy.parent
-	while up do
-		if up == self then ui.disturb(busy) end
-		up = records[up].parent
-	end
+	disturbIn(self)
 	if tellsAgain and record.vscroll ~= before then again(self) end
 end
 function sf.GetVerticalScroll(self) return ui.rec(self, "GetVerticalScroll").vscroll end

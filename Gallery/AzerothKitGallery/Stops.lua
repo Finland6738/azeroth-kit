@@ -1,7 +1,7 @@
 -- The parts of the walk through the components (Tour.lua), in the order they are best done: what is most likely to be wrong, and what the
 -- rest stands on, first. A stop has an `id`, a `scene(stage)` that opens what is to be looked at, and what of its look is not the usual one
 -- (Tour.lua): `theme`, `palette`, `highContrast`, `textSize`, `scale`, `effects`, `animations`, `font`. `reload`: it asks a /reload.
--- `check(stage, note)`: what the gallery sees by itself when the stop is answered. `watch`: what the pointer does there goes in the report
+-- `check(stage)`: what the gallery sees by itself when the stop is answered. `watch`: what the pointer does there goes in the report
 -- (Pointer.lua), with "note" that of the note of the panel too. `lines()`: more lines for the report (Tries.lua). Its words are L["TOUR_<part>_<stop>"].
 local _, ns = ...
 local Kit = ns.Kit
@@ -113,6 +113,47 @@ local function rightSpot(stage, parent)
 		spot:SetParent(UIParent)
 	end)
 	return spot
+end
+
+-- A box of many lines as plain as the client allows, beside that of the kit: what fails in both is of the client. Its one script is the
+-- gallery's own: Escape gives the keyboard back.
+local plainBox
+
+local function gameBox(stage, parent, words)
+	if not plainBox then
+		plainBox = CreateFrame("Frame", nil, parent)
+		plainBox:SetSize(460, 180)
+		Parts.ground(plainBox, "field", "surface-1", "outline")
+		local view = CreateFrame("ScrollFrame", nil, plainBox)
+		view:SetPoint("TOPLEFT", 12, -8)
+		view:SetPoint("BOTTOMRIGHT", -12, 8)
+		local edit = CreateFrame("EditBox", nil, view)
+		edit:SetMultiLine(true)
+		edit:SetAutoFocus(false)
+		edit:SetFontObject(GameFontHighlight)
+		edit:SetSize(436, 164)
+		edit:SetScript("OnEscapePressed", edit.ClearFocus)
+		view:SetScrollChild(edit)
+		edit.galleryName = "GameBox"   -- for the report (Pointer.lua)
+		plainBox.edit = edit
+	end
+	plainBox:SetParent(parent)
+	plainBox:ClearAllPoints()
+	plainBox:Show()
+	plainBox.edit:SetText(words)
+	stage.Later(function()
+		plainBox:Hide()
+		plainBox:ClearAllPoints()
+		plainBox:SetParent(UIParent)
+	end)
+	return plainBox
+end
+
+-- What the gallery sees of the code in the box to paste in: nothing without `last` while it is not there.
+local function pasted(stage, value, last)
+	local there = value:find(CODE, 1, true)
+	if not (there or last) then return end
+	stage.Note("pasted", L[not there and "TOUR_NOT_PASTED" or value:match("^%s*(.-)%s*$") == CODE and "TOUR_PASTED" or "TOUR_PASTED_BESIDE"])
 end
 
 local function menus(stage)
@@ -308,16 +349,23 @@ local PARTS = {
 			end)
 		end },
 		{ id = "area", watch = true, scene = function(stage)
-			window(stage, function(content) return { Widgets.TextArea(content, { value = long(30), width = 460, height = 220 }) } end)
+			window(stage, function(content)
+				return { text(content, L["TOUR_BOX_KIT"]), Widgets.TextArea(content, { value = long(30), width = 460, height = 180 }),
+					text(content, L["TOUR_BOX_GAME"]), gameBox(stage, content, long(30)) }
+			end, nil, place(-140, 20, 560, 540))
 		end },
 		{ id = "copy", watch = "note", scene = function(stage)
 			window(stage, function(content)
+				stage.paste = ""   -- what is in the box now; it may be closed when the stop is answered
+				local paste = Widgets.TextArea(content, { value = L["TOUR_PASTE_WORDS"], width = 460, height = 60, onChange = function(_, value)
+					stage.paste = value
+					pasted(stage, value)
+				end })
 				return { Widgets.CopyBox(content, { value = CODE, text = L["DATA_COPY"], width = 320 }),
-					Widgets.CopyBox(content, { variant = "text", value = long(40), width = 460, height = 180 }) }
-			end)
-		end, check = function(stage, note)
-			stage.Note("pasted", L[note:find(CODE, 1, true) and "TOUR_PASTED" or "TOUR_NOT_PASTED"])
-		end },
+					Widgets.Field(content, { text = L["TOUR_PASTE_HERE"], width = 460, children = { paste } }),
+					Widgets.CopyBox(content, { variant = "text", value = long(40), text = L["TOUR_ONLY_COPY"], width = 460, height = 210 }) }
+			end, nil, place(-140, 20, 560, 540))
+		end, check = function(stage) pasted(stage, stage.paste or "", true) end },
 		{ id = "wheel", watch = true, scene = function(stage)
 			local rows = {}
 			for i = 1, 100 do rows[i] = { id = i, text = i .. ". " .. L["SAMPLE_WORD"] } end

@@ -323,3 +323,11 @@ it("a long chain of frames anchored by two points is worked out at once", functi
 	eq(last:GetWidth(), 40)
 	eq(last:GetHeight(), 0, "a size is never under zero")
 end)
+
+it("a wrong size or place of a frame is an error with its line in the test", function()
+	local frame = CreateFrame("EditBox", nil, UIParent)
+	for _, wrong in ipairs({ function() frame:SetHeight("x") return 1 end, function() frame:SetWidth() return 1 end,
+		function() frame:SetSize(1) return 1 end, function() frame:SetPoint("NOWHERE") return 1 end }) do
+		raises(wrong, "^Tests/test_mock_layout%.lua:%d+: ")
+	end
+end)

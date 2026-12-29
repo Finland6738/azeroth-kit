@@ -5,6 +5,10 @@
 -- Enter is a new line; Tab goes to the next of its form; Escape leaves it. The variant `read-only`, as the option `readonly`, keeps nothing
 -- that is typed and can be selected and copied. A value the addon gives is shown from its start. It is as wide as `width` says or its
 -- anchors, else DEFAULT, and as high as `height` or its anchors, else three times a control.
+--
+-- What is written on the box while the player selects with the mouse may lose the selection (docs/client-facts.md, I21), and the client
+-- tells the cursor thousands of times (I22). So nothing is written on the box or on its pane when it is so already, and what the text or the
+-- cursor asks while the left button is held waits until it is let go.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Client, Field, Registry, States, Theme, Scroll = Kit.ThemeData, Kit.Client, Kit.Field, Kit.Registry, Kit.States, Kit.Theme, Kit.Scroll
@@ -18,29 +22,56 @@ local function show(self)
 	if kit.flags.focus and kit.top then kit.pane:Reveal(kit.top, kit.bottom) end
 end
 
--- The box is as high as what is written, at least as high as the view.
-local function fit(self)
+local fit
+
+-- When the left button is let go, wherever the pointer is then: the size of what was written, and the cursor in sight.
+local function later(self)
+	local kit = self.kit
+	if kit.waits then return end
+	local turn = {}   -- a box that was released, and perhaps used again, has another one or none
+	kit.waits = turn
+	local function look()
+		if kit.waits ~= turn then return end
+		if Client.MouseHeld("LeftButton") then return Client.NextFrame(look) end
+		kit.waits = nil
+		fit(self)
+		show(self)
+	end
+	Client.NextFrame(look)
+end
+
+-- The box is as high as what is written, at least as high as the view. For the same text only a layout measures it again.
+fit = function(self)
 	local kit = self.kit
 	local pane, edit = kit.pane, kit.edit
 	local text = edit:GetText()
+	local secret = Client.IsSecret(text)
+	local same = not secret and text == kit.fitted
+	if not kit.busy then
+		if same then return end
+		if Client.MouseHeld("LeftButton") then return later(self) end
+	end
 	local high = pane.high
-	if not Client.IsSecret(text) then
+	if not secret then
 		-- a text that ends with a new line has one line more, which the client does not count without a letter in it
 		kit.measure:SetText(text:sub(-1) == "\n" and text .. " " or text)
 		high = math.ceil(Client.Plain(kit.measure:GetStringHeight(), high))
 	end
-	edit:SetHeight(math.max(high, pane.high, 1))
-	pane:Length(high)
-	if Client.IsSecret(text) or text == kit.fitted then return end   -- another size or look: the player stays where he scrolled
+	local tall = math.max(high, pane.high, 1)
+	if tall ~= kit.tall then
+		kit.tall = tall
+		edit:SetHeight(tall)
+	end
+	if high ~= pane.length then pane:Length(high) end
+	if secret or same then return end   -- another size or look: the player stays where he scrolled
 	kit.fitted = text
 	show(self)
 end
 
 local hooks = { after = fit, reached = show }
 
--- The box follows the cursor when it is at another place of the text, and only then: a client that tells it again after the wheel or the bar
--- (not known, docs/client-facts.md, I22) would undo what the player scrolled. While he selects with the mouse the client moves the cursor by
--- itself: the box follows at the next frame, not inside its work.
+-- The box follows the cursor when it is at another place of the text, and only then: the client tells it again where it was (I22), and that
+-- would undo what the player scrolled.
 local function cursor(edit, _, y, _, height)
 	local self = edit.kitOwner
 	local kit = self.kit
@@ -48,13 +79,8 @@ local function cursor(edit, _, y, _, height)
 	local at = Client.Plain(edit:GetCursorPosition())
 	if at == kit.at then return end
 	kit.at = at
-	if not Client.MouseHeld("LeftButton") then return show(self) end
-	if kit.follows then return end
-	kit.follows = true
-	Client.NextFrame(function()
-		kit.follows = nil
-		if not kit.released then show(self) end
-	end)
+	if Client.MouseHeld("LeftButton") then return later(self) end
+	show(self)
 end
 
 local function layout(self)
@@ -83,8 +109,8 @@ local function layout(self)
 	local under = Field.Under(self, height, width)
 	States.Height(self, height)
 	Registry.Resize(self, width, height + under)
-	kit.busy = nil
 	Field.Follow(self)
+	kit.busy = nil
 end
 
 local options = { height = { kind = "number", least = 0 } }
@@ -149,6 +175,6 @@ Registry.Add({
 		Field.Clear(self)
 		kit.pane:Rest()
 		kit.measure:SetText("")
-		kit.top, kit.bottom, kit.at, kit.fitted, kit.busy = nil, nil, nil, nil, nil
+		kit.top, kit.bottom, kit.at, kit.fitted, kit.tall, kit.waits, kit.busy = nil, nil, nil, nil, nil, nil, nil
 	end,
 })

@@ -513,6 +513,81 @@ describe("a text area", function()
 		near(ink[1] + ink[2] + ink[3], r + g + b, 1e-6, "another theme is painted all the same")
 	end)
 
+	-- What the kit writes on the box and on what holds it, from now: the names of the calls.
+	local function written(one)
+		local calls, pane = {}, one.kit.pane
+		for _, on in ipairs({ { edit(one), "SetHeight", "SetWidth", "SetText", "SetCursorPosition", "HighlightText", "SetFontObject", "SetTextColor",
+			"SetHighlightColor" }, { pane.view, "SetVerticalScroll", "SetSize" }, { pane.content, "SetHeight", "SetWidth" } }) do
+			for i = 2, #on do hooksecurefunc(on[1], on[i], function() calls[#calls + 1] = on[i] end) end
+		end
+		return calls
+	end
+
+	it("lets the mouse select words also after something was written, with a client that answers each new size", function()
+		Mock.CursorAgain(true)
+		local one = put(W.TextArea(UIParent, { width = 200, height = 80, value = lines(30) }))
+		local whole = lines(30)
+		Mock.Click(edit(one))
+		eq(Mock.Select(edit(one), 0, 6), whole:sub(1, 6), "before it")
+		edit(one):SetCursorPosition(#whole)
+		press("ENTER")
+		Mock.Type("new")
+		whole = whole .. "\nnew"
+		local bottom = one.kit.pane:Offset()
+		Mock.NextFrame()
+		local calls = written(one)
+		for _ = 1, 20 do Mock.NextFrame() end
+		deepEq(calls, {}, "it goes round by itself")
+		eq(Mock.Select(edit(one), #whole - 3, #whole), "new")
+		eq(Mock.Select(edit(one), #whole, #whole - 7), whole:sub(-7), "and back")
+		deepEq(calls, {}, "nothing is written that was so already")
+		eq(one.kit.pane:Offset(), bottom)
+	end)
+
+	it("writes nothing on the box while the button is held, and follows when it is let go, wherever that is", function()
+		local one = put(W.TextArea(UIParent, { width = 200, height = 80, value = lines(30) }))
+		local pane = one.kit.pane
+		local away = CreateFrame("Button", nil, UIParent)
+		away:SetSize(10, 10)
+		away:SetPoint("BOTTOMLEFT")
+		Mock.Click(edit(one))
+		Mock.NextFrame()
+		local calls = written(one)
+		Mock.MouseDown(away)
+		press("ENTER")
+		edit(one):SetText(lines(40))
+		edit(one):SetCursorPosition(#lines(40))
+		for i = #calls, 1, -1 do calls[i] = nil end
+		for _ = 1, 5 do Mock.NextFrame() end
+		deepEq(calls, {})
+		eq(pane:Offset(), 0)
+		Mock.MouseUp(away)
+		Mock.NextFrame()
+		truthy(pane:Offset() > 0)
+		eq(pane:Offset(), pane.length - pane.high, "the new size too")
+		-- let go for another use while it waits: that one is not touched
+		Mock.MouseDown(away)
+		Mock.Type("x")
+		one:Release()
+		local again = put(W.TextArea(UIParent, { width = 200, height = 80, value = "short" }))
+		eq(again, one)
+		Mock.NextFrame()
+		Mock.MouseUp(away)
+		Mock.NextFrame()
+		eq(again.kit.waits, nil)
+		eq(pane:Offset(), 0)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("changes its size while the button is held on something else: a window that is pulled", function()
+		local one = put(W.TextArea(UIParent, { width = 200, height = 80, value = ("some words "):rep(40) }))
+		local before = one.kit.pane.length
+		Mock.MouseDown((put(W.Button(UIParent, { text = "a" }))))
+		one:Set("width", 120)
+		truthy(one.kit.pane.length > before)
+		eq(edit(one):GetHeight(), one.kit.pane.length)
+	end)
+
 	it("stays where the player scrolled it, also when the client tells the cursor again after each scroll", function()
 		Mock.CursorAgain(true)
 		local one = put(W.TextArea(UIParent, { width = 200, height = 80, value = lines(30) }))
@@ -542,6 +617,38 @@ describe("a text area", function()
 		pane:To(0)
 		edit(one):SetCursorPosition(#lines(30) - 1)
 		truthy(pane:Offset() > 0, "and the cursor at another place")
+	end)
+
+	it("goes up when its bar is dragged from the end, all chosen and with a client that tells the cursor again", function()
+		Mock.CursorAgain(true)
+		local one = put(W.TextArea(UIParent, { variant = "read-only", width = 460, height = 180, value = lines(60) }))
+		local pane, bar = one.kit.pane, one.kit.pane.bar
+		Mock.Click(edit(one))
+		edit(one):SetCursorPosition(#lines(60))
+		edit(one):HighlightText()
+		pane:To(pane.length)
+		local most = pane:Offset()
+		eq(most, pane.length - pane.high)
+		local x, low = bar:GetLeft() + 7, bar:GetBottom()
+		eq(Mock.PressAt(x, low + 5), bar)
+		truthy(pane.grab, "the thumb is taken")
+		Mock.NextFrame()
+		eq(pane:Offset(), most)
+		Mock.MoveMouse(x, low - 60)
+		Mock.NextFrame()
+		eq(pane:Offset(), most, "down, and nothing is there")
+		Mock.MoveMouse(x, low + 25)
+		Mock.NextFrame()
+		Mock.NextFrame()
+		local half = pane:Offset()
+		truthy(half < most and half > 0)
+		Mock.MoveMouse(x, low + 200)
+		Mock.NextFrame()
+		eq(pane:Offset(), 0)
+		Mock.MouseUp(bar)
+		for _ = 1, 3 do Mock.NextFrame() end
+		eq(pane:Offset(), 0)
+		eq(pane.view:GetVerticalScroll(), 0)
 	end)
 
 	it("shows the cursor when Tab brings the player in, though it was there already", function()

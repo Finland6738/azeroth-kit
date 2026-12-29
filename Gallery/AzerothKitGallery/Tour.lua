@@ -86,7 +86,7 @@ function Stage.Clear()
 		local ok, wrong = pcall(cleanups[i])
 		if not ok then Showcase.Failed("clearing a stop", wrong) end
 	end
-	Stage.main = nil
+	Stage.main, Stage.paste = nil, nil
 end
 
 local paint
@@ -212,7 +212,7 @@ function Tour.Answer(mark)
 	local run = Tour.running
 	local part, stop = current()
 	local note = panel.note:GetText()
-	if stop.check then stop.check(Stage, note) end
+	if stop.check then stop.check(Stage) end
 	local answers = store().answers
 	answers[part.id] = answers[part.id] or {}
 	local got = heard()

@@ -70,7 +70,9 @@ Each step opens by itself what is to be looked at, at the right theme and scale,
 be**, **not as it should be** or **skip**, with a note. `/kitg walk components` is the same as `/kitg part`.
 
 At the steps of part 4 on writing, copying and scrolling the gallery also writes in the report what the mouse and the wheel did in each box, list and
-bar ([Pointer.lua](AzerothKitGallery/Pointer.lua)): counts and places, never what is written there.
+bar ([Pointer.lua](AzerothKitGallery/Pointer.lua)): counts and places, never what is written there. At the step `area` there are two boxes with the same text, that
+of the kit and a plain one of the game: do the same in both. The report has, for each, what happened before the first letter written and after it, and what was
+written on the box while the button was held. What fails in both is of the client.
 
 The first step of part 5, `shapes`, asks two things of the client ([facts](../docs/client-facts.md), G13 and G14; [Tries.lua](AzerothKitGallery/Tries.lua)). Round ends made in three ways, at five heights,
 and disabled grounds made in five, each with a letter. **One picture of the whole window, with the pointer away from D to H, then the pointer over each of those five.** The picture says how round the ends are;

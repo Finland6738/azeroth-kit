@@ -231,6 +231,14 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   Not seen in the game.
 - Decided: the look works on any frame, not only in the windows of the kit: the frame of a unit, a bar, a skin of a frame of the game ([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md), point 11). The proof in the gallery is
   planned before any addon ([K3.17](docs/roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit)). No code changed.
+- In the game words of a TextArea could be selected with the mouse, but no longer once something was written in it. The kit wrote the size of the box and its
+  scroll again at each change the client told. Now a TextArea writes only what is another value, and while the left button is held it waits: the size and the
+  cursor in sight come when it is let go, so it no longer scrolls during a selection. This is a likely cause, not a proved one, and it was not checked in the game.
+- Gallery: the step `area` has a plain box of the game beside that of the kit, and the report counts for both what happens before and after the first letter, and
+  what is written on them while the button is held. The step `copy` has a box to paste in, and the gallery says by itself whether the code arrived. Not
+  checked in the game.
+- The mock client runs `OnCursorChanged` of a box of many lines at each frame while it has the keyboard ([I22](docs/client-facts.md)). With `Mock.CursorAgain(true)` it also answers a
+  size given to such a box. A selection with the mouse is lost by a size, a place or a scroll given meanwhile.
 
 **What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
 [this order](UI/README.md#the-families-in-an-addon). `tools/kit.py check-addon` prints the lines that are missing. In its tests, a file loaded twice for one namespace is an error: `Mock.LoadFamily` loads a family with what it needs.
