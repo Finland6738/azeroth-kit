@@ -252,7 +252,7 @@ ns.Checks = {
 		want = { "E14 true 0 false" } },
 	{ n = 59, mode = "auto", ids = { "G11" }, wait = 0.1, want = { "G11 true true nil" },
 		code = [[/run local t,p=UIParent:CreateTexture(),"Interface\\Icons\\"print("G11",t:SetTexture(p.."INV_Misc_QuestionMark"),t:SetTexture(p.."KitNoSuchIcon"),t:GetTexture())t:Hide()]],
-		expected = [[`G11 true true nil`: `SetTexture` answers `true` also for a file the client does not have, and the texture then holds nothing: `IconSlot` draws its sign]] },
+		expected = [[`G11 true true nil`: `SetTexture` answers `true` also for a file the client does not have, and the texture then holds nothing: `IconSlot` shows the question mark of the game]] },
 	{ n = 60, mode = "auto", ids = { "M4", "J3" }, wait = 3.5,
 		code = [[/run C_GuildInfo.GuildRoster()C_Timer.After(3,function()local a,b=UnitName("player")for i=1,GetNumGuildMembers()do local n,s=GetGuildRosterInfo(i),a.." "..(b or "")if n==a or n==s or n==a.."-"..(b or "")then print("M4",n==s,"J3",n==a)end end end)]],
 		expected = [[`M4 true J3 false`, after 3 seconds: your own name in the roster of the guild is name, space, surname; the roster of a raid is taken to do the same. A line for each name that is yours]],

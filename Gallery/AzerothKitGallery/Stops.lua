@@ -353,7 +353,7 @@ local PARTS = {
 		{ id = "icons", scene = function(stage)
 			window(stage, function(content)
 				return { examples.IconSlot(content), text(content, L["TOUR_NO_ICON"]),
-					row(content, { Widgets.IconSlot(content, { texture = "Interface\\Icons\\KitNoSuchIcon" }),
+					row(content, { Widgets.IconSlot(content), Widgets.IconSlot(content, { texture = "Interface\\Icons\\KitNoSuchIcon" }),
 						Widgets.IconSlot(content, { texture = "Interface\\Icons\\INV_Misc_Note_01", count = 99999 }),
 						Widgets.IconSlot(content, { texture = "Interface\\Icons\\INV_Misc_Note_01", disabled = true, count = 5 }) }) }
 			end)

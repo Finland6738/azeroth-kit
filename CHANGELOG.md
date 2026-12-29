@@ -202,7 +202,9 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - Gallery: the box of `/kitg paste` holds only the line to type, from `/run` to its end. With the number and the expected answer copied too,
   the chat joined the lines and the client answered with a syntax error.
 - The mock client agrees with what the game answered on 2026-12-28. A field with a hidden value the client refuses shows nothing and
-  raises nothing, and `IconSlot` draws its sign for a file the client does not have. Not checked in the game.
+  raises nothing, and a file the client does not have is held by no texture. Not checked in the game.
+- `IconSlot` shows the question mark of the game for a picture the client does not have or refuses. An empty slot (no `texture`, or
+  `""`) keeps the drawn sign of its variant. Tested on the mock client, not checked in the game.
 - Fixed: in the game the grounds of 19 components, a button among them, covered the whole screen. A region given to `SetAllPoints` as a written `nil` takes
   the whole screen, and the kit gave one. It was seen in the game, and the mock client now does the same ([G12](docs/client-facts.md)). That the grounds are
   as large as their components was not seen in the game yet.

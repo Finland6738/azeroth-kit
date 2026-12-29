@@ -239,7 +239,7 @@ them as any option it does not have; the step that brings them takes its line aw
 - **`power` of a StatusBar** is `self`, `ally` (a friend), `neutral`, `hostile`, `tapped` or `unknown` for health, `mana`, `rage` or `energy` for a resource. Its colours are those the owner chose for the bars of a player
   ([ADR 0004](adr/0004-the-rules-of-the-look.md)).
 - **The scale of the AppearanceForm is applied when the slider is let go**, not while it is dragged: the window under the hand does not change size.
-- **An IconSlot has no cooldown** (no option says it). A buff and a debuff differ by the colour of the line, and by their sign only without a picture.
+- **An IconSlot has no cooldown** (no option says it). A buff and a debuff differ by the colour of the line, and by their sign only in an empty slot: a picture the client does not have is the question mark of the game.
 - **The word of a required field** is the text `KIT_REQUIRED` (approved by the owner, 2026-12-28), else an asterisk ([the texts the kit asks](look.md#the-texts-the-kit-asks)).
 
 **A menu has no separators**: the approved page has none, and [a title](#what-the-player-chooses-or-writes) parts its choices.

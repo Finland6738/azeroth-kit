@@ -249,6 +249,20 @@ end
 
 local function icon(slot) return Mock.Look(slot.kit.icon).texture end
 local function shows(slot) return slot.kit.icon:IsShown() end
+local VARIANTS = { "item", "ability", "buff", "debuff" }
+local QUESTION = "Interface\\Icons\\INV_Misc_QuestionMark"
+local NONE = "Interface\\Icons\\None"   -- a picture the client does not have, once a test says so
+
+local function empty(slot, note)
+	falsy(shows(slot), note)
+	truthy(slot.kit.sign:IsShown(), note)
+end
+
+local function question(slot, note)
+	truthy(shows(slot), note)
+	eq(icon(slot), QUESTION, note)
+	falsy(slot.kit.sign:IsShown(), note)
+end
 
 describe("an icon slot", function()
 	before_boot(function() load() end)
@@ -263,16 +277,12 @@ describe("an icon slot", function()
 		eq(one.kit.icon:GetWidth(), 34, "inside the line")
 		one:Set("texture", 134400)
 		eq(icon(one), 134400)
-		for _, none in ipairs({ "", "Interface\\Icons\\None" }) do
-			Mock.MissingFile("Interface\\Icons\\None")
-			one:Set("texture", none)
-			falsy(shows(one), "no picture: " .. none)
-			truthy(one.kit.sign:IsShown())
-		end
+		one:Set("texture", "")
+		empty(one, "an empty text")
 		one:Set("texture", nil)
-		falsy(shows(one))
+		empty(one, "nothing")
 		local signs = {}
-		for _, variant in ipairs({ "item", "ability", "buff", "debuff" }) do
+		for _, variant in ipairs(VARIANTS) do
 			one:Set("variant", variant)
 			local look = Mock.Look(one.kit.sign)
 			signs[tostring(look.texture) .. table.concat(look.texCoord or {}, " ")] = true
@@ -286,6 +296,44 @@ describe("an icon slot", function()
 		eq(one.kit.icon:GetWidth(), 22)
 	end)
 
+	it("shows the question mark of the game for a picture the client does not have, and the sign when empty", function()
+		Mock.MissingFile(NONE)
+		local one = put(W.IconSlot(UIParent, {}))
+		for _, variant in ipairs(VARIANTS) do
+			one:Set({ variant = variant, texture = NONE })
+			question(one, variant)
+			local lined = (variant == "buff" or variant == "debuff") and 2 or 1
+			eq(one.kit.icon:GetWidth(), 36 - 2 * lined, variant)
+			deepEq(Mock.Look(one.kit.icon).texCoord, { 0.08, 0.92, 0.08, 0.92 })
+			one:Set("texture", "")
+			empty(one, variant .. ", an empty text")
+			one:Set("texture", nil)
+			empty(one, variant .. ", nothing")
+		end
+		one:Set({ texture = NONE, count = 3, disabled = true })
+		question(one, "disabled")
+		truthy(Mock.Look(one.kit.icon).desaturated)
+		eq(one.kit.count:GetText(), "3")
+		one:Set({ texture = "Interface\\Icons\\INV_Misc_Bag_07", disabled = false })
+		eq(icon(one), "Interface\\Icons\\INV_Misc_Bag_07", "a picture that is there, after one that was not")
+		truthy(shows(one))
+		falsy(one.kit.sign:IsShown())
+	end)
+
+	it("says the right thing of a picture when it is used again", function()
+		Mock.MissingFile(NONE)
+		local one = put(W.IconSlot(UIParent, { texture = NONE }))
+		one:Release()
+		isNil(icon(one))
+		local again = put(W.IconSlot(UIParent, {}))
+		eq(again, one)
+		empty(again, "empty after a missing picture")
+		again:Release()
+		local third = put(W.IconSlot(UIParent, { texture = NONE }))
+		eq(third, one)
+		question(third, "a missing picture after an empty slot")
+	end)
+
 	it("draws a picture and a count the game hides without reading them", function()
 		local one = put(W.IconSlot(UIParent, { texture = Mock.Secret(134400), count = Mock.Secret(20) }))
 		truthy(shows(one))
@@ -293,8 +341,7 @@ describe("an icon slot", function()
 		truthy(one.kit.count:IsShown())
 		-- a path made with a secret text is refused by the client: the sign, and no error
 		one:Set("texture", Mock.Secret("Interface\\Icons\\INV_Misc_Bag_07"))
-		falsy(shows(one))
-		truthy(one.kit.sign:IsShown())
+		empty(one, "a hidden path the client refuses")
 		deepEq(Mock.errors, {})
 	end)
 
@@ -361,5 +408,15 @@ describe("an icon slot", function()
 		Mock.Hover(one)
 		Mock.Advance(1)
 		eq(tooltip(), "Torio")
+	end)
+
+	it("draws the sign when the client has no question mark either, so that it is never blank", function()
+		Mock.MissingFile(NONE, QUESTION)
+		local one = put(W.IconSlot(UIParent, {}))
+		for _, variant in ipairs(VARIANTS) do
+			one:Set({ variant = variant, texture = NONE })
+			empty(one, variant)
+		end
+		deepEq(Mock.errors, {})
 	end)
 end)

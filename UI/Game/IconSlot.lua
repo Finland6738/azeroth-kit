@@ -3,16 +3,18 @@
 --
 --   Kit.Widgets.IconSlot(parent, { variant = "item", texture = icon, count = n, tooltip = name, onClick = fn })
 --
--- `texture` is a picture of the game, a file or its number; without one, or with one the client does not have, the sign of the variant is
--- drawn. The line around a buff is of `success` and that of a debuff of `danger`. `count` is written at the corner, when there is one: the addon says
--- none where one is not worth saying. A picture and a count the game hides are drawn without being read. `onClick(slot, button)` at a click,
--- and with the keyboard on it; `tooltip` as of a button.
+-- `texture` is a picture of the game, a file or its number. Without one, or with "", the slot is empty and the sign of the variant is
+-- drawn. With one the client refuses or does not have, the question mark of the game is shown, and the sign only if that is not there
+-- either; a path the game hides and the client refuses gets the sign. The line around a buff is of `success` and that of a debuff of
+-- `danger`. `count` is written at the corner, when there is one: the addon says none where one is not worth saying. A picture and a count
+-- the game hides are drawn without being read. `onClick(slot, button)` at a click, and with the keyboard on it; `tooltip` as of a button.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Client, Registry, States, Theme = Kit.ThemeData, Kit.Client, Kit.Registry, Kit.States, Kit.Theme
 
 local TRIM = 0.08   -- the border a picture of the game has in itself
 
+local MISSING = "Interface\\Icons\\INV_Misc_QuestionMark"   -- for a picture that was given and is not there
 local SIGNS = { item = "diamond", ability = "swords", buff = "arrow_upward", debuff = "arrow_downward" }
 
 local function lineOf(self) return self.kit.variant.lineWidth or D.line.edge end
@@ -52,7 +54,10 @@ local function layout(self)
 	local side, line = measures.height, lineOf(self)
 	local inner = side - 2 * line
 	States.Height(self, side)
-	kit.shown = picture(kit.icon, kit.options.texture)
+	local file = kit.options.texture
+	kit.shown = picture(kit.icon, file)
+	-- asked first whether it is hidden: a hidden file is not compared
+	if not kit.shown and not Client.IsSecret(file) and file ~= nil and file ~= "" then kit.shown = picture(kit.icon, MISSING) end
 	kit.icon:SetShown(kit.shown)
 	kit.icon:SetSize(inner, inner)
 	kit.sign:SetShown(not kit.shown)

@@ -110,6 +110,7 @@ change of theme while it is visible, a secret value where a text can come from t
   - With `kit-e397e21`: part 2 (8 of 8), part 4, part 5 (4 of 4), part 6 (10 of 10) and the walk of the look (19 of 19). Not right: 4.2, 4.3 and 4.4, corrected apart. At 2.8 the disabled button was white until pointed at.
   - With `kit-6b7c0fb`: parts 1 and 3. 1.5 `gamescale` was not right, with the orange ground that is corrected now: to be looked at again.
   - No component raised an error, and no error of the gallery came.
+  - 5.2, the slot without a picture: on 2026-12-29 the owner chose version A of four, the signs as they are, and the `?` when the picture is missing. `IconSlot` shows the question mark of the game then, and an empty slot keeps its sign. Tested on the mock client, not seen in the game.
 
 ### K3.11 — The owner's answers
 - Depends on: K3.2 to K3.9
@@ -197,7 +198,7 @@ Each in a step of its own, before the release.
 - [x] The gallery starts in the game without `Duplicate File Load Detected`, and `FrameXML.log` has no such line of the kit: no error at the start and no new line in the file (2026-12-28).
 - [x] Line 51 raised in a fight and the error window of the client appeared (2026-12-28): it asks for the auras with `pcall`, and the runner keeps the errors of what runs after a time. Its answer in the game is still to be read.
 - [x] The box of `/kitg paste` held more than line 7, and pasted whole it was a syntax error (2026-12-28): it holds the command alone.
-- [x] The game answered otherwise than the mock client on 2026-12-28: a field with a hidden value the client refuses shows nothing and raises nothing, and `IconSlot` draws its sign for a file the client does not have ([facts](../client-facts.md), I17, G11). Tested on the mock client.
+- [x] The game answered otherwise than the mock client on 2026-12-28: a field with a hidden value the client refuses shows nothing and raises nothing, and a file the client does not have is held by no texture; what `IconSlot` shows then was chosen on 2026-12-29 (K3.10) ([facts](../client-facts.md), I17, G11). Tested on the mock client.
 - [x] The owner's first walk through the components (2026-12-28): the grounds of 19 components covered the whole screen, because of a written `nil` given to `SetAllPoints` ([facts](../client-facts.md), G12, seen in the game). The gallery has the theme's ground behind what it shows. Tested on the mock client; seen right in the game (2026-12-28), where the plain box and the pages of the look also scroll without the error of the game's template.
 - [x] The corners of the Switch and of the segments of a ButtonGroup looked square in the game: seen again and said right (2026-12-28: 4.8, 5.3, 6.10). The likely reason is the ground that covered everything.
 - [ ] The scroll bars did not follow the mouse (2026-12-28). Corrected on a likely cause: they answered on 10 points and now on 16, drawn as before. Tried again: the owner looked for something to drag in the rows, so the bars may not have been tried. The step `wheel` now says which bars, and the report what reached them. To be tried in the game: part 4 `wheel`, a page of `/kitg look`, `/kitg report plain`.
