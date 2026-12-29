@@ -225,6 +225,8 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - Fixed: a component used again between the same edges as in its life before kept the size it took before it had edges, because the client tells a size only
   when it is another one. A ScrollArea in a window opened again stayed 96 points high on the mock client. It now looks at its room once, at the next frame.
   Not seen in the game.
+- Decided: the look works on any frame, not only in the windows of the kit: the frame of a unit, a bar, a skin of a frame of the game ([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md), point 11). The proof in the gallery is
+  planned before any addon ([K3.17](docs/roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit)). No code changed.
 
 **What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
 [this order](UI/README.md#the-families-in-an-addon). `tools/kit.py check-addon` prints the lines that are missing. In its tests, a file loaded twice for one namespace is an error: `Mock.LoadFamily` loads a family with what it needs.

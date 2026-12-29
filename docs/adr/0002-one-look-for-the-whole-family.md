@@ -36,6 +36,14 @@ themes to come later.
     animated look of the owner's site (added on 2026-12-27). They are in
     every addon too, listed apart from the three of the family, and never the default. Such a theme changes more than colours, so a theme may also set, as data, the line of the window, the ornaments
     of its corners, the band at the top, the shape of the corners and the font, and what moves behind a window, which the setting *animations* always turns off. What they need is in [K5](../roadmap/K5-more.md).
+11. **The look is for any frame, not only for the windows of the kit** (added on 2026-12-29, the owner's decision). Colours, fonts, textures and shapes of the theme can be put on a frame that the addon or the game made: the frame of a unit
+    in a party or a raid, a bar, a skin of a frame of the game.
+    - **What the kit promises.** `Theme` and `Media` take a texture or a text of anybody. They need no component and no window of the kit, write no field on what they are given, and paint it again when the player changes the look. A change that
+      breaks this is a defect.
+    - **What stays with the addon.** What the game protects in a fight: the button that is clicked to choose or heal somebody, its place, and when it is shown. So does a frame of the game that the game paints again: the addon hears it and
+      asks the kit for the same paint once more.
+    - **The same rules hold there**: a colour is asked by its token and never written in the addon, and the frame of a unit follows [the bars of who is on the screen](../look.md#the-bars-of-who-is-on-the-screen).
+    - *Not proved yet:* it follows from how the engine is made, and nothing tests it on such frames. The proof is [K3.17](../roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit).
 
 Finland Dragon Credit Points belongs to the family and gets the same look. Its name is not touched by this decision.
 

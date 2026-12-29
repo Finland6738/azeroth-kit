@@ -35,6 +35,7 @@ each milestone.
   the structure has a place for all of them: 137 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
+- **Planned:** the look on frames that are not of the kit, tried in the gallery on the frame of a unit, a bar and a skin ([K3.17](docs/roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit)), before any addon.
 - **Next:** for the owner, in the game, about 50 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
   which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
   steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.
@@ -65,3 +66,5 @@ each milestone.
 8. A version or a tag is published only when the owner says yes.
 9. After the gate, a component of the *later* or *future* list enters with a step of its own, when an addon asks for it. It is new files only.
 10. Each step names the model and the effort proposed for it, with the reason.
+11. **The look works on any frame, not only in the windows of the kit** (the owner, 2026-12-29): colours, fonts, textures and shapes of the theme can be put on the frame of a unit, on a bar and on a skin of a frame of the game.
+    What that asks of the kit and of an addon is in [ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md), point 11. The proof is K3.17, before the gate.

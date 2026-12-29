@@ -6,7 +6,7 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 was added on 2026-12-29 and is not started.*
 
 The 47 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -191,6 +191,27 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
 - Nothing was seen in the game: [part 6 of the check of the components](../../Gallery/README.md#the-check-of-the-components-in-order) has a step for each new font.
 - Approved by the owner, 2026-12-28: the value `readable` and its text `KIT_FONT_READABLE`, and [how the two fonts are used](../adr/0004-the-rules-of-the-look.md#the-fonts-that-take-the-place-of-others).
 
+### K3.17 — The look on frames that are not of the kit
+- Depends on: K3.9, K3.16. Not together with another step that writes the gallery
+- Scope: the proof of [ADR 0002](../adr/0002-one-look-for-the-whole-family.md), point 11, in the gallery and before any addon. Three things, off at every start and opened by a command, as the bars over the real units are:
+  1. **The frame of a unit** that can be clicked: a protected button the gallery makes for your own character, with colours, font, icons and shapes of the theme, and a `StatusBar` of the kit in it. Beside it, made-up members, not protected, to see a party and a raid
+     with one character.
+  2. **A bar** made with the client alone, without the component `StatusBar`: its fill, ground, edge and text take the theme.
+  3. **A skin**: a frame of the game that one character alone can see takes ground, edge, font and colours of the theme, and is given back as the game wanted it. Which one is chosen in the step.
+- What is known to be looked at, from the code read on 2026-12-29:
+  - The fill of a `StatusBar` of the kit is flat, with square corners. Whether the client draws a fill with the round shapes of the kit, also when it is short, is not known.
+  - The game may write its own picture or colour again on a frame of its own. `Theme.Tint` called again puts the colour back; `Theme.Fill` called again puts back the colour and not the white picture under it.
+  - An edge or a glow makes a frame or a texture on the frame it is given. On a frame of the game this must block nothing in a fight.
+  - The mock client has one protected button, `SecureActionButtonTemplate`. The one for units, `SecureUnitButtonTemplate`, is to be added with its facts.
+- If something is missing in the engine, the smallest function enters `Theme` in this step, with its test. No code of another addon is taken.
+- Not here: the component `UnitFrame` ([the catalogue](../catalogue.md), *future*), the groups that the game orders by itself, the colours of the classes on a bar. A friend has `health-ally`, as approved.
+- Proposed: Opus, high effort. What the game protects and what it writes again are hard to judge, and a mistake shows only in a fight.
+- Done when:
+  - [ ] Tests on the mock client: the three things follow a change of theme, palette, contrast and font while they are seen, nothing of the kit is written on a frame it did not make, and a fight that starts blocks nothing.
+  - [ ] [The page of the interface](../../UI/README.md) says how to put the look on a frame of the addon and on one of the game, and what the addon does by itself.
+  - [ ] The owner tried it in the game with one character, in a few minutes: a click on the frame chooses yourself, out of a fight and in it; the theme changed in a fight reaches all three; the frame of the game comes back as it was.
+  - [ ] What was not seen in the game is written, a real party and a real raid first.
+
 ### Corrections from the check in the game
 Each in a step of its own, before the release.
 
@@ -206,7 +227,7 @@ Each in a step of its own, before the release.
 - [ ] A disabled button was white until the pointer went over it (2026-12-28, part 2 `tips`). The cause is not known: the kit writes nothing on its ground after the colour. A colour that lets see through is now put again at the next frame, and after each new picture. To be tried in the game: part 2 `tips`.
 
 ### K3.R — Release
-- Depends on: K3.10 to K3.16, and the corrections above
+- Depends on: K3.10 to K3.17, and the corrections above
 - Scope: `v0.3.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.
