@@ -4,7 +4,7 @@
 local ADDON = "AzerothKitGallery"
 local ns, Kit, Theme
 
-local target, writes
+local target, writes, absorb
 local plate, cluster, zone
 
 -- The plate with the name of the zone, as the client builds it (Blizzard_Minimap, 1.60.1, build 71619): what it writes and when.
@@ -50,9 +50,10 @@ local function game()
 	_G.GetBuildInfo = function() return "1.60.1", "71619", "Dec 1 2026", 16001 end
 	_G.GetRealmName = function() return "Wwwrealm Vvv" end
 	_G.GetGuildInfo = function() return "Uuuguild" end
-	Mock.KnowEvent("UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER")
+	Mock.KnowEvent("UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_ABSORB_AMOUNT_CHANGED")
 	Mock.Name("player", "Zzzname", "Qqqsurname")
-	target = nil
+	target, absorb = nil, Mock.Secret(0)
+	_G.UnitGetTotalAbsorbs = function(unit) if unit == "player" then return absorb end end
 	_G.UnitName = function(unit) if unit == "player" then return "Zzzname" end end
 	_G.UnitIsPlayer = function(unit) return unit == "player" end
 	_G.UnitHealth, _G.UnitHealthMax = function() return 120 end, function() return 340 end
@@ -106,7 +107,8 @@ local function clientBars(frame, out)
 	out = out or {}
 	for _, child in ipairs({ frame:GetChildren() }) do
 		if child:GetObjectType() == "StatusBar" and not (child.kit or child:GetParent().kit and child:GetParent().kit.bar == child) then out[#out + 1] = child end
-		clientBars(child, out)
+		-- what a StatusBar of the kit holds is its shield
+		if child:GetObjectType() ~= "StatusBar" then clientBars(child, out) end
 	end
 	return out
 end
@@ -168,6 +170,36 @@ describe("the look on frames that are not of the kit", function()
 		for _, child in ipairs({ UIParent:GetChildren() }) do
 			if child ~= unit then falsy(child:IsProtected(), tostring(child:GetName())) end
 		end
+		clean()
+	end)
+
+	it("shows the shield of your own, hidden, and some made-up ones, one of each group larger than the health", function()
+		open()
+		local bar = AzerothKitGalleryUnit.health
+		-- a hidden 0: the bars are there and the client draws nothing
+		eq(Mock.Reveal(bar.kit.absorb.white:GetValue()), 0)
+		absorb = Mock.Secret(90)
+		Mock.Fire("UNIT_ABSORB_AMOUNT_CHANGED", "player")
+		truthy(bar.kit.absorb.frame:IsVisible())
+		eq(Mock.Reveal(bar.kit.absorb.white:GetValue()), 90)
+		eq(bar.kit.absorb.white:GetWidth(), bar.kit.bar:GetWidth())
+		absorb = nil
+		Mock.Fire("UNIT_ABSORB_AMOUNT_CHANGED", "player")
+		falsy(bar.kit.absorb.frame:IsVisible(), "a client that answers nil")
+		local shields, larger = 0, 0
+		local function look(frame)
+			for _, child in ipairs({ frame:GetChildren() }) do
+				local on = child.kit and child.kit.absorb
+				if on and child ~= bar and on.frame:IsVisible() then
+					shields = shields + 1
+					if on.white:GetValue() > child:Get("value") then larger = larger + 1 end
+				end
+				look(child)
+			end
+		end
+		look(UIParent)
+		eq(shields, 5)
+		eq(larger, 2)
 		clean()
 	end)
 

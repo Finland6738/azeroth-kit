@@ -51,16 +51,16 @@ D.groups = {
 	{ id = "near", palette = true, tokens = { "near-careful", "near-may", "near-ghost" } },
 	-- the same in every theme: they are recognised by their colour, or lie over the game and not in a window
 	{ id = "state", shared = true, palette = true, tokens = { "state-safe", "state-warning", "state-danger", "state-unknown" } },
-	{ id = "plate", shared = true, palette = true, tokens = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown",
-		"plate-cast", "plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown", "plate-hostile-back", "plate-neutral-back",
-		"plate-other-back" } },
+	{ id = "plate", shared = true, palette = true, tokens = { "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped",
+		"plate-unknown", "plate-cast", "plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown", "plate-hostile-back", "plate-boss-back",
+		"plate-neutral-back", "plate-other-back" } },
 	{ id = "call", shared = true, palette = true, tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell",
 		"call-key", "call-feather", "call-hammer", "call-tower", "call-horn", "call-rose", "call-snow" } },
 	{ id = "over-the-game", shared = true, tokens = { "on-state", "plate-back", "plate-disc" } },
 	{ id = "vital", shared = true, palette = true, tokens = { "vital-mana", "vital-rage", "vital-energy", "vital-experience",
 		"vital-shield", "vital-back", "vital-mana-text", "vital-rage-text", "vital-energy-text" } },
 	{ id = "health", shared = true, tokens = { "health-self", "health-ally", "health-self-back", "health-ally-back", "health-edge",
-		"health-worth" } },
+		"health-worth", "health-absorb" } },
 	{ id = "loss", shared = true, palette = true, tokens = { "loss-control", "loss-action", "loss-move", "loss-none", "loss-disc" } },
 	{ id = "guard", shared = true, palette = true, tokens = { "guard-magic", "guard-full", "guard-return" } },
 	{ id = "mark", shared = true, tokens = { "mark-armour", "mark-magic", "mark-less" } },
@@ -245,10 +245,11 @@ D.shared = {
 	colours = {
 		["state-safe"] = "#299159", ["state-warning"] = "#B07309", ["state-danger"] = "#E5473C", ["state-unknown"] = "#6F819A",
 		["on-state"] = "#0A0F14", ["plate-back"] = { "#0A0F14", .80 }, ["plate-disc"] = { "#0A0F14", .92 },
-		["plate-hostile"] = "#E8483C", ["plate-neutral"] = "#FF9A3C", ["plate-tapped"] = "#9E9E9E", ["plate-unknown"] = "#6F819A",
+		["plate-hostile"] = "#E8483C", ["plate-boss"] = "#9D60F2", ["plate-neutral"] = "#FF9A3C", ["plate-tapped"] = "#9E9E9E",
+		["plate-unknown"] = "#6F819A",
 		["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E", ["plate-cast-cooling"] = "#FFD84D",
 		["plate-cast-unknown"] = "#B79CFF",
-		["plate-hostile-back"] = "#2C0A06", ["plate-neutral-back"] = "#2A1706", ["plate-other-back"] = "#14171B",
+		["plate-hostile-back"] = "#2C0A06", ["plate-boss-back"] = "#170A24", ["plate-neutral-back"] = "#2A1706", ["plate-other-back"] = "#14171B",
 		["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 		["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#786E64",
 		["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
@@ -256,7 +257,7 @@ D.shared = {
 		["vital-shield"] = "#DDE6EE", ["vital-back"] = "#0A0F14",
 		["vital-mana-text"] = "#94BCFA", ["vital-rage-text"] = "#F29A94", ["vital-energy-text"] = "#FAE693",
 		["health-self"] = "#F5D13B", ["health-ally"] = "#3C86F6", ["health-self-back"] = "#1F1D06", ["health-ally-back"] = "#06182C",
-		["health-edge"] = "#7F7F7E", ["health-worth"] = "#C6D2DC",
+		["health-edge"] = "#7F7F7E", ["health-worth"] = "#C6D2DC", ["health-absorb"] = "#FFFFFF",
 		["loss-control"] = "#F06BFF", ["loss-action"] = "#FFA98A", ["loss-move"] = "#3FE8A0", ["loss-none"] = "#F2F6FA",
 		["loss-disc"] = "#0F1520",
 		["guard-magic"] = "#CDB8FF", ["guard-full"] = "#F2C14E", ["guard-return"] = "#F2F6FA",
@@ -274,10 +275,10 @@ D.shared = {
 	palettes = {
 		["red-green"] = {
 			["state-safe"] = "#0D7FF2", ["state-warning"] = "#A67B00", ["state-danger"] = "#D35B4E", ["state-unknown"] = "#828282",
-			["plate-hostile"] = "#E8483C", ["plate-neutral"] = "#E6E2D0", ["plate-tapped"] = "#9E9E9E",
+			["plate-hostile"] = "#E8483C", ["plate-boss"] = "#C0599F", ["plate-neutral"] = "#E6E2D0", ["plate-tapped"] = "#9E9E9E",
 			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
 			["plate-cast-cooling"] = "#D8B448", ["plate-cast-unknown"] = "#A884CC",
-			["plate-hostile-back"] = "#2C0A06", ["plate-neutral-back"] = "#22211B", ["plate-other-back"] = "#14171B",
+			["plate-hostile-back"] = "#2C0A06", ["plate-boss-back"] = "#170A24", ["plate-neutral-back"] = "#22211B", ["plate-other-back"] = "#14171B",
 			["call-flame"] = "#DC5F00", ["call-wave"] = "#7850FA", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#417891",
 			["call-tower"] = "#9B6450", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
@@ -290,10 +291,10 @@ D.shared = {
 		},
 		["blue-yellow"] = {
 			["state-safe"] = "#00908B", ["state-warning"] = "#D24DA6", ["state-danger"] = "#F43427", ["state-unknown"] = "#828282",
-			["plate-hostile"] = "#E8483C", ["plate-neutral"] = "#FF9A3C", ["plate-tapped"] = "#9E9E9E",
+			["plate-hostile"] = "#E8483C", ["plate-boss"] = "#9D60F2", ["plate-neutral"] = "#FF9A3C", ["plate-tapped"] = "#9E9E9E",
 			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
 			["plate-cast-cooling"] = "#FCE43C", ["plate-cast-unknown"] = "#B79CFF",
-			["plate-hostile-back"] = "#2C0A06", ["plate-neutral-back"] = "#2A1706", ["plate-other-back"] = "#14171B",
+			["plate-hostile-back"] = "#2C0A06", ["plate-boss-back"] = "#170A24", ["plate-neutral-back"] = "#2A1706", ["plate-other-back"] = "#14171B",
 			["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009B69", ["call-hammer"] = "#417891",
 			["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
@@ -322,8 +323,8 @@ local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" 
 local ROLES = { "role-tank", "role-healer", "role-damage" }
 local VITALS = { "vital-mana", "vital-rage", "vital-energy", "vital-experience", "vital-shield" }
 local VITAL_TEXTS = { "vital-mana-text", "vital-rage-text", "vital-energy-text" }   -- a resource as a number
-local RELATIONS = { "health-self", "health-ally", "plate-hostile", "plate-neutral" }   -- whose bar it is
-local BARS = { "health-self", "health-ally", "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown" }
+local RELATIONS = { "health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral" }   -- whose bar it is
+local BARS = { "health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped", "plate-unknown" }
 local LOSSES = { "loss-control", "loss-action", "loss-move", "loss-none" }
 
 -- The least contrast (WCAG 2) of each kind of thing. A rule without `kind` is about a text.
@@ -372,7 +373,7 @@ D.contrast = {
 	{ text = { "near-careful", "near-may", "near-ghost" }, on = ROWS, least = 4.5 },
 	{ text = { "on-state" }, on = STATES, least = 4.5 },
 	{ text = STATES, on = SURFACES, kind = "sign", least = 3 },
-	{ text = { "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast", "plate-cast-locked",
+	{ text = { "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast", "plate-cast-locked",
 		"plate-cast-cooling", "plate-cast-unknown" }, on = { "plate-back", "plate-disc" }, kind = "sign", least = 3 },
 	{ text = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call-key", "call-feather", "call-hammer",
 		"call-tower", "call-horn", "call-rose", "call-snow" }, on = { "bg", "surface-1", "surface-2", "plate-back" }, kind = "sign", least = 3 },
@@ -382,6 +383,7 @@ D.contrast = {
 	{ text = VITALS, on = { "vital-back" }, kind = "sign", least = 3 },
 	-- the bars of who is on the screen: fill, edge, signs with a dark line around them, the level in its square, the sign of a control
 	{ text = BARS, on = { "vital-back" }, kind = "sign", least = 3 },
+	{ text = { "health-absorb" }, on = { "vital-back" }, kind = "sign", least = 3 },   -- the marks are drawn on it
 	{ text = { "health-edge", "guard-magic", "guard-full", "guard-return", "mark-armour", "mark-magic", "mark-less" }, on = { "vital-back" },
 		kind = "sign", least = 3 },
 	{ text = { "health-worth" }, on = { "vital-back" }, least = 4.5 },
@@ -389,6 +391,7 @@ D.contrast = {
 	{ text = { "health-self" }, on = { "health-self-back" }, least = 4.5 },
 	{ text = { "health-ally" }, on = { "health-ally-back" }, least = 4.5 },
 	{ text = { "plate-hostile" }, on = { "plate-hostile-back" }, least = 4.5 },
+	{ text = { "plate-boss" }, on = { "plate-boss-back" }, least = 4.5 },
 	{ text = { "plate-neutral" }, on = { "plate-neutral-back" }, least = 4.5 },
 	{ text = { "plate-tapped", "plate-unknown" }, on = { "plate-other-back" }, least = 4.5 },
 	{ text = LOSSES, on = { "loss-disc" }, least = 4.5 },
@@ -422,6 +425,7 @@ D.distance = {
 	{ tokens = { "plate-neutral" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown", "state-safe",
 		"state-warning", "state-danger", "state-unknown" }, least = 10 },
 	{ tokens = { "plate-hostile" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 10 },
+	{ tokens = { "plate-boss" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 7 },
 	{ tokens = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 7 },
 	{ tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call-key", "call-feather", "call-hammer",
 		"call-tower", "call-horn", "call-rose", "call-snow" }, least = 10, normal = true },
@@ -429,8 +433,9 @@ D.distance = {
 	{ tokens = VITALS, least = 10 },
 	{ tokens = LOSSES, least = 10 },
 	{ tokens = LOSSES, from = BARS, least = 7 },
-	{ tokens = { "guard-magic" }, from = { "health-self", "health-ally", "plate-hostile", "plate-neutral", "plate-tapped", "plate-unknown",
+	{ tokens = { "guard-magic" }, from = { "health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped", "plate-unknown",
 		"health-edge", "guard-full", "loss-control", "loss-action", "loss-move", "loss-none" }, least = 7 },
+	{ tokens = { "health-absorb" }, from = BARS, least = 7 },
 	{ tokens = { "mark-armour", "mark-magic", "mark-less" }, least = 10 },
 	{ tokens = { "mark-less" }, from = { "plate-hostile" }, least = 7 },
 	{ tokens = { "family-forge", "family-noble", "family-crystal", "family-myth", "family-ascension" }, least = 10, normal = true },

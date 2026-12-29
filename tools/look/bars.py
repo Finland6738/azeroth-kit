@@ -10,7 +10,7 @@ from look.draw import el, esc, t
 
 TONES = {   # whose bar it is: the fill, and the inside of the square
     "self": ("health-self", "health-self-back"), "ally": ("health-ally", "health-ally-back"), "hostile": ("plate-hostile", "plate-hostile-back"),
-    "neutral": ("plate-neutral", "plate-neutral-back"), "tapped": ("plate-tapped", "plate-other-back"), "unknown": ("plate-unknown", "plate-other-back"),
+    "boss": ("plate-boss", "plate-boss-back"), "neutral": ("plate-neutral", "plate-neutral-back"), "tapped": ("plate-tapped", "plate-other-back"), "unknown": ("plate-unknown", "plate-other-back"),
 }
 THREAT = {"safe": "CALMA", "warning": "OCCHIO", "danger": "PERICOLO"}
 EDGE = 1            # of the square and of the bars, and the dark line between health and resource
@@ -45,6 +45,7 @@ class Bar:
     guard: str = ""               # another colour for the protection, for a choice
     numbers: tuple = ()           # (health, resource or None): the line under your bar and your target's
     nearest: float = 0            # short marks nearer than this, in points, are not drawn, for a choice
+    absorb: float = 0             # the part of a whole health a shield takes yet: white at the end of the health
 
 
 def scale(rule, greatest):
@@ -127,6 +128,13 @@ class Artist:
             out.append(rect(x + length * amount / bar.greatest - width / 2, y, width, m["height"] * (1 if is_long else rule["shortHeight"]), rule["colour"]))
         return "".join(out)
 
+    def shield(self, bar, x, y, length, height):
+        """What a shield covers of the health, no more than all of it, and the dark line that parts it from the rest."""
+        part = min(bar.absorb, bar.health)
+        start = x + length * (bar.health - part)
+        line = rect(start - EDGE, y, EDGE, height, "vital-back") if 0 < part < bar.health else ""
+        return line + rect(start, y, length * part, height, "health-absorb")
+
     def bar(self, bar, size="md", over=None):
         """`over`: points kept free above the square, so that bars in a row stand at the same height."""
         m, bar = self.look["sizes"]["healthBar"][size], replace(bar, resource=() if "resource" in bar.without else bar.resource)
@@ -148,7 +156,7 @@ class Artist:
             edge, strong = bar.guard or token, STRONG_EDGE
             guard = sign(name, inside, m["guard"], cx, middle, "filled") + sign(name, edge, m["guard"], cx, middle)
         drawn = rect(x + EDGE - strong, y - strong, length + 2 * strong, bars + 2 * strong, edge) + rect(x + EDGE, y, length, bars, "vital-back")
-        drawn += rect(x + EDGE, y, length * bar.health, m["height"], tone) + self.marks(bar, size, x + EDGE, y, length)
+        drawn += rect(x + EDGE, y, length * bar.health, m["height"], tone) + self.shield(bar, x + EDGE, y, length, m["height"]) + self.marks(bar, size, x + EDGE, y, length)
         if bar.resource:
             drawn += rect(x + EDGE, y + m["height"] + EDGE, length * bar.resource[1], m["resource"], bar.resource[0])
         if not guard:

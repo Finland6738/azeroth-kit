@@ -3,6 +3,7 @@
 	<!-- base -->
 	<Script file="MarkScale.lua"/>
 	<Script file="Marks.lua"/>
+	<Script file="Absorb.lua"/>
 	<!-- components -->
 	<Script file="StatusBar.lua"/>
 	<Script file="IconSlot.lua"/>

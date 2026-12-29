@@ -481,12 +481,21 @@ class Colours(unittest.TestCase):
         self.assertNotIn("palette", groups["health"])
         for theme in LOOK["themes"]:
             for palette in LOOK["palettes"]:
-                found = [colour_of(LOOK, theme, palette, t) for t in ("health-self", "health-ally", "plate-hostile", "plate-neutral")]
-                self.assertEqual(found, ["#F5D13B", "#3C86F6", "#E8483C", "#E6E2D0" if palette == "red-green" else "#FF9A3C"])
+                found = [colour_of(LOOK, theme, palette, t) for t in ("health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral")]
+                self.assertEqual(found, ["#F5D13B", "#3C86F6", "#E8483C", "#C0599F" if palette == "red-green" else "#9D60F2", "#E6E2D0" if palette == "red-green" else "#FF9A3C"])
         texts = {(t, on) for r in LOOK["contrast"] if r["least"] == 4.5 for t in r["text"] for on in r["on"]}
         for text, ground in (("health-self", "health-self-back"), ("health-ally", "health-ally-back"), ("plate-hostile", "plate-hostile-back"),
-                             ("plate-neutral", "plate-neutral-back"), ("plate-tapped", "plate-other-back"), ("plate-unknown", "plate-other-back")):
+                             ("plate-boss", "plate-boss-back"), ("plate-neutral", "plate-neutral-back"), ("plate-tapped", "plate-other-back"), ("plate-unknown", "plate-other-back")):
             self.assertIn((text, ground), texts)
+
+    def test_the_white_of_a_shield_is_told_from_every_bar_it_covers(self):
+        """One white for all, far from each colour of a health; where its contrast is low the dark line parts them."""
+        bars = ["health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped", "plate-unknown"]
+        self.assertEqual([(r["from"], r["least"], "normal" in r) for r in LOOK["distance"] if r["tokens"] == ["health-absorb"]], [(bars, 7, False)])
+        self.assertIn(("health-absorb", "vital-back"), {(t, on) for r in LOOK["contrast"] if r.get("kind") == "sign" and r["least"] == 3 for t in r["text"] for on in r["on"]})
+        for theme in LOOK["themes"]:
+            for palette in LOOK["palettes"]:
+                self.assertEqual(colour_of(LOOK, theme, palette, "health-absorb"), "#FFFFFF")
 
     def test_the_resource_may_have_the_colour_of_the_health(self):
         """Rage under an enemy, mana under a friend, energy under you: the dark line between the two is what keeps them apart."""

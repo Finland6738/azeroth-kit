@@ -1,5 +1,5 @@
 -- Domain "units": what a test says of a unit, and what the client answers about it. Facts D2 to D5 of docs/client-facts.md,
--- with V3 to V5. The names alone are in the core (../units.lua).
+-- with V3 to V5, V14 and V15. The names alone are in the core (../units.lua).
 --
 -- Gives the tests:
 --   Mock.Unit(token, fields)   the unit at a token ("player", "target", "nameplate1"); gives the fields back, to be changed.
@@ -7,9 +7,10 @@
 --                              for several results:
 --                                name, surname   a new unit needs a name; with a surname it is a player
 --                                guid, level, classification, health, healthMax, reaction, threat, trivialRange
+--                                absorb: what a shield on it can still take; false is a client that answers nil without one
 --                                class = {localized, file, id}, race = {localized, file, id}, faction = {tag, localized}
 --                                creatureType = {name, id}, position = {x, y, z, map}
---                              and true or false, false when not given: dead, ghost, combat, tapDenied, afk, onTaxi,
+--                              and true or false, false when not given: dead, ghost, combat, tapDenied, afk, onTaxi, boss,
 --                              attackable, controlled (a player is, if not given), identitySecret
 --   Mock.ClassColor(file, r, g, b)   the colour of a class. There is none until a test gives it
 -- A value that was not given is an error when the code asks for it: the mock does not make one up.
@@ -22,8 +23,8 @@ local nameOf = G.UnitName
 local units = {}
 
 local FIELDS = {}
-for field in gmatch([[name surname guid level classification health healthMax reaction threat trivialRange class race faction
-	creatureType position dead ghost combat tapDenied afk onTaxi attackable controlled identitySecret]], "%S+") do
+for field in gmatch([[name surname guid level classification health healthMax absorb reaction threat trivialRange class race faction
+	creatureType position dead ghost combat tapDenied afk onTaxi boss attackable controlled identitySecret]], "%S+") do
 	FIELDS[field] = true
 end
 
@@ -118,7 +119,7 @@ local function flag(token, field)
 	return value
 end
 for name, field in pairs({ UnitIsDead = "dead", UnitIsGhost = "ghost", UnitIsTapDenied = "tapDenied", UnitIsAFK = "afk",
-	UnitOnTaxi = "onTaxi" }) do
+	UnitOnTaxi = "onTaxi", UnitIsBossMob = "boss" }) do
 	G[name] = function(token) return flag(token, field) end
 end
 function G.UnitIsDeadOrGhost(token) return flag(token, "dead") or flag(token, "ghost") end
@@ -163,6 +164,12 @@ function G.UnitHealth(token) return secret(given(token, "health", "UnitHealth"))
 function G.UnitHealthMax(token)
 	local value = given(token, "healthMax", "UnitHealthMax")
 	if token == "pet" or same(token, "player") then return value end
+	return secret(value)
+end
+-- V15: always secret, yours too, and a number: 0 with no shield. That it is never nil is read and not seen, so a test may say it is.
+function G.UnitGetTotalAbsorbs(token)
+	local value = given(token, "absorb", "UnitGetTotalAbsorbs")
+	if value == false then return nil end
 	return secret(value)
 end
 

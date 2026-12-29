@@ -31,6 +31,21 @@ local function line(edge) return { edge.kit.r, edge.kit.g, edge.kit.b } end
 local function value(bar) return bar.kit.bar:GetValue() end
 local function limits(bar) return Mock.Look(bar.kit.bar).limits end
 local function shownNumber(bar) return bar.kit.number:IsShown() and bar.kit.number:GetText() or nil end
+local function plain(amount) return issecretvalue(amount) and Mock.Reveal(amount) or amount end
+local function values(bar, low, high)
+	local has = Mock.Look(bar).limits
+	return plain(has[1]) == low and plain(has[2]) == high and plain(bar:GetValue()) or "other limits"
+end
+
+-- What a shield covers on `bar`: how much of the health, or nil when nothing can be seen. The client draws nothing of a 0.
+local function white(bar, high)
+	local absorb = bar.kit.absorb
+	if not (absorb and absorb.frame and absorb.frame:IsVisible()) then return nil end
+	local amount = values(absorb.white, 0, high)
+	eq(values(absorb.line, 0, high), amount, "the line goes with the white")
+	return amount ~= 0 and amount or nil
+end
+
 local function words(v, max) return v .. " / " .. max end
 
 describe("a status bar", function()
@@ -90,8 +105,8 @@ describe("a status bar", function()
 		same(fill(one), "health-self")
 		same(ground(one), "vital-back")
 		same(line(one.kit.edge), "health-edge")
-		for power, token in pairs({ ally = "health-ally", neutral = "plate-neutral", hostile = "plate-hostile", tapped = "plate-tapped",
-			unknown = "plate-unknown" }) do
+		for power, token in pairs({ ally = "health-ally", neutral = "plate-neutral", hostile = "plate-hostile", boss = "plate-boss",
+			tapped = "plate-tapped", unknown = "plate-unknown" }) do
 			one:Set("power", power)
 			same(fill(one), token, power)
 			same(ground(one), "vital-back", power)
@@ -112,12 +127,17 @@ describe("a status bar", function()
 		same(fill(one), "control-active")
 		same(ground(one), "surface-3")
 		same(line(one.kit.edge), "border-strong")
+		one:Set("power", "boss")
+		same(fill(one), "control-active", "nor a boss a resource")
 		one:Set({ variant = "health", power = "hostile" })
 		for _, palette in ipairs(Kit.ThemeData.palettes) do
 			choose("palette", palette)
 			for _, theme in ipairs(Kit.ThemeData.themes) do
 				choose("theme", theme.id)
+				one:Set("power", "hostile")
 				same(fill(one), "plate-hostile", theme.id .. " " .. palette)
+				one:Set("power", "boss")
+				same(fill(one), "plate-boss", theme.id .. " " .. palette)
 				same(ground(one), "vital-back")
 			end
 		end
@@ -147,6 +167,122 @@ describe("a status bar", function()
 		one:Set("format", nil)
 		falsy(one.kit.number:IsShown())
 		eq(one.kit.bar:GetWidth(), 200)
+	end)
+
+	it("covers with white what a shield can still take, from the end of the health and never out of it", function()
+		local one = put(W.StatusBar(UIParent, { value = 3000, max = 4500, width = 200, height = 16, marks = true, format = words }))
+		isNil(one.kit.absorb, "nothing is made before there is a shield")
+		one:Set("absorb", 0)
+		isNil(one.kit.absorb.frame, "nor for one of nothing")
+		local wide, high = one:GetWidth(), one:GetHeight()
+		one:Set("absorb", 900)
+		local absorb, health = one.kit.absorb, one.kit.bar:GetStatusBarTexture()
+		eq(white(one, 4500), 900)
+		eq(shownNumber(one), "3000 / 4500", "the number does not change")
+		deepEq({ one:GetWidth(), one:GetHeight() }, { wide, high })
+		same(Mock.Look(absorb.white:GetStatusBarTexture()).vertexColor, "health-absorb")
+		same(Mock.Look(absorb.line:GetStatusBarTexture()).vertexColor, "vital-back")
+		-- as long as the bar, so in the same measure, and filled from the right end, which hangs on the end of the health
+		for bar, left in pairs({ [absorb.white] = 0, [absorb.line] = -1 }) do
+			eq(bar:GetWidth(), one.kit.bar:GetWidth())
+			truthy(Mock.Look(bar).reverseFill)
+			deepEq({ bar:GetPoint(1) }, { "TOPRIGHT", health, "TOPRIGHT", left, 0 })
+			deepEq({ bar:GetPoint(2) }, { "BOTTOMRIGHT", health, "BOTTOMRIGHT", left, 0 })
+		end
+		-- what goes over the left end of the bar is cut
+		truthy(Mock.Look(absorb.frame).clipsChildren)
+		deepEq({ absorb.frame:GetSize() }, { one.kit.bar:GetSize() })
+		-- the health, the line, the white; then the marks and the number
+		local layers = {}
+		for i, texture in ipairs({ health, absorb.line:GetStatusBarTexture(), absorb.white:GetStatusBarTexture() }) do
+			local look = Mock.Look(texture)
+			eq(look.layer, "ARTWORK")
+			layers[i] = look.sublevel
+		end
+		deepEq(layers, { -8, -7, -6 })
+		eq(absorb.white:GetFrameLevel(), one.kit.bar:GetFrameLevel())
+		truthy(one.kit.marks.frame:GetFrameLevel() > absorb.white:GetFrameLevel(), "the marks stay over it")
+		truthy(one.kit.over:GetFrameLevel() > absorb.white:GetFrameLevel())
+		-- as much as the health, and larger: the client cuts it at the start of the bar
+		for _, amount in ipairs({ 3000, 4500 }) do
+			one:Set("absorb", amount)
+			eq(white(one, 4500), amount)
+		end
+		one:Set("absorb", 99999)
+		eq(white(one, 4500), 4500, "no longer than the bar")
+		for _, amount in ipairs({ 0, -5, math.huge }) do
+			one:Set("absorb", amount)
+			isNil(white(one, 4500), amount)
+		end
+		one:Set("absorb", 900)
+		one:Set("absorb", nil)
+		isNil(white(one, 4500), "none")
+		one:Set({ absorb = 900, max = 6000 })
+		eq(white(one, 6000), 900, "with the limits of the health")
+		one:Set("width", 300)
+		eq(absorb.white:GetWidth(), one.kit.bar:GetWidth())
+		one:Set("min", 10)
+		isNil(white(one, 6000), "not of a bar that starts from another value")
+		one:Set("min", 0)
+		for _, variant in ipairs({ "resource", "experience", "shield", "plain" }) do
+			one:Set("variant", variant)
+			isNil(white(one, 6000), variant)
+		end
+		one:Set("variant", "health")
+		eq(white(one, 6000), 900)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("covers it with nothing read when health, greatest health and shield are hidden", function()
+		local hide = Mock.Secret
+		local one = put(W.StatusBar(UIParent, { power = "boss", marks = true, large = true, value = hide(30000), max = hide(45000), width = 200 }))
+		for _, amount in ipairs({ 9000, 30000, 44000, 0 }) do   -- a part, as much as the health, larger, none
+			one:Set("absorb", hide(amount))
+			eq(white(one, 45000), amount ~= 0 and amount or nil)
+			truthy(issecretvalue(one.kit.absorb.white:GetValue()))
+		end
+		one:Set("absorb", nil)
+		isNil(white(one, 45000), "a client that answers nil")
+		-- one alone is hidden, as yours: the shield is always so, your health may be read
+		one:Set({ value = 100, max = 340, absorb = hide(50) })
+		eq(white(one, 340), 50)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("keeps the white and its line in the colours of every theme, palette and contrast", function()
+		local one = put(W.StatusBar(UIParent, { value = 60, absorb = 20, height = 16 }))
+		local function painted(what)
+			same(Mock.Look(one.kit.absorb.white:GetStatusBarTexture()).vertexColor, "health-absorb", what)
+			same(Mock.Look(one.kit.absorb.line:GetStatusBarTexture()).vertexColor, "vital-back", what)
+			eq(white(one, 100), 20, what)
+			eq(one.kit.absorb.frame:GetHeight(), one.kit.bar:GetHeight(), what)
+		end
+		for _, contrast in ipairs({ true, false }) do
+			choose("highContrast", contrast)
+			for _, palette in ipairs(Kit.ThemeData.palettes) do
+				choose("palette", palette)
+				for _, theme in ipairs(Kit.ThemeData.themes) do
+					choose("theme", theme.id)
+					painted(theme.id .. " " .. palette)
+				end
+			end
+		end
+		deepEq(Mock.errors, {})
+	end)
+
+	it("keeps no violet and no white when it is used again for somebody else", function()
+		local one = put(W.StatusBar(UIParent, { power = "boss", value = Mock.Secret(50), max = Mock.Secret(90), absorb = Mock.Secret(20) }))
+		eq(white(one, 90), 20)
+		one:Release()
+		local again = put(W.StatusBar(UIParent, { power = "hostile", value = 50 }))
+		eq(again, one)
+		same(fill(again), "plate-hostile")
+		isNil(white(again, 100))
+		again:Set("absorb", 10)
+		eq(white(again, 100), 10)
+		again:Release()
+		isNil(white(put(W.StatusBar(UIParent, {})), 100))
+		deepEq(Mock.errors, {})
 	end)
 
 	it("is empty when it is used again without a value", function()

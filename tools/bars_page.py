@@ -110,6 +110,7 @@ FRIEND = Bar("ally", "58", "player", .75, 4200, (MANA, .6))
 ENEMY = Bar("hostile", "61", "player", .65, 3900, (RAGE, .4))
 NEUTRAL = Bar("neutral", "60", "", 1, 3000)
 BEAST = Bar("hostile", "24", "", .7, 2600)
+BOSS = {"tone": "boss", "level": "??", "who": "boss"}
 
 
 def who_there_is():
@@ -117,7 +118,9 @@ def who_there_is():
             ("Neutrale", NEUTRAL, "arancione; avorio con i colori per rosso-verde"), ("Lo stesso, mentre lotta con te", replace(NEUTRAL, tone="hostile", health=.8), "diventa rosso tutto insieme"),
             ("Già di altri", Bar("tapped", "60", "", .85, 3000), "grigio, anche mentre lotta con te"), ("Non si sa chi è", Bar("unknown", "??", "", 1, 0), "senza segno"),
             ("Nemico normale", BEAST, "nessun segno"), ("Raro", replace(BEAST, who="rare"), "diamante, anche se è élite"), ("Élite", replace(BEAST, who="elite", greatest=7400), "stella"),
-            ("Boss", replace(BEAST, level="??", who="boss", greatest=45000), "teschio, anche in un raid"),
+            ("Boss", replace(BEAST, tone="boss", level="??", who="boss", greatest=45000), "viola se si può combattere, con il teschio, anche in un raid"),
+            ("Un boss amico", replace(FRIEND, level="??", who="boss", greatest=45000), "resta blu: con lui non si combatte"),
+            ("Un boss già di altri", replace(BEAST, tone="tapped", level="??", who="boss", greatest=45000), "resta grigio"),
             ("Tu, in PvP", replace(YOU, who="pvp"), "una bandiera al posto dell'omino"),
             ("Un amico in PvP", replace(FRIEND, who="pvp"), "nel colore della barra"),
             ("Un nemico in PvP", replace(ENEMY, who="pvp"), "lo stesso per tutti e tre"))
@@ -127,17 +130,27 @@ def healths():
     def of(words, greatest, **more):
         return words, replace(BEAST, greatest=greatest, health=.86, **more)
     return (of("61 di vita", 61), of("99", 99), of("156: nessuna tacca", 156), of("200: ancora nessuna", 200), of("450", 450), of("999", 999), of("4.200", 4200), of("9.096", 9096), of("10.000", 10000, who="elite"),
-            of("10.001", 10001, who="elite"), of("45.000", 45000, level="??", who="boss"), of("450.000", 450000, level="??", who="boss"), of("4 milioni", 4000000, level="??", who="boss"))
+            of("10.001", 10001, who="elite"), of("45.000", 45000, **BOSS), of("450.000", 450000, **BOSS), of("4 milioni", 4000000, **BOSS))
 
 
 def specials():
-    return (("Scudo magico", replace(FRIEND, shape="magic"), "la magia non lo tocca"), ("Invulnerabile", replace(YOU, shape="full"), "niente lo tocca"),
+    return (("Scudo magico", replace(FRIEND, shape="magic"), "la magia non lo tocca"), ("Invulnerabile, tu", replace(YOU, shape="full"), "niente ti tocca; la barra resta del suo colore"),
+            ("Invulnerabile, un amico", replace(FRIEND, shape="full"), "resta blu: d'oro sono il bordo e il quadrato"), ("Invulnerabile, un nemico", replace(ENEMY, shape="full"), "resta rosso"),
             ("Non può morire", replace(FRIEND, above="undying"), "scudo d'oro con un cuore"), ("Può risorgere", replace(YOU, above="returns"), "due ali"),
             ("Più armatura", replace(FRIEND, marks=(("armour", "more"),)), "forma piena, a destra"), ("Meno armatura", replace(BEAST, who="rare", marks=(("armour", "less"),)), "forma tagliata, a sinistra"),
             ("Più resistenza magica", replace(FRIEND, marks=(("magic", "more"),)), "disco"), ("Meno resistenza magica", replace(BEAST, who="elite", marks=(("magic", "less"),)), "disco tagliato"),
-            ("Più tutte e due", replace(YOU, marks=(("both", "more"),)), "scudo con un disco"), ("Meno tutte e due", replace(BEAST, level="??", who="boss", marks=(("both", "less"),)), "lo stesso, tagliato"),
+            ("Più tutte e due", replace(YOU, marks=(("both", "more"),)), "scudo con un disco"), ("Meno tutte e due", replace(BEAST, tone="boss", level="??", who="boss", marks=(("both", "less"),)), "lo stesso, tagliato"),
             ("Un meno e un più", replace(BEAST, who="elite", marks=(("magic", "less"), ("armour", "more"))), "il segno sul bordo ha il suo posto in mezzo"),
-            ("Tutto insieme", replace(BEAST, level="??", who="boss", greatest=45000, above="returns", marks=(("armour", "less"), ("magic", "more")), resource=(MANA, .6), loss=Loss("slowed", .6)), "il caso più pieno"))
+            ("Tutto insieme", replace(BEAST, tone="boss", level="??", who="boss", greatest=45000, above="returns", marks=(("armour", "less"), ("magic", "more")), resource=(MANA, .6), loss=Loss("slowed", .6)), "il caso più pieno"))
+
+
+def shields():
+    """The cases of the drawing the owner chose from: the shield is what it takes yet, in parts of a whole health."""
+    return (("Tu", replace(YOU, health=1, absorb=.2), "l'ultima parte della vita è bianca"), ("Un amico", replace(FRIEND, health=.6, absorb=.2), "finisce dove finisce la vita di ora"),
+            ("Un nemico", replace(BEAST, health=.65, absorb=.25), ""), ("Neutrale", replace(NEUTRAL, absorb=.3), "una riga scura lo divide dalla vita"),
+            ("Un boss", replace(BEAST, **BOSS, health=.8, greatest=45000, absorb=.15, resource=(MANA, .7)), ""),
+            ("Più grande della vita", replace(YOU, health=.35, absorb=.6), "tutta la vita rimasta è bianca, e niente sulla parte vuota"),
+            ("Insieme a uno scudo magico", replace(FRIEND, health=.9, absorb=.25, shape="magic"), "chi protegge da magia o colpi tiene quadrato e bordo di prima"))
 
 
 # --- the parts of the page ---------------------------------------------------------------------------------------------------------------------
@@ -188,7 +201,7 @@ class Parts:
     def choices(self):
         def kinds(told):
             cases = (("raro", "rare", 2600, ""), ("raro élite", "rare", 8800, "crown"), ("élite", "elite", 7400, ""), ("boss", "boss", 45000, ""), ("boss di raid", "boss", 4000000, "dragon"))
-            bars = [(words, replace(BEAST, who=who, greatest=n, level="??" if who == "boss" else "24", signs=((SIGN[who], other),) if told and other else ())) for words, who, n, other in cases]
+            bars = [(words, replace(BEAST, who=who, greatest=n, tone="boss" if who == "boss" else "hostile", level="??" if who == "boss" else "24", signs=((SIGN[who], other),) if told and other else ())) for words, who, n, other in cases]
             return el("stack start", *(el("inline wrap", self.scene(bar), t(words, "body-small", "text-3")) for words, bar in bars),
                       el("inline wrap", t("a grandezza vera:", "body-small", "text-3"), self.both_sizes(*(bar for _, bar in bars[:2] + bars[4:]), cls="real")))
         SIGN = self.look["healthSigns"]["who"]
@@ -207,7 +220,7 @@ class Parts:
             return el("stack start", el("inline wrap", el("scene large", loss), t("sta tornando in vita", "body-small", "text-3")),
                       el("scene", self.art.bar(on_bar).replace("s-loss_rising", "s-" + name)),
                       el("inline wrap", self.scene(replace(FRIEND, above="returns")), t("può risorgere", "body-small", "text-3")))
-        full = Bar("hostile", "??", "boss", .8, 45000, (MANA, .6), marks=(("armour", "less"),), numbers=("36.0K / 45.0K", "4.0K"), name="Capo dei predoni", advice=ADVICE)
+        full = Bar("boss", "??", "boss", .8, 45000, (MANA, .6), marks=(("armour", "less"),), numbers=("36.0K / 45.0K", "4.0K"), name="Capo dei predoni", advice=ADVICE)
         steps = {"numbers": "la riga dei numeri", "advice": "il consiglio di un addon", "name": "il nome", "worth": "la misura delle tacche", "shortMarks": "le tacche corte", "mark": "armatura e resistenza", "resource": "la risorsa"}
 
         def going(order):
@@ -221,7 +234,7 @@ class Parts:
         later = [step for step in order if step != "numbers"]
         later.insert(later.index("worth") + 1, "numbers")
         you = replace(YOU, numbers=("3.1K / 3.4K", "2.8K"))
-        boss = replace(BEAST, level="??", who="boss", greatest=4000000, percent=True, health=.6, resource=(MANA, .6), numbers=("2.4M / 4.0M", "88.0K"), loss=Loss("slowed", .6))
+        boss = replace(BEAST, tone="boss", level="??", who="boss", greatest=4000000, percent=True, health=.6, resource=(MANA, .6), numbers=("2.4M / 4.0M", "88.0K"), loss=Loss("slowed", .6))
         nine = replace(BEAST, who="elite", greatest=9096, health=.65, resource=(RAGE, .5), numbers=("5.9K / 9.1K", "50"))
         return "".join((
             self.choice(1, "L'interno del quadrato di un neutrale", "I colori di tu, amico e nemico li hai già approvati. Per il neutrale manca l'interno del quadrato.", "È fatto come gli altri tre: lo stesso colore della barra, molto scuro.",
@@ -237,8 +250,8 @@ class Parts:
                         "Sapere che un nemico ha meno armatura serve di rado; la risorsa dice se può ancora lanciare qualcosa. Barra, livello, chi è, controlli, protezioni e chiamate restano sempre. Il consiglio e il nome sono nuovi nella lista: il loro posto è una mia proposta.",
                         ("Armatura e resistenza prima della risorsa", going(order)), ("La risorsa prima di armatura e resistenza", going(other))),
             self.approval(6, "Il righello", "Dice che il numero accanto è quanto vale la tacca più piccola, scritto corto: 200, 2k, 2m. La forma è più piena di quella delle icone, così si legge anche piccolo.",
-                          el("inline wrap", el("scene large", self.lone_ruler(96)), self.scene(replace(BEAST, level="??", who="boss", greatest=45000)),
-                             self.both_sizes(replace(BEAST, level="??", who="boss", greatest=45000), cls="real"))),
+                          el("inline wrap", el("scene large", self.lone_ruler(96)), self.scene(replace(BEAST, tone="boss", level="??", who="boss", greatest=45000)),
+                             self.both_sizes(replace(BEAST, tone="boss", level="??", who="boss", greatest=45000), cls="real"))),
             self.approval(7, "Le regole piccole", "Le ho scritte io, e si vedono nella pagina:",
                           el("stack gap-xs", *(t("• " + w, "body-medium", cls="wraps") for w in (
                               "Le tacche corte ci sono fino a 10.000 di vita nella misura grande, e fino a 1.000 in quella piccola.",
@@ -275,7 +288,7 @@ class Parts:
     def loss_on_bars(self):
         cases = [("Tu, stordito", replace(YOU, loss=Loss("stunned", .65))), ("Un amico, silenziato", replace(FRIEND, loss=Loss("silenced", .4))), ("Un amico, radicato", replace(FRIEND, health=1, loss=Loss("rooted", .8))),
                  ("Un nemico, disarmato", replace(ENEMY, loss=Loss("disarmed", .5))), ("Trasformato in pecora", replace(BEAST, percent=True, health=.72, loss=Loss("changed", .9))),
-                 ("Rallentato", replace(BEAST, percent=True, health=.86, loss=Loss("slowed", .35))), ("Immune ai controlli", replace(BEAST, level="??", who="boss", greatest=45000, percent=True, health=1, loss=Loss("immune", 1))),
+                 ("Rallentato", replace(BEAST, percent=True, health=.86, loss=Loss("slowed", .35))), ("Immune ai controlli", replace(BEAST, tone="boss", level="??", who="boss", greatest=45000, percent=True, health=1, loss=Loss("immune", 1))),
                  ("Senza controlli", replace(BEAST, percent=True, health=.3))]
         return self.all_named([(w, b, "") for w, b in cases])
 
@@ -286,9 +299,9 @@ class Parts:
 
     def real(self):
         rows = ((NEUTRAL, YOU, ENEMY, FRIEND, replace(FRIEND, shape="magic"), replace(YOU, shape="full")),
-                (replace(FRIEND, above="undying"), replace(YOU, above="returns"), replace(BEAST, level="??", who="boss", marks=(("both", "less"),)), replace(BEAST, who="rare"),
+                (replace(FRIEND, above="undying"), replace(YOU, above="returns"), replace(BEAST, tone="boss", level="??", who="boss", marks=(("both", "less"),)), replace(BEAST, who="rare"),
                  replace(BEAST, who="elite", marks=(("magic", "less"), ("armour", "more"))), replace(ENEMY, loss=Loss("stunned", .6))),
-                (replace(BEAST, level="??", who="boss", greatest=4000000), replace(BEAST, who="elite", greatest=30000, loss=Loss("changed", .8)), replace(YOU, loss=Loss("rooted", .5)), Bar("tapped", "60", "", .85, 3000),
+                (replace(BEAST, tone="boss", level="??", who="boss", greatest=4000000), replace(BEAST, who="elite", greatest=30000, loss=Loss("changed", .8)), replace(YOU, loss=Loss("rooted", .5)), Bar("tapped", "60", "", .85, 3000),
                  replace(FRIEND, health=.03, loss=Loss("rising", .5)), replace(BEAST, who="elite", greatest=7400)))
         out = []
         for ground, words in (("dark", "Su un fondo scuro"), ("light", "Su un prato al sole"), ("snow", "Sulla neve")):
@@ -299,7 +312,7 @@ class Parts:
     def near(self):
         """Three enemies one above the other, with less and less room."""
         order = self.look["healthCrowded"]
-        three = (replace(BEAST, level="??", who="boss", greatest=45000, name="Capo dei predoni", threat="danger", percent=True, resource=(MANA, .6), marks=(("armour", "less"),), loss=Loss("slowed", .6)),
+        three = (replace(BEAST, tone="boss", level="??", who="boss", greatest=45000, name="Capo dei predoni", threat="danger", percent=True, resource=(MANA, .6), marks=(("armour", "less"),), loss=Loss("slowed", .6)),
                  replace(BEAST, who="elite", greatest=14000, health=.95, name="Predone scelto", threat="warning", percent=True, resource=(RAGE, .4), marks=(("magic", "less"),)),
                  replace(BEAST, health=.4, name="Lupo dei predoni", threat="safe", percent=True, loss=Loss("changed", .8)))
         out = []
@@ -312,7 +325,7 @@ class Parts:
 
     def over_the_bar(self):
         """What lies over a bar, centred on it."""
-        boss = replace(BEAST, level="??", who="boss", greatest=45000, percent=True, marks=(("armour", "more"), ("magic", "less")))
+        boss = replace(BEAST, tone="boss", level="??", who="boss", greatest=45000, percent=True, marks=(("armour", "more"), ("magic", "less")))
         cases = (("Nome, consiglio e chiamata", replace(boss, name="Capo dei predoni", advice=ADVICE, call=CALL)),
                  ("La sola chiamata: scende al posto del consiglio", replace(FRIEND, name="Fratello Tam", call=CALL)),
                  ("Un nome e cognome troppo lungo: si taglia", replace(boss, name="Nomeinventato Cognomelunghissimo", shape="magic")))
@@ -357,7 +370,8 @@ class Parts:
     def everywhere(self):
         def panel(theme, palette):
             pack = (YOU, FRIEND, ENEMY, NEUTRAL, Bar("tapped", "60", "", .85, 3000), replace(FRIEND, shape="magic", loss=Loss("stunned", .7)), replace(YOU, shape="full", loss=Loss("silenced", .5)),
-                    replace(BEAST, who="elite", marks=(("both", "less"),), loss=Loss("rooted", .7)))
+                    replace(BEAST, who="elite", marks=(("both", "less"),), loss=Loss("rooted", .7)),
+                    replace(BEAST, **BOSS, greatest=45000, health=.8, absorb=.25))
             return el("stack gap-xs", t(f"{theme['name']}, {PALETTES.get(palette, palette)}", "label-large", "text-2", "wraps"), el("scene real", el("pack", *(self.art.bar(b, "md", 14) for b in pack))), self.monitor(True))
         page = type("P", (), {"look": self.look, "look_class": staticmethod(look_page.look_class)})
         return el("three narrow", *(follow(page, th["id"], panel(th, p), palette=p) for th in self.look["themes"] for p in self.look["palettes"]))
@@ -375,10 +389,11 @@ class Parts:
         limit, little = self.look["healthMarks"]["upTo"], self.look["healthMarks"]["little"]
         short, long = scale(self.look["healthMarks"], limit)
         parts = (("scelte", "Cosa decidere", "Undici scelte. La prima è sempre quella che ti consiglio, ed è già segnata. Le prime sette le hai già approvate: le altre sono nuove.", self.choices()),
-                 ("chi", "Chi è", "Il colore della barra dice solo questo. Il segno sotto il quadrato dice che tipo di nemico è.", el("seen", self.all_named(who_there_is()))),
+                 ("chi", "Chi è", "Il colore della barra dice solo questo: anche il viola di un boss dice chi è. Il segno sotto il quadrato dice che tipo di nemico è.", el("seen", self.all_named(who_there_is()))),
                  ("vita", "Le tacche della vita", f"Fino a {little['upTo']} di vita una tacca ogni {little['short']}. Oltre, una corta ogni {short} e una lunga ogni {number(long)} fino a {number(limit)}; poi dieci volte tanto, a ogni dieci volte. Sotto il quadrato c'è quanto vale la tacca più piccola. Fra {little['upTo'] + 1} e {short} di vita non ce n'è nessuna.",
                   el("seen", self.all_named([(w, b, "") for w, b in healths()]))),
                  ("stati", "Stati e segni", "Una protezione cambia il quadrato e il bordo. Il resto sta sopra.", el("seen", self.all_named(specials(), over=18))),
+                 ("scudi", "Lo scudo che assorbe", "La fine della vita diventa bianca, per quanto danno lo scudo può ancora prendere. I numeri sotto la barra non cambiano.", el("seen", self.all_named(shields()))),
                  ("controlli", "I quindici segni di controllo", "Il colore dice il gruppo, la forma dice quale. L'anello si svuota con il tempo che resta. Grandi, e nella misura vera delle due barre.", el("seen", self.loss_table())),
                  ("sulle-barre", "Sulle barre", "Il segno sta sulla fine della barra, metà dentro e metà fuori. La percentuale è sempre allo stesso posto.", el("seen", self.loss_on_bars(),
                   t("Una barra quasi piena sotto il segno: gli ultimi 14 punti sono coperti, e la percentuale accanto dice il resto.", "body-large", "text-2", "wraps"), self.almost_full())),

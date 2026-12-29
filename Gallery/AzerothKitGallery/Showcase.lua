@@ -179,7 +179,9 @@ end
 function SHOWCASE.StatusBar(parent)
 	local hide = _G.secretwrap or function(value) return value end
 	local bars = { { "health", "self", 3120, 4500, "3 120 / 4 500" }, { "health", "ally", 2040, 3000, "68 %" },
-		{ "health", "neutral", 900, 900, "900" }, { "health", "hostile", hide(27000), hide(45000), "60 %" }, { "resource", "mana", 1210, 2200, "1 210" },
+		{ "health", "neutral", 900, 900, "900" }, { "health", "hostile", hide(27000), hide(45000), "60 %" },
+		{ "health", "boss", hide(2400000), hide(4000000), "60 %" }, { "health", "ally", 2040, 3000, "68 %", 750 },
+		{ "health", "self", hide(1575), hide(4500), "35 %", hide(2700) }, { "resource", "mana", 1210, 2200, "1 210" },
 		{ "experience", nil, 6400, 12000, "53 %" }, { "shield", nil, 300, 4500, "300" } }
 	local names, things = list(L["DATA_BARS"]), {}
 	local function line(name, options)
@@ -188,8 +190,9 @@ function SHOWCASE.StatusBar(parent)
 			Widgets.StatusBar(parent, options) })
 	end
 	for i, bar in ipairs(bars) do line(names[i], { variant = bar[1], power = bar[2], value = bar[3], max = bar[4], text = bar[5],
-		marks = bar[1] == "health" }) end
+		absorb = bar[6], marks = bar[1] == "health", large = bar[2] == "boss" }) end
 	line(L["DATA_HEALTH_NOW"], { marks = true, value = _G.UnitHealth and _G.UnitHealth("player"), max = _G.UnitHealthMax and _G.UnitHealthMax("player"),
+		absorb = _G.UnitGetTotalAbsorbs and _G.UnitGetTotalAbsorbs("player"),
 		format = function(value) return value end })
 	return column(parent, "md", things)
 end

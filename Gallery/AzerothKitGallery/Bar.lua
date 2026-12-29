@@ -3,8 +3,8 @@
 -- a drawing of the gallery: the component is StatusBar (K3.9). The ring of a control is whole: the one that empties comes with it.
 --
 -- What there is to say of somebody:
---   tone "self", "ally", "hostile", "neutral", "tapped" or "unknown"; level (a text); who, above, shape: a key of healthSigns;
---   health (a part); greatest (0: the game does not say it); resource { token, part }; marks { { kind, "more" or "less" } };
+--   tone "self", "ally", "hostile", "boss", "neutral", "tapped" or "unknown"; level (a text); who, above, shape: a key of healthSigns;
+--   health (a part); absorb (the part of a whole health a shield takes yet, white at the end of the health); greatest (0: the game does not say it); resource { token, part }; marks { { kind, "more" or "less" } };
 --   loss (a key); name, threat ("safe", "warning" or "danger") and percent: as beside a bar of an enemy.
 --   who "pvp" is a player flagged for PvP. When the game hides whether they are, `flagHidden` is true and `flag` holds what it says.
 --   spell: the icon of the spell of a control, as the game gives it, hidden or not.
@@ -14,7 +14,7 @@
 -- `frame.marks`: also when the game hides `greatest`, and then `key` and `large` say what the kit cannot know of it.
 --
 -- The order holds by the level of the frames and, should the client merge the layers of a nameplate, by the draw layers too: the
--- grounds in BORDER, the fill of a live bar and then the marks at the bottom of ARTWORK, the signs over them.
+-- grounds in BORDER, the fill of a live bar, what a shield covers of it and then the marks at the bottom of ARTWORK, the signs over them.
 local _, ns = ...
 local Theme, Kit = ns.Kit.Theme, ns.Kit
 local Parts, L = ns.Parts, ns.L
@@ -23,7 +23,8 @@ local Bar = {}
 ns.Bar = Bar
 
 local TONES = { self = { "health-self", "health-self-back" }, ally = { "health-ally", "health-ally-back" },
-	hostile = { "plate-hostile", "plate-hostile-back" }, neutral = { "plate-neutral", "plate-neutral-back" },
+	hostile = { "plate-hostile", "plate-hostile-back" }, boss = { "plate-boss", "plate-boss-back" },
+	neutral = { "plate-neutral", "plate-neutral-back" },
 	tapped = { "plate-tapped", "plate-other-back" }, unknown = { "plate-unknown", "plate-other-back" } }
 local EDGE, STRONG = 1, 2
 
@@ -270,6 +271,15 @@ local function overBar(frame, case, size, there)
 	end
 end
 
+-- What a shield covers of an example: white from the end of the health, and a dark line before it, as Kit.Absorb does on a live bar.
+local function shield(frame, case, x, y, length, height)
+	local part = math.min(case.absorb or 0, case.health)
+	if part <= 0 then return end
+	local from = x + length * (case.health - part)
+	rect(frame, from, y, length * part, height, "health-absorb", 3)
+	if part < case.health then rect(frame, from - EDGE, y, EDGE, height, "vital-back", 3) end
+end
+
 -- Draws `case` in `frame` in the size "md" or "sm"; `over`: points kept free above the square. Gives the width and the height it takes.
 function Bar.Draw(frame, case, size, over)
 	for _, pool in pairs(frame.pools) do pool.used = 0 end
@@ -292,6 +302,7 @@ function Bar.Draw(frame, case, size, over)
 	rect(frame, x + EDGE, y, length, bars, "vital-back", 1)
 	if not case.live then
 		rect(frame, x + EDGE, y, length * case.health, height, tone, 2)
+		shield(frame, case, x + EDGE, y, length, height)
 		if case.resource then
 			rect(frame, x + EDGE, y + height + EDGE, length * case.resource[2], resource, case.resource[1], 2)
 		end

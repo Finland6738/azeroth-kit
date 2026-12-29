@@ -16,6 +16,7 @@ local made = { n = 0, on = 0, total = 0, most = 0 }      -- the StatusBars of th
 local filled = { n = 0, total = 0, most = 0 }
 local hung = { n = 0, total = 0 }                                   -- frames hung on a hidden fill
 local frames = { n = 0, total = 0, most = 0, waited = 0 }  -- the frames that made or filled marks
+local answers, heard = {}, 0                             -- what the game said of a boss and of a shield, by kind of unit; how many times a shield changed
 local texts = {}                                         -- health and resource as texts: taken, refused and why
 local of = setmetatable({}, { __mode = "k" })            -- bar -> the time its StatusBars took
 local layers
@@ -58,6 +59,20 @@ local function note(into, kind, value)
 	end
 end
 
+-- One more answer of `name` for a unit of `kind`: hidden, nothing, a number that is not told, or the word itself.
+local function answer(name, kind, unit)
+	local fn, said = _G[name], "not there"
+	if type(fn) == "function" then
+		local ok, got = pcall(fn, unit)
+		said = not ok and "raised" or Client.IsSecret(got) and "secret" or type(got) == "number" and got ~= 0 and "a number" or tostring(got)
+	end
+	local what = name .. ", " .. kind
+	answers[what] = answers[what] or {}
+	answers[what][said] = (answers[what][said] or 0) + 1
+end
+
+pcall(Client.Listen, "UNIT_ABSORB_AMOUNT_CHANGED", Trace, function() heard = heard + 1 end)
+
 local NAMES = { "UnitName", "UnitFullName", "UnitNameUnmodified" }
 local shapes = {}   -- kind of a player -> what each call of a name gave, never the names
 
@@ -99,6 +114,8 @@ local function values(unit)
 	local kind = Trace.Kind(unit)
 	if known(ask("UnitIsPlayer", unit)) then shapes[kind] = shapes[kind] or shape(unit) end
 	note(health, kind, ask("UnitHealthMax", unit))
+	answer("UnitIsBossMob", kind .. " (" .. tostring(known(ask("UnitClassification", unit))) .. ")", unit)
+	answer("UnitGetTotalAbsorbs", kind, unit)
 	local most = ask("UnitPowerMax", unit)
 	if Client.IsSecret(most) then note(power, kind, ask("UnitPower", unit)) end
 end
@@ -216,16 +233,29 @@ ns.Kit.Marks.Worked:Listen(Trace, function(_, what, ms, ...) Trace[TOLD[what]](m
 
 -- --- the report ---------------------------------------------------------------------------------------------------------------------
 
+local function sorted(list)
+	local keys = {}
+	for key in pairs(list) do keys[#keys + 1] = key end
+	table.sort(keys)
+	return keys
+end
+
 local function byKind(out, title, list)
-	local kinds = {}
-	for kind in pairs(list) do kinds[#kinds + 1] = kind end
-	table.sort(kinds)
-	for _, kind in ipairs(kinds) do
+	for _, kind in ipairs(sorted(list)) do
 		local one = list[kind]
 		local more = ""
 		if one.read > 0 then more = (", the first %d"):format(one.first) end
 		out[#out + 1] = ("  %s, %s: read %d times%s; secret %d times"):format(title, kind, one.read, more, one.secret)
 	end
+end
+
+local function answered(out)
+	for _, what in ipairs(sorted(answers)) do
+		local parts = {}
+		for _, said in ipairs(sorted(answers[what])) do parts[#parts + 1] = ("%s %d times"):format(said, answers[what][said]) end
+		out[#out + 1] = "  " .. what .. ": " .. table.concat(parts, ", ")
+	end
+	out[#out + 1] = ("  a shield that absorbs changed (UNIT_ABSORB_AMOUNT_CHANGED): heard %d times"):format(heard)
 end
 
 function Trace.Lines(out)
@@ -244,6 +274,7 @@ function Trace.Lines(out)
 	end
 	byKind(out, "greatest health", health)
 	byKind(out, "power where the greatest is secret", power)
+	answered(out)
 	out[#out + 1] = ("  bars of nameplates drawn: %d, %d of them with the marks placed by the game"):format(cost.n, cost.hidden)
 	out[#out + 1] = ("  marks of the game: %d StatusBars made on %d bars in %.3f ms, at most %.3f for one bar; filled %d times in %.3f ms, "
 		.. "at most %.3f"):format(made.n, made.on, made.total, made.most, filled.n, filled.total, filled.most)

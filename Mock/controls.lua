@@ -293,6 +293,11 @@ function sb.SetStatusBarTexture(self, asset)
 end
 function sb.GetStatusBarTexture(self) return ui.rec(self, "GetStatusBarTexture").barTexture end
 ui.keep(bar, "SetOrientation", "orientation", ui.check.one("HORIZONTAL VERTICAL"))
+-- V16: kept only, since how long a fill is, is not worked out (V2). A hidden yes or no is refused, as its documentation says.
+function sb.SetReverseFill(self, reverse)
+	if G.issecretvalue(reverse) then error("SetReverseFill: a value that is not secret expected", 2) end
+	ui.rec(self, "SetReverseFill").look.reverseFill = reverse and true or false
+end
 function sb.SetTimerDuration(self, duration, ...)
 	if duration == nil then error("SetTimerDuration: a duration expected", 2) end
 	ui.rec(self, "SetTimerDuration").look.timerDuration = duration

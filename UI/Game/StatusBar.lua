@@ -5,8 +5,9 @@
 --   local health = Kit.Widgets.StatusBar(parent, { power = "ally", value = UnitHealth(unit), max = UnitHealthMax(unit), format = fn })
 --
 -- `value` between `min` (0) and `max` (100), drawn at them when it is outside; with no value, or `max` not above `min`, the bar is empty.
--- `power` says whose bar it is and of what, and the colours follow: of health "self", "ally", "neutral", "hostile", "tapped" or "unknown"
--- (self without it), of a resource "mana", "rage" or "energy" (mana without it). One that is not of the variant counts as none.
+-- `power` says whose bar it is and of what, and the colours follow: of health "self", "ally", "neutral", "hostile", "boss", "tapped" or
+-- "unknown" (self without it), of a resource "mana", "rage" or "energy" (mana without it). One that is not of the variant counts as none.
+-- "boss" is a boss that can be fought: a friendly one is "ally", one taken by others "tapped".
 --
 -- The number is `text`, else what `format(value, max)` gives; neither, no number. It gets hidden values as they are: a function that
 -- computes with them raises, and then there is no number. In `md` it lies at the end of the bar on a ground of its own, beside it when it is
@@ -18,10 +19,14 @@
 -- 100,000 of health, and with `large` (an elite, a boss) up to 1,000,000. Every `max` that is hidden may be another one, and the marks go away
 -- until they are placed again: give `max` when it changes, not together with each `value`.
 --
+-- `absorb` is the damage a shield on this health can still take: the end of the health is white for as much (Absorb.lua), hidden or not. Only for
+-- the variant `health`, from a `min` of 0. Nothing, or 0: no white. A nil in the table given to Set is not seen, so a value that may be nil is
+-- given by its name: bar:Set("absorb", UnitGetTotalAbsorbs(unit)).
+--
 -- It is as wide as `width` says or its anchors, else DEFAULT; `height` is that of the bar.
 local _, ns = ...
 local Kit = ns.Kit
-local D, Client, Marks, Motion, Registry, Theme = Kit.ThemeData, Kit.Client, Kit.Marks, Kit.Motion, Kit.Registry, Kit.Theme
+local D, Absorb, Client, Marks, Motion, Registry, Theme = Kit.ThemeData, Kit.Absorb, Kit.Client, Kit.Marks, Kit.Motion, Kit.Registry, Kit.Theme
 
 local DEFAULT, HIDDEN, SHORTEST = 200, 40, 24
 local GAP, PAD = D.space.sm, D.space.xs
@@ -29,13 +34,13 @@ local GAP, PAD = D.space.sm, D.space.xs
 -- The colour of each `power`, by variant; `usual` when the addon says none, or one of another variant.
 local COLOURS = {
 	health = { usual = "self", self = "health-self", ally = "health-ally", neutral = "plate-neutral", hostile = "plate-hostile",
-		tapped = "plate-tapped", unknown = "plate-unknown" },
+		boss = "plate-boss", tapped = "plate-tapped", unknown = "plate-unknown" },
 	resource = { usual = "mana", mana = "vital-mana", rage = "vital-rage", energy = "vital-energy" },
 	experience = { usual = "all", all = "vital-experience" },
 	shield = { usual = "all", all = "vital-shield" },
 	plain = { usual = "all", all = "control-active" },
 }
-local POWERS = { "self", "ally", "neutral", "hostile", "tapped", "unknown", "mana", "rage", "energy" }
+local POWERS = { "self", "ally", "neutral", "hostile", "boss", "tapped", "unknown", "mana", "rage", "energy" }
 
 local function colour(self)
 	local of = COLOURS[self.kit.variant.id]
@@ -120,9 +125,21 @@ local function fillBar(self)
 	end
 end
 
--- --- the marks ---------------------------------------------------------------------------------------------------------------
+-- --- the shield and the marks ------------------------------------------------------------------------------------------------
 
--- Draws them on the bar `length` long and `height` high, `y` from the top, with their worth from `under`. Gives the room that takes.
+-- What a shield covers of the health, on the bar `length` long.
+local function drawAbsorb(self, length)
+	local kit = self.kit
+	local low, high = values(kit.options)
+	if kit.options.absorb == nil or kit.variant.id ~= "health" or Client.IsSecret(low) or low ~= 0 then
+		if kit.absorb then kit.absorb:Hide() end
+		return
+	end
+	kit.absorb = kit.absorb or Absorb.New(kit.bar)
+	kit.absorb:Draw(length, high, kit.options.absorb)
+end
+
+-- Draws the marks on the bar `length` long and `height` high, `y` from the top, with their worth from `under`. Gives the room that takes.
 local function drawMarks(self, length, y, height, under)
 	local kit = self.kit
 	local options, size = kit.options, kit.options.size
@@ -188,6 +205,7 @@ local function layout(self)
 	elseif beside then
 		number:SetPoint("RIGHT", self, "TOPLEFT", width, -total / 2)
 	end
+	drawAbsorb(self, bar)
 	Registry.Resize(self, width, total + drawMarks(self, bar, (total - height) / 2, height, total))
 end
 
@@ -212,6 +230,7 @@ Registry.Add({
 		power = { kind = "choice", values = POWERS },
 		format = { kind = "call" },
 		text = { kind = "text" },
+		absorb = { kind = "number", hidden = true },
 		marks = { kind = "flag", usual = false },
 		large = { kind = "flag", usual = false },
 		width = { kind = "number", least = 0 },
@@ -223,6 +242,7 @@ Registry.Add({
 		kit.ground = self:CreateTexture(nil, "BACKGROUND")
 		kit.bar = CreateFrame("StatusBar", nil, self)
 		kit.bar:SetStatusBarTexture(Client.WHITE)
+		kit.bar:GetStatusBarTexture():SetDrawLayer("ARTWORK", Absorb.LAYER)
 		kit.edge = Theme.Edge(kit.bar, "bar", "health-edge", D.line.edge)
 		kit.over = CreateFrame("Frame", nil, self)
 		kit.over:SetAllPoints()
@@ -256,6 +276,7 @@ Registry.Add({
 		local kit = self.kit
 		kit.tween, kit.drawn, kit.low, kit.high = nil, nil, nil, nil
 		if kit.marks then kit.marks:Hide() end
+		if kit.absorb then kit.absorb:Hide() end
 		Theme.SetText(kit.number, nil)
 	end,
 })

@@ -50,10 +50,10 @@ class Data(unittest.TestCase):
                 self.assertEqual(self.checks[n]["expected"], row[2])
                 self.assertEqual(table(self.checks[n]["ids"]), list(dict.fromkeys(re.findall(r'"([A-Z]\d+)"', row[1]))))
 
-    def test_each_line_says_who_runs_it_and_the_bars_are_lines_45_to_53(self):
+    def test_each_line_says_who_runs_it_and_the_bars_are_lines_45_to_53_64_and_65(self):
         for n, check in self.checks.items():
             self.assertIn(check["mode"], ("auto", "eye", "paste"), n)
-            self.assertEqual(check["group"] == "bars", 45 <= n <= 53, n)
+            self.assertEqual(check["group"] == "bars", 45 <= n <= 53 or n in (64, 65), n)
             if check["mode"] == "auto":
                 self.assertGreater(check["wait"], 0, n)
         self.assertEqual([n for n, c in sorted(self.checks.items()) if c["mode"] == "paste"], [7])

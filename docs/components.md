@@ -149,6 +149,7 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `power` | choice | whose bar it is, and of what: the colours follow | StatusBar | T `fill`, `state` |
 | `marks` | flag | the marks along the health, and what the smallest one is worth | StatusBar | none |
 | `large` | flag | a hidden health may be over 100,000, as that of an elite or a boss | StatusBar | none |
+| `absorb` | number | the damage a shield on this health can still absorb: the end of the health is white | StatusBar | none |
 
 ### What it tells
 
@@ -236,7 +237,7 @@ them as any option it does not have; the step that brings them takes its line aw
 | `hide` | flag: a row that is off is not shown, instead of disabled |
 
 - **A Form follows the values at the next frame**, whoever changes them; it calls no `onChange` and keeps the values of a row that is off.
-- **`power` of a StatusBar** is `self`, `ally` (a friend), `neutral`, `hostile`, `tapped` or `unknown` for health, `mana`, `rage` or `energy` for a resource. Its colours are those the owner chose for the bars of a player
+- **`power` of a StatusBar** is `self`, `ally` (a friend), `neutral`, `hostile`, `boss` (one that can be fought: a friendly boss is `ally`, one taken by others `tapped`), `tapped` or `unknown` for health, `mana`, `rage` or `energy` for a resource. Its colours are those the owner chose for the bars of a player
   ([ADR 0004](adr/0004-the-rules-of-the-look.md)).
 - **The scale of the AppearanceForm is applied when the slider is let go**, not while it is dragged: the window under the hand does not change size.
 - **An IconSlot has no cooldown** (no option says it). A buff and a debuff differ by the colour of the line, and by their sign only in an empty slot: a picture the client does not have is the question mark of the game.
@@ -252,6 +253,12 @@ them as any option it does not have; the step that brings them takes its line aw
 - **On a short bar** the short marks go away first, then all of them, when two would be nearer than the 2.9 points of the rules.
 - **Give `max` when it changes, not together with each `value`.** Nobody can say whether a hidden `max` is the one of before, so each one takes the marks away until the game has placed them again.
 - **Two texts**, `KIT_WORTH_THOUSANDS` and `KIT_WORTH_MILLIONS`, for "2k" and "2m" ([the texts the kit asks](look.md#the-texts-the-kit-asks)).
+
+**What a shield absorbs (K3.18).** The owner asked for the white on 2026-12-29; the name of the option, `absorb`, and the value `boss` of `power` are proposed.
+
+- **`absorb` makes the end of the health white**, as long as what the shield can still take, up to all of the health. The number and the height of the bar do not change. Only for the variant `health`, with a `min` of 0; 0 or nothing draws nothing.
+- **It takes hidden values as they are**, as `value` and `max` do. Give it at `UNIT_ABSORB_AMOUNT_CHANGED`; the variant `shield` is another thing, a bar that measures the shield alone.
+- **Give it by its name when it may be `nil`**, `bar:Set("absorb", UnitGetTotalAbsorbs(unit))`: a `nil` in the table given to `Set` is not seen, and the white of before would stay.
 
 **A row of chips, and the words of a field at its left (K3.13).** The component `ChipGroup` and the variant `horizontal` of a Field were approved by the owner on 2026-12-28, and so was the rest here.
 
@@ -894,13 +901,14 @@ Family Game; variants `health`, `resource`, `experience`, `shield`, `plain`; siz
 |---|---|---|
 | `variant` | `health`, `resource`, `experience`, `shield`, `plain` | `health` |
 | `size` | `sm`, `md` | `md` |
+| `absorb` | number | — |
 | `format` | call | — |
 | `height` | number from 1 | — |
 | `large` | flag | `false` |
 | `marks` | flag | `false` |
 | `max` | number | `100` |
 | `min` | number | `0` |
-| `power` | `self`, `ally`, `neutral`, `hostile`, `tapped`, `unknown`, `mana`, `rage`, `energy` | — |
+| `power` | `self`, `ally`, `neutral`, `hostile`, `boss`, `tapped`, `unknown`, `mana`, `rage`, `energy` | — |
 | `text` | text | — |
 | `value` | number | — |
 | `width` | number from 0 | — |

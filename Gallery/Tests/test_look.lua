@@ -12,6 +12,7 @@ local function game()
 	_G.UnitName = function() return "Zzzname Qqqsurname" end
 	_G.GetRealmName = function() return "Wwwrealm Vvv" end
 	_G.GetGuildInfo = function() return "Uuuguild" end
+	Mock.KnowEvent("UNIT_ABSORB_AMOUNT_CHANGED")   -- listened to from the start, for the report
 	Mock.MayAsk("AzerothKitGalleryDB")
 end
 
@@ -196,12 +197,15 @@ describe("what the pages show", function()
 			local case = one[2]
 			notNil(rawget(ns.L, one[1]), one[1])
 			seen.tone[case.tone] = true
+			if case.tone == "boss" then eq(case.who, "boss", one[1]) end
+			if case.absorb then seen[case.absorb > case.health and "larger" or "part"] = true end
 			for _, key in ipairs({ "who", "above", "shape", "loss" }) do
 				if case[key] then seen[key][case[key]] = true end
 			end
 			for _, mark in ipairs(case.marks or {}) do seen.mark[mark[1] .. " " .. mark[2]] = true end
 		end
-		for _, tone in ipairs({ "self", "ally", "hostile", "neutral", "tapped", "unknown" }) do truthy(seen.tone[tone], tone) end
+		for _, tone in ipairs({ "self", "ally", "hostile", "boss", "neutral", "tapped", "unknown" }) do truthy(seen.tone[tone], tone) end
+		truthy(seen.larger and seen.part, "a shield")
 		for _, key in ipairs({ "who", "above", "shape", "loss" }) do
 			for name in pairs(signs[key]) do truthy(seen[key][name], key .. " " .. name) end
 		end
@@ -223,6 +227,66 @@ describe("what the pages show", function()
 		eq(health(), 16)
 		Kit.Settings.Set("highContrast", true)
 		eq(health(), 18)
+	end)
+
+	it("a protection that leaves the health in the colour of who it is, for an example and for a unit", function()
+		command("look bars")
+		local parent, signs = CreateFrame("Frame", nil, UIParent), Kit.ThemeData.healthSigns.shape
+		local tones = { self = "health-self", ally = "health-ally", hostile = "plate-hostile", boss = "plate-boss", neutral = "plate-neutral",
+			tapped = "plate-tapped", unknown = "plate-unknown" }
+		local function has(texture, token, what)
+			local look, want = Mock.Look(texture), { Kit.Theme.Colour(token) }
+			for i = 1, 3 do near((look.color or look.vertexColor)[i], want[i], 1e-6, what) end
+		end
+		local bar = ns.Bar.New(parent)
+		for _, palette in ipairs(Kit.ThemeData.palettes) do
+			Kit.Settings.Set("palette", palette)
+			for shape, sign in pairs(signs) do
+				for tone, token in pairs(tones) do
+					local what = palette .. " " .. shape .. " " .. tone
+					ns.Bar.Draw(bar, { tone = tone, level = "60", health = .5, greatest = 3000, shape = shape, absorb = .2 }, "md")
+					has(bar.pools.rect[1], sign[2], what .. ": the edge")
+					has(bar.pools.rect[3], token, what .. ": the health")
+					has(bar.pools.rect[4], "health-absorb", what .. ": an amount is still said")
+					-- what a bar of a unit gives its StatusBar
+					ns.Bar.Draw(bar, { live = true, tone = tone, level = "60", greatest = 3000, shape = shape }, "md")
+					eq(bar.box.tone, token, what)
+				end
+			end
+		end
+		local shown = {}
+		for _, one in ipairs(ns.BarCases()) do
+			if one[2].shape == "full" then shown[one[2].tone] = true end
+		end
+		deepEq(shown, { self = true, ally = true, hostile = true })
+		deepEq(Mock.errors, {})
+	end)
+
+	it("a shield at the end of the health of an example, and never out of it", function()
+		command("look bars")
+		local bar = ns.Bar.New(CreateFrame("Frame", nil, UIParent))
+		-- where the white starts and how long it is, in hundredths of the bar, and how far before it the line starts
+		local function white(health, absorb)
+			ns.Bar.Draw(bar, { tone = "self", level = "60", health = health, greatest = 3000, absorb = absorb }, "md")
+			local found, dark
+			local want, line = { Kit.Theme.Colour("health-absorb") }, { Kit.Theme.Colour("vital-back") }
+			for i, one in ipairs(bar.pools.rect) do
+				local look = Mock.Look(one)
+				local have = look.color or look.vertexColor
+				if one:IsShown() and look.sublevel == 3 then
+					if math.abs(have[1] - want[1]) < 1e-6 then found = one elseif math.abs(have[1] - line[1]) < 1e-6 then dark = one end
+				end
+			end
+			if not found then return nil, dark end
+			local _, _, _, x = found:GetPoint(1)
+			local at = dark and select(4, dark:GetPoint(1))
+			return ("%.0f %.0f"):format((x - bar.box.x) / bar.box.length * 100, found:GetWidth() / bar.box.length * 100), at and x - at
+		end
+		deepEq({ white(.6, .2) }, { "40 20", 1 })
+		deepEq({ white(.35, .6) }, { "0 35" })
+		deepEq({ white(.5, .5) }, { "0 50" })
+		deepEq({ white(.5, 0) }, {})
+		deepEq({ white(.5) }, {})
 	end)
 end)
 
@@ -423,7 +487,7 @@ local units, plates, auras
 local function unitsOfTheGame()
 	Mock.KnowEvent("NAME_PLATE_UNIT_ADDED", "NAME_PLATE_UNIT_REMOVED", "UNIT_HEALTH", "UNIT_MAXHEALTH", "UNIT_POWER_UPDATE",
 		"UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "UNIT_FACTION", "UNIT_FLAGS", "UNIT_CLASSIFICATION_CHANGED", "UNIT_LEVEL",
-		"UNIT_NAME_UPDATE", "PLAYER_FLAGS_CHANGED", "UNIT_AURA")
+		"UNIT_NAME_UPDATE", "PLAYER_FLAGS_CHANGED", "UNIT_AURA", "UNIT_ABSORB_AMOUNT_CHANGED")
 	units = {
 		player = { name = "Zzzname", level = 60, class = "normal", player = true, reaction = 8, greatest = 3400, resource = "MANA" },
 		nameplate1 = { name = "Wolf", level = 12, class = "normal", reaction = 4, greatest = Mock.Secret(300) },
@@ -444,6 +508,7 @@ local function unitsOfTheGame()
 	_G.UnitThreatSituation = function(who, unit) if who == "player" and units[unit] then return units[unit].threat end end
 	_G.UnitHealthMax = of("greatest")
 	_G.UnitHealth = function() return Mock.Secret(123) end
+	_G.UnitGetTotalAbsorbs, _G.UnitIsBossMob = of("absorb"), function(unit) return units[unit] and units[unit].boss or false end
 	-- the greatest power of a creature is always hidden; the present one only for who has that kind of power
 	_G.UnitPowerMax = function(unit) return units[unit] and Mock.Secret(100) end
 	_G.UnitPower = function(unit) if units[unit] then return units[unit].resource and Mock.Secret(40) or 0 end end
@@ -564,6 +629,83 @@ describe("the bars over the real units", function()
 		truthy(#marksOf(bar) > 0)
 		ns.Live.Draw(bar, "nameplate2", "md")
 		eq(#marksOf(bar), 0)   -- none that the kit places: the game does
+		deepEq(Mock.errors, {})
+	end)
+
+	it("gives a boss that can be fought its violet with the skull, and a friendly one or one of others what they are to you", function()
+		local bar, unit = ns.Live.New(UIParent), units.nameplate2
+		local function is(tone, who, what)
+			ns.Live.Draw(bar, "nameplate2", "md")
+			eq(bar.case.tone, tone, what)
+			eq(bar.case.who, who, what)
+			local want = { Kit.Theme.Colour(bar.box.tone) }
+			local have = Mock.Look(bar.health:GetStatusBarTexture())
+			for i = 1, 3 do near((have.color or have.vertexColor)[i], want[i], 1e-6, what) end
+		end
+		is("hostile", "elite", "an elite")
+		-- a boss of a dungeon: the client says so, and its classification is elite
+		unit.boss = true
+		is("boss", "boss", "hostile")
+		eq(bar.box.tone, "plate-boss")
+		eq(bar.case.threat, "danger", "its threat stays")
+		eq(bar.case.level, "14", "and its level")
+		truthy(bar.case.large)
+		truthy(bar.percent:IsShown() or not _G.UnitHealthPercent)
+		unit.threat, unit.reaction = nil, 4
+		is("boss", "boss", "neutral, before the fight")
+		unit.reaction = 6
+		is("ally", "boss", "friendly")
+		unit.reaction, unit.tapped = 2, true
+		is("tapped", "boss", "taken by others")
+		unit.reaction, unit.tapped = nil, false
+		is("unknown", "boss", "not known")
+		-- not known whether it is one: the classification decides
+		unit.reaction, unit.boss = 2, Mock.Secret(true)
+		is("hostile", "elite", "a hidden answer")
+		unit.class = "worldboss"
+		is("boss", "boss", "a hidden answer, on a boss of the world")
+		eq(bar.case.level, "??")
+		_G.UnitIsBossMob = function() error("not on this client") end
+		is("boss", "boss", "it raises, on a boss of the world")
+		unit.class = "elite"
+		is("hostile", "elite", "it raises")
+		_G.UnitIsBossMob = nil
+		is("hostile", "elite", "it is not there")
+		unit.class = "worldboss"
+		is("boss", "boss", "it is not there, on a boss of the world")
+		deepEq(Mock.errors, {})
+	end)
+
+	it("shows what a shield absorbs, hidden with the health and never read, and keeps none for the next unit", function()
+		command("plates on")
+		local plate = plateFor("nameplate2")
+		local bar = barOn(plate)
+		local absorb = bar.absorb
+		isNil(absorb.frame, "a client that answers nil: nothing is made")
+		units.nameplate2.absorb, units.nameplate2.boss = Mock.Secret(500), true
+		Mock.Fire("UNIT_ABSORB_AMOUNT_CHANGED", "nameplate2")
+		truthy(absorb.frame:IsVisible())
+		eq(Mock.Reveal(absorb.white:GetValue()), 500)
+		eq(Mock.Reveal(Mock.Look(absorb.white).limits[2]), 90000)
+		eq(Mock.Reveal(absorb.white:GetWidth()), bar.box.length)
+		eq(select(2, absorb.white:GetPoint(1)), bar.health:GetStatusBarTexture())
+		eq(absorb.white:GetFrameLevel(), bar.health:GetFrameLevel())
+		truthy(bar.marks.frame:GetFrameLevel() > absorb.white:GetFrameLevel(), "under the marks")
+		Mock.Fire("UNIT_FACTION", "nameplate2")
+		eq(bar.case.tone, "boss")
+		-- the same bar for another unit
+		Mock.Fire("NAME_PLATE_UNIT_REMOVED", "nameplate2")
+		units.nameplate2 = { name = "Wolf", level = 12, class = "normal", reaction = 2, greatest = Mock.Secret(300) }
+		Mock.Fire("NAME_PLATE_UNIT_ADDED", "nameplate2")
+		eq(barOn(plate), bar)
+		eq(bar.case.tone, "hostile")
+		isNil(bar.case.who)
+		falsy(absorb.frame:IsVisible())
+		command("report")
+		local text = ns.Panel.Shown()
+		contains(text, "UnitGetTotalAbsorbs, another creature: nil 2 times, secret 1 times")
+		contains(text, "UnitIsBossMob, another creature (elite): false 1 times, true 1 times")
+		contains(text, "a shield that absorbs changed (UNIT_ABSORB_AMOUNT_CHANGED): heard 1 times")
 		deepEq(Mock.errors, {})
 	end)
 
@@ -772,6 +914,14 @@ describe("the marks of a unit of the game", function()
 		command("plates")
 		settle()
 		truthy(texts(window())[ns.L["MADE"]])
+		truthy(texts(window())[ns.L["MADE_SHIELD"]])
+		local shields = {}
+		for _, one in ipairs({ ns.Look.pages.bars.content:GetChildren() }) do
+			if one.absorb and one.absorb.frame and one.absorb.frame:IsVisible() then
+				shields[#shields + 1] = { Mock.Reveal(one.health:GetValue()), Mock.Reveal(one.absorb.white:GetValue()) }
+			end
+		end
+		deepEq(shields, { { 2100, 900 }, { 1050, 1800 }, { 3000, 3000 }, { 2100, 0 } })
 		deepEq(Mock.errors, {})
 	end)
 

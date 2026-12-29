@@ -6,7 +6,7 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 is written too, and not seen in the game.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 and K3.18 are written too, and not seen in the game.*
 
 The 47 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -218,6 +218,23 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
   or writes on the plate of the zone at other moments; whether that text, 12 points high, holds the larger sizes.
 - Chosen in the step: the skin is the plate with the name of the zone over the minimap, for the reasons in [the page of the gallery](../../Gallery/README.md#frames-that-are-not-of-the-kit). Proposed, for the owner to confirm: the names `/kitg frames` and `Theme.Again`, and the look of the frame of a unit, which is only of the gallery.
 
+### K3.18 — The violet bar of a boss, and the white of a shield
+- Depends on: K3.9, K3.14, K3.17. Not together with another step that writes the gallery or the StatusBar
+- Scope: asked by the owner on 2026-12-29, who chose the first tone of a drawing.
+  1. **A boss that can be fought** has a violet of its own, on the StatusBar, in the gallery and on the page of the bars. The skull stays, and both come from the same answer.
+  2. **The end of the health is white** for as much as a shield can still absorb, up to all of it, with nothing read. What protects from magic, blows or everything keeps its square, edge and sign.
+- Not here: `UnitFrame`, which will take the function that says who is a boss, and any addon.
+- Proposed: Opus, high effort. The game hides all three numbers, so the drawing has to be done by the client.
+- Done when:
+  - [x] The tokens `plate-boss`, `plate-boss-back` and `health-absorb` have their rules of contrast and distance, and no least distance is lower than before ([ADR 0004](../adr/0004-the-rules-of-the-look.md#a-boss-and-a-shield-that-absorbs)).
+  - [x] Tests on the mock client: health, greatest health and shield hidden and nothing read; a shield of 0, `nil`, a part, as much as the health and larger; theme, palette and contrast; a boss hostile, neutral, friendly, taken by others, and with `UnitIsBossMob` absent, raising or hidden; a bar used
+    again for another unit keeps neither.
+  - [x] What the game has to say is asked by the gallery: lines 64 and 65, and the report ([facts](../client-facts.md), V14, V15, V16).
+  - [ ] The owner saw both in the game: [where, and what it needs](../../Gallery/README.md#a-boss-and-a-shield), a few minutes.
+- **Not seen in the game (2026-12-29), all of it.** First: whether the white ends where the health ends and is cut at the start of the bar on a real nameplate, whose layers the game merges; what the game answers with no shield; whether `UnitIsBossMob` is true for a boss of a dungeon.
+- Proposed, for the owner to confirm: the violet also for a neutral boss, blue for a friendly one, grey for one taken by others; the names `absorb`, `boss` and `health-absorb`.
+- Decided by the owner, 2026-12-29: the white is solid, and not a veil; who is invulnerable, or protected from magic, keeps the colour of their health bar ([ADR 0004](../adr/0004-the-rules-of-the-look.md#a-boss-and-a-shield-that-absorbs), points 28 and 32).
+
 ### Corrections from the check in the game
 Each in a step of its own, before the release.
 
@@ -237,7 +254,7 @@ Each in a step of its own, before the release.
   layer of the pointer, and the colours are put again when the entry has ended (G14, a guess). To be tried in the game: part 5 `shapes`, a picture and the report, then part 2 `tips`.
 
 ### K3.R — Release
-- Depends on: K3.10 to K3.17, and the corrections above
+- Depends on: K3.10 to K3.18, and the corrections above
 - Scope: `v0.3.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.

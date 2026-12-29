@@ -33,7 +33,7 @@ def section(ident):
 class Drawn(unittest.TestCase):
     def test_every_relation(self):
         self.assertEqual({t for t, _ in bars.TONES.values()} | {b for _, b in bars.TONES.values()},
-                         {t for t in data.TOKENS if re.match(r"health-(self|ally)|plate-(hostile|neutral|tapped|unknown|other)", t)})
+                         {t for t in data.TOKENS if re.match(r"health-(self|ally)|plate-(hostile|boss|neutral|tapped|unknown|other)", t)})
         self.assertEqual(set(re.findall(r'data-tone="(\w+)"', section("chi"))), set(bars.TONES))
 
     def test_every_sign(self):
@@ -61,6 +61,44 @@ class Drawn(unittest.TestCase):
         all_ = [str(n) for n in range(1, 12)]
         self.assertEqual(re.findall(r'data-decision="(\d+)"', PAGE), all_)
         self.assertEqual([v[0] for _, v in re.findall(r'class="seg lay live is-on"[^>]*data-answer="(\d+)" data-value="([^"]+)"', PAGE)], ["A"] * 11)
+
+    def test_a_boss_has_its_colour_only_when_it_can_be_fought(self):
+        """The skull is on all of them; a friend and one taken by others keep the colour of what they are to you."""
+        with_skull = [bar for _, bar, _ in bars_page.who_there_is() if bar.who == "boss"]
+        self.assertEqual([bar.tone for bar in with_skull], ["boss", "ally", "tapped"])
+
+    def test_a_protection_leaves_the_health_in_the_colour_of_who_it_is(self):
+        """The owner, 2026-12-29: who is invulnerable does not change the colour of the health bar."""
+        artist = bars.Artist(LOOK)
+        for shape, (_, edge) in SIGNS["shape"].items():
+            for tone, (fill, _) in bars.TONES.items():
+                plain, guarded = (re.findall(r'<rect [^>]*fill:var\(--c-([\w-]+)\)', artist.bar(bars.Bar(tone, shape=s, absorb=.2))) for s in ("", shape))
+                self.assertEqual(guarded[:4], [edge, "vital-back", fill, "vital-back"], (shape, tone))
+                self.assertEqual(guarded[1:], [t for t in plain[1:] if t not in ("health-edge", bars.TONES[tone][1])], (shape, tone))
+                self.assertIn("health-absorb", guarded, "an amount is still said")
+        shown = {bar.tone for _, bar, _ in bars_page.specials() if bar.shape == "full"}
+        self.assertEqual(shown, {"self", "ally", "hostile"}, "on your yellow bar alone it would look made by the protection")
+
+    def absorbed(self, health, absorb):
+        """(where the white starts, how long it is, where the line starts) in parts of the bar."""
+        length = LOOK["sizes"]["healthBar"]["md"]["width"] - 2
+        drawn = bars.Artist(LOOK).shield(bars.Bar("ally", health=health, absorb=absorb), 0, 0, length, 10)
+        found = {token: (float(x), float(w)) for x, w, token in re.findall(r'<rect x="([-\d.]+)" y="0" width="([\d.]+)" height="10" style="fill:var\(--c-([\w-]+)\)"/>', drawn)}
+        white, line = found.get("health-absorb"), found.get("vital-back")
+        return white and (round(white[0] / length, 2), round(white[1] / length, 2)), line and round(white[0] - line[0], 2)
+
+    def test_what_a_shield_covers(self):
+        self.assertEqual(self.absorbed(.6, .2), ((.4, .2), 1), "the end of the health, after a line of one point")
+        self.assertEqual(self.absorbed(.35, .6), ((0, .35), None), "all of the health and no more, with no line")
+        self.assertEqual(self.absorbed(.5, .5), ((0, .5), None))
+        self.assertEqual(self.absorbed(.5, 0), (None, None))
+        self.assertEqual({t for t in re.findall(r'data-tone="(\w+)"', section("scudi"))}, {"self", "ally", "hostile", "neutral", "boss"})
+        self.assertEqual(section("scudi").count("--c-health-absorb"), len(bars_page.shields()))
+        self.assertNotIn("--c-health-absorb", section("chi"))
+
+    def test_the_marks_are_over_the_white(self):
+        drawn = bars.Artist(LOOK).bar(bars.Bar("ally", health=1, absorb=.5))
+        self.assertLess(drawn.index("--c-health-absorb"), drawn.index("--c-" + LOOK["healthMarks"]["colour"] + ")", drawn.index("--c-health-absorb")))
 
     def test_the_line_of_numbers(self):
         artist = bars.Artist(LOOK)

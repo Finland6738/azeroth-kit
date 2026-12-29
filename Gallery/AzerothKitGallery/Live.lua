@@ -1,10 +1,10 @@
 -- A bar of the gallery filled by the game: the drawing of Bar.lua with what the game says of a unit. The level, the classification, the
 -- reaction, "taken by others" and the threat are never hidden in a way that changes them (docs/client-facts.md, V4 and V5): they give
 -- the colour, the square and the sign. Health and resource may be hidden: they go to a StatusBar or a text as they are, and are never
--- read, compared or used in a sum; a hidden greatest health gives marks the game places, a control the sign of Control.lua. A trial
--- of the look: the component is StatusBar (K3.9).
+-- read, compared or used in a sum; a hidden greatest health gives marks the game places, a control the sign of Control.lua, and what a
+-- shield absorbs, hidden for everybody, the white of Kit.Absorb. A trial of the look: the component is StatusBar (K3.9).
 local _, ns = ...
-local Theme, Client = ns.Kit.Theme, ns.Kit.Client
+local Absorb, Theme, Client = ns.Kit.Absorb, ns.Kit.Theme, ns.Kit.Client
 local Bar, L = ns.Bar, ns.L
 
 local Live = {}
@@ -63,14 +63,25 @@ function Live.Changed(unit)
 	if unit then changes[unit] = (changes[unit] or 0) + 1 end
 end
 
+-- Whether `unit` is a boss: of the world by its classification, else what UnitIsBossMob says (V14, read and not seen). Without that function, or
+-- when it fails or is hidden, it is not known, and the classification alone decides. Asked once for each draw: the colour and the sign are of
+-- the same answer.
+function Live.Boss(unit)
+	return about("UnitClassification", unit) == "worldboss" or about("UnitIsBossMob", unit) == true
+end
+
+-- A boss that can be fought has a colour of its own; a friendly one, or one taken by others, that of what it is to you (ADR 0004, point 26).
+local BOSS = { hostile = "boss", neutral = "boss" }
+
 -- What Bar.Draw is told of a unit. Signs of armour, resistance and protections are not there: the game hides them, or line 51 of the
 -- checks is not answered yet.
 function Live.Case(unit)
-	local tone = Live.Tone(unit)
+	local tone, boss = Live.Tone(unit), Live.Boss(unit)
+	if boss then tone = BOSS[tone] or tone end
 	local class, level = about("UnitClassification", unit), about("UnitLevel", unit)
 	local case = { live = true, tone = tone, level = "??" }
 	if level and level > 0 and class ~= "worldboss" then case.level = tostring(level) end
-	if class == "worldboss" then
+	if boss then
 		case.who = "boss"
 	elseif about("UnitIsPlayer", unit) then
 		case.who = "player"
@@ -90,14 +101,14 @@ function Live.Case(unit)
 	end
 	-- hidden for every other unit, player or creature (V3); these can have more than 100,000
 	case.greatest, case.key = ask("UnitHealthMax", unit), unit .. " " .. (changes[unit] or 0)
-	case.large = class == "elite" or class == "rareelite" or class == "worldboss" or not (level and level > 0)
+	case.large = class == "elite" or class == "rareelite" or boss or not (level and level > 0)
 	local control = ns.Control.Ask(unit)
 	if control then case.loss, case.spell = "unknown", control.spell end
 	if resource(unit) then
 		local _, word = ask("UnitPowerType", unit)
 		case.resource = { RESOURCE[known(word) or ""] or "vital-mana", 1 }
 	end
-	if tone == "hostile" then
+	if tone == "hostile" or tone == "boss" then
 		local threat = about("UnitThreatSituation", "player", unit)
 		case.threat = threat and THREAT[threat] or nil
 	end
@@ -107,7 +118,7 @@ end
 local function statusBar(parent)
 	local bar = CreateFrame("StatusBar", nil, parent)
 	bar:SetStatusBarTexture(Client.WHITE)
-	bar:GetStatusBarTexture():SetDrawLayer("ARTWORK", -8)   -- under the marks, also should the layers be merged
+	bar:GetStatusBarTexture():SetDrawLayer("ARTWORK", Absorb.LAYER)   -- under the white and the marks, also should the layers be merged
 	return bar
 end
 
@@ -120,6 +131,7 @@ end
 function Live.New(parent)
 	local widget = Bar.New(parent)
 	widget.health, widget.power = statusBar(widget), statusBar(widget)
+	widget.absorb = Absorb.New(widget.health)
 	widget.name, widget.percent = words(widget, "label-medium"), words(widget, "number-small")
 	widget.now, widget.left = words(widget, "bar-number"), words(widget, "bar-number")
 	return widget
@@ -187,6 +199,9 @@ function Live.Feed(widget)
 		widget.health:SetMinMaxValues(0, UnitHealthMax(unit))
 		widget.health:SetValue(UnitHealth(unit))
 	end)
+	if not pcall(function() widget.absorb:Draw(widget.box.length, UnitHealthMax(unit), (ask("UnitGetTotalAbsorbs", unit))) end) then
+		widget.absorb:Hide()
+	end
 	if case.resource then
 		pcall(function()
 			widget.power:SetMinMaxValues(0, UnitPowerMax(unit))
@@ -194,7 +209,7 @@ function Live.Feed(widget)
 		end)
 	end
 	-- the game gives the part as a number that is hidden too; without it the percentage beside an enemy is not there
-	local shown = (case.tone == "hostile" or case.tone == "neutral" or case.tone == "tapped") and pcall(function()
+	local shown = (case.tone == "hostile" or case.tone == "boss" or case.tone == "neutral" or case.tone == "tapped") and pcall(function()
 		widget.percent:SetFormattedText(L["PERCENT"], UnitHealthPercent(unit, true, CurveConstants.ScaleTo100))
 	end)
 	widget.percent:SetShown(shown)
@@ -239,15 +254,17 @@ function Live.Draw(widget, unit, size)
 end
 
 -- A bar with a greatest health of the client's own making, hidden as that of another unit, full to its end: what the game places and
--- cuts is seen with nobody in sight. Gives whether the client can make one.
-function Live.Sample(widget, amount, size)
+-- cuts is seen with nobody in sight. `health` and `absorb`, amounts of the same, are hidden too: with them the bar is not full, and has a
+-- shield. Gives whether the client can make one.
+function Live.Sample(widget, amount, size, health, absorb)
 	if not _G.secretwrap then return false end
 	widget.case = { live = true, tone = "hostile", level = "??", greatest = secretwrap(amount), key = "sample " .. amount, large = true }
 	Bar.Draw(widget, widget.case, size)
 	local box = widget.box
 	lay(widget.health, widget, box.y, box.height, box.tone)
-	widget.health:SetMinMaxValues(0, 1)
-	widget.health:SetValue(1)
+	widget.health:SetMinMaxValues(0, widget.case.greatest)
+	widget.health:SetValue(secretwrap(health or amount))
+	widget.absorb:Draw(box.length, widget.case.greatest, absorb and secretwrap(absorb))
 	for _, one in ipairs({ widget.power, widget.percent, widget.now, widget.left }) do one:Hide() end
 	widget:Show()
 	return true
@@ -256,7 +273,7 @@ end
 -- --- what changes ------------------------------------------------------------------------------------------------------------------
 
 -- Each event with what it asks for: the values only, the bar of its unit again, every bar, or the control of its unit.
-local EVENTS = { UNIT_HEALTH = "feed", UNIT_POWER_UPDATE = "feed", UNIT_MAXHEALTH = "unit", UNIT_MAXPOWER = "unit",
+local EVENTS = { UNIT_HEALTH = "feed", UNIT_ABSORB_AMOUNT_CHANGED = "feed", UNIT_POWER_UPDATE = "feed", UNIT_MAXHEALTH = "unit", UNIT_MAXPOWER = "unit",
 	UNIT_DISPLAYPOWER = "unit", UNIT_FLAGS = "unit", UNIT_CLASSIFICATION_CHANGED = "unit", UNIT_LEVEL = "unit",
 	UNIT_FACTION = "all", PLAYER_FLAGS_CHANGED = "all", UNIT_NAME_UPDATE = "unit", UNIT_THREAT_LIST_UPDATE = "all", UNIT_THREAT_SITUATION_UPDATE = "all", PLAYER_TARGET_CHANGED = "all",
 	PLAYER_REGEN_DISABLED = "all", PLAYER_REGEN_ENABLED = "all", UNIT_AURA = "aura" }

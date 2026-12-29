@@ -120,12 +120,13 @@ local THERE = {
 	end,
 	["typing chartsmall"] = function() eq(#onScreen("LineChart"), 1) end,
 	["things shapes"] = function() eq(#onScreen("Button") >= 1, true) end,
-	["things bars"] = function() eq(#onScreen("StatusBar"), 8) end,
+	["things bars"] = function() eq(#onScreen("StatusBar"), 11) end,
 	["things icons"] = function() eq(#onScreen("IconSlot"), 9) end,
 	["things appearance"] = function() eq(#onScreen("AppearanceForm"), 1) end,
 	["things form"] = function() eq(#onScreen("Form"), 1) end,
 	["themes nebula"] = function() eq(#onScreen("LineChart"), 1) eq(#onScreen("Table"), 1) end,
 	["frames unit"] = function() truthy(AzerothKitGalleryUnit:IsVisible()) end,
+	["frames boss"] = function() eq(#onScreen("StatusBar"), 11) end,
 	["frames bars"] = function() eq(#onScreen("StatusBar"), 20) end,   -- health and resource of five, health of ten
 	["themes browse"] = function() truthy(ns.Components.window:IsShown()) end,
 }

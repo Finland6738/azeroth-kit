@@ -203,6 +203,11 @@ local function frames(stage)
 	stage.Later(ns.Frames.Off)
 end
 
+-- A bar of each colour, some with a shield.
+local function kinds(stage)
+	window(stage, function(content) return { examples.StatusBar(content) } end, nil, place(-140, 0, 420, 520))
+end
+
 -- A table as long as a guild bank.
 local function thousand(parent, size)
 	local names, rows = split(L["DATA_ITEMS"]), {}
@@ -403,9 +408,7 @@ local PARTS = {
 	} },
 	{ id = "things", minutes = 5, stops = {
 		{ id = "shapes", scene = ns.Tries.Open, lines = ns.Tries.Lines },
-		{ id = "bars", scene = function(stage)
-			window(stage, function(content) return { examples.StatusBar(content) } end, nil, place(-140, 0, 420, 520))
-		end },
+		{ id = "bars", scene = kinds },
 		{ id = "icons", scene = function(stage)
 			window(stage, function(content)
 				return { examples.IconSlot(content), text(content, L["TOUR_NO_ICON"]),
@@ -440,8 +443,9 @@ local PARTS = {
 			stage.Later(ns.Components.Close)
 		end },
 	} },
-	{ id = "frames", minutes = 4, world = true, stops = {
+	{ id = "frames", minutes = 5, world = true, stops = {
 		{ id = "unit", scene = frames, lines = ns.Frames.Lines },
+		{ id = "boss", scene = kinds },
 		{ id = "bars", scene = frames, lines = ns.Frames.Lines },
 		{ id = "skin", scene = frames, lines = ns.Frames.Lines },
 		{ id = "fight", scene = frames, lines = ns.Frames.Lines },

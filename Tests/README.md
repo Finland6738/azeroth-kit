@@ -36,5 +36,5 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 `measure_theme.py` is not a test: run by hand, it says the memory of one copy of the kit and the time to paint 2,000 objects again, on this computer (`python -X utf8 Tests/measure_theme.py`, some seconds). Its last
 answers are in [ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md#consequences) and in [K2.3](../docs/roadmap/K2-look.md).
 
-`measure_components.py` is not a test either: what 1,000 of each component cost, new and used again, on the mock client (`python -X utf8 Tests/measure_components.py`, some minutes; with `marks:` after it, only the marks along a health, half a minute). Its answers are in
+`measure_components.py` is not a test either: what 1,000 of each component cost, new and used again, on the mock client (`python -X utf8 Tests/measure_components.py`, some minutes; with `marks:` after it, only the marks along a health, half a minute, and with `absorb:` only the white of a shield). Its answers are in
 [ADR 0006](../docs/adr/0006-how-the-code-is-built.md#what-k31-taught).

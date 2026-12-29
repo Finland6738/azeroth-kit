@@ -44,7 +44,7 @@ a copy of this folder.
 
 ## The check of the components, in order
 
-Nothing of the components was seen in the game yet. This is the whole list, in the order to do it in: about 55 minutes, with one character, in
+Nothing of the components was seen in the game yet. This is the whole list, in the order to do it in: about 57 minutes, with one character, in
 pieces on as many days as wanted. The report keeps what was answered, also after a `/reload` and on another day, as long as the gallery is not
 installed again from another commit (the answers of the walk through the components stay even then).
 
@@ -57,9 +57,9 @@ installed again from another commit (the answers of the walk through the compone
 | 5 | `/kitg part 4` | writing and data: the keyboard, Ctrl+C, the wheel, a table of 1,000 rows, the lines of a chart, sliders and choices (8 steps) | 7 minutes |
 | 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (5 steps); the first, `shapes`, wants a picture | 5 minutes |
 | 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, the readable and the narrow one, and a look through every page (10 steps) | 7 minutes |
-| 8 | `/kitg part 7` | [frames that are not of the kit](#frames-that-are-not-of-the-kit): your own frame, plain bars, the zone name over the minimap, all three in a fight with a weak creature (4 steps); the second, `bars`, wants a picture | 4 minutes |
+| 8 | `/kitg part 7` | [frames that are not of the kit](#frames-that-are-not-of-the-kit): your own frame, plain bars, the zone name over the minimap, all three in a fight with a weak creature, and [the violet of a boss and the white of a shield](#a-boss-and-a-shield) (5 steps); the third, `bars`, wants a picture | 5 minutes |
 | 9 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
-| 10 | `/kitg line 51`, and `52` if a spell stops creatures | the lines still to ask that need a fight or a target | 2 minutes |
+| 10 | `/kitg line 64` and `65`, and `52` if a spell stops creatures | the lines still to ask that need a target, a shield or a fight | 2 minutes |
 | 11 | `/kitg paste` | the box holds line 7 alone, from `/run` to its end: copy all of it, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
 | 12 | `/kitg report` | the report: **Copy all** ("Copia tutto"), Ctrl+C, and hand it back with the picture of line 7 | 1 minute |
 
@@ -98,7 +98,7 @@ The fonts of the kit did not show in the first runs in the game because the kit 
 | Command (`/kitg` is `/kitgallery`) | What it does |
 |---|---|
 | `/kitg auto` | the lines that need no eye, mouse, key or fight, by themselves, then [the measures](#the-measures), about 40 seconds; then the report |
-| `/kitg bars` | lines 45 to 53, for the bars of who is on the screen, one after the other, under 5 minutes, near a neutral animal (line 53 in a town) |
+| `/kitg bars` | lines 45 to 53, 64 and 65, for the bars of who is on the screen, one after the other, under 6 minutes, near a neutral animal (line 53 in a town) |
 | `/kitg eye` | every line that needs you, the bars first, the one that asks a `/reload` last |
 | `/kitg line 29` | one line alone, again |
 | `/kitg report`, `report plain` | the report, in a window of the kit with a box to copy; `plain`: in a plain box of the gallery |
@@ -201,6 +201,20 @@ client takes the icon ([Control.lua](AzerothKitGallery/Control.lua)).
 greatest health could be read and the first value, how long a bar takes to draw and its marks to make, to place and to fill again, whether the numbers were taken, the levels of
 its frames, and for the first controls what each of the two ways of asking answered and whether the icon was taken. So after some minutes with the new bars on, `/kitg report` is enough.
 
+## A boss and a shield
+
+A boss that can be fought is violet, and the end of a health is white for as much as a shield still absorbs ([why](../docs/adr/0004-the-rules-of-the-look.md#a-boss-and-a-shield-that-absorbs)). To see both in a few minutes, with one character:
+
+| Where | What is seen | It needs |
+|---|---|---|
+| `/kitg part 7`, step `unit` (or `/kitg frames`) | made-up members of the party and of the raid with a shield, one of each larger than its health; your own frame with your real shield | nothing |
+| the same part, step `boss` | a violet boss and two bars with a shield, one hidden and larger than the health | nothing |
+| `/kitg plates` | every case with invented numbers, and a row of four shields hidden as the game hides them: a part, larger than the health, as much as the bar, none | nothing |
+| `/kitg plates on` | the real units: each health with its real shield, and a boss in violet | a shield on somebody, a boss in front of you |
+| `/kitg line 64`, `/kitg line 65` | what the game says of a boss and of a shield | a target; a shield of your own if you can have one |
+
+**A character with no shield of its own sees the white in the first three.** The report says, for each kind of unit, what `UnitIsBossMob` and `UnitGetTotalAbsorbs` answered (hidden, a number, 0 or `nil`) and how many times the game told that a shield changed: after some minutes with the new bars on, `/kitg report` is enough.
+
 ## Frames that are not of the kit
 
 `/kitg frames` puts the look of the theme on three things that are not components of the kit, to prove that it works on any frame ([ADR 0002](../docs/adr/0002-one-look-for-the-whole-family.md), point 11). `/kitg frames off`, `/kitg stop` and the
@@ -241,4 +255,4 @@ A call the game blocks while a line runs is written in that line, and the game m
 
 **What the mock client cannot answer:** line 10 (no time passes inside one frame), and in lines 8 and 17 what was not asked to the game (E12 with `nil`
 or a table, W10 which frame a name gives), where it raises an error on purpose. In line 12 it cannot raise when a secret is compared with a number.
-Line 48 takes no time on it, and it has none of the functions of lines 49 to 53: only the game says.
+Line 48 takes no time on it, and it has none of the functions of lines 49 to 53, 64 and 65: only the game says.

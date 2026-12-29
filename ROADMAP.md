@@ -36,10 +36,11 @@ each milestone.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
 - **Written, not seen in the game:** the look on frames that are not of the kit, tried in the gallery on the frame of a unit, a bar and a skin ([K3.17](docs/roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit)), before any addon.
-- **Next:** for the owner, in the game, about 55 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
+- **Written, not seen in the game:** a boss that can be fought is violet, and the part of a health a shield still absorbs is white, on every bar of the kit and with nothing read ([K3.18](docs/roadmap/K3-widgets.md#k318--the-violet-bar-of-a-boss-and-the-white-of-a-shield)).
+- **Next:** for the owner, in the game, about 57 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
   which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
   steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.
-- **Everything else is proposed.** Order and content may change until a step starts. Most of the [63 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 51 and 52); the widgets of the kit were not drawn there yet.
+- **Everything else is proposed.** Order and content may change until a step starts. Most of the [65 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 52, nor the new 64 and 65). The owner has walked through the widgets there, on 2026-12-28 and 2026-12-29: what was not right is in [the corrections](docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again.
 
 ## Milestones
 

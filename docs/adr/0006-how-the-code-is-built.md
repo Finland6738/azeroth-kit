@@ -192,6 +192,12 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
     ([client facts](../client-facts.md)); the report of the gallery now says the mean for one bar.
     **In the game**, 2026-12-28, on 6 bars: for one bar as a mean 134 StatusBars, 1.8 ms to make them, 1.1 to place and 0.16 to fill again ([client facts](../client-facts.md#the-measures-of-2026-12-28)).
 
+### What K3.18 taught
+
+50. **A sum the kit cannot do is a place where one thing hangs on another.** "The health less the shield" cannot be computed when both are hidden, so a second bar hangs on the end of the first and is filled backwards, and a frame cuts the rest. The same three bricks as the marks, and no value is read.
+51. **The cost of the white of a shield**, on 40 StatusBars together with everything hidden, on the mock client and on the owner's computer (`Tests/measure_components.py absorb:`, the least of three runs, not the times of the game): 6.0 ms and 470 KB to make it on all 40, once;
+    3.1 ms for another shield on all 40; another health 3.3 ms, where it is 2.8 without a shield. It is two StatusBars and a frame for each bar, made only when a bar has a shield for the first time. The game hides the shield always, so a bar that is told of it always has them.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

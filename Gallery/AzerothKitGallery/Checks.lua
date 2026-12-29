@@ -7,7 +7,7 @@
 -- want    the lines it must print ("…" stands for any words; a table: any one of them). judge: the same as a function of the
 --         lines printed. unknown: facts nobody knows, whose answer is new. Without want and judge the lines are only read
 -- wait    seconds after which the line is over (auto)
--- group   "bars": lines 45 to 53, first of /kitgallery eye, and alone with /kitgallery bars
+-- group   "bars": lines 45 to 53, 64 and 65, first of /kitgallery eye, and alone with /kitgallery bars
 -- keeps   what the line makes stays for the next one
 -- first   it asks the order inside a frame: /kitgallery auto starts it from the command itself, as /run would, not from a timer
 -- after   what to put away when it is over
@@ -272,4 +272,17 @@ ns.Checks = {
 	{ n = 63, mode = "auto", ids = { "G12" }, wait = 0.1, want = { "G12 true true" },
 		code = [[/run local f=CreateFrame("Frame",nil,UIParent)f:SetSize(50,50)f:SetPoint("CENTER")local a,b=f:CreateTexture(),f:CreateTexture()a:SetAllPoints(nil)b:SetAllPoints()print("G12",a:GetWidth()>50,b:GetWidth()<51)f:Hide()]],
 		expected = [[`G12 true true`: with a `nil` that is written a region takes the whole screen, without an argument its parent]] },
+	{ n = 64, mode = "eye", ids = { "V14" }, group = "bars",
+		code = [[/run local u,s="target",issecretvalue local o,v=pcall(UnitIsBossMob,u)print("V14",o,s(v)and"secret"or v,UnitClassification(u))]],
+		expected = [[with an ordinary creature as the target: `V14 true false normal`. In front of a boss of a dungeon, when there is one: `true true` and its classification. `secret` in the place of the second would be news; `V14 false` and a message: the client has no such function, and the classification alone says who is a boss]],
+		want = { "V14 true false normal" } },
+	{ n = 65, mode = "eye", ids = { "V15" }, group = "bars",
+		code = [[/run local s,U,t=issecretvalue,UnitGetTotalAbsorbs,UIParent:CreateFontString(nil,nil,"GameFontNormal")t:SetPoint("CENTER")C_Timer.NewTicker(4,function()local a,b=U("player"),U("target")print("V15",s(a)or a,s(b)or b)t:SetFormattedText("%s, %s",a,b)end,5)]],
+		expected = [[with a creature as the target, and with a shield that absorbs on yourself within 8 seconds when you can have one (a spell, a potion, a scroll): five lines, one every 4 seconds, `V15 true true`: both are secret, with no shield too. A number or `nil` in the place of `true` was read. **Look at the centre**: the game writes there the two amounts, yours first, `0` where there is no shield]],
+		judge = function(L)
+			for _, line in ipairs(L) do
+				if line ~= "V15 true true" then return false end
+			end
+			return #L > 0
+		end },
 }

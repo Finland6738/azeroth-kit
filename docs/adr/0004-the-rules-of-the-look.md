@@ -72,21 +72,27 @@ sign beside its colour. This table and the data file must say the same: **a mini
 | `health-self` to `plate-unknown` | 7 | none |
 | `plate-neutral` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown`, `state-safe`, `state-warning`, `state-danger`, `state-unknown` | 10 | none |
 | `plate-hostile` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown` | 10 | none |
+| `plate-boss` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown` | 7 | none |
 | `plate-cast` to `plate-cast-unknown` | 7 | none |
 | `call-flame` to `call-snow`, normal eyes | 10 | none |
 | `role-tank` to `role-damage`, normal eyes | 10 | none |
 | `vital-mana` to `vital-shield` | 10 | none |
 | `loss-control` to `loss-none` | 10 | none |
-| `loss-control` to `loss-none` from `health-self`, `health-ally`, `plate-hostile`, `plate-neutral`, `plate-tapped`, `plate-unknown` | 7 | none |
-| `guard-magic` from `health-self`, `health-ally`, `plate-hostile`, `plate-neutral`, `plate-tapped`, `plate-unknown`, `health-edge`, `guard-full`, `loss-control`, `loss-action`, `loss-move`, `loss-none` | 7 | none |
+| `loss-control` to `loss-none` from `health-self`, `health-ally`, `plate-hostile`, `plate-boss`, `plate-neutral`, `plate-tapped`, `plate-unknown` | 7 | none |
+| `guard-magic` from `health-self`, `health-ally`, `plate-hostile`, `plate-boss`, `plate-neutral`, `plate-tapped`, `plate-unknown`, `health-edge`, `guard-full`, `loss-control`, `loss-action`, `loss-move`, `loss-none` | 7 | none |
+| `health-absorb` from `health-self`, `health-ally`, `plate-hostile`, `plate-boss`, `plate-neutral`, `plate-tapped`, `plate-unknown` | 7 | none |
 | `mark-armour` to `mark-less` | 10 | none |
 | `mark-less` from `plate-hostile` | 7 | none |
 | `family-forge` to `family-ascension`, normal eyes | 10 | none |
+
+A range goes by the order of the data file: `plate-boss` stands between `plate-hostile` and `plate-neutral`, so the two rows that begin with `health-self` hold it too.
 
 What the table of the bars leaves out on purpose:
 
 - **A resource from a health.** Rage is the red of an enemy, mana the blue of a friend, energy your yellow: they are the colours of the game. A dark line of 1 point is between the two bars, and the health is always the high one.
 - **Your yellow from a cast that cools down** (2.1 at the least), and **the gold of a shield from your yellow** (3.6): a cast is another bar, under an enemy and with its name; the gold is an edge and a shape.
+- **The violet of a boss from experience** (4.4 at the least): the bar of experience is yours, long and low, with no name, no level and no skull.
+- **The white of a shield from `loss-none`** (2.8) **and from `vital-shield`** (6.7): the first is a disc with a sign on the end of the bar, the second a bar of its own.
 - **The red of an enemy from `state-danger`** (0.7): both say danger. The pill of the threat has its shape and its word.
 
 Why the smaller numbers:
@@ -127,9 +133,10 @@ Not chosen: the colours each theme already has (`ok`, `series-1`, `err`, `warn`,
 
 Decided by the owner on 2026-12-27 with [K2.8](../roadmap/K2-look.md), and approved on the page of that step the same day. How each part looks is in [the rules](../look.md#the-bars-of-who-is-on-the-screen).
 
-**The colour of a health bar says who it is, and nothing else**: you yellow, a friend blue, an enemy red, in every theme and palette. A special state is an edge and a sign.
+**The colour of a health bar says who it is, and nothing else**: you yellow, a friend blue, an enemy red, a boss you can fight violet ([since 2026-12-29](#a-boss-and-a-shield-that-absorbs)), in every theme and palette. A special state is an edge and a sign;
+only what a shield still absorbs is on the bar itself, in white.
 
-12. `vital-health` is gone. A bar takes `health-self`, `health-ally`, or one of the enemies: `plate-hostile`, `plate-neutral`, `plate-tapped`, `plate-unknown`. Your own health is yellow also in a window. **The mark of a bar is its place and its icon**, so
+12. `vital-health` is gone. A bar takes `health-self`, `health-ally`, or one of the enemies: `plate-hostile`, `plate-boss` (point 26), `plate-neutral`, `plate-tapped`, `plate-unknown`. Your own health is yellow also in a window. **The mark of a bar is its place and its icon**, so
     health and energy, both yellow, are never told by the colour.
 13. **One red for enemies**, `#E8483C`, in every palette: with the reds of before, the number of the level on its dark ground had 4.1, under the 4.5 of a text. The old values are in [the rules](../look.md#where-the-values-come-from).
 14. The groups `health` and `mark` have one value for every palette, because they pass in each one as they are. `loss` and `guard` change.
@@ -167,6 +174,30 @@ Corrected with the measures, on the page beside what was there:
 | `guard-magic`, red-green | `#CDB8FF` | `#C39FF3` | 4.4 from `loss-control` |
 | `mark-less` | `#FF6A5A` | `#FF6F63` | 6.7 from the red of an enemy in blue-yellow |
 
+### A boss, and a shield that absorbs
+
+The owner asked for both on 2026-12-29, and chose from a drawing the first of the tones shown, the cold violet ([K3.18](../roadmap/K3-widgets.md#k318--the-violet-bar-of-a-boss-and-the-white-of-a-shield)).
+
+26. **A boss that can be fought is violet**: `plate-boss`, `#9D60F2`, and `#C0599F` for red-green, where the cold one is too near the blue of a friend; `plate-boss-back`, `#170A24`, inside the square. It does not break the rule above: the colour still says
+    **who it is**, and a boss is a kind of who, as you or a friend are. It says nothing of a state. The skull stays, so nobody has to tell it by the colour. **Proposed, not decided:**
+    - it is violet when it is hostile **or neutral**, before the fight and in it;
+    - a friendly boss stays blue: there is nothing to fight;
+    - one taken by others stays grey, as every enemy: that you get nothing from it matters more.
+27. **Who is a boss is asked once, and the colour and the skull come from the same answer**, so they never disagree. It is one when its classification is `worldboss`, else when `UnitIsBossMob` says a plain `true`: a boss of a dungeon is only `elite` for the first.
+    A client without that function, one that raises or a secret answer is "not known", and the classification decides ([facts](../client-facts.md), V14). A boss of a dungeon keeps its level as a number, when the game gives one.
+    So a boss of a dungeon has the skull too, where it had the star of an elite. The function comes with UnitFrame, as point 15.
+28. **The end of the health is white for as much as a shield can still absorb.** It covers the health that is there and nothing else: a shield larger than the health makes all of it white, and nothing is drawn on the empty part or outside the bar. The marks stay over it,
+    the numbers do not change. What protects from magic, from blows or from everything keeps its square, its edge and its sign, and can be there together with the white. **The white is solid**, and not a veil
+    that lets the colour of the bar through: decided by the owner on 2026-12-29 ("sì, bianco pieno per lo scudo"). It reads the same on all seven colours; a veil on the ivory of a neutral one would hardly be seen.
+29. **A line of 1 point in `vital-back` parts the white from the health.** White on the ivory of a neutral enemy has a contrast of 1.3, and 2.1 on its orange: the line does what the colour cannot. It is not there when all the health is white.
+30. **The white is a token of its own**, `health-absorb`, `#FFFFFF`, and not `vital-shield` (`#DDE6EE`). That one is the fill of a bar that measures a shield alone, this one a part of the health of somebody: two things, and one must be able to change without the other. And white is what the owner asked for and saw.
+    It has one value for every palette, as the rest of its group: 9.9 at the least from the seven colours of a bar (the ivory, red-green), 7 asked.
+31. **Nothing is read to draw it.** Health, greatest health and shield are hidden for the others, and the shield for yourself too (V15), so the client does the sum: a bar as long as the first, filled from its right end, hangs on the end of the health, and what is over the left end is cut
+    (V16, [`UI/Game/Absorb.lua`](../../UI/Game/Absorb.lua)). A hidden 0 and a `nil` both draw nothing.
+32. **Who is invulnerable keeps the colour of their health bar**, and so does who is protected from magic: yellow, blue, red, orange, or violet for a boss. Decided by the owner on 2026-12-29 ("quando sono invulnerabili non cambiare il colore della barra hp"). Only the square and the edge change, as
+    approved: the gold of `guard_full`, the lilac of `guard_magic`. The white of point 28 is still drawn over it when there is a shield that absorbs: it says an amount, not the protection. The examples of the page and of the gallery are on you, a friend and an enemy, because on your yellow bar alone the
+    colour seems made by the protection.
+
 ### The fonts that take the place of others
 
 The owner chose two more families on 2026-12-28 ([K3.16](../roadmap/K3-widgets.md#k316--the-icons-and-fonts-the-owner-chose)). How they are used was approved by the owner the same day (K3.16):
@@ -186,6 +217,7 @@ The owner chose two more families on 2026-12-28 ([K3.16](../roadmap/K3-widgets.m
 - **Themes in JSON, turned into Lua by a tool.** Easier to read for the page, but one more step that can be forgotten. The page reads Lua through the same library as the tests.
 - **A colour computed from a few base ones.** A theme would be shorter, but a computed colour can fail a measure, and nobody chose it.
 - **A group of colours in the files of its family.** An addon would load only what it uses, but a theme would be in pieces, and nobody would notice one that is missing.
+- **A bar of the shield over or beside the health**, or white drawn after the end of the health, on the empty part. The first takes room that small bars do not have; the second says "more health than there is", and at full health there is no empty part. The owner asked for a part of the health.
 - **Keeping Aurora as it was, with its exceptions.** It is in use and approved, so only what the wrong matrix hid was corrected at first; the owner then accepted the rest on the page.
 
 ## Consequences

@@ -46,7 +46,7 @@ Mock.Use("units", "guild")
 
 | Domain | What it gives | Controls of the test |
 |---|---|---|
-| `units` | `UnitGUID`, `UnitClass`, `UnitHealth`, threat and reaction, class colours | `Mock.Unit(token, fields)`, `Mock.ClassColor` |
+| `units` | `UnitGUID`, `UnitClass`, `UnitHealth`, `UnitGetTotalAbsorbs`, `UnitIsBossMob`, threat and reaction, class colours | `Mock.Unit(token, fields)`, `Mock.ClassColor` |
 | `group` | party and raid, roster, instance | `Mock.Group(members)`, `Mock.Instance(fields)` |
 | `chat` | addon messages with their limits, chat lines, slash commands, the chat frame | `Mock.sent`, `Mock.said`, `Mock.ChatLockdown`, `Mock.Slash`, `Mock.links` |
 | `guild` | `GetGuildInfo`, the roster, ranks, the guild's club | `Mock.Guild(fields)` |

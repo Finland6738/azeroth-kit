@@ -244,6 +244,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - `Theme.Again(object)` puts on a texture or a text once more what it was given, when the game painted over it: the picture (the white one of `Theme.Fill` too), whole, the glow and the colour.
 - Fixed: the first `Theme.Fill` or `Theme.Shape` on a texture that showed a piece of a picture of the game, as an atlas does, was cut to that piece. It is whole now. Found by reading; not seen in the game.
 - Fixed: `Theme.Forget` left the cut of a shape on the texture, so a picture of the game put there would have been cut too, and a text given back to the game was still written by the kit at a change of font. Found by reading; not seen in the game.
+- **A boss that can be fought is violet**: the tokens `plate-boss` and `plate-boss-back`, and `power = "boss"` of a StatusBar. The owner chose the tone on 2026-12-29. A friendly boss stays blue and one taken by others grey (proposed). In the gallery a boss of a dungeon counts as one too, where the game says so.
+  Tested on the mock client. Not checked in the game: any of it.
+- **The part of a health a shield still absorbs is white** ([how](docs/components.md)): the option `absorb` of a StatusBar, and `ns.Kit.Absorb` on any health bar of the client, with the token `health-absorb`. It takes hidden values and reads nothing. The gallery shows it on the real units, on your own frame and on made-up members.
+  Tested on the mock client. Not checked in the game: where the white ends, a shield larger than the health on a real nameplate, and what the game says with no shield; lines 64 and 65 ask it.
+- Who is invulnerable, or protected from magic, keeps the colour of their health bar, as before: the owner made it a rule on 2026-12-29, and tests hold it for every colour. The page of the bars and the gallery show it on a friend and on an enemy too.
+- The mock client has `UnitGetTotalAbsorbs`, `UnitIsBossMob`, `UNIT_ABSORB_AMOUNT_CHANGED` and `SetReverseFill` ([V14 to V16](docs/client-facts.md)), read in the documentation of the client and not seen.
 - The mock client has `SecureUnitButtonTemplate` ([K9 and K10](docs/client-facts.md)): the button is protected, and `Mock.secured` holds what its clicks asked. It also has `GetAtlas` and `ClearTextureSlice` of a texture.
 
 **What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
@@ -251,6 +257,8 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 
 **What an addon must do** (when it uses `marks` of a StatusBar): give `KIT_WORTH_THOUSANDS` and `KIT_WORTH_MILLIONS` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks), else the numbers
 are whole. Give `max` when it changes, not together with each `value`.
+
+**What an addon must do** (when it uses `absorb` of a StatusBar): give it by its name, `bar:Set("absorb", UnitGetTotalAbsorbs(unit))`, at `UNIT_ABSORB_AMOUNT_CHANGED` and when the unit changes. Give `power = "boss"` only for a boss that can be fought.
 
 **What an addon must do** (when it uses AppearanceForm): give `KIT_FONT_READABLE` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks). Without it
 the third font shows as `readable`.

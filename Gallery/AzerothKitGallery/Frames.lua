@@ -30,6 +30,8 @@ local SIZES = {
 }
 -- How much health each made-up member has, in hundredths: a full one, short ones, one that has none.
 local PARTY, RAID = { 100, 63, 8, 0 }, { 100, 92, 74, 55, 40, 28, 15, 6, 2, 0 }
+-- What a shield on some of them absorbs, by their place: a part of the health, and in each group one larger than the health.
+local PARTY_SHIELDS, RAID_SHIELDS = { [2] = 25, [3] = 20 }, { [1] = 15, [3] = 30, [7] = 40 }
 local RESOURCES = { MANA = "mana", RAGE = "rage", ENERGY = "energy", FOCUS = "energy" }
 
 local saw = { clicks = {}, changes = {}, wrong = {}, back = {}, writes = 0, blocked = 0 }
@@ -103,6 +105,7 @@ local function fill()
 	local name = Client.UnitName("player")
 	Theme.SetText(own.name, name)
 	own.health:Set({ max = call("UnitHealthMax", "player"), value = call("UnitHealth", "player") })
+	own.health:Set("absorb", (call("UnitGetTotalAbsorbs", "player")))   -- by its name: it may be nil
 	local _, kind = call("UnitPowerType", "player")
 	own.resource:Set({ power = RESOURCES[known(kind) or ""] or "mana", max = call("UnitPowerMax", "player"),
 		value = call("UnitPower", "player") })
@@ -161,24 +164,26 @@ local function makeMembers()
 	members:SetFrameStrata("MEDIUM")
 	members:SetAllPoints()
 	members.list = {}
-	local function add(size, x, y, name, health)
+	local function add(size, x, y, name, health, shield)
 		local one = CreateFrame("Frame", nil, members)
 		sized(one, size, x, y)
 		dress(one, size, "ally")
 		Theme.SetText(one.name, name)
-		one.health:Set({ max = 100, value = health, text = size == "md" and L["PERCENT"]:format(health) or nil })
+		one.health:Set({ max = 100, value = health, text = size == "md" and L["PERCENT"]:format(health) or nil,
+			absorb = shield })
 		if one.resource then one.resource:Set("value", health) end
 		members.list[#members.list + 1] = one
 	end
 	local names = split(L["FRAMES_NAMES"])
 	local x, y = left(), TOP - SIZES.md.height - 2 * PAD
 	for i, health in ipairs(PARTY) do
-		add("md", x, y, names[i], health)
+		add("md", x, y, names[i], health, PARTY_SHIELDS[i])
 		y = y - SIZES.md.height - GAP
 	end
 	y = y - PAD
 	for i, health in ipairs(RAID) do
-		add("sm", x + (i - 1) % 2 * (SIZES.sm.width + GAP), y - math.floor((i - 1) / 2) * (SIZES.sm.height + GAP), names[#PARTY + i], health)
+		add("sm", x + (i - 1) % 2 * (SIZES.sm.width + GAP), y - math.floor((i - 1) / 2) * (SIZES.sm.height + GAP), names[#PARTY + i], health,
+			RAID_SHIELDS[i])
 	end
 end
 

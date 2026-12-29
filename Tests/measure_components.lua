@@ -87,6 +87,22 @@ describe("cost", function()
 			skip(("%d %d %d %.3f %.1f %.3f %.3f %.3f %.3f"):format(bars, frames, textures, made, (after - before) / MARKED, again, most, alone, value))
 		end)
 	end
+	-- what a shield covers of a health, everything hidden, on SHIELDED bars together
+	it("absorb: is hidden", function()
+		local SHIELDED = 40
+		local ns, all, hide = load(), {}, Mock.Secret
+		local function each(fn) return (cost(fn, SHIELDED)) * SHIELDED / MANY end
+		for i = 1, SHIELDED do all[i] = ns.Kit.Widgets.StatusBar(UIParent, { value = hide(3000), max = hide(4500), width = 200 }) end
+		local alone = each(function(i) all[i]:Set("value", hide(2000 + i)) end)
+		collectgarbage()
+		collectgarbage()
+		local _, before = clock()
+		local made = each(function(i) all[i]:Set("absorb", hide(500)) end)
+		local _, after = clock()
+		local another = each(function(i) all[i]:Set("absorb", hide(600 + i)) end)
+		local value = each(function(i) all[i]:Set("value", hide(1000 + i)) end)
+		skip(("%d %.3f %.1f %.3f %.3f %.3f"):format(SHIELDED, made, after - before, another, value, alone))
+	end)
 	for _, name in ipairs(ns.Kit.Registry.Names()) do
 		it(name, function()
 			local ns, all = load(), {}

@@ -5,9 +5,11 @@ local Kit = ns.Kit
 local Parts, Look, Bar, Live, L = ns.Parts, ns.Look, ns.Bar, ns.Live, ns.L
 
 local COLUMNS, WIDTH, HEIGHT = 3, 256, 156
-local NOW, SAMPLES, TOP = 40, 196, 296   -- where the bars of now begin, those of a health made here, and the examples
+local NOW, SAMPLES, SHIELDS, TOP = 40, 196, 296, 396   -- where the bars of now begin, those of a health and of a shield made here, and the examples
 local UNITS = { "player", "target" }
 local MADE = { 61, 999, 9096, 45000 }    -- healths the client hides, for the marks the game places
+-- the greatest health, the present one and what a shield absorbs, all hidden: a part, larger than the health, as much as it, none
+local SHIELDED = { { 3000, 2100, 900 }, { 3000, 1050, 1800 }, { 3000, 3000, 3000 }, { 3000, 2100, 0 } }
 
 -- The grounds of docs/look.md as a base and a colour laid over it: the same mix as the page's.
 local SCENES = { { "dark", "vital-back", "call-leaf", 0.16 }, { "light", "on-role", "call-bolt", 0.52 },
@@ -35,15 +37,29 @@ local function cases()
 		{ "BAR_PVP_ENEMY", bar("hostile", "61", "pvp", 0.65, 3900, { resource = RAGE }) },
 		{ "BAR_RARE", bar("hostile", "24", "rare", 0.8, 5200) },
 		{ "BAR_ELITE", bar("hostile", "26", "elite", 0.8, 7400, { resource = RAGE }) },
-		{ "BAR_BOSS", bar("hostile", "??", "boss", 0.8, 45000, { resource = MANA }) },
+		{ "BAR_BOSS", bar("boss", "??", "boss", 0.8, 45000, { resource = MANA }) },
+		{ "BAR_BOSS_FRIEND", bar("ally", "??", "boss", 0.8, 45000) },
+		{ "BAR_BOSS_TAPPED", bar("tapped", "??", "boss", 0.8, 45000) },
 		{ "BAR_WORTH_1", bar("hostile", "24", "elite", 0.55, 30000) },
-		{ "BAR_WORTH_2", bar("hostile", "??", "boss", 0.6, 450000) },
-		{ "BAR_WORTH_3", bar("hostile", "??", "boss", 0.6, 4000000, { percent = true, numbers = { "2.4M / 4.0M" } }) },
+		{ "BAR_WORTH_2", bar("boss", "??", "boss", 0.6, 450000) },
+		{ "BAR_WORTH_3", bar("boss", "??", "boss", 0.6, 4000000, { percent = true, numbers = { "2.4M / 4.0M" } }) },
 		{ "BAR_MAGIC", bar("ally", "58", "player", 0.75, 4200, { shape = "magic" }) },
+		-- on three of them: the bar keeps the colour of who it is, and on yours alone the yellow would look made by the protection
 		{ "BAR_FULL", bar("self", "60", "player", 0.9, 3400, { shape = "full" }) },
+		{ "BAR_FULL_FRIEND", bar("ally", "58", "player", 0.75, 4200, { shape = "full" }) },
+		{ "BAR_FULL_ENEMY", bar("hostile", "61", "player", 0.65, 3900, { shape = "full" }) },
 		{ "BAR_UNDYING", beast({ above = "undying", who = "elite" }) },
 		{ "BAR_RETURNS", bar("ally", "58", "player", 0.75, 4200, { above = "returns" }) },
 	}
+	-- what a shield absorbs, white at the end of the health
+	for _, one in ipairs({ { "YOU", bar("self", "60", "player", 1, 3400, { absorb = 0.2, resource = MANA }) },
+		{ "FRIEND", bar("ally", "58", "player", 0.6, 4200, { absorb = 0.2 }) }, { "ENEMY", beast({ absorb = 0.25 }, 0.65) },
+		{ "NEUTRAL", bar("neutral", "60", nil, 1, 3000, { absorb = 0.3 }) },
+		{ "BOSS", bar("boss", "??", "boss", 0.8, 45000, { absorb = 0.15, resource = MANA }) },
+		{ "LARGER", bar("self", "60", "player", 0.35, 3400, { absorb = 0.6 }) },
+		{ "MAGIC", bar("ally", "58", "player", 0.9, 4200, { absorb = 0.25, shape = "magic" }) } }) do
+		out[#out + 1] = { "BAR_SHIELD_" .. one[1], one[2] }
+	end
 	for _, kind in ipairs({ "armour", "magic", "both" }) do
 		for _, way in ipairs({ "more", "less" }) do
 			out[#out + 1] = { "BAR_" .. kind .. "_" .. way, beast({ marks = { { kind, way } } }) }
@@ -57,9 +73,9 @@ local function cases()
 	out[#out + 1] = { "BAR_LOSS_YOU", bar("self", "60", "player", 0.9, 3400, { loss = "stunned", resource = MANA }) }
 	out[#out + 1] = { "BAR_LOSS_FRIEND", bar("ally", "58", "player", 1, 4200, { loss = "rooted" }) }
 	out[#out + 1] = { "BAR_ALMOST_FULL", beast({ loss = "stunned", percent = true }, 0.92) }
-	out[#out + 1] = { "BAR_EVERYTHING", bar("hostile", "??", "boss", 0.8, 45000, { above = "returns", resource = { "vital-mana", 0.6 },
+	out[#out + 1] = { "BAR_EVERYTHING", bar("boss", "??", "boss", 0.8, 45000, { above = "returns", resource = { "vital-mana", 0.6 },
 		marks = { { "armour", "less" }, { "magic", "more" } }, loss = "slowed", percent = true }) }
-	out[#out + 1] = { "BAR_THREAT", bar("hostile", "??", "boss", 0.8, 45000, { name = "SAMPLE_BANDIT", threat = "danger",
+	out[#out + 1] = { "BAR_THREAT", bar("boss", "??", "boss", 0.8, 45000, { name = "SAMPLE_BANDIT", threat = "danger",
 		percent = true, resource = { "vital-mana", 0.6 } }) }
 	-- what an addon puts over a bar: the kit reads nothing for it
 	out[#out + 1] = { "BAR_ROWS", bar("hostile", "22", nil, 0.86, 4200, { name = "SAMPLE_BANDIT", threat = "warning", percent = true,
@@ -109,14 +125,19 @@ Look.Add("bars", function(content)
 		now[i] = { unit = unit, name = name, widget = Live.New(content) }
 		now[i].widget:SetPoint("TOPLEFT", 76 + (i - 1) * 384, -NOW - 40)
 	end
-	local made = Parts.label(content, "label-small", "health-worth", Look.WIDTH - 16)
-	made:SetPoint("TOPLEFT", 8, -SAMPLES)
-	made:SetText(L["MADE"])
-	local samples = {}
-	for i, amount in ipairs(MADE) do
-		samples[i] = { amount = amount, widget = Live.New(content) }
-		samples[i].widget:SetPoint("TOPLEFT", 8 + (i - 1) * Look.WIDTH / #MADE, -SAMPLES - 30)
+	local made, samples = {}, {}
+	local function sample(i, y, amount, health, absorb)
+		local one = { amount = amount, health = health, absorb = absorb, widget = Live.New(content) }
+		one.widget:SetPoint("TOPLEFT", 8 + (i - 1) * Look.WIDTH / #MADE, -y - 30)
+		samples[#samples + 1] = one
 	end
+	for i, one in ipairs({ { SAMPLES, "MADE" }, { SHIELDS, "MADE_SHIELD" } }) do
+		made[i] = Parts.label(content, "label-small", "health-worth", Look.WIDTH - 16)
+		made[i]:SetPoint("TOPLEFT", 8, -one[1])
+		made[i]:SetText(L[one[2]])
+	end
+	for i, amount in ipairs(MADE) do sample(i, SAMPLES, amount) end
+	for i, one in ipairs(SHIELDED) do sample(i, SHIELDS, unpack(one)) end
 	local function live()
 		head:SetShadowColor(Kit.Theme.Colour("vital-back"))
 		for _, one in ipairs(now) do
@@ -149,9 +170,9 @@ Look.Add("bars", function(content)
 	return function()
 		button.text:SetText(L["GROUND"]:format(L["GROUND_" .. SCENES[scene][1]]))
 		live()
-		made:SetShadowColor(Kit.Theme.Colour("vital-back"))
+		for _, one in ipairs(made) do one:SetShadowColor(Kit.Theme.Colour("vital-back")) end
 		for _, one in ipairs(samples) do
-			if not Live.Sample(one.widget, one.amount, "md") then one.widget:Hide() end
+			if not Live.Sample(one.widget, one.amount, "md", one.health, one.absorb) then one.widget:Hide() end
 		end
 		local lowest = TOP + math.ceil(#cells / COLUMNS) * HEIGHT
 		for i, one in ipairs(cells) do
