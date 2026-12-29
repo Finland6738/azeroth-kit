@@ -53,7 +53,9 @@ D.groups = {
 	{ id = "state", shared = true, palette = true, tokens = { "state-safe", "state-warning", "state-danger", "state-unknown" } },
 	{ id = "plate", shared = true, palette = true, tokens = { "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped",
 		"plate-unknown", "plate-cast", "plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown", "plate-hostile-back", "plate-boss-back",
-		"plate-neutral-back", "plate-other-back" } },
+		"plate-neutral-back", "plate-other-back",
+		"plate-level-1", "plate-level-2", "plate-level-3", "plate-level-4", "plate-level-5", "plate-level-6",
+		"plate-level-1-back", "plate-level-2-back", "plate-level-3-back", "plate-level-4-back", "plate-level-5-back", "plate-level-6-back" } },
 	{ id = "call", shared = true, palette = true, tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell",
 		"call-key", "call-feather", "call-hammer", "call-tower", "call-horn", "call-rose", "call-snow" } },
 	{ id = "over-the-game", shared = true, tokens = { "on-state", "plate-back", "plate-disc" } },
@@ -250,6 +252,10 @@ D.shared = {
 		["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E", ["plate-cast-cooling"] = "#FFD84D",
 		["plate-cast-unknown"] = "#B79CFF",
 		["plate-hostile-back"] = "#2C0A06", ["plate-boss-back"] = "#170A24", ["plate-neutral-back"] = "#2A1706", ["plate-other-back"] = "#14171B",
+		["plate-level-1"] = "#A59BB4", ["plate-level-2"] = "#4FD08F", ["plate-level-3"] = "#F7E34F",
+		["plate-level-4"] = "#FF9A3D", ["plate-level-5"] = "#FF737A", ["plate-level-6"] = "#D36FFF",
+		["plate-level-1-back"] = "#2C2E37", ["plate-level-2-back"] = "#19392F", ["plate-level-3-back"] = "#3E3E21",
+		["plate-level-4-back"] = "#402E1D", ["plate-level-5-back"] = "#40252A", ["plate-level-6-back"] = "#362448",
 		["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 		["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#786E64",
 		["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
@@ -279,6 +285,10 @@ D.shared = {
 			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
 			["plate-cast-cooling"] = "#D8B448", ["plate-cast-unknown"] = "#A884CC",
 			["plate-hostile-back"] = "#2C0A06", ["plate-boss-back"] = "#170A24", ["plate-neutral-back"] = "#22211B", ["plate-other-back"] = "#14171B",
+			["plate-level-1"] = "#9D9C8E", ["plate-level-2"] = "#5E99FD", ["plate-level-3"] = "#FBF51B",
+			["plate-level-4"] = "#FEBB71", ["plate-level-5"] = "#F67621", ["plate-level-6"] = "#CD7FCB",
+			["plate-level-1-back"] = "#2A2E2F", ["plate-level-2-back"] = "#1C2D47", ["plate-level-3-back"] = "#3F4216",
+			["plate-level-4-back"] = "#403528", ["plate-level-5-back"] = "#3E2617", ["plate-level-6-back"] = "#35283C",
 			["call-flame"] = "#DC5F00", ["call-wave"] = "#7850FA", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009696", ["call-hammer"] = "#417891",
 			["call-tower"] = "#9B6450", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
@@ -295,6 +305,10 @@ D.shared = {
 			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
 			["plate-cast-cooling"] = "#FCE43C", ["plate-cast-unknown"] = "#B79CFF",
 			["plate-hostile-back"] = "#2C0A06", ["plate-boss-back"] = "#170A24", ["plate-neutral-back"] = "#2A1706", ["plate-other-back"] = "#14171B",
+			["plate-level-1"] = "#9D9C8E", ["plate-level-2"] = "#19EBBF", ["plate-level-3"] = "#F2BCE3",
+			["plate-level-4"] = "#FC809C", ["plate-level-5"] = "#FB6F49", ["plate-level-6"] = "#D66DFF",
+			["plate-level-1-back"] = "#2A2E2F", ["plate-level-2-back"] = "#0D3F3A", ["plate-level-3-back"] = "#3D3542",
+			["plate-level-4-back"] = "#3F2832", ["plate-level-5-back"] = "#3F2420", ["plate-level-6-back"] = "#372448",
 			["call-flame"] = "#DC5F00", ["call-wave"] = "#0069F5", ["call-leaf"] = "#009B00", ["call-bolt"] = "#789100",
 			["call-bell"] = "#787332", ["call-key"] = "#C837EB", ["call-feather"] = "#009B69", ["call-hammer"] = "#417891",
 			["call-tower"] = "#C37364", ["call-horn"] = "#A55582", ["call-rose"] = "#FF009B", ["call-snow"] = "#0091D2",
@@ -319,6 +333,7 @@ D.highContrast = {
 local SURFACES = { "bg", "surface-1", "surface-2", "surface-3", "raised" }
 local ROWS = { "bg", "surface-1", "surface-2" }
 local LEVELS = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6" }
+local PLATE_LEVELS = { "plate-level-1", "plate-level-2", "plate-level-3", "plate-level-4", "plate-level-5", "plate-level-6" }
 local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" }
 local ROLES = { "role-tank", "role-healer", "role-damage" }
 local VITALS = { "vital-mana", "vital-rage", "vital-energy", "vital-experience", "vital-shield" }
@@ -394,6 +409,13 @@ D.contrast = {
 	{ text = { "plate-boss" }, on = { "plate-boss-back" }, least = 4.5 },
 	{ text = { "plate-neutral" }, on = { "plate-neutral-back" }, least = 4.5 },
 	{ text = { "plate-tapped", "plate-unknown" }, on = { "plate-other-back" }, least = 4.5 },
+	-- the number of a level on the ground of its own step
+	{ text = { "plate-level-1" }, on = { "plate-level-1-back" }, least = 4.5 },
+	{ text = { "plate-level-2" }, on = { "plate-level-2-back" }, least = 4.5 },
+	{ text = { "plate-level-3" }, on = { "plate-level-3-back" }, least = 4.5 },
+	{ text = { "plate-level-4" }, on = { "plate-level-4-back" }, least = 4.5 },
+	{ text = { "plate-level-5" }, on = { "plate-level-5-back" }, least = 4.5 },
+	{ text = { "plate-level-6" }, on = { "plate-level-6-back" }, least = 4.5 },
 	{ text = LOSSES, on = { "loss-disc" }, least = 4.5 },
 	{ text = { "family-forge", "family-noble", "family-crystal", "family-myth", "family-ascension" }, on = { "family-outline" },
 		kind = "sign", least = 3 },
@@ -427,6 +449,8 @@ D.distance = {
 	{ tokens = { "plate-hostile" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 10 },
 	{ tokens = { "plate-boss" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 7 },
 	{ tokens = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 7 },
+	{ tokens = PLATE_LEVELS, least = 7 },
+	{ tokens = PLATE_LEVELS, from = { "plate-unknown" }, least = 7 },
 	{ tokens = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call-key", "call-feather", "call-hammer",
 		"call-tower", "call-horn", "call-rose", "call-snow" }, least = 10, normal = true },
 	{ tokens = ROLES, least = 10, normal = true },
@@ -682,6 +706,19 @@ D.healthSigns = {
 		immune = { "loss_immune", "loss-none" }, rising = { "loss_rising", "loss-none" },
 	},
 	worth = { "ruler", "health-worth" },
+}
+
+-- The level in the square beside the player's own: the number and the inside of the square say how many levels are between them, and not who it is.
+-- `upTo`: the last difference (the level less the player's) of each step but the last, which has no end; a level the game says is unknown is
+-- there. `steps`: the number and the ground of each. `hidden`: those of a level that cannot be read, or beside a player's that cannot.
+-- The limits are the owner's, 2026-12-29, for every addon; read them with Kit.LevelScale (UI/Game/LevelScale.lua).
+D.levelScale = {
+	upTo = { -7, 0, 2, 4, 6 },
+	steps = {
+		{ "plate-level-1", "plate-level-1-back" }, { "plate-level-2", "plate-level-2-back" }, { "plate-level-3", "plate-level-3-back" },
+		{ "plate-level-4", "plate-level-4-back" }, { "plate-level-5", "plate-level-5-back" }, { "plate-level-6", "plate-level-6-back" },
+	},
+	hidden = { "plate-unknown", "plate-other-back" },
 }
 
 -- The rows over a bar, from the bar upwards: the name, the advice of an addon, the icon of its call. Each is centred on the health bar

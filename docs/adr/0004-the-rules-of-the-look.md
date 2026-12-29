@@ -74,6 +74,8 @@ sign beside its colour. This table and the data file must say the same: **a mini
 | `plate-hostile` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown` | 10 | none |
 | `plate-boss` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown` | 7 | none |
 | `plate-cast` to `plate-cast-unknown` | 7 | none |
+| `plate-level-1` to `plate-level-6` | 7 | none |
+| `plate-level-1` to `plate-level-6` from `plate-unknown` | 7 | none |
 | `call-flame` to `call-snow`, normal eyes | 10 | none |
 | `role-tank` to `role-damage`, normal eyes | 10 | none |
 | `vital-mana` to `vital-shield` | 10 | none |
@@ -93,6 +95,9 @@ What the table of the bars leaves out on purpose:
 - **Your yellow from a cast that cools down** (2.1 at the least), and **the gold of a shield from your yellow** (3.6): a cast is another bar, under an enemy and with its name; the gold is an edge and a shape.
 - **The violet of a boss from experience** (4.4 at the least): the bar of experience is yours, long and low, with no name, no level and no skull.
 - **The white of a shield from `loss-none`** (2.8) **and from `vital-shield`** (6.7): the first is a disc with a sign on the end of the bar, the second a bar of its own.
+- **The number of a level from the colour of a bar.** They are two scales, in two places: the number is in the square, the other colour on the bar and on the sign under the square. Some are nearly the same: the orange of +3 from a neutral enemy (0.2), the grey from one taken by others (3.0),
+  the yellow of +1 from your own (5.4), the green, blue in red-green, from a friend (5.4). The violet of +7 is 10.2 at the least from that of a boss.
+- **The inside of one square from another** (3.6 at the least): it says what its number says, and the number is there.
 - **The red of an enemy from `state-danger`** (0.7): both say danger. The pill of the threat has its shape and its word.
 
 Why the smaller numbers:
@@ -133,7 +138,7 @@ Not chosen: the colours each theme already has (`ok`, `series-1`, `err`, `warn`,
 
 Decided by the owner on 2026-12-27 with [K2.8](../roadmap/K2-look.md), and approved on the page of that step the same day. How each part looks is in [the rules](../look.md#the-bars-of-who-is-on-the-screen).
 
-**The colour of a health bar says who it is, and nothing else**: you yellow, a friend blue, an enemy red, a boss you can fight violet ([since 2026-12-29](#a-boss-and-a-shield-that-absorbs)), in every theme and palette. A special state is an edge and a sign;
+**The colour of a health bar says who it is, and nothing else** (the number in the square says the level, [since 2026-12-29](#the-level-beside-yours)): you yellow, a friend blue, an enemy red, a boss you can fight violet ([since 2026-12-29](#a-boss-and-a-shield-that-absorbs)), in every theme and palette. A special state is an edge and a sign;
 only what a shield still absorbs is on the bar itself, in white.
 
 12. `vital-health` is gone. A bar takes `health-self`, `health-ally`, or one of the enemies: `plate-hostile`, `plate-boss` (point 26), `plate-neutral`, `plate-tapped`, `plate-unknown`. Your own health is yellow also in a window. **The mark of a bar is its place and its icon**, so
@@ -197,6 +202,24 @@ The owner asked for both on 2026-12-29, and chose from a drawing the first of th
 32. **Who is invulnerable keeps the colour of their health bar**, and so does who is protected from magic: yellow, blue, red, orange, or violet for a boss. Decided by the owner on 2026-12-29 ("quando sono invulnerabili non cambiare il colore della barra hp"). Only the square and the edge change, as
     approved: the gold of `guard_full`, the lilac of `guard_magic`. The white of point 28 is still drawn over it when there is a shield that absorbs: it says an amount, not the protection. The examples of the page and of the gallery are on you, a friend and an enemy, because on your yellow bar alone the
     colour seems made by the protection.
+
+### The level beside yours
+
+Decided by the owner on 2026-12-29 ([K3.19](../roadmap/K3-widgets.md#k319--the-colours-of-a-level)), correcting what was approved with K2.8: the number of the level and the inside of its square had the colour of who it is, which the bar beside them already says.
+
+33. **The number of the level and the inside of the square say how many levels are between you and them**, on the six steps of point 4. The limits are the owner's, the unit's level less yours: -7 and less grey, -6 to 0 green, +1 and +2 yellow, +3 and +4 orange, +5 and +6 red, +7 and more violet.
+    The inside is a dark form of the same colour. **What says who it is does not change**: the health bar, the sign on the bottom edge with its small disc, the violet of a boss (point 26), the white of a shield (28), the health of who is invulnerable (32). `guard_magic` and `guard_full` keep their edge, and only
+    their inside is of the level.
+34. **These are not the limits of Threatwarden**, where the rule comes from (`Data/LevelColour.lua`, decided there on 2026-12-21): there yellow is -2 to +2, green is under it, and grey begins where the game says that an enemy gives nothing, a number that changes with your level. Here the numbers are fixed, equal is green, and nothing is asked of the game.
+    When Threatwarden takes the kit it takes these. Orange, red and violet are the same in both.
+35. **Twelve tokens of their own**, `plate-level-1` to `plate-level-6` and their `-back`, in the group `plate`. The `level` ones change with the theme, and those of Aurora are dark, for a light page: a bar is on a dark ground and has the same colours in every theme (point 3). The numbers have the values of Nebula in each palette;
+    the inside is 22 % of the number over `vital-back`. On it each number has 4.9 at the least, 4.5 asked.
+36. **One pure function has the rule**, `ns.Kit.LevelScale`, and its limits are data, `levelScale`, so every addon says the same of the same enemy. It is given both levels and asks the game nothing. Your own is read once for each change and not for each bar: at the entry in the world and at `PLAYER_LEVEL_CHANGED`,
+    whose second value is the new level, because `UnitLevel` may still say the old one. Then every bar is drawn again.
+37. **Proposed, not decided:**
+    - it holds for everybody, friends and players too, so your own square is always green;
+    - a level the game says is unknown, -1 or a `worldboss`, shown "??", is violet, as in Threatwarden, also when yours is not known;
+    - when their level or yours is hidden or cannot be read nothing is guessed: `plate-unknown` on `plate-other-back`.
 
 ### The fonts that take the place of others
 

@@ -25,7 +25,7 @@ import look_page   # noqa: E402
 import make_icons   # noqa: E402
 import own_glyphs   # noqa: E402
 import test_look as measures   # noqa: E402
-from look.bars import Artist, Bar, Loss, scale, sign   # noqa: E402
+from look.bars import OWN, Artist, Bar, Loss, scale, sign   # noqa: E402
 from look.draw import badge, button, el, esc, ic, segments, setting, t   # noqa: E402
 from look.samples import follow, say, section   # noqa: E402
 
@@ -109,14 +109,14 @@ YOU = Bar("self", "60", "player", .9, 3400, (MANA, .7))
 FRIEND = Bar("ally", "58", "player", .75, 4200, (MANA, .6))
 ENEMY = Bar("hostile", "61", "player", .65, 3900, (RAGE, .4))
 NEUTRAL = Bar("neutral", "60", "", 1, 3000)
-BEAST = Bar("hostile", "24", "", .7, 2600)
+BEAST = Bar("hostile", "62", "", .7, 2600)
 BOSS = {"tone": "boss", "level": "??", "who": "boss"}
 
 
 def who_there_is():
     return (("Tu", YOU, "giallo in ogni tema e con ogni gruppo di colori"), ("Un amico", FRIEND, "blu"), ("Un giocatore nemico", ENEMY, "rosso"),
             ("Neutrale", NEUTRAL, "arancione; avorio con i colori per rosso-verde"), ("Lo stesso, mentre lotta con te", replace(NEUTRAL, tone="hostile", health=.8), "diventa rosso tutto insieme"),
-            ("Già di altri", Bar("tapped", "60", "", .85, 3000), "grigio, anche mentre lotta con te"), ("Non si sa chi è", Bar("unknown", "??", "", 1, 0), "senza segno"),
+            ("Già di altri", Bar("tapped", "60", "", .85, 3000), "grigio, anche mentre lotta con te"), ("Non si sa chi è", Bar("unknown", "??", "", 1, 0, known=False), "senza segno"),
             ("Nemico normale", BEAST, "nessun segno"), ("Raro", replace(BEAST, who="rare"), "diamante, anche se è élite"), ("Élite", replace(BEAST, who="elite", greatest=7400), "stella"),
             ("Boss", replace(BEAST, tone="boss", level="??", who="boss", greatest=45000), "viola se si può combattere, con il teschio, anche in un raid"),
             ("Un boss amico", replace(FRIEND, level="??", who="boss", greatest=45000), "resta blu: con lui non si combatte"),
@@ -124,6 +124,18 @@ def who_there_is():
             ("Tu, in PvP", replace(YOU, who="pvp"), "una bandiera al posto dell'omino"),
             ("Un amico in PvP", replace(FRIEND, who="pvp"), "nel colore della barra"),
             ("Un nemico in PvP", replace(ENEMY, who="pvp"), "lo stesso per tutti e tre"))
+
+
+def levels():
+    """An enemy on both sides of each limit, then others at the same level, and the two cases without a number."""
+    def beside(over, note, bar=BEAST):
+        words = "Al tuo livello" if not over else f"{abs(over)} {'livello' if abs(over) == 1 else 'livelli'} {'sopra' if over > 0 else 'sotto'} di te"
+        return words, replace(bar, level=str(OWN + over)), note
+    return (beside(-7, "grigio, e così più in basso"), beside(-6, "verde"), beside(0, "verde"), beside(1, "giallo"), beside(2, "giallo"), beside(3, "arancione"), beside(4, "arancione"),
+            beside(5, "rosso"), beside(6, "rosso"), beside(7, "viola, e così più in alto"),
+            ("Il gioco non dice il livello", replace(BEAST, level="??"), "viola: è il caso di un boss del mondo"), ("Il livello non si può leggere", replace(BEAST, level="??", known=False), "nessun colore dei sei"),
+            beside(3, "la stessa regola per un amico", FRIEND), beside(-7, "e per un giocatore nemico", ENEMY), beside(5, "e per chi è neutrale", NEUTRAL), ("Tu", YOU, "sempre verde"),
+            beside(5, "con uno scudo magico cambia solo l'interno", replace(FRIEND, shape="magic")), beside(-7, "lo stesso per un invulnerabile", replace(ENEMY, shape="full")))
 
 
 def healths():
@@ -201,13 +213,13 @@ class Parts:
     def choices(self):
         def kinds(told):
             cases = (("raro", "rare", 2600, ""), ("raro élite", "rare", 8800, "crown"), ("élite", "elite", 7400, ""), ("boss", "boss", 45000, ""), ("boss di raid", "boss", 4000000, "dragon"))
-            bars = [(words, replace(BEAST, who=who, greatest=n, tone="boss" if who == "boss" else "hostile", level="??" if who == "boss" else "24", signs=((SIGN[who], other),) if told and other else ())) for words, who, n, other in cases]
+            bars = [(words, replace(BEAST, who=who, greatest=n, tone="boss" if who == "boss" else "hostile", level="??" if who == "boss" else BEAST.level, signs=((SIGN[who], other),) if told and other else ())) for words, who, n, other in cases]
             return el("stack start", *(el("inline wrap", self.scene(bar), t(words, "body-small", "text-3")) for words, bar in bars),
                       el("inline wrap", t("a grandezza vera:", "body-small", "text-3"), self.both_sizes(*(bar for _, bar in bars[:2] + bars[4:]), cls="real")))
         SIGN = self.look["healthSigns"]["who"]
 
         def neutral(inside):
-            return el("stack", *(self.in_palette(p, el("stack gap-xs", self.scene(replace(NEUTRAL, inside=inside and look_inside)), t(PALETTES[p], "body-small", "text-3")))
+            return el("stack", *(self.in_palette(p, el("stack gap-xs", self.scene(replace(NEUTRAL, number="plate-neutral", inside=look_inside if inside else "plate-neutral-back")), t(PALETTES[p], "body-small", "text-3")))
                                  for p, look_inside in (("standard", "plate-other-back"), ("red-green", "plate-other-back"))))
 
         def shielded(token):
@@ -237,7 +249,7 @@ class Parts:
         boss = replace(BEAST, tone="boss", level="??", who="boss", greatest=4000000, percent=True, health=.6, resource=(MANA, .6), numbers=("2.4M / 4.0M", "88.0K"), loss=Loss("slowed", .6))
         nine = replace(BEAST, who="elite", greatest=9096, health=.65, resource=(RAGE, .5), numbers=("5.9K / 9.1K", "50"))
         return "".join((
-            self.choice(1, "L'interno del quadrato di un neutrale", "I colori di tu, amico e nemico li hai già approvati. Per il neutrale manca l'interno del quadrato.", "È fatto come gli altri tre: lo stesso colore della barra, molto scuro.",
+            self.choice(1, "L'interno del quadrato di un neutrale", "I colori di tu, amico e nemico li hai già approvati. Per il neutrale manca l'interno del quadrato. (Dal 29 dicembre numero e interno dicono il livello, più sotto: qui sono com'erano, e il colore scelto resta sotto il segno di chi è.)", "È fatto come gli altri tre: lo stesso colore della barra, molto scuro.",
                         ("Scuro nel suo colore", neutral("")), ("Grigio scuro, come chi è già di altri", neutral("other"))),
             self.choice(2, "Quattro segni per dire chi è", "Hai detto che per te raro élite e boss di raid non fanno differenza. Confermi? Si perde una cosa: un raro élite è più duro di un raro normale, e il segno non lo dice più.",
                         "Meno segni si imparano prima, e il drago nella misura piccola era una macchia. Un boss di raid si vede già dalla misura delle tacche.",
@@ -352,9 +364,10 @@ class Parts:
                  ("Il gioco non dice quale controllo è", replace(BEAST, loss=Loss("unknown", .6), percent=True), "la catena, con il tempo che resta"),
                  ("Non dice nemmeno quanto dura", replace(BEAST, loss=Loss("unknown", 1), percent=True), "la catena con l'anello pieno"),
                  ("Nasconde quanta vita ha in tutto", replace(BEAST, who="elite", greatest=9096, percent=True), "le tacche e quanto valgono le mette il gioco, senza che nessuno legga la vita: da provare"),
-                 ("Non dice il livello", replace(BEAST, level="??"), "«??», come nel gioco"),
+                 ("Non dice il livello", replace(BEAST, level="??"), "«??», come nel gioco, con il viola di chi è molto più in alto"),
+                 ("Nasconde il livello", replace(BEAST, level="??", known=False), "«??» senza un colore del livello: non si indovina"),
                  ("Non dice armatura e resistenza", replace(BEAST, who="elite"), "nessun segno sopra il quadrato"),
-                 ("Non dice chi è", Bar("unknown", "??", "", .7, 0), "grigio-azzurro, senza segno"))
+                 ("Non dice chi è", Bar("unknown", "??", "", .7, 0, known=False), "grigio-azzurro, senza segno"))
         return self.all_named(cases)
 
     def corrected(self, decision):
@@ -389,7 +402,8 @@ class Parts:
         limit, little = self.look["healthMarks"]["upTo"], self.look["healthMarks"]["little"]
         short, long = scale(self.look["healthMarks"], limit)
         parts = (("scelte", "Cosa decidere", "Undici scelte. La prima è sempre quella che ti consiglio, ed è già segnata. Le prime sette le hai già approvate: le altre sono nuove.", self.choices()),
-                 ("chi", "Chi è", "Il colore della barra dice solo questo: anche il viola di un boss dice chi è. Il segno sotto il quadrato dice che tipo di nemico è.", el("seen", self.all_named(who_there_is()))),
+                 ("chi", "Chi è", "Il colore della barra dice solo questo: anche il viola di un boss dice chi è. Il segno sotto il quadrato dice che tipo di nemico è, nello stesso colore. Il numero nel quadrato dice un'altra cosa: il livello rispetto al tuo.", el("seen", self.all_named(who_there_is()))),
+                 ("livelli", "Il livello rispetto al tuo", f"Il numero e l'interno del quadrato dicono quanti livelli ci sono fra te e lui, per tutti allo stesso modo. Qui tu sei al {OWN}. La barra e il segno sotto il quadrato restano del colore di chi è.", el("seen", self.all_named(levels()))),
                  ("vita", "Le tacche della vita", f"Fino a {little['upTo']} di vita una tacca ogni {little['short']}. Oltre, una corta ogni {short} e una lunga ogni {number(long)} fino a {number(limit)}; poi dieci volte tanto, a ogni dieci volte. Sotto il quadrato c'è quanto vale la tacca più piccola. Fra {little['upTo'] + 1} e {short} di vita non ce n'è nessuna.",
                   el("seen", self.all_named([(w, b, "") for w, b in healths()]))),
                  ("stati", "Stati e segni", "Una protezione cambia il quadrato e il bordo. Il resto sta sopra.", el("seen", self.all_named(specials(), over=18))),

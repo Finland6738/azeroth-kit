@@ -43,11 +43,11 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `voice` | the six voices that speak to the player | with the name or the icon of the voice |
 | `near` | an estimate about enemies near you: `near-careful`, `near-may`, `near-ghost` | far from the colours of the threat on purpose |
 | `state` | the threat: `state-safe`, `state-warning`, `state-danger`, `state-unknown` | **the same in every theme**, always with its shape |
-| `plate` | bars over the enemies: the fill `plate-hostile`, `plate-boss`, `plate-neutral`, `plate-tapped`, `plate-unknown`, the inside of the square of the level (`-back`), and what they cast | the same in every theme: they lie over the game |
+| `plate` | bars over the enemies: the fill `plate-hostile`, `plate-boss`, `plate-neutral`, `plate-tapped`, `plate-unknown`, what they cast, and the level of anybody beside yours, `plate-level-1` to `plate-level-6`, each with the inside of its square (`-back`); the other `-back` are the discs under the sign of who it is | the same in every theme: they lie over the game |
 | `call` | twelve signs for calling a target | the same in every theme; each has its own drawing |
 | `over-the-game` | `on-state` text on the threat, `plate-back` and `plate-disc` grounds over the game | |
 | `vital` | the bars under the health, and those of a player: `vital-mana`, `vital-rage`, `vital-energy`, `vital-experience`, `vital-shield`, on the trough `vital-back`; and, lighter, `vital-mana-text`, `vital-rage-text`, `vital-energy-text` for a resource written as a number | **the same in every theme**, on `vital-back` also in Aurora |
-| `health` | the health bar of you, `health-self`, and of a friend, `health-ally`, with the inside of their square; `health-edge` around square and bars; `health-worth` what a long mark is worth; `health-absorb`, white, the part of any health a shield still absorbs | **the same in every theme and palette**. An enemy takes `plate` |
+| `health` | the health bar of you, `health-self`, and of a friend, `health-ally`, with the disc under their sign; `health-edge` around square and bars; `health-worth` what a long mark is worth; `health-absorb`, white, the part of any health a shield still absorbs | **the same in every theme and palette**. An enemy takes `plate` |
 | `loss` | the sign of a control: `loss-control` the character is not controlled, `loss-action` something cannot be used, `loss-move` it cannot move well, `loss-none` good for it; on `loss-disc` | the same in every theme. The shape says which one |
 | `guard` | what protects: `guard-magic` from magic, `guard-full` from all and from death, `guard-return` comes back to life | the same in every theme. An edge and a shape |
 | `mark` | more armour `mark-armour`, more magic resistance `mark-magic`, less of any `mark-less` | the same in every theme. A full shape is more, a cut one is less |
@@ -67,7 +67,7 @@ The colours of the classes and of the quality of an item are the game's: the kit
 
 ### Contrast
 
-`contrast` in the data file is the list of what may lie on what: 320 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+`contrast` in the data file is the list of what may lie on what: 326 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
 
 | | At least | With high contrast |
 |---|---|---|
@@ -623,7 +623,7 @@ The twelve signs of the group `call` are drawings of their own, with the name of
 One look for the health of you, a friend and an enemy: over a head, in a monitor, in a raid frame. Why it is so is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen); `python -X utf8 tools/bars_page.py` draws
 every case in `build/bars.html`. The component comes with StatusBar and UnitFrame.
 
-| Who | Fill, number, sign of who it is | Inside of the square |
+| Who | Fill, sign of who it is | Small disc under the sign |
 |---|---|---|
 | You | `health-self` | `health-self-back` |
 | A friend | `health-ally` | `health-ally-back` |
@@ -633,12 +633,26 @@ every case in `build/bars.html`. The component comes with StatusBar and UnitFram
 | An enemy taken by others | `plate-tapped` | `plate-other-back` |
 | Not known | `plate-unknown` | `plate-other-back` |
 
+**The number of the level and the inside of the square** say another thing: how many levels are between you and them (`levelScale`; the owner, 2026-12-29, [why](adr/0004-the-rules-of-the-look.md#the-level-beside-yours)).
+
+| Their level less yours | Colour, in the normal colours | Number | Inside of the square |
+|---|---|---|---|
+| -7 and less | grey | `plate-level-1` | `plate-level-1-back` |
+| -6 to 0 | green | `plate-level-2` | `plate-level-2-back` |
+| +1, +2 | yellow | `plate-level-3` | `plate-level-3-back` |
+| +3, +4 | orange | `plate-level-4` | `plate-level-4-back` |
+| +5, +6 | red | `plate-level-5` | `plate-level-5-back` |
+| +7 and more; "??", when the game does not tell it (*proposed*) | violet | `plate-level-6` | `plate-level-6-back` |
+| It cannot be read, or yours cannot (*proposed*) | grey-blue | `plate-unknown` | `plate-other-back` |
+
+It is so for everybody, friends and players too, so your own square is always green (*proposed*). When your level changes, every bar is drawn again. `ns.Kit.LevelScale` ([the file](../UI/Game/LevelScale.lua)) gives the answer, the same in every addon.
+
 - **A boss** is who the game calls so, also in a dungeon, and has the skull in the same moment as the violet. A friendly one is blue and one taken by others grey, with the skull ([why](adr/0004-the-rules-of-the-look.md#a-boss-and-a-shield-that-absorbs); the three cases are *proposed*).
 - **The square** with the level touches the bars at their left and is centred on their height; an edge of 1 point in `health-edge` is around both. An unknown level, or a boss, is "??". The bar of the resource touches the health from below, with
   a line of 1 point in `vital-back` between them. Without a resource the square is centred on the health.
 - **On the bottom edge** of the square, who it is: a player `person`, a player flagged for PvP `pvp` in its place, every rare `rare`, also an elite one, an elite `star`, every boss `skull`, also in a raid; a normal or an unknown one nothing. The filled form, with the edge open around it. A sign for who carries the flag of a battleground, if a bar ever shows it, must not look like `pvp`.
 - **On the top edge**: it cannot die (`guard_undying`), it can come back to life (`guard_return`). If both are true, the first.
-- **The square changes its shape** when magic does not hurt (`guard_magic`) or nothing does (`guard_full`), and the edge of the bar takes the same colour, 2 points wide. If both are true, the second. **The health keeps the colour of who it is**, also when they are invulnerable (the owner, 2026-12-29).
+- **The square changes its shape** when magic does not hurt (`guard_magic`) or nothing does (`guard_full`), and the edge of the bar takes the same colour, 2 points wide. If both are true, the second. The inside of the shape is that of the level. **The health keeps the colour of who it is**, also when they are invulnerable (the owner, 2026-12-29).
 - **Above the square**, more and less armour and magic resistance, with a dark line around them and no ground: less at the left, more at the right.
 - **Along the health**, short and long marks on everybody (`healthMarks`). Up to 100 of greatest health a short one every 20. Over it a short one every 200 and a long one every 1,000 up to 10,000; then ten times as much for each ten times. So never more than 9 long and 40 short, and from 101 to 200 there is none, by choice: no mark, no ruler and no number. In `sm` there are short ones only up to 1,000 (*proposed*). A mark at the very end of the bar is its edge. No two marks are nearer than 2.9 points.
 - **At the end of the health**, `health-absorb` for as much as a shield can still absorb, after a line of 1 point in `vital-back`. A shield larger than the health covers all of it, with no line, and nothing is drawn on the empty part. The marks are over the white, the numbers stay as they are, and a square or an edge of a protection can be there with it. The white is solid, not a veil (the owner, 2026-12-29). In a StatusBar it is the option [`absorb`](components.md#statusbar).
@@ -909,6 +923,18 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `plate-boss-back` | `#170A24` | `#170A24` | `#170A24` |
 | `plate-neutral-back` | `#2A1706` | `#22211B` | `#2A1706` |
 | `plate-other-back` | `#14171B` | `#14171B` | `#14171B` |
+| `plate-level-1` | `#A59BB4` | `#9D9C8E` | `#9D9C8E` |
+| `plate-level-2` | `#4FD08F` | `#5E99FD` | `#19EBBF` |
+| `plate-level-3` | `#F7E34F` | `#FBF51B` | `#F2BCE3` |
+| `plate-level-4` | `#FF9A3D` | `#FEBB71` | `#FC809C` |
+| `plate-level-5` | `#FF737A` | `#F67621` | `#FB6F49` |
+| `plate-level-6` | `#D36FFF` | `#CD7FCB` | `#D66DFF` |
+| `plate-level-1-back` | `#2C2E37` | `#2A2E2F` | `#2A2E2F` |
+| `plate-level-2-back` | `#19392F` | `#1C2D47` | `#0D3F3A` |
+| `plate-level-3-back` | `#3E3E21` | `#3F4216` | `#3D3542` |
+| `plate-level-4-back` | `#402E1D` | `#403528` | `#3F2832` |
+| `plate-level-5-back` | `#40252A` | `#3E2617` | `#3F2420` |
+| `plate-level-6-back` | `#362448` | `#35283C` | `#372448` |
 | `call-flame` | `#DC5F00` | `#DC5F00` | `#DC5F00` |
 | `call-wave` | `#0069F5` | `#7850FA` | `#0069F5` |
 | `call-leaf` | `#009B00` | `#009B00` | `#009B00` |

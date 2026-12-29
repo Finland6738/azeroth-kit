@@ -6,6 +6,7 @@ They ask that every bar, sign and state of UI/ThemeData.lua is drawn, that every
 network. They need the packages lupa and Pillow; without Pillow they are skipped, and say so. How the page looks is checked with the eyes.
 """
 import importlib.util
+import math
 import os
 import re
 import sys
@@ -74,10 +75,39 @@ class Drawn(unittest.TestCase):
             for tone, (fill, _) in bars.TONES.items():
                 plain, guarded = (re.findall(r'<rect [^>]*fill:var\(--c-([\w-]+)\)', artist.bar(bars.Bar(tone, shape=s, absorb=.2))) for s in ("", shape))
                 self.assertEqual(guarded[:4], [edge, "vital-back", fill, "vital-back"], (shape, tone))
-                self.assertEqual(guarded[1:], [t for t in plain[1:] if t not in ("health-edge", bars.TONES[tone][1])], (shape, tone))
+                self.assertEqual(guarded[1:], [t for t in plain[1:] if t not in ("health-edge", "plate-level-2-back")], (shape, tone))
                 self.assertIn("health-absorb", guarded, "an amount is still said")
         shown = {bar.tone for _, bar, _ in bars_page.specials() if bar.shape == "full"}
         self.assertEqual(shown, {"self", "ally", "hostile"}, "on your yellow bar alone it would look made by the protection")
+
+    # (the number of the level, the least and the greatest difference drawn with it): the owner, 2026-12-29
+    STEPS = (("plate-level-1", -59, -7), ("plate-level-2", -6, 0), ("plate-level-3", 1, 2), ("plate-level-4", 3, 4), ("plate-level-5", 5, 6), ("plate-level-6", 7, 40))
+
+    def drawn_level(self, bar):
+        """(number, ground of the square, health, sign under the square, its disc) as tokens."""
+        drawn = bars.Artist(LOOK).bar(bar)
+        number, = re.findall(r'class="level"[^>]*color:var\(--c-([\w-]+)\)', drawn)
+        rects = re.findall(r'<rect [^>]*fill:var\(--c-([\w-]+)\)', drawn)
+        ground = re.findall(r'class="sign s-guard_\w+-filled"[^>]*background:var\(--c-([\w-]+)\)', drawn)[0] if bar.shape else rects[-1]
+        disc, who = re.search(r'class="patch"[^>]*background:var\(--c-([\w-]+)\)"></i><i class="sign s-star-filled"[^>]*background:var\(--c-([\w-]+)\)', drawn).groups()
+        return number, ground, rects[2], who, disc
+
+    def test_the_square_says_the_level_and_the_rest_who_it_is(self):
+        for tone, (fill, disc) in bars.TONES.items():
+            for shape in ("", *SIGNS["shape"]):
+                bar = bars.Bar(tone, who="elite", shape=shape)
+                for token, least, most in self.STEPS:
+                    for over in (least, most):
+                        self.assertEqual(self.drawn_level(bars.replace(bar, level=str(bars.OWN + over))), (token, token + "-back", fill, fill, disc), (tone, shape, over))
+                self.assertEqual(self.drawn_level(bars.replace(bar, level="??"))[:2], ("plate-level-6", "plate-level-6-back"), (tone, shape))
+                self.assertEqual(self.drawn_level(bars.replace(bar, level="??", known=False)), ("plate-unknown", "plate-other-back", fill, fill, disc), (tone, shape))
+
+    def test_both_sides_of_each_limit_are_shown(self):
+        part = section("livelli")
+        self.assertEqual([bars.difference(bar) for _, bar, _ in bars_page.levels()][:12], [-7, -6, 0, 1, 2, 3, 4, 5, 6, 7, math.inf, None])
+        for token in [t for t, _, _ in self.STEPS] + ["plate-unknown"]:
+            self.assertRegex(part, rf'class="level"[^>]*--c-{token}\)', token)
+        self.assertEqual({t for t in re.findall(r'data-tone="(\w+)"', part)}, {"hostile", "ally", "neutral", "self"})
 
     def absorbed(self, health, absorb):
         """(where the white starts, how long it is, where the line starts) in parts of the bar."""

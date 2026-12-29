@@ -1,10 +1,10 @@
 -- A bar of the gallery filled by the game: the drawing of Bar.lua with what the game says of a unit. The level, the classification, the
 -- reaction, "taken by others" and the threat are never hidden in a way that changes them (docs/client-facts.md, V4 and V5): they give
--- the colour, the square and the sign. Health and resource may be hidden: they go to a StatusBar or a text as they are, and are never
--- read, compared or used in a sum; a hidden greatest health gives marks the game places, a control the sign of Control.lua, and what a
+-- the colour and the sign, and the level beside the player's own the colours of the square (Kit.LevelScale). Health and resource may be
+-- hidden: they go to a StatusBar or a text as they are, and are never read, compared or used in a sum; a hidden greatest health gives marks the game places, a control the sign of Control.lua, and what a
 -- shield absorbs, hidden for everybody, the white of Kit.Absorb. A trial of the look: the component is StatusBar (K3.9).
 local _, ns = ...
-local Absorb, Theme, Client = ns.Kit.Absorb, ns.Kit.Theme, ns.Kit.Client
+local Absorb, Theme, Client, LevelScale = ns.Kit.Absorb, ns.Kit.Theme, ns.Kit.Client, ns.Kit.LevelScale
 local Bar, L = ns.Bar, ns.L
 
 local Live = {}
@@ -73,13 +73,48 @@ end
 -- A boss that can be fought has a colour of its own; a friendly one, or one taken by others, that of what it is to you (ADR 0004, point 26).
 local BOSS = { hostile = "boss", neutral = "boss" }
 
+-- --- the player's own level ----------------------------------------------------------------------------------------------------------
+-- Read once for each change and never for each bar. When it cannot be read it is asked again at the next bar.
+
+local listening = {}   -- owner -> its function (Live.Listen)
+local own, heard = nil, false
+
+-- `given`: the new level the event brought, because UnitLevel may still say the old one. Gives whether it is another one.
+local function readOwn(given)
+	local before = own
+	own = known(given)
+	if type(own) ~= "number" or own < 1 then own = about("UnitLevel", "player") end
+	return own ~= before
+end
+
+local function ownMayChange(given)
+	if not readOwn(given) then return end
+	for _, fn in pairs(listening) do fn("all") end
+end
+
+local function hearOwn()
+	if heard then return end
+	heard = true
+	pcall(Client.Listen, "PLAYER_LEVEL_CHANGED", Live, function(_, _, new) ownMayChange(new) end)
+	pcall(Client.Listen, "PLAYER_ENTERING_WORLD", Live, function() ownMayChange() end)
+end
+
+local function ownLevel()
+	hearOwn()
+	if own == nil then readOwn() end
+	return own
+end
+
 -- What Bar.Draw is told of a unit. Signs of armour, resistance and protections are not there: the game hides them, or line 51 of the
 -- checks is not answered yet.
 function Live.Case(unit)
 	local tone, boss = Live.Tone(unit), Live.Boss(unit)
 	if boss then tone = BOSS[tone] or tone end
 	local class, level = about("UnitClassification", unit), about("UnitLevel", unit)
-	local case = { live = true, tone = tone, level = "??" }
+	if tone == "self" then level = ownLevel() end
+	-- a boss of the world is "??" also where the game gives a number
+	local case = { live = true, tone = tone, level = "??",
+		difference = LevelScale.Difference(class == "worldboss" and LevelScale.UNKNOWN or level, ownLevel()) }
 	if level and level > 0 and class ~= "worldboss" then case.level = tostring(level) end
 	if boss then
 		case.who = "boss"
@@ -258,7 +293,8 @@ end
 -- shield. Gives whether the client can make one.
 function Live.Sample(widget, amount, size, health, absorb)
 	if not _G.secretwrap then return false end
-	widget.case = { live = true, tone = "hostile", level = "??", greatest = secretwrap(amount), key = "sample " .. amount, large = true }
+	widget.case = { live = true, tone = "hostile", level = "??", difference = math.huge, greatest = secretwrap(amount),
+		key = "sample " .. amount, large = true }
 	Bar.Draw(widget, widget.case, size)
 	local box = widget.box
 	lay(widget.health, widget, box.y, box.height, box.tone)
@@ -278,12 +314,11 @@ local EVENTS = { UNIT_HEALTH = "feed", UNIT_ABSORB_AMOUNT_CHANGED = "feed", UNIT
 	UNIT_FACTION = "all", PLAYER_FLAGS_CHANGED = "all", UNIT_NAME_UPDATE = "unit", UNIT_THREAT_LIST_UPDATE = "all", UNIT_THREAT_SITUATION_UPDATE = "all", PLAYER_TARGET_CHANGED = "all",
 	PLAYER_REGEN_DISABLED = "all", PLAYER_REGEN_ENABLED = "all", UNIT_AURA = "aura" }
 
-local listening = {}   -- owner -> true
-
--- `fn(what, unit)` at each change, `what` "feed", "unit", "all" or "aura". Once for each owner.
+-- `fn(what, unit)` at each change, `what` "feed", "unit", "all" or "aura"; another level of the player is "all". Once for each owner.
 function Live.Listen(owner, fn)
 	if listening[owner] then return end
-	listening[owner] = true
+	listening[owner] = fn
+	hearOwn()
 	for event, what in pairs(EVENTS) do
 		pcall(Client.Listen, event, owner, function(_, unit)
 			if event == "UNIT_MAXHEALTH" then Live.Changed(unit) end

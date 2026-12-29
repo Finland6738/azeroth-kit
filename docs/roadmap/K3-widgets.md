@@ -6,7 +6,7 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 and K3.18 are written too, and not seen in the game.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.19 are written too, and not seen in the game.*
 
 The 47 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -235,6 +235,19 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
 - Proposed, for the owner to confirm: the violet also for a neutral boss, blue for a friendly one, grey for one taken by others; the names `absorb`, `boss` and `health-absorb`.
 - Decided by the owner, 2026-12-29: the white is solid, and not a veil; who is invulnerable, or protected from magic, keeps the colour of their health bar ([ADR 0004](../adr/0004-the-rules-of-the-look.md#a-boss-and-a-shield-that-absorbs), points 28 and 32).
 
+### K3.19 — The colours of a level
+- Depends on: K3.18. Not together with another step that writes the gallery or the page of the bars
+- Scope: asked by the owner on 2026-12-29. The number of the level and the inside of its square say how many levels are between you and them, on the scale of six steps, and no more who it is. The limits are the owner's: -7 grey, -6 to 0 green, +1 and +2 yellow, +3 and +4 orange, +5 and +6 red, +7 violet.
+- Not here: `UnitFrame`, which will draw the square, and any addon. Threatwarden keeps its own limits until K4.
+- Proposed: Opus. The rule is given; the care is in what must not change.
+- Done when:
+  - [x] The twelve tokens have their rules of contrast and distance, and no least is lower than before ([ADR 0004](../adr/0004-the-rules-of-the-look.md#the-level-beside-yours)).
+  - [x] Tests: each limit on both sides, for every tone, shape and palette, by the token of the number and of the ground; a level unknown, hidden or that cannot be read; a level up that changes the bars; the health and the sign of who it is as before.
+  - [x] The page of the bars and the gallery show the six steps with their limits.
+  - [ ] The owner saw it in the game: [where, and what it needs](../../Gallery/README.md#the-level-beside-yours), a few minutes.
+- **Not seen in the game (2026-12-29), all of it.** First: whether the number is read well on its ground in the small size, whether grey is told from the grey-blue of a level that cannot be read, and whether the bars change at a level up.
+- Proposed, for the owner to confirm: the rule for everybody, your own square always green; "??" violet; a neutral colour when a level cannot be read.
+
 ### Corrections from the check in the game
 Each in a step of its own, before the release.
 
@@ -254,7 +267,7 @@ Each in a step of its own, before the release.
   layer of the pointer, and the colours are put again when the entry has ended (G14, a guess). To be tried in the game: part 5 `shapes`, a picture and the report, then part 2 `tips`.
 
 ### K3.R — Release
-- Depends on: K3.10 to K3.18, and the corrections above
+- Depends on: K3.10 to K3.19, and the corrections above
 - Scope: `v0.3.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.

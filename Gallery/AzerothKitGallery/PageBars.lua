@@ -2,6 +2,7 @@
 -- a ground that imitates the game: a wood, a meadow in the sun, snow.
 local _, ns = ...
 local Kit = ns.Kit
+local LevelScale = Kit.LevelScale
 local Parts, Look, Bar, Live, L = ns.Parts, ns.Look, ns.Bar, ns.Live, ns.L
 
 local COLUMNS, WIDTH, HEIGHT = 3, 256, 156
@@ -15,14 +16,19 @@ local SHIELDED = { { 3000, 2100, 900 }, { 3000, 1050, 1800 }, { 3000, 3000, 3000
 local SCENES = { { "dark", "vital-back", "call-leaf", 0.16 }, { "light", "on-role", "call-bolt", 0.52 },
 	{ "snow", "on-role", "call-snow", 0.14 } }
 
+-- The examples are beside a player of this level. The level of somebody who is not known cannot be read.
+local OWN = 60
+local LEVELS = { -7, -6, 0, 1, 2, 3, 4, 5, 6, 7 }   -- both sides of each limit of the colours of a level
+
 local function bar(tone, level, who, health, greatest, more)
 	local case = { tone = tone, level = level, who = who, health = health, greatest = greatest }
+	if tone ~= "unknown" then case.difference = LevelScale.Difference(tonumber(level) or LevelScale.UNKNOWN, OWN) end
 	for key, value in pairs(more or {}) do case[key] = value end
 	return case
 end
 
 local MANA, RAGE = { "vital-mana", 0.7 }, { "vital-rage", 0.4 }
-local function beast(more, health, greatest) return bar("hostile", "24", nil, health or 0.7, greatest or 2600, more) end
+local function beast(more, health, greatest) return bar("hostile", "62", nil, health or 0.7, greatest or 2600, more) end
 
 local function cases()
 	local out = {
@@ -35,12 +41,12 @@ local function cases()
 		{ "BAR_PVP_YOU", bar("self", "60", "pvp", 0.9, 3400, { resource = MANA }) },
 		{ "BAR_PVP_FRIEND", bar("ally", "58", "pvp", 0.75, 4200, { resource = { "vital-mana", 0.6 } }) },
 		{ "BAR_PVP_ENEMY", bar("hostile", "61", "pvp", 0.65, 3900, { resource = RAGE }) },
-		{ "BAR_RARE", bar("hostile", "24", "rare", 0.8, 5200) },
-		{ "BAR_ELITE", bar("hostile", "26", "elite", 0.8, 7400, { resource = RAGE }) },
+		{ "BAR_RARE", bar("hostile", "62", "rare", 0.8, 5200) },
+		{ "BAR_ELITE", bar("hostile", "64", "elite", 0.8, 7400, { resource = RAGE }) },
 		{ "BAR_BOSS", bar("boss", "??", "boss", 0.8, 45000, { resource = MANA }) },
 		{ "BAR_BOSS_FRIEND", bar("ally", "??", "boss", 0.8, 45000) },
 		{ "BAR_BOSS_TAPPED", bar("tapped", "??", "boss", 0.8, 45000) },
-		{ "BAR_WORTH_1", bar("hostile", "24", "elite", 0.55, 30000) },
+		{ "BAR_WORTH_1", bar("hostile", "62", "elite", 0.55, 30000) },
 		{ "BAR_WORTH_2", bar("boss", "??", "boss", 0.6, 450000) },
 		{ "BAR_WORTH_3", bar("boss", "??", "boss", 0.6, 4000000, { percent = true, numbers = { "2.4M / 4.0M" } }) },
 		{ "BAR_MAGIC", bar("ally", "58", "player", 0.75, 4200, { shape = "magic" }) },
@@ -51,6 +57,15 @@ local function cases()
 		{ "BAR_UNDYING", beast({ above = "undying", who = "elite" }) },
 		{ "BAR_RETURNS", bar("ally", "58", "player", 0.75, 4200, { above = "returns" }) },
 	}
+	-- the colours of a level: the same enemy at each limit, then one the game does not tell, and one that cannot be read
+	for i, one in ipairs(LEVELS) do
+		local case = bar("hostile", tostring(OWN + one), nil, 0.7, 2600)
+		table.insert(out, 6 + i, { "BAR_LEVEL", case, { one, LevelScale.Step(case.difference) } })
+	end
+	table.insert(out, 7 + #LEVELS, { "BAR_LEVEL_UNKNOWN", bar("hostile", "??", nil, 0.7, 2600) })
+	local hidden = bar("hostile", "??", nil, 0.7, 2600)
+	hidden.difference = nil
+	table.insert(out, 8 + #LEVELS, { "BAR_LEVEL_HIDDEN", hidden })
 	-- what a shield absorbs, white at the end of the health
 	for _, one in ipairs({ { "YOU", bar("self", "60", "player", 1, 3400, { absorb = 0.2, resource = MANA }) },
 		{ "FRIEND", bar("ally", "58", "player", 0.6, 4200, { absorb = 0.2 }) }, { "ENEMY", beast({ absorb = 0.25 }, 0.65) },
@@ -78,7 +93,7 @@ local function cases()
 	out[#out + 1] = { "BAR_THREAT", bar("boss", "??", "boss", 0.8, 45000, { name = "SAMPLE_BANDIT", threat = "danger",
 		percent = true, resource = { "vital-mana", 0.6 } }) }
 	-- what an addon puts over a bar: the kit reads nothing for it
-	out[#out + 1] = { "BAR_ROWS", bar("hostile", "22", nil, 0.86, 4200, { name = "SAMPLE_BANDIT", threat = "warning", percent = true,
+	out[#out + 1] = { "BAR_ROWS", bar("hostile", "62", nil, 0.86, 4200, { name = "SAMPLE_BANDIT", threat = "warning", percent = true,
 		advice = { words = "SAMPLE_ADVICE", tool = "SAMPLE_TOOL", icon = "block", state = "state-warning" },
 		call = { "medical_services", "call-leaf" } }) }
 	out[#out + 1] = { "BAR_CALL", bar("ally", "58", "player", 0.75, 4200, { name = "SAMPLE_FRIEND",
@@ -87,12 +102,13 @@ local function cases()
 end
 ns.BarCases = cases
 
-local function cell(content, key, case)
+-- `args`: what the words of `key` are made with.
+local function cell(content, key, case, args)
 	local frame = CreateFrame("Frame", nil, content)
 	frame:SetSize(WIDTH, HEIGHT)
 	local name = Parts.label(frame, "label-small", "health-worth", WIDTH - 8)
 	name:SetPoint("TOPLEFT", 4, -2)
-	name:SetText(L[key])
+	name:SetText(args and L[key]:format(unpack(args)) or L[key])
 	name:SetShadowOffset(1, -1)
 	local large, small = Bar.New(frame), Bar.New(frame)
 	return { frame = frame, name = name, case = case, large = large, small = small }
@@ -163,7 +179,7 @@ Look.Add("bars", function(content)
 
 	local cells = {}
 	for i, one in ipairs(cases()) do
-		cells[i] = cell(content, one[1], one[2])
+		cells[i] = cell(content, unpack(one))
 		cells[i].frame:SetPoint("TOPLEFT", (i - 1) % COLUMNS * WIDTH, -TOP - math.floor((i - 1) / COLUMNS) * HEIGHT)
 	end
 

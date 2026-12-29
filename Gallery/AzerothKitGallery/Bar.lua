@@ -3,7 +3,9 @@
 -- a drawing of the gallery: the component is StatusBar (K3.9). The ring of a control is whole: the one that empties comes with it.
 --
 -- What there is to say of somebody:
---   tone "self", "ally", "hostile", "boss", "neutral", "tapped" or "unknown"; level (a text); who, above, shape: a key of healthSigns;
+--   tone "self", "ally", "hostile", "boss", "neutral", "tapped" or "unknown": the health, and the sign under the square;
+--   level (a text) and difference, what Kit.LevelScale.Difference gives: the number and the inside of the square;
+--   who, above, shape: a key of healthSigns;
 --   health (a part); absorb (the part of a whole health a shield takes yet, white at the end of the health); greatest (0: the game does not say it); resource { token, part }; marks { { kind, "more" or "less" } };
 --   loss (a key); name, threat ("safe", "warning" or "danger") and percent: as beside a bar of an enemy.
 --   who "pvp" is a player flagged for PvP. When the game hides whether they are, `flagHidden` is true and `flag` holds what it says.
@@ -22,6 +24,7 @@ local Parts, L = ns.Parts, ns.L
 local Bar = {}
 ns.Bar = Bar
 
+-- The health and the sign of who it is, and the disc under that sign. The number of the level and its ground are of Kit.LevelScale.
 local TONES = { self = { "health-self", "health-self-back" }, ally = { "health-ally", "health-ally-back" },
 	hostile = { "plate-hostile", "plate-hostile-back" }, boss = { "plate-boss", "plate-boss-back" },
 	neutral = { "plate-neutral", "plate-neutral-back" },
@@ -123,15 +126,16 @@ end
 
 local function square(frame, case, m, signs, cx, middle, top, tone, inside, edge)
 	local side = m.square
+	local number, ground = Kit.LevelScale.Tokens(case.difference)
 	if case.shape then
 		local name = signs.shape[case.shape][1]
-		sign(frame, name, inside, m.guard, cx, middle, true, 0)
+		sign(frame, name, ground, m.guard, cx, middle, true, 0)
 		sign(frame, name, edge, m.guard, cx, middle, false, 1)
 	else
 		rect(frame, 0, top, side, side, "health-edge", 4)
-		rect(frame, EDGE, top + EDGE, side - 2 * EDGE, side - 2 * EDGE, inside, 5)
+		rect(frame, EDGE, top + EDGE, side - 2 * EDGE, side - 2 * EDGE, ground, 5)
 	end
-	local level = text(frame, "level-number", frame.size, tone, case.level, "CENTER", cx, middle)
+	local level = text(frame, "level-number", frame.size, number, case.level, "CENTER", cx, middle)
 	level:SetShadowOffset(0, 0)
 
 	local low = top + side

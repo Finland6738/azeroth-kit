@@ -3,16 +3,18 @@
 `Bar` is what there is to say of somebody; `Artist.bar` draws it with the measures, the colours, the marks and the names of the signs of
 UI/ThemeData.lua. A colour is a CSS variable, a length is in points of the interface: the page makes them larger with `zoom`.
 """
+import math
 from dataclasses import dataclass, field, replace
 from typing import NamedTuple
 
 from look.draw import el, esc, t
 
-TONES = {   # whose bar it is: the fill, and the inside of the square
+TONES = {   # whose bar it is: the fill with the sign under the square, and the disc under that sign
     "self": ("health-self", "health-self-back"), "ally": ("health-ally", "health-ally-back"), "hostile": ("plate-hostile", "plate-hostile-back"),
     "boss": ("plate-boss", "plate-boss-back"), "neutral": ("plate-neutral", "plate-neutral-back"), "tapped": ("plate-tapped", "plate-other-back"), "unknown": ("plate-unknown", "plate-other-back"),
 }
 THREAT = {"safe": "CALMA", "warning": "OCCHIO", "danger": "PERICOLO"}
+OWN = 60            # the level of the player the examples are beside
 EDGE = 1            # of the square and of the bars, and the dark line between health and resource
 STRONG_EDGE = 2     # of the bars of who is protected
 
@@ -40,12 +42,28 @@ class Bar:
     threat: str = ""
     percent: bool = False
     without: tuple = field(default=())   # what of healthCrowded is not drawn
+    known: bool = True            # the level can be read: "??" is then one the game does not tell
     inside: str = ""              # another colour inside the square, for a choice
+    number: str = ""              # another colour of the level, for a choice
     signs: tuple = ()             # ((name, name of another drawing), ...), for a choice
     guard: str = ""               # another colour for the protection, for a choice
     numbers: tuple = ()           # (health, resource or None): the line under your bar and your target's
     nearest: float = 0            # short marks nearer than this, in points, are not drawn, for a choice
     absorb: float = 0             # the part of a whole health a shield takes yet: white at the end of the health
+
+
+def difference(bar):
+    """How many levels `bar` is over the player of the examples, as UI/Game/LevelScale.lua says it. None: nobody can say."""
+    if not bar.known:
+        return None
+    return math.inf if bar.level == "??" else int(bar.level) - OWN
+
+
+def level_tokens(rule, over):
+    """(the number of the level, the ground under it) for a difference, from the data."""
+    if over is None:
+        return tuple(rule["hidden"])
+    return tuple(rule["steps"][next((i for i, limit in enumerate(rule["upTo"]) if over <= limit), len(rule["upTo"]))])
 
 
 def scale(rule, greatest):
@@ -139,7 +157,8 @@ class Artist:
         """`over`: points kept free above the square, so that bars in a row stand at the same height."""
         m, bar = self.look["sizes"]["healthBar"][size], replace(bar, resource=() if "resource" in bar.without else bar.resource)
         tone, inside = TONES[bar.tone]
-        inside, other = bar.inside or inside, dict(bar.signs)
+        number, ground = level_tokens(self.look["levelScale"], difference(bar))
+        number, ground, other = bar.number or number, bar.inside or ground, dict(bar.signs)
         side, width = m["square"], m["width"]
         above = over if over is not None else m["mark"] * 1.2 if bar.marks and "mark" not in bar.without else m["above"] / 2 if bar.above else 4
         middle, cx, top = above + side / 2, side / 2, above
@@ -154,15 +173,15 @@ class Artist:
         if bar.shape:
             name, token = self.signs["shape"][bar.shape]
             edge, strong = bar.guard or token, STRONG_EDGE
-            guard = sign(name, inside, m["guard"], cx, middle, "filled") + sign(name, edge, m["guard"], cx, middle)
+            guard = sign(name, ground, m["guard"], cx, middle, "filled") + sign(name, edge, m["guard"], cx, middle)
         drawn = rect(x + EDGE - strong, y - strong, length + 2 * strong, bars + 2 * strong, edge) + rect(x + EDGE, y, length, bars, "vital-back")
         drawn += rect(x + EDGE, y, length * bar.health, m["height"], tone) + self.shield(bar, x + EDGE, y, length, m["height"]) + self.marks(bar, size, x + EDGE, y, length)
         if bar.resource:
             drawn += rect(x + EDGE, y + m["height"] + EDGE, length * bar.resource[1], m["resource"], bar.resource[0])
         if not guard:
-            drawn += rect(0, top, side, side, "health-edge") + rect(EDGE, top + EDGE, side - 2 * EDGE, side - 2 * EDGE, inside)
+            drawn += rect(0, top, side, side, "health-edge") + rect(EDGE, top + EDGE, side - 2 * EDGE, side - 2 * EDGE, ground)
         out = [f'<svg width="{side + width:g}" height="{top + side + 4:g}" shape-rendering="crispEdges">{drawn}</svg>', guard,
-               el("level", esc(bar.level), tag="span", style=f"top:{top:g}px;width:{side}px;height:{side}px;color:var(--c-{tone})")]
+               el("level", esc(bar.level), tag="span", style=f"top:{top:g}px;width:{side}px;height:{side}px;color:var(--c-{number})")]
         low = top + side
         if bar.who:
             name = self.signs["who"][bar.who]

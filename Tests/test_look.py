@@ -488,6 +488,26 @@ class Colours(unittest.TestCase):
                              ("plate-boss", "plate-boss-back"), ("plate-neutral", "plate-neutral-back"), ("plate-tapped", "plate-other-back"), ("plate-unknown", "plate-other-back")):
             self.assertIn((text, ground), texts)
 
+    def test_the_level_beside_the_players_own(self):
+        """Six numbers, each on a dark form of its own colour: the same in every theme, those of the dark theme they come from."""
+        rule = LOOK["levelScale"]
+        self.assertEqual(rule["upTo"], [-7, 0, 2, 4, 6])
+        self.assertEqual(rule["steps"], [[f"plate-level-{i}", f"plate-level-{i}-back"] for i in range(1, 7)])
+        self.assertEqual(rule["hidden"], ["plate-unknown", "plate-other-back"])
+        texts = {(t, on) for r in LOOK["contrast"] if r["least"] == 4.5 and "kind" not in r for t in r["text"] for on in r["on"]}
+        for pair in rule["steps"] + [rule["hidden"]]:
+            self.assertIn(tuple(pair), texts)
+        numbers = [n for n, _ in rule["steps"]]
+        self.assertEqual([(r.get("from"), r["least"]) for r in LOOK["distance"] if r["tokens"] == numbers], [(None, 7), (["plate-unknown"], 7)])
+        nebula = LOOK["themes"][0]
+        for palette in LOOK["palettes"]:
+            for i, (number, ground) in enumerate(rule["steps"], 1):
+                for theme in LOOK["themes"]:
+                    self.assertEqual(colour_of(LOOK, theme, palette, number), colour_of(LOOK, nebula, palette, f"level-{i}"), (theme["id"], palette, i))
+                faded = over(rgb(colour_of(LOOK, nebula, palette, number)), rgb(colour_of(LOOK, nebula, palette, "vital-back")), .22)
+                for have, want in zip(rgb(colour_of(LOOK, nebula, palette, ground)), faded):
+                    self.assertAlmostEqual(have, want, delta=.6 / 255, msg=(palette, ground))
+
     def test_the_white_of_a_shield_is_told_from_every_bar_it_covers(self):
         """One white for all, far from each colour of a health; where its contrast is low the dark line parts them."""
         bars = ["health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped", "plate-unknown"]

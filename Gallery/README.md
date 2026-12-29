@@ -44,7 +44,8 @@ a copy of this folder.
 
 ## The check of the components, in order
 
-Nothing of the components was seen in the game yet. This is the whole list, in the order to do it in: about 57 minutes, with one character, in
+The owner has walked through the components in the game, on 2026-12-28 and 2026-12-29: what was not right is in
+[the corrections](../docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again. This is the whole list, in the order to do it in: about 57 minutes, with one character, in
 pieces on as many days as wanted. The report keeps what was answered, also after a `/reload` and on another day, as long as the gallery is not
 installed again from another commit (the answers of the walk through the components stay even then).
 
@@ -177,7 +178,8 @@ The page of the bars has, on top, the same bar for yourself and for your target,
 
 Over the bar is the name, with the surname for a player; the report says what each of the three calls of a name gives for another, never the
 names. The name is centred on the health bar; the page of the bars also shows, as examples, the advice and the call an addon would put over it.
-What the game says without hiding it gives the colour, the square, the sign of who it is and the pill of the threat. Health and resource go to a
+What the game says without hiding it gives the colour, the square, the sign of who it is and the pill of the threat. The number and the
+inside of the square have the colour of [the level beside yours](#the-level-beside-yours). Health and resource go to a
 `StatusBar` as they are, and there is no strip of a resource under who has none. Under your bar and your target's there is a line of numbers, the
 health now and in all and the resource now, which the game writes from what may be hidden.
 
@@ -214,6 +216,16 @@ A boss that can be fought is violet, and the end of a health is white for as muc
 | `/kitg line 64`, `/kitg line 65` | what the game says of a boss and of a shield | a target; a shield of your own if you can have one |
 
 **A character with no shield of its own sees the white in the first three.** The report says, for each kind of unit, what `UnitIsBossMob` and `UnitGetTotalAbsorbs` answered (hidden, a number, 0 or `nil`) and how many times the game told that a shield changed: after some minutes with the new bars on, `/kitg report` is enough.
+
+## The level beside yours
+
+The number of the level and the inside of its square say how many levels are between you and them, and no more who it is ([the rule](../docs/look.md#the-bars-of-who-is-on-the-screen)). To see it, with one character:
+
+| Where | What is seen | It needs |
+|---|---|---|
+| `/kitg plates` | the same enemy at -7, -6, 0, +1 to +7, then "??" and a level that cannot be read. On top yourself, always green, and your target | nothing |
+| `/kitg plates on` | the real units: grey, green or yellow beside creatures of your zone | creatures of more than one level |
+| the same, at a level up | every number changes at once | a level gained with the new bars on |
 
 ## Frames that are not of the kit
 
