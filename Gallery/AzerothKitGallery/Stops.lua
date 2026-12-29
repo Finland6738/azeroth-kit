@@ -203,6 +203,12 @@ local function frames(stage)
 	stage.Later(ns.Frames.Off)
 end
 
+-- The frames of units: your own and made-up ones, the same at each stop.
+local function units(stage)
+	ns.UnitFrames.On()
+	stage.Later(ns.UnitFrames.Off)
+end
+
 -- A bar of each colour, some with a shield.
 local function kinds(stage)
 	window(stage, function(content) return { examples.StatusBar(content) } end, nil, place(-140, 0, 420, 520))
@@ -449,6 +455,11 @@ local PARTS = {
 		{ id = "bars", scene = frames, lines = ns.Frames.Lines },
 		{ id = "skin", scene = frames, lines = ns.Frames.Lines },
 		{ id = "fight", scene = frames, lines = ns.Frames.Lines },
+	} },
+	{ id = "units", minutes = 4, world = true, stops = {
+		{ id = "members", scene = units },
+		{ id = "yours", scene = units, lines = ns.UnitFrames.Lines },
+		{ id = "wounds", scene = units, lines = ns.UnitFrames.Lines },
 	} },
 }
 

@@ -197,6 +197,57 @@ function SHOWCASE.StatusBar(parent)
 	return column(parent, "md", things)
 end
 
+local UNITS = 500   -- how wide the rows of the made-up units are: what the window of /kitg units has room for
+
+-- Made-up units in every state: the three ways to colour a health, what a member can be, the larger frame, the one of a pet, and small ones.
+local function units(parent)
+	local names, titles, at, things = list(L["FRAMES_NAMES"]), list(L["DATA_UNITS"]), 0, {}
+	local hide = _G.secretwrap or function(value) return value end
+	-- a unit with a health of 4,000, unless it says another
+	local function one(options)
+		at = at % #names + 1
+		options.text, options.max = names[at], options.max or 4000
+		options.power = options.power or "ally"
+		if options.resource then options.resourceValue, options.resourceMax = options.resourceValue or 60, 100 end
+		return Widgets.UnitFrame(parent, options)
+	end
+	local function group(made)
+		things[#things + 1] = column(parent, "xs", { Widgets.Text(parent, { variant = "caption", text = titles[#things + 1] }),
+			Widgets.Layout(parent, { variant = "flow", gap = "sm", width = UNITS, children = made }) })
+	end
+	for _, colours in ipairs({ "relation", "class", "wounds" }) do
+		local made = {}
+		for i, member in ipairs({ { 4000, "warrior", "rage", "tank" }, { 3000, "priest", "mana", "healer", 700 }, { 2100, "mage", "mana", "damage" },
+			{ 1300, "druid", "energy", "damage", 900 }, { 500, "rogue", "energy", "damage" } }) do
+			made[i] = one({ value = member[1], class = member[2], resource = member[3], role = member[4], absorb = member[5], colours = colours })
+		end
+		-- the other classes, where the health has their colour
+		if colours == "class" then
+			for i, class in ipairs({ "paladin", "hunter", "shaman", "warlock" }) do made[5 + i] = one({ value = 3000, class = class, resource = "mana", colours = colours }) end
+		end
+		group(made)
+	end
+	group({ one({ value = 2600, chosen = true, resource = "mana", role = "healer" }), one({ value = 2600, inRange = false, resource = "mana", role = "damage" }),
+		one({ value = 2600, inRange = false, away = true, resource = "mana", role = "damage" }),
+		one({ value = 0, dead = true, resource = "rage", role = "tank" }), one({ value = 2600, number = "missing", resource = "energy" }),
+		one({ value = 2600, number = "current", resource = "mana" }),
+		one({ value = hide(2600), max = hide(4000), missing = hide(1400), absorb = hide(600), number = "missing", resource = "mana" }),
+		one({ value = 1200, max = 1500 }) })
+	group({ one({ variant = "main", power = "self", value = 3100, absorb = 500, resource = "mana", who = "player", level = 60, ownLevel = 60 }),
+		one({ variant = "main", power = "hostile", value = hide(5200), max = hide(9000), who = "elite", level = 63, ownLevel = 60 }),
+		one({ variant = "main", power = "boss", value = hide(2400000), max = hide(4000000), large = true, who = "boss", level = -1, ownLevel = 60 }),
+		one({ variant = "main", value = 0, dead = true, resource = "mana", who = "player", level = 52, ownLevel = 60 }),
+		one({ variant = "main", power = "neutral", value = 700, max = 900, level = 57, ownLevel = 60 }) })
+	group({ one({ variant = "pet", value = 1900, max = 2200, resource = "energy" }), one({ variant = "pet", value = 400, max = 2200, colours = "wounds" }) })
+	local small = {}
+	for i, value in ipairs({ 4000, 2900, 1700, 800, 0 }) do
+		small[i] = one({ value = value, width = 82, height = 50, resource = "mana", dead = value == 0, colours = "wounds", role = i < 3 and "damage" or nil })
+	end
+	group(small)
+	return column(parent, "md", things)
+end
+SHOWCASE.UnitFrame = units
+
 function SHOWCASE.IconSlot(parent)
 	local out = {}
 	for i, slot in ipairs({ { "item", "INV_Potion_54", 20 }, { "item" }, { "ability", "Spell_Holy_FlashHeal" },

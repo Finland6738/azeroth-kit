@@ -128,6 +128,8 @@ local THERE = {
 	["frames unit"] = function() truthy(AzerothKitGalleryUnit:IsVisible()) end,
 	["frames boss"] = function() eq(#onScreen("StatusBar"), 11) end,
 	["frames bars"] = function() eq(#onScreen("StatusBar"), 20) end,   -- health and resource of five, health of ten
+	["units members"] = function() eq(#onScreen("UnitFrame"), 40) end,   -- the made-up ones and your own
+	["units yours"] = function() truthy(AzerothKitGalleryOwn:IsVisible()) end,
 	["themes browse"] = function() truthy(ns.Components.window:IsShown()) end,
 }
 
@@ -232,7 +234,7 @@ describe("the walk through the components", function()
 		command("part")
 		contains(said(), "Windows: 0 of 6 steps done")
 		command("part 9")
-		contains(said(), "no part of this number (1 to 7)")
+		contains(said(), "no part of this number (1 to 8)")
 		command("walk components 2")
 		eq(ns.Tour.running.part, 2)
 	end)

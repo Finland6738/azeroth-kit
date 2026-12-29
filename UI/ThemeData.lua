@@ -62,7 +62,13 @@ D.groups = {
 	{ id = "vital", shared = true, palette = true, tokens = { "vital-mana", "vital-rage", "vital-energy", "vital-experience",
 		"vital-shield", "vital-back", "vital-mana-text", "vital-rage-text", "vital-energy-text" } },
 	{ id = "health", shared = true, tokens = { "health-self", "health-ally", "health-self-back", "health-ally-back", "health-edge",
-		"health-worth", "health-absorb" } },
+		"health-worth", "health-absorb", "health-trough", "health-text", "health-dead" } },
+	-- how a health may be coloured in place of whose it is: the class of a player, or how much of it is left
+	{ id = "class", shared = true, palette = true, tokens = { "class-warrior", "class-paladin", "class-hunter", "class-rogue", "class-priest",
+		"class-shaman", "class-mage", "class-warlock", "class-druid" } },
+	{ id = "wound", shared = true, palette = true, tokens = { "wound-none", "wound-light", "wound-serious", "wound-grave" } },
+	-- the four kinds of what harms and can be taken away
+	{ id = "harm", shared = true, palette = true, tokens = { "harm-magic", "harm-curse", "harm-poison", "harm-disease" } },
 	{ id = "loss", shared = true, palette = true, tokens = { "loss-control", "loss-action", "loss-move", "loss-none", "loss-disc" } },
 	{ id = "guard", shared = true, palette = true, tokens = { "guard-magic", "guard-full", "guard-return" } },
 	{ id = "mark", shared = true, tokens = { "mark-armour", "mark-magic", "mark-less" } },
@@ -264,6 +270,12 @@ D.shared = {
 		["vital-mana-text"] = "#94BCFA", ["vital-rage-text"] = "#F29A94", ["vital-energy-text"] = "#FAE693",
 		["health-self"] = "#F5D13B", ["health-ally"] = "#3C86F6", ["health-self-back"] = "#1F1D06", ["health-ally-back"] = "#06182C",
 		["health-edge"] = "#7F7F7E", ["health-worth"] = "#C6D2DC", ["health-absorb"] = "#FFFFFF",
+		["health-trough"] = "#1A2026", ["health-text"] = "#FFFFFF", ["health-dead"] = "#6B6B6B",
+		["class-warrior"] = "#C69B6D", ["class-paladin"] = "#F48CBA", ["class-hunter"] = "#AAD372", ["class-rogue"] = "#FFF468",
+		["class-priest"] = "#B9C1CC", ["class-shaman"] = "#0070DD", ["class-mage"] = "#3FC7EB", ["class-warlock"] = "#8788EE",
+		["class-druid"] = "#FF7C0A",
+		["wound-none"] = "#3FB950", ["wound-light"] = "#F5D13B", ["wound-serious"] = "#FF9A3C", ["wound-grave"] = "#E8483C",
+		["harm-magic"] = "#63C7FF", ["harm-curse"] = "#A873F5", ["harm-poison"] = "#3FBF5B", ["harm-disease"] = "#F5D13B",
 		["loss-control"] = "#F06BFF", ["loss-action"] = "#FFA98A", ["loss-move"] = "#3FE8A0", ["loss-none"] = "#F2F6FA",
 		["loss-disc"] = "#0F1520",
 		["guard-magic"] = "#CDB8FF", ["guard-full"] = "#F2C14E", ["guard-return"] = "#F2F6FA",
@@ -298,6 +310,11 @@ D.shared = {
 			["loss-control"] = "#D8B8EA", ["loss-action"] = "#D89579", ["loss-move"] = "#93F3AB", ["loss-none"] = "#F2F6FA",
 			["loss-disc"] = "#0F1520",
 			["guard-magic"] = "#C39FF3", ["guard-full"] = "#F2C14E", ["guard-return"] = "#F2F6FA",
+			["class-warrior"] = "#C69B6D", ["class-paladin"] = "#F48CBA", ["class-hunter"] = "#AAD372", ["class-rogue"] = "#FFF468",
+			["class-priest"] = "#D0D8E1", ["class-shaman"] = "#0070DD", ["class-mage"] = "#3FC7EB", ["class-warlock"] = "#8788EE",
+			["class-druid"] = "#FF7C0A",
+			["wound-none"] = "#3C86F6", ["wound-light"] = "#F5D13B", ["wound-serious"] = "#F28A3A", ["wound-grave"] = "#D8362C",
+			["harm-magic"] = "#63C7FF", ["harm-curse"] = "#A873F5", ["harm-poison"] = "#3FBF5B", ["harm-disease"] = "#F5D13B",
 		},
 		["blue-yellow"] = {
 			["state-safe"] = "#00908B", ["state-warning"] = "#D24DA6", ["state-danger"] = "#F43427", ["state-unknown"] = "#828282",
@@ -318,6 +335,11 @@ D.shared = {
 			["loss-control"] = "#C566FF", ["loss-action"] = "#E7AB9F", ["loss-move"] = "#2BF070", ["loss-none"] = "#F2F6FA",
 			["loss-disc"] = "#0F1520",
 			["guard-magic"] = "#CDB8FF", ["guard-full"] = "#F2C14E", ["guard-return"] = "#F2F6FA",
+			["class-warrior"] = "#C69B6D", ["class-paladin"] = "#F48CBA", ["class-hunter"] = "#AAD372", ["class-rogue"] = "#FFF468",
+			["class-priest"] = "#B9C1CC", ["class-shaman"] = "#0070DD", ["class-mage"] = "#3FC7EB", ["class-warlock"] = "#8788EE",
+			["class-druid"] = "#FF7C0A",
+			["wound-none"] = "#3FB950", ["wound-light"] = "#F5D13B", ["wound-serious"] = "#FF9A3C", ["wound-grave"] = "#E8483C",
+			["harm-magic"] = "#63C7FF", ["harm-curse"] = "#A873F5", ["harm-poison"] = "#3FBF5B", ["harm-disease"] = "#F5D13B",
 		},
 	},
 }
@@ -334,12 +356,17 @@ local SURFACES = { "bg", "surface-1", "surface-2", "surface-3", "raised" }
 local ROWS = { "bg", "surface-1", "surface-2" }
 local LEVELS = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6" }
 local PLATE_LEVELS = { "plate-level-1", "plate-level-2", "plate-level-3", "plate-level-4", "plate-level-5", "plate-level-6" }
+local SQUARE_LEVELS = { "plate-level-1", "plate-level-2", "plate-level-3", "plate-level-4", "plate-level-5", "plate-level-6", "health-worth" }
 local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" }
 local ROLES = { "role-tank", "role-healer", "role-damage" }
 local VITALS = { "vital-mana", "vital-rage", "vital-energy", "vital-experience", "vital-shield" }
 local VITAL_TEXTS = { "vital-mana-text", "vital-rage-text", "vital-energy-text" }   -- a resource as a number
 local RELATIONS = { "health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral" }   -- whose bar it is
 local BARS = { "health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped", "plate-unknown" }
+local CLASSES = { "class-warrior", "class-paladin", "class-hunter", "class-rogue", "class-priest", "class-shaman", "class-mage", "class-warlock",
+	"class-druid" }
+local WOUNDS = { "wound-none", "wound-light", "wound-serious", "wound-grave" }
+local HARMS = { "harm-magic", "harm-curse", "harm-poison", "harm-disease" }
 local LOSSES = { "loss-control", "loss-action", "loss-move", "loss-none" }
 
 -- The least contrast (WCAG 2) of each kind of thing. A rule without `kind` is about a text.
@@ -409,6 +436,25 @@ D.contrast = {
 	{ text = { "plate-boss" }, on = { "plate-boss-back" }, least = 4.5 },
 	{ text = { "plate-neutral" }, on = { "plate-neutral-back" }, least = 4.5 },
 	{ text = { "plate-tapped", "plate-unknown" }, on = { "plate-other-back" }, least = 4.5 },
+	-- the frame of a unit: its health, also on the empty part of it, its words over a dark line around them, who it is and the level on the ground
+	-- of the square, which is the colour of who it is laid over the dark one
+	{ text = CLASSES, on = { "vital-back", "health-trough" }, kind = "sign", least = 3 },
+	{ text = WOUNDS, on = { "vital-back", "health-trough" }, kind = "sign", least = 3 },
+	{ text = BARS, on = { "health-trough" }, kind = "sign", least = 3 },
+	{ text = { "health-dead" }, on = { "vital-back", "health-trough" }, kind = "sign", least = 3 },
+	{ text = { "health-text" }, on = { "vital-back", "health-trough" }, least = 4.5 },
+	{ text = { "health-text" }, on = { "vital-back" }, opacity = .45, kind = "disabled", least = 3 },   -- who is far
+	{ text = BARS, on = { "vital-back" }, veil = "self", at = .16, kind = "sign", least = 3 },
+	{ text = { "health-self" }, on = { "vital-back" }, veil = "self", at = .16, least = 4.5 },
+	{ text = SQUARE_LEVELS, on = { "vital-back" }, veil = "health-ally", at = .16, least = 4.5 },
+	{ text = SQUARE_LEVELS, on = { "vital-back" }, veil = "plate-hostile", at = .16, least = 4.5 },
+	{ text = SQUARE_LEVELS, on = { "vital-back" }, veil = "plate-boss", at = .16, least = 4.5 },
+	{ text = SQUARE_LEVELS, on = { "vital-back" }, veil = "plate-neutral", at = .16, least = 4.5 },
+	{ text = SQUARE_LEVELS, on = { "vital-back" }, veil = "plate-tapped", at = .16, least = 4.5 },
+	{ text = SQUARE_LEVELS, on = { "vital-back" }, veil = "plate-unknown", at = .16, least = 4.5 },
+	-- the sign of what harms, dark on its colour, and that colour beside the dark strip it is on
+	{ text = { "on-state" }, on = HARMS, kind = "sign", least = 3 },
+	{ text = HARMS, on = { "vital-back" }, kind = "sign", least = 3 },
 	-- the number of a level on the ground of its own step
 	{ text = { "plate-level-1" }, on = { "plate-level-1-back" }, least = 4.5 },
 	{ text = { "plate-level-2" }, on = { "plate-level-2-back" }, least = 4.5 },
@@ -460,6 +506,12 @@ D.distance = {
 	{ tokens = { "guard-magic" }, from = { "health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped", "plate-unknown",
 		"health-edge", "guard-full", "loss-control", "loss-action", "loss-move", "loss-none" }, least = 7 },
 	{ tokens = { "health-absorb" }, from = BARS, least = 7 },
+	{ tokens = CLASSES, least = 10, normal = true },
+	{ tokens = CLASSES, least = 7 },
+	{ tokens = { "health-absorb" }, from = CLASSES, least = 7 },
+	{ tokens = WOUNDS, least = 10 },
+	{ tokens = { "health-absorb" }, from = WOUNDS, least = 10 },
+	{ tokens = HARMS, least = 10 },
 	{ tokens = { "mark-armour", "mark-magic", "mark-less" }, least = 10 },
 	{ tokens = { "mark-less" }, from = { "plate-hostile" }, least = 7 },
 	{ tokens = { "family-forge", "family-noble", "family-crystal", "family-myth", "family-ascension" }, least = 10, normal = true },
@@ -488,8 +540,9 @@ D.states = {
 	indeterminate = { icon = "check_indeterminate_small", fill = "control-active", text = "surface-1" },
 }
 
--- Opacities that are not a state.
-D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24 }   -- handle: the halo of a range
+-- Opacities that are not a state. `handle`: the halo of a range. `square`: the colour of who it is over the dark ground of its square. `far` and
+-- `dead`: the whole frame of a unit that is out of range, or dead.
+D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24, square = .16, far = .45, dead = .50 }
 
 -- How strong the glow is behind a thing, and behind the letters of a title. Only with `effects` on; the one of the letters in dark themes only.
 -- 45 % is on the page the owner approved; 55 % is what the addons in use have today (docs/look.md), and was not on that page.
@@ -654,6 +707,8 @@ D.type = {
 	["level-number"] = { font = "text-strong", size = 14, sm = 10 },   -- in the square of the level: three digits stay inside it
 	["worth-number"] = { font = "text-strong", size = 12, sm = 10 },   -- what a mark of a bar is worth
 	["bar-number"] = { font = "number", size = 11, sm = 10, flags = "OUTLINE" },   -- health and resource under your bar and your target's
+	["unit-name"] = { font = "text-medium", size = 12, sm = 10, flags = "OUTLINE" },   -- the words over the health in the frame of a unit
+	["unit-level"] = { font = "text-strong", size = 22, sm = 14 },   -- in the square as high as that frame
 }
 
 -- What a theme may set besides its colours, and the table with the value it has when it does not. It sets only the keys that differ, and
@@ -674,6 +729,10 @@ D.signs = {
 }
 
 -- --- the bars of who is on the screen -----------------------------------------------------------------------------------------
+
+-- The colour of a health by whose it is.
+D.healthColours = { self = "health-self", ally = "health-ally", neutral = "plate-neutral", hostile = "plate-hostile", boss = "plate-boss",
+	tapped = "plate-tapped", unknown = "plate-unknown" }
 
 -- The marks along the health: a short one every `short`, and every `longEvery` of them a long one. The scale goes by the greatest health:
 -- up to `little.upTo` a short one every `little.short`; over it every `short`, up to `upTo`; over that, both the amount and the limit are
@@ -710,7 +769,8 @@ D.healthSigns = {
 
 -- The level in the square beside the player's own: the number and the inside of the square say how many levels are between them, and not who it is.
 -- `upTo`: the last difference (the level less the player's) of each step but the last, which has no end; a level the game says is unknown is
--- there. `steps`: the number and the ground of each. `hidden`: those of a level that cannot be read, or beside a player's that cannot.
+-- there. `steps`: the number and the ground of each. `hidden`: those of a level that cannot be read, or beside a player's that cannot. `own`: those
+-- of the player's own level, yellow whatever the steps say.
 -- The limits are the owner's, 2026-12-29, for every addon; read them with Kit.LevelScale (UI/Game/LevelScale.lua).
 D.levelScale = {
 	upTo = { -7, 0, 2, 4, 6 },
@@ -719,7 +779,12 @@ D.levelScale = {
 		{ "plate-level-4", "plate-level-4-back" }, { "plate-level-5", "plate-level-5-back" }, { "plate-level-6", "plate-level-6-back" },
 	},
 	hidden = { "plate-unknown", "plate-other-back" },
+	own = { "health-self", "health-self-back" },
 }
+
+-- The colour of a health by how much of it is left, for who chooses it in place of whose it is: the token at each part of the whole, from the
+-- least; between two of them the colour is blended, and before the first and after the last it is theirs. Read it with Kit.WoundScale.
+D.woundScale = { { .20, "wound-grave" }, { .40, "wound-serious" }, { .65, "wound-light" }, { .90, "wound-none" } }
 
 -- The rows over a bar, from the bar upwards: the name, the advice of an addon, the icon of its call. Each is centred on the health bar
 -- (the middle of the nameplate: the square is not counted), one line, cut with "…" by the game. `gap`: the points under a row, from the

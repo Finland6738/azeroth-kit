@@ -75,7 +75,7 @@ class Drawn(unittest.TestCase):
             for tone, (fill, _) in bars.TONES.items():
                 plain, guarded = (re.findall(r'<rect [^>]*fill:var\(--c-([\w-]+)\)', artist.bar(bars.Bar(tone, shape=s, absorb=.2))) for s in ("", shape))
                 self.assertEqual(guarded[:4], [edge, "vital-back", fill, "vital-back"], (shape, tone))
-                self.assertEqual(guarded[1:], [t for t in plain[1:] if t not in ("health-edge", "plate-level-2-back")], (shape, tone))
+                self.assertEqual(guarded[1:], [t for t in plain[1:] if t not in ("health-edge", "health-self-back" if tone == "self" else "plate-level-2-back")], (shape, tone))
                 self.assertIn("health-absorb", guarded, "an amount is still said")
         shown = {bar.tone for _, bar, _ in bars_page.specials() if bar.shape == "full"}
         self.assertEqual(shown, {"self", "ally", "hostile"}, "on your yellow bar alone it would look made by the protection")
@@ -96,9 +96,11 @@ class Drawn(unittest.TestCase):
         for tone, (fill, disc) in bars.TONES.items():
             for shape in ("", *SIGNS["shape"]):
                 bar = bars.Bar(tone, who="elite", shape=shape)
-                for token, least, most in self.STEPS:
+                for token, least, most in (("health-self", -59, 40),) if tone == "self" else self.STEPS:
                     for over in (least, most):
                         self.assertEqual(self.drawn_level(bars.replace(bar, level=str(bars.OWN + over))), (token, token + "-back", fill, fill, disc), (tone, shape, over))
+                if tone == "self":   # always yellow, the owner, 2026-12-29
+                    continue
                 self.assertEqual(self.drawn_level(bars.replace(bar, level="??"))[:2], ("plate-level-6", "plate-level-6-back"), (tone, shape))
                 self.assertEqual(self.drawn_level(bars.replace(bar, level="??", known=False)), ("plate-unknown", "plate-other-back", fill, fill, disc), (tone, shape))
 

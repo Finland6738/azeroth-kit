@@ -6,13 +6,15 @@
 return {
 	units = {
 		names = [[UnitGUID UnitExists UnitIsUnit UnitLevel UnitClass UnitRace UnitFactionGroup UnitHealth UnitHealthMax
-			UnitGetTotalAbsorbs UnitIsBossMob
+			UnitGetTotalAbsorbs UnitIsBossMob UnitHealthMissing UnitHealthPercent UnitInRange UnitDistanceSquared UnitIsVisible
+			C_CurveUtil.CreateColorCurve
+			C_StringUtil.TruncateWhenZero C_StringUtil.WrapString
 			UnitAffectingCombat UnitCanAttack UnitClassification UnitCreatureType UnitIsDead UnitIsDeadOrGhost UnitIsGhost
 			UnitIsTapDenied UnitIsAFK UnitOnTaxi UnitPlayerControlled UnitPosition UnitReaction UnitThreatSituation
 			UnitQuestTrivialLevelRange RAID_CLASS_COLORS C_ClassColor.GetClassColor C_Secrets.ShouldUnitIdentityBeSecret]],
 		events = [[UNIT_HEALTH UNIT_LEVEL UNIT_NAME_UPDATE UNIT_COMBAT UNIT_DIED PARTY_KILL UPDATE_MOUSEOVER_UNIT
 			NAME_PLATE_UNIT_ADDED NAME_PLATE_UNIT_REMOVED PLAYER_ALIVE PLAYER_DEAD PLAYER_UNGHOST PLAYER_FLAGS_CHANGED
-			PLAYER_UPDATE_RESTING PLAYER_ENTER_COMBAT UNIT_ABSORB_AMOUNT_CHANGED]],
+			PLAYER_UPDATE_RESTING PLAYER_ENTER_COMBAT UNIT_ABSORB_AMOUNT_CHANGED UNIT_IN_RANGE_UPDATE UNIT_DISTANCE_CHECK_UPDATE]],
 	},
 	group = {
 		names = [[IsInGroup IsInRaid GetNumGroupMembers GetRaidRosterInfo UnitGroupRolesAssigned UnitInRaid

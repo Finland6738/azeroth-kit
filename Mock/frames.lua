@@ -149,7 +149,9 @@ function drawn.methods.SetDrawLayer(self, layer, sublevel)
 	record.look.layer, record.look.sublevel = ui.layer(layer, "SetDrawLayer"), ui.optional(sublevel, "SetDrawLayer")
 end
 
+-- V18: the numbers of a colour may be secret.
 local function colour(name, red, green, blue, alpha)
+	local type = G.type
 	if alpha == nil then alpha = 1 end
 	if type(red) ~= "number" or type(green) ~= "number" or type(blue) ~= "number" or type(alpha) ~= "number" then
 		error(name .. ": the numbers of a colour expected", 3)

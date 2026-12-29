@@ -252,6 +252,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - **The number of a level and the inside of its square say how many levels are between you and them**, and no more who it is: grey at -7 and less, green to 0, yellow at +1 and +2, orange at +3 and +4, red at +5 and +6, violet from +7. The owner's limits, 2026-12-29; they are not those of Threatwarden.
   `ns.Kit.LevelScale` gives the answer, with the limits in `levelScale` and the tokens `plate-level-1` to `plate-level-6` and their `-back`, the same in every theme. Proposed: it holds for everybody, "??" is violet, a level that cannot be read has a neutral colour. The health bar and the sign of who it is do not change.
   In the gallery and on the page of the bars. Tested on the mock client. Not checked in the game: any of it.
+- **The frame of a unit**, the component `UnitFrame` ([how it looks](docs/look.md#the-frame-of-a-unit)): a member of a group, the larger one for yourself, a target and a focus with a square that says who it is and the level, the small one of a pet. The health is coloured by whose it is, by class or by how much is left; dead is grey, far is faded; the sign of the role is
+  white and filled, and an outline for who is dead or farther than 100 yards. Two strips are there, empty, for the effects. Its names are proposed, and it is the 48th component of the catalogue. In the gallery with `/kitg units` and part 8 of the walk. Nothing of it was seen in the game.
+- `ns.Kit.Units` says who a unit is and who is a boss, the same in every addon, and gives a `UnitFrame` all it shows; it was in the gallery. `ns.Kit.WoundScale` is the green to red scale, also for a hidden health.
+- New tokens, measured in every palette: `class-warrior` to `class-druid`, `wound-none` to `wound-grave`, `harm-magic` to `harm-disease`, `health-trough`, `health-text`, `health-dead`. No distance that was there is lower. The priest is a light grey, so that the white of a shield is seen (proposed).
+- **Your own level is always yellow**, on every bar, and no more green: decided by the owner on 2026-12-29. Not seen in the game.
+- The mock client has `UnitHealthPercent`, `UnitHealthMissing`, `UnitInRange`, `UnitDistanceSquared`, `UnitIsVisible`, colour curves and two functions of `C_StringUtil` ([V17 to V21](docs/client-facts.md)), read in the documentation of the client and not tried; that a texture takes a hidden colour (V18) is a guess.
 - The mock client has `UnitGetTotalAbsorbs`, `UnitIsBossMob`, `UNIT_ABSORB_AMOUNT_CHANGED` and `SetReverseFill` ([V14 to V16](docs/client-facts.md)), read in the documentation of the client and not seen.
 - The mock client has `SecureUnitButtonTemplate` ([K9 and K10](docs/client-facts.md)): the button is protected, and `Mock.secured` holds what its clicks asked. It also has `GetAtlas` and `ClearTextureSlice` of a texture.
 
@@ -261,7 +267,9 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 **What an addon must do** (when it uses `marks` of a StatusBar): give `KIT_WORTH_THOUSANDS` and `KIT_WORTH_MILLIONS` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks), else the numbers
 are whole. Give `max` when it changes, not together with each `value`.
 
-**What an addon must do** (when it draws the level of a unit): take both colours from `ns.Kit.LevelScale.Tokens(ns.Kit.LevelScale.Difference(level, own))`. Read the player's own level once, at `PLAYER_ENTERING_WORLD` and from the second value of `PLAYER_LEVEL_CHANGED`, then draw the levels again.
+**What an addon must do** (when it draws the level of a unit): take both colours from `ns.Kit.LevelScale.Tokens(ns.Kit.LevelScale.Difference(level, own), isPlayer)`, with `isPlayer` true for the player's own, which is always yellow. Read the player's own level once, at `PLAYER_ENTERING_WORLD` and from the second value of `PLAYER_LEVEL_CHANGED`, then draw the levels again.
+
+**What an addon must do** (when it uses `UnitFrame`): put it on a protected button of its own, call `ns.Kit.Units.Give(frame, unit)` when the unit or its greatest health changes and with `"health"`, `"resource"` or `"range"` at the events of those, and give `KIT_DEAD` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
 
 **What an addon must do** (when it uses `absorb` of a StatusBar): give it by its name, `bar:Set("absorb", UnitGetTotalAbsorbs(unit))`, at `UNIT_ABSORB_AMOUNT_CHANGED` and when the unit changes. Give `power = "boss"` only for a boss that can be fought.
 

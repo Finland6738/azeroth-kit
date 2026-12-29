@@ -362,6 +362,13 @@ class Measures(unittest.TestCase):
         self.assertAlmostEqual(contrast(rgb("#777777"), rgb("#FFFFFF")), 4.48, places=2)
 
 
+CLASSES = [f"class-{c}" for c in ("warrior", "paladin", "hunter", "rogue", "priest", "shaman", "mage", "warlock", "druid")]
+WOUNDS = ["wound-none", "wound-light", "wound-serious", "wound-grave"]
+HARMS = ["harm-magic", "harm-curse", "harm-poison", "harm-disease"]
+GAME_CLASSES = {"warrior": "#C69B6D", "paladin": "#F48CBA", "hunter": "#AAD372", "rogue": "#FFF468", "priest": "#FFFFFF",
+                "shaman": "#0070DD", "mage": "#3FC7EB", "warlock": "#8788EE", "druid": "#FF7C0A"}
+
+
 class File(unittest.TestCase):
     def test_it_writes_only_in_the_kit(self):
         ns, written = run_lua(SOURCE)
@@ -511,11 +518,51 @@ class Colours(unittest.TestCase):
     def test_the_white_of_a_shield_is_told_from_every_bar_it_covers(self):
         """One white for all, far from each colour of a health; where its contrast is low the dark line parts them."""
         bars = ["health-self", "health-ally", "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped", "plate-unknown"]
-        self.assertEqual([(r["from"], r["least"], "normal" in r) for r in LOOK["distance"] if r["tokens"] == ["health-absorb"]], [(bars, 7, False)])
+        self.assertEqual([(r["from"], r["least"], "normal" in r) for r in LOOK["distance"] if r["tokens"] == ["health-absorb"]],
+                         [(bars, 7, False), (CLASSES, 7, False), (WOUNDS, 10, False)])
         self.assertIn(("health-absorb", "vital-back"), {(t, on) for r in LOOK["contrast"] if r.get("kind") == "sign" and r["least"] == 3 for t in r["text"] for on in r["on"]})
         for theme in LOOK["themes"]:
             for palette in LOOK["palettes"]:
                 self.assertEqual(colour_of(LOOK, theme, palette, "health-absorb"), "#FFFFFF")
+
+    def test_the_colours_a_health_may_take_in_place_of_whose_it_is(self):
+        """The classes and what is left of a health, and the four kinds of what harms: the same in every theme, seen on the bar and on its empty part."""
+        groups = {g["id"]: g for g in LOOK["groups"]}
+        self.assertEqual([groups[g]["tokens"] for g in ("class", "wound", "harm")], [CLASSES, WOUNDS, HARMS])
+        self.assertTrue(all(groups[g]["shared"] and groups[g]["palette"] for g in ("class", "wound", "harm")))
+        signs = {(t, on) for r in LOOK["contrast"] if r.get("kind") == "sign" and r["least"] == 3 and "veil" not in r for t in r["text"] for on in r["on"]}
+        for fill in CLASSES + WOUNDS + ["health-self", "health-ally", "health-dead"]:
+            self.assertTrue({(fill, "vital-back"), (fill, "health-trough")} <= signs, fill)
+        for harm in HARMS:
+            self.assertTrue({("on-state", harm), (harm, "vital-back")} <= signs, harm)
+        least = {(tuple(r["tokens"]), "normal" in r): r["least"] for r in LOOK["distance"] if "from" not in r}
+        self.assertEqual([least[tuple(g), n] for g, n in ((CLASSES, True), (CLASSES, False), (WOUNDS, False), (HARMS, False))], [10, 7, 10, 10])
+        for theme in LOOK["themes"]:   # who sees every colour finds those of the game, and only the priest is not white
+            found = {c[len("class-"):]: colour_of(LOOK, theme, "standard", c) for c in CLASSES}
+            self.assertEqual({c: v for c, v in found.items() if v != GAME_CLASSES[c]}, {"priest": "#B9C1CC"})
+
+    def test_what_is_left_of_a_health(self):
+        """From the worst to the best, each colour once, inside the bar."""
+        self.assertEqual([token for _, token in LOOK["woundScale"]], WOUNDS[::-1])
+        stops = [at for at, _ in LOOK["woundScale"]]
+        self.assertEqual(stops, sorted(set(stops)))
+        self.assertTrue(0 < stops[0] and stops[-1] < 1)
+
+    def test_the_players_own_level_is_yellow(self):
+        """The owner, 2026-12-29: on every bar, and on the square of the frame."""
+        self.assertEqual(LOOK["levelScale"]["own"], ["health-self", "health-self-back"])
+        self.assertIn((["health-self"], "self", 4.5), [(r["text"], r.get("veil"), r["least"]) for r in LOOK["contrast"]])
+
+    def test_the_square_of_a_frame(self):
+        """Who it is and every number of a level are read on every ground of it, the colour of who it is over the dark one."""
+        powers = LOOK["healthColours"]
+        numbers = [n for n, _ in LOOK["levelScale"]["steps"]] + ["health-worth"]
+        at = LOOK["veils"]["square"]
+        rules = [(r["text"], r["veil"], r["least"]) for r in LOOK["contrast"] if r.get("veil") and r["on"] == ["vital-back"] and r["at"] == at]
+        for who, token in powers.items():
+            if who != "self":
+                self.assertIn((numbers, token, 4.5), rules)
+        self.assertIn((sorted(powers.values()), "self", 3), [(sorted(t), v, n) for t, v, n in rules])
 
     def test_the_resource_may_have_the_colour_of_the_health(self):
         """Rage under an enemy, mana under a friend, energy under you: the dark line between the two is what keeps them apart."""
@@ -523,8 +570,7 @@ class Colours(unittest.TestCase):
                           and any(v.startswith("vital-") for v in r["tokens"] + r.get("from", []))}, set())
 
     def test_on_is_not_the_colour_of_a_class(self):
-        classes = {"warrior": "#C69B6D", "paladin": "#F48CBA", "hunter": "#AAD372", "rogue": "#FFF468", "priest": "#FFFFFF",
-                   "shaman": "#0070DD", "mage": "#3FC7EB", "warlock": "#8788EE", "druid": "#FF7C0A"}
+        classes = GAME_CLASSES
         for theme in LOOK["themes"]:
             for name, colour in classes.items():
                 self.assertGreaterEqual(distance(theme["colours"]["control-active"], colour), 15, (theme["id"], name))

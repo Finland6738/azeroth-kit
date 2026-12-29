@@ -1,5 +1,5 @@
 -- Domain "units": what a test says of a unit, and what the client answers about it. Facts D2 to D5 of docs/client-facts.md,
--- with V3 to V5, V14 and V15. The names alone are in the core (../units.lua).
+-- with V3 to V5, V14, V15 and V17 to V21. The names alone are in the core (../units.lua).
 --
 -- Gives the tests:
 --   Mock.Unit(token, fields)   the unit at a token ("player", "target", "nameplate1"); gives the fields back, to be changed.
@@ -8,6 +8,7 @@
 --                                name, surname   a new unit needs a name; with a surname it is a player
 --                                guid, level, classification, health, healthMax, reaction, threat, trivialRange
 --                                absorb: what a shield on it can still take; false is a client that answers nil without one
+--                                range = {near, looked}: the two answers of UnitInRange; distance, in yards; visible = false for one out of sight
 --                                class = {localized, file, id}, race = {localized, file, id}, faction = {tag, localized}
 --                                creatureType = {name, id}, position = {x, y, z, map}
 --                              and true or false, false when not given: dead, ghost, combat, tapDenied, afk, onTaxi, boss,
@@ -23,7 +24,7 @@ local nameOf = G.UnitName
 local units = {}
 
 local FIELDS = {}
-for field in gmatch([[name surname guid level classification health healthMax absorb reaction threat trivialRange class race faction
+for field in gmatch([[name surname guid level classification health healthMax absorb range distance visible reaction threat trivialRange class race faction
 	creatureType position dead ghost combat tapDenied afk onTaxi boss attackable controlled identitySecret]], "%S+") do
 	FIELDS[field] = true
 end
@@ -171,6 +172,73 @@ function G.UnitGetTotalAbsorbs(token)
 	local value = given(token, "absorb", "UnitGetTotalAbsorbs")
 	if value == false then return nil end
 	return secret(value)
+end
+
+-- V19: nothing was looked at when the test says nothing.
+function G.UnitInRange(token)
+	local range = there(token) and of(token, "range")
+	if range then return range[1], range[2] end
+	return false, false
+end
+
+-- V21: squared, and whether it was measured; who is there is seen, unless the test says no.
+function G.UnitDistanceSquared(token)
+	local yards = there(token) and of(token, "distance")
+	if not yards then return 0, false end
+	if G.issecretvalue(yards) then return Mock.Secret(Mock.Reveal(yards) ^ 2), true end
+	return yards ^ 2, true
+end
+function G.UnitIsVisible(token) return there(token) and of(token, "visible") ~= false or false end
+
+-- V20: what is missing, as secret as the health; and two calls that write an amount nobody can read.
+local function reveal(value)
+	if G.issecretvalue(value) then return Mock.Reveal(value) end
+	return value
+end
+local function health(token, asked) return reveal(given(token, "health", asked)), reveal(given(token, "healthMax", asked)) end
+function G.UnitHealthMissing(token)
+	local now, most = health(token, "UnitHealthMissing")
+	return Mock.Secret(most - now)
+end
+local function likeIt(value, words) return G.issecretvalue(value) and Mock.Secret(words) or words end
+Mock.Into("C_StringUtil", {
+	TruncateWhenZero = function(number)
+		local whole = lua.math.floor(reveal(number))
+		return likeIt(number, whole == 0 and "" or lua.tostring(whole))
+	end,
+	WrapString = function(infix, prefix, suffix)
+		local words = reveal(infix)
+		return likeIt(infix, words == "" and "" or (prefix or "") .. words .. (suffix or ""))
+	end,
+})
+
+-- V17: a curve from a number to a colour, straight between two of its points, and the part of a health that is left, as it is or on a curve.
+Mock.Into("C_CurveUtil", { CreateColorCurve = function()
+	local points = {}
+	local curve = {}
+	function curve.AddPoint(_, x, colour) points[#points + 1] = { x, colour.r, colour.g, colour.b } end
+	function curve.At(x)   -- of the mock alone
+		local before
+		for _, point in ipairs(points) do
+			if x <= point[1] then
+				if not before then return point[2], point[3], point[4] end
+				local at, out = (x - before[1]) / (point[1] - before[1]), {}
+				for i = 2, 4 do out[i - 1] = before[i] + (point[i] - before[i]) * at end
+				return unpack(out)
+			end
+			before = point
+		end
+		return before[2], before[3], before[4]
+	end
+	return curve
+end })
+function G.UnitHealthPercent(token, _, curve)
+	local now, most = health(token, "UnitHealthPercent")
+	local part = most > 0 and now / most or 0
+	if not curve then return Mock.Secret(part) end
+	local red, green, blue = curve.At(part)
+	red, green, blue = Mock.Secret(red), Mock.Secret(green), Mock.Secret(blue)
+	return { r = red, g = green, b = blue, GetRGB = function() return red, green, blue end }
 end
 
 G.RAID_CLASS_COLORS = {}

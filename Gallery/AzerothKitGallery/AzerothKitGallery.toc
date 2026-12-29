@@ -37,6 +37,7 @@ PageMotion.lua
 PageKeys.lua
 Cases.lua
 Showcase.lua
+UnitFrames.lua
 PageComponents.lua
 Components.lua
 Walk.lua

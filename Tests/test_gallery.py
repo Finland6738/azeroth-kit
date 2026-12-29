@@ -79,8 +79,8 @@ class ThreeCommands(repos.Case):
         said = self.run_in(folder, "-I", "-X", "utf8", os.path.join(KIT, "tools", "gallery_addon.py"), ".")
         self.assertIn("with the local kit", said)
         said = self.run_in(folder, "-I", "-X", "utf8", "tools/kit.py", "test", "--stall", str(self.PART),
-                           limit=3 * self.PART)   # six files, four at a time: each is stopped by its own limit before this one
-        self.assertRegex(said, r"\d+ passed, 0 failed, in 7 files")
+                           limit=3 * self.PART)   # eight files, four at a time: each is stopped by its own limit before this one
+        self.assertRegex(said, r"\d+ passed, 0 failed, in 8 files")
         self.run_in(folder, "-I", "-X", "utf8", "tools/kit.py", "build-package")
 
         out = os.path.join(folder, "build", "AzerothKitGallery.zip")

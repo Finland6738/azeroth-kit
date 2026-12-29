@@ -21,7 +21,7 @@ blue-yellow colours with a wrong matrix, so some of them are too close. [ADR 000
 3. **Colours known by their value, or drawn over the game, are the same in every theme**: threat, enemy bars, calls, roles, the bars of a player, families of badges, celebration. A theme cannot change them. This keeps the choice of Threatwarden and Prestige.
 4. **Quests, recipes and enemies share one scale**, `level-1` to `level-6`: they say the same thing, from "nothing for you" to "too hard". There were three groups with nearly the same colours.
 5. **What may lie on what is a list**, with the contrast of each pair. A pair that is not there is not allowed, so a component cannot choose one nobody measured.
-6. **Nothing is made for the first 47 components only.** Tokens are named by role and never by a component; groups, states, sizes and icons are open lists. Every group keeps the same five rules
+6. **Nothing is made for the first 48 components only.** Tokens are named by role and never by a component; groups, states, sizes and icons are open lists. Every group keeps the same five rules
    ([a new group](../look.md#a-new-group-of-colours)), written in the data and not in a test, so a new one needs no code. A component brings its own measures.
 7. **Room for extra themes.** A theme may be `extra`, and may set `shape`, `frame`, `font` and `ambient`, what moves behind a window, besides its colours ([what each one changes](../look.md#extra-themes)). The three of the family set none: the defaults are what they
    look like. Sizes, spaces, states and icons are never of a theme, or each theme would need its own check of every window. Nothing is built or taken from another addon now.
@@ -83,6 +83,12 @@ sign beside its colour. This table and the data file must say the same: **a mini
 | `loss-control` to `loss-none` from `health-self`, `health-ally`, `plate-hostile`, `plate-boss`, `plate-neutral`, `plate-tapped`, `plate-unknown` | 7 | none |
 | `guard-magic` from `health-self`, `health-ally`, `plate-hostile`, `plate-boss`, `plate-neutral`, `plate-tapped`, `plate-unknown`, `health-edge`, `guard-full`, `loss-control`, `loss-action`, `loss-move`, `loss-none` | 7 | none |
 | `health-absorb` from `health-self`, `health-ally`, `plate-hostile`, `plate-boss`, `plate-neutral`, `plate-tapped`, `plate-unknown` | 7 | none |
+| `class-warrior` to `class-druid`, normal eyes | 10 | none |
+| `class-warrior` to `class-druid` | 7 | none |
+| `health-absorb` from `class-warrior`, `class-paladin`, `class-hunter`, `class-rogue`, `class-priest`, `class-shaman`, `class-mage`, `class-warlock`, `class-druid` | 7 | none |
+| `wound-none` to `wound-grave` | 10 | none |
+| `health-absorb` from `wound-none`, `wound-light`, `wound-serious`, `wound-grave` | 10 | none |
+| `harm-magic` to `harm-disease` | 10 | none |
 | `mark-armour` to `mark-less` | 10 | none |
 | `mark-less` from `plate-hostile` | 7 | none |
 | `family-forge` to `family-ascension`, normal eyes | 10 | none |
@@ -146,7 +152,7 @@ only what a shield still absorbs is on the bar itself, in white.
 13. **One red for enemies**, `#E8483C`, in every palette: with the reds of before, the number of the level on its dark ground had 4.1, under the 4.5 of a text. The old values are in [the rules](../look.md#where-the-values-come-from).
 14. The groups `health` and `mark` have one value for every palette, because they pass in each one as they are. `loss` and `guard` change.
 15. **The kit works out the relation, in one place**, and the bar is only told the answer, so every addon says the same of the same enemy. In this order: taken by others, grey; you or your pet are on its list of threat, or, when that is secret,
-    it and you are both in a fight, red; else what the client says of its reaction. When the fight ends the orange comes back by itself, because nothing is remembered. The function comes with UnitFrame.
+    it and you are both in a fight, red; else what the client says of its reaction. When the fight ends the orange comes back by itself, because nothing is remembered. The function is `ns.Kit.Units.Tone`, which came with UnitFrame (point 43).
 16. **What the game hides is not guessed.** An unknown control has the chain, an unknown level "??". A hidden greatest health is the case of every unit but yourself (V3): there the game places the marks, short and long, and the worth of
     one, as it alone can (V2), picks the scale, and cuts at the end of the bar (point 20). **Proposed, not decided:** where the game gives the icon of the spell of a control, the icon is in the disc and the chain small beside it. What each answer
     of the game changes is in [the facts of the client](../client-facts.md#what-the-answers-on-the-bars-change).
@@ -190,7 +196,7 @@ The owner asked for both on 2026-12-29, and chose from a drawing the first of th
     - one taken by others stays grey, as every enemy: that you get nothing from it matters more.
 27. **Who is a boss is asked once, and the colour and the skull come from the same answer**, so they never disagree. It is one when its classification is `worldboss`, else when `UnitIsBossMob` says a plain `true`: a boss of a dungeon is only `elite` for the first.
     A client without that function, one that raises or a secret answer is "not known", and the classification decides ([facts](../client-facts.md), V14). A boss of a dungeon keeps its level as a number, when the game gives one.
-    So a boss of a dungeon has the skull too, where it had the star of an elite. The function comes with UnitFrame, as point 15.
+    So a boss of a dungeon has the skull too, where it had the star of an elite. The function is `ns.Kit.Units.IsBoss`, and `Units.Power` puts it together with point 15 (point 43).
 28. **The end of the health is white for as much as a shield can still absorb.** It covers the health that is there and nothing else: a shield larger than the health makes all of it white, and nothing is drawn on the empty part or outside the bar. The marks stay over it,
     the numbers do not change. What protects from magic, from blows or from everything keeps its square, its edge and its sign, and can be there together with the white. **The white is solid**, and not a veil
     that lets the colour of the bar through: decided by the owner on 2026-12-29 ("sì, bianco pieno per lo scudo"). It reads the same on all seven colours; a veil on the ivory of a neutral one would hardly be seen.
@@ -216,10 +222,28 @@ Decided by the owner on 2026-12-29 ([K3.19](../roadmap/K3-widgets.md#k319--the-c
     the inside is 22 % of the number over `vital-back`. On it each number has 4.9 at the least, 4.5 asked.
 36. **One pure function has the rule**, `ns.Kit.LevelScale`, and its limits are data, `levelScale`, so every addon says the same of the same enemy. It is given both levels and asks the game nothing. Your own is read once for each change and not for each bar: at the entry in the world and at `PLAYER_LEVEL_CHANGED`,
     whose second value is the new level, because `UnitLevel` may still say the old one. Then every bar is drawn again.
-37. **Proposed, not decided:**
-    - it holds for everybody, friends and players too, so your own square is always green;
+37. **Your own number is always yellow**, `health-self`, on every bar and frame: decided by the owner on 2026-12-29, in place of the green the steps would give. You are never above or below yourself, so the steps say nothing there, and yellow is you. It is `levelScale.own` in the data. **Proposed, not decided:**
+    - the inside of your own square is `health-self-back`, a dark form of the same yellow;
+    - the steps hold for everybody else, friends and players too;
     - a level the game says is unknown, -1 or a `worldboss`, shown "??", is violet, as in Threatwarden, also when yours is not known;
     - when their level or yours is hidden or cannot be read nothing is guessed: `plate-unknown` on `plate-other-back`.
+
+### The frame of a unit
+
+The owner approved its drawing on 2026-12-29 ([K3.20](../roadmap/K3-widgets.md#k320--the-frame-of-a-unit)). How it looks is in [the rules](../look.md#the-frame-of-a-unit). What is new here is that a health may say something else than who it is, for the player who wants it.
+
+38. **The colour of a health says who it is, and the player may choose another meaning for their own side only**: the class, or how much is left. It is a choice of the player, `colours`, never of an addon, and the usual one stays `relation`. **Proposed, not decided:** an enemy keeps its colour in all three, because there red, violet and
+    orange say whether it can be fought.
+39. **The nine classes are tokens**, group `class`, with the values the game gives them, because players know them; in place of asking the client, so that they can be measured. At the least 16.3 from each other with normal eyes, and 9.0 for colour-blind ones (warrior and hunter, red-green), 7 asked: the sign of the role, the name and the place are there too.
+    **The priest is a light grey**, `#B9C1CC`, and `#D0D8E1` for red-green, not the white of the game (*proposed*): on white the white of a shield would not be seen. It is 9.5 at the least from it.
+40. **Green, yellow, orange, red** as health is lost: group `wound`, 11.2 at the least from each other, 10 asked. For red-green the green is a blue. Between two stops the colour is blended, so the scale has no steps to jump. The length of the bar says the same, so the colour is never alone. When the health is hidden the client picks the colour on a curve
+    ([facts](../client-facts.md), V17 and V18): the kit reads nothing. The curve is in the documentation of the client, and that a texture takes its hidden colour is a guess: neither was tried. **Proposed, not decided:** the four stops, 20, 40, 65 and 90 %.
+41. **The four kinds of harmful effects** are the owner's colours: magic azure, curse violet, poison green, disease yellow; group `harm`, 10.8 at the least from each other, 10 asked, the same in every palette. Each has a sign on it, in `on-state`. **Which signs is still to be decided, with K3.22**: the icons of the kit have none for poison. Nothing draws these colours yet.
+42. **Dead and far are for the whole frame**, not a colour of the health: dead at 50 % and in greys, far at 45 %, so that the frame leaves the eye. A light name there has 3 on the dark ground, as a thing that is disabled. The ground of the square is the colour of the icon at 16 %, and not at the 22 % of the drawing: there a level had 3.9 on one ground of the red-green palette, 4.5 asked.
+    **The sign of the role is white and filled, and only an outline for who is dead or farther than 100 yards**: decided by the owner on 2026-12-29 ("facciamo che le icone dei ruole le fai piene e bianche, se qualcuno è oltre le 100y oppure morto icona outlined"). The distance is the one the game measures, and when it says it did not, whether it still sees them
+    ([facts](../client-facts.md), V21; read, not tried).
+43. **The questions to the game are in one file**, `ns.Kit.Units`: what a unit is to you (point 15), whether it is a boss (points 26 and 27), its class, role, resource, level and distance. They were in the gallery, where the owner saw them over the real units, and are no more there. `UnitFrame` asks nothing itself: it is told, so made-up people and real ones are drawn by the same code,
+    and an addon that knows better can say so.
 
 ### The fonts that take the place of others
 

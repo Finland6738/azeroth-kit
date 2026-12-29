@@ -20,7 +20,7 @@ The look a player sees is **a theme × a palette × high contrast**. A component
 There are three themes, in this order: **Nebula** (dark, violet and orange, the default), **Aurora** (light, blue and teal), **Comet** (dark green, gold and mint). A theme is one table
 in `themes` with a value for every token. A fourth one is one more table, and nothing else changes. It cannot leave a token out, add one, or change a shared one.
 
-**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 137 components of the [catalogue](catalogue.md) find their colours here, and not only the 47 of the first version.
+**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 137 components of the [catalogue](catalogue.md) find their colours here, and not only the 48 of the first version.
 
 ### The groups
 
@@ -47,7 +47,10 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `call` | twelve signs for calling a target | the same in every theme; each has its own drawing |
 | `over-the-game` | `on-state` text on the threat, `plate-back` and `plate-disc` grounds over the game | |
 | `vital` | the bars under the health, and those of a player: `vital-mana`, `vital-rage`, `vital-energy`, `vital-experience`, `vital-shield`, on the trough `vital-back`; and, lighter, `vital-mana-text`, `vital-rage-text`, `vital-energy-text` for a resource written as a number | **the same in every theme**, on `vital-back` also in Aurora |
-| `health` | the health bar of you, `health-self`, and of a friend, `health-ally`, with the disc under their sign; `health-edge` around square and bars; `health-worth` what a long mark is worth; `health-absorb`, white, the part of any health a shield still absorbs | **the same in every theme and palette**. An enemy takes `plate` |
+| `health` | the health bar of you, `health-self`, and of a friend, `health-ally`, with the disc under their sign; `health-edge` around square and bars; `health-worth` what a long mark is worth; `health-trough` the empty part of it in the frame of a unit, `health-text` the words there, `health-dead` the health of who is dead; `health-absorb`, white, the part of any health a shield still absorbs | **the same in every theme and palette**. An enemy takes `plate` |
+| `class` | the health of a player in the colour of the class, when the player of the game chooses it: `class-warrior` to `class-druid` | the same in every theme. The game's own colours, but the priest, a light grey in place of white (*proposed*). Only in [the frame of a unit](#the-frame-of-a-unit) |
+| `wound` | the health by how much of it is left, when the player of the game chooses it: `wound-none`, `wound-light`, `wound-serious`, `wound-grave` | the same in every theme; the length of the bar says the same. Read with `ns.Kit.WoundScale` |
+| `harm` | the four kinds of harmful effects: `harm-magic`, `harm-curse`, `harm-poison`, `harm-disease` | the same in every theme. Each with a sign on it, in `on-state` |
 | `loss` | the sign of a control: `loss-control` the character is not controlled, `loss-action` something cannot be used, `loss-move` it cannot move well, `loss-none` good for it; on `loss-disc` | the same in every theme. The shape says which one |
 | `guard` | what protects: `guard-magic` from magic, `guard-full` from all and from death, `guard-return` comes back to life | the same in every theme. An edge and a shape |
 | `mark` | more armour `mark-armour`, more magic resistance `mark-magic`, less of any `mark-less` | the same in every theme. A full shape is more, a cut one is less |
@@ -55,11 +58,11 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `family` | five families of badges, and their edge | |
 | `celebration` | the big moment when something is won | only there; no text but `cel-text`, `cel-text-2`, `cel-gold` |
 
-The colours of the classes and of the quality of an item are the game's: the kit reads them from the client, and no theme changes them.
+The colours of the quality of an item, and those of the classes on a name, are the game's: the kit reads them from the client, and no theme changes them. On a health bar a class has the token of the group `class`.
 
 ### Palettes and high contrast
 
-- `standard` is the theme as it is. `red-green` is for protanopia and deuteranopia, `blue-yellow` for tritanopia. In a palette the groups `outcome`, `level`, `graph`, `near`, `state`, `plate`, `call`, `vital`, `loss` and `guard` take other
+- `standard` is the theme as it is. `red-green` is for protanopia and deuteranopia, `blue-yellow` for tritanopia. In a palette the groups `outcome`, `level`, `graph`, `near`, `state`, `plate`, `call`, `vital`, `loss`, `guard`, `class`, `wound` and `harm` take other
   values; everything else stays.
 - **A colour is never alone**, in any palette: `signs` in the data file says which icon goes with it. A player does not have to turn a palette on to get the icon.
 - **High contrast** is a choice apart, and works with each theme and palette. It changes the token that is asked for, by one step: `text-2` becomes `text-1`, `text-3` becomes `text-2`, each line takes the next
@@ -67,7 +70,7 @@ The colours of the classes and of the quality of an item are the game's: the kit
 
 ### Contrast
 
-`contrast` in the data file is the list of what may lie on what: 326 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+`contrast` in the data file is the list of what may lie on what: 422 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
 
 | | At least | With high contrast |
 |---|---|---|
@@ -81,8 +84,8 @@ Limits to know when a component is made: under the pointer, `success`, `warning`
 
 - **Nothing with an edge in `outline` lies on `raised`** (it would be 2.8 in Nebula): a dialog is on `surface-3`.
 - The line under the chosen tab is `control-active` beside `secondary-container`: a pair of the list, as an edge (3).
-- **No text lies on the colour of a bar.** A number is beside the bar, or on a ground of its own in `surface-1`.
-- Every bar of a health, a resource, an experience or a shield is drawn on `vital-back` and on no other ground. Mana, rage, energy, experience and shield have the colours known from the game; a health says [whose it is](#the-bars-of-who-is-on-the-screen).
+- **No text lies on the colour of a bar.** A number is beside the bar, or on a ground of its own in `surface-1`. One exception, in the drawing the owner approved: the words of [the frame of a unit](#the-frame-of-a-unit), white with a dark line around each letter, which is what they are read on.
+- Every bar of a health, a resource, an experience or a shield is drawn on `vital-back` and on no other ground; in the frame of a unit the empty part is `health-trough`, so that it is told from the strips. Mana, rage, energy, experience and shield have the colours known from the game; a health says [whose it is](#the-bars-of-who-is-on-the-screen).
 - **A toast says how something went with its icon and its words**, the icon in `alert-accent`. `success`, `warning` and `danger` are not read on `alert-surface`: in Aurora they would be dark on dark.
 
 How far apart the colours of a group are, and the exceptions, is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances). `python -X utf8 Tests/test_look.py --measures` prints what each one reaches.
@@ -241,6 +244,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 | `big-word` | `title`, capitals | 34 | 28 |
 | `display-large` | `title`, capitals | 28 | — |
 | `display` | `title`, capitals | 22 | 12 |
+| `unit-level` | `text-strong` | 22 | 14 |
 | `display-medium` | `title`, capitals | 18 | — |
 | `title-large` | `text-strong` | 18 | — |
 | `title-medium` | `text-strong` | 16 | — |
@@ -256,6 +260,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 | `label-medium` | `text-medium` | 12 | 10 |
 | `label-small` | `text-medium` | 12 | 10 |
 | `number-small` | `number` | 12 | 10 |
+| `unit-name` | `text-medium` | 12 | 10 |
 | `worth-number` | `text-strong` | 12 | 10 |
 | `bar-number` | `number` | 11 | 10 |
 
@@ -621,7 +626,7 @@ The twelve signs of the group `call` are drawings of their own, with the name of
 ## The bars of who is on the screen
 
 One look for the health of you, a friend and an enemy: over a head, in a monitor, in a raid frame. Why it is so is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-bars-of-who-is-on-the-screen); `python -X utf8 tools/bars_page.py` draws
-every case in `build/bars.html`. The component comes with StatusBar and UnitFrame.
+every case in `build/bars.html`. The components are StatusBar and, for a member of a group, yourself, a target and a pet, [UnitFrame](#the-frame-of-a-unit).
 
 | Who | Fill, sign of who it is | Small disc under the sign |
 |---|---|---|
@@ -645,7 +650,7 @@ every case in `build/bars.html`. The component comes with StatusBar and UnitFram
 | +7 and more; "??", when the game does not tell it (*proposed*) | violet | `plate-level-6` | `plate-level-6-back` |
 | It cannot be read, or yours cannot (*proposed*) | grey-blue | `plate-unknown` | `plate-other-back` |
 
-It is so for everybody, friends and players too, so your own square is always green (*proposed*). When your level changes, every bar is drawn again. `ns.Kit.LevelScale` ([the file](../UI/Game/LevelScale.lua)) gives the answer, the same in every addon.
+It is so for everybody else, friends and players too (*proposed*). **Your own number is always yellow**, `health-self`, here and on every bar (the owner, 2026-12-29), on `health-self-back` (*proposed*). When your level changes, every bar is drawn again. `ns.Kit.LevelScale` ([the file](../UI/Game/LevelScale.lua)) gives the answer, the same in every addon.
 
 - **A boss** is who the game calls so, also in a dungeon, and has the skull in the same moment as the violet. A friendly one is blue and one taken by others grey, with the skull ([why](adr/0004-the-rules-of-the-look.md#a-boss-and-a-shield-that-absorbs); the three cases are *proposed*).
 - **The square** with the level touches the bars at their left and is centred on their height; an edge of 1 point in `health-edge` is around both. An unknown level, or a boss, is "??". The bar of the resource touches the health from below, with
@@ -665,6 +670,36 @@ It is so for everybody, friends and players too, so your own square is always gr
 - **The percentage** beside an enemy starts 18 points after the bar, 14 in `sm`, also with no sign, so it does not move.
 - **When two bars would cover each other** they lose, in this order, `healthCrowded`: the numbers (*proposed*), the advice (*proposed*), the worth of a mark, the short marks, more and less armour, the resource, the name (*proposed*). A call stays, as a control does.
 - **What the game hides** is not guessed: a control of an unknown kind is `loss_unknown`, a health whose greatest value is hidden has its marks and their worth placed by the game, without anybody reading it, an unknown level is "??".
+
+## The frame of a unit
+
+The component [UnitFrame](components.md#unitframe): a member of a group, the larger one of yourself, your target and your focus, the small one of a pet. The owner approved its drawing on 2026-12-29
+([what was approved](roadmap/K3-widgets.md#the-frames-of-the-units-what-the-owner-approved)); why it is so is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-frame-of-a-unit). Nothing of it was seen in the game. The measures are *proposed*.
+
+| Variant | Without `width` and `height` | What it has |
+|---|---|---|
+| `member` | 112 × 72 | from the top: the strip of what harms, the health with the marks along its top and the words at its bottom, the resource, the strip of what helps |
+| `main` | 275 × 86 | the same, after a square as high as the frame, with the numbers of health and resource |
+| `pet` | 112 × 26 | the health with a `pets` sign and the name, and the resource. No strip, no mark, no role |
+
+- **There are no sizes**: the player chooses width and height, and every measure follows. From 64 high, 23 for a pet, words and lines are the larger ones.
+- **The square** has the filled icon of who it is, large and with nothing behind it, and under it the level, `unit-level`. Its ground is the colour of the icon over `vital-back` at 16 % (`square`; the drawing had 22 %, where a level was hard to read on some grounds). The number has the colours of
+  [the steps of a level](#the-bars-of-who-is-on-the-screen), and yours is always yellow. One that cannot be judged, or of who is dead, is `health-worth`. A flagged player has `pvp` also when the game hides it: it shows the right one of the two by itself.
+- **Three ways to colour the health** (`colours`), for the player to choose:
+
+| `colours` | The health of you and of a friend |
+|---|---|
+| `relation` | whose it is, as on every bar: `health-self`, `health-ally` |
+| `class` | the token of the class |
+| `wounds` | how much is left (`woundScale`): `wound-grave` up to 20 %, `wound-serious` at 40 %, `wound-light` at 65 %, `wound-none` from 90 %, blended between two of them |
+
+- **An enemy keeps the colour of who it is** in all three (*proposed*), and so does a friend whose class or health nobody can read. The white of a shield is over all of them.
+- **The sign of the role**, before the name, is **white and filled** on a disc of its colour. It is **only an outline** for who is dead or farther than 100 yards (the owner, 2026-12-29).
+- **The number** (`number`): nothing, what is missing, "-1.2K", what there is, or what there is and in all. The name gives way to it and the client cuts it.
+- **Dead**: the health is full in `health-dead`, the disc too, no white and no resource, `KIT_DEAD` in place of the number, all of it at 50 % (`dead`). **Far**, out of the range of a spell: all of it at 45 % (`far`). Dead wins.
+- **The chosen one** has the line `control-active` around it, 2 pixels wide, as everything that is chosen.
+- **The two strips are dark and empty**: `Strip("harmful")` and `Strip("helpful")` give the place, and what goes in it comes with K3.22.
+- `ns.Kit.Units` asks the game who somebody is and gives it to the frame, the same in every addon. What the game hides goes to the client as it is.
 
 ## Room for what comes later
 
@@ -754,6 +789,7 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_REQUIRED` | after the label of a field that cannot stay empty | required | an asterisk |
 | `KIT_WORTH_THOUSANDS` | what a mark along a health is worth, in thousands; `%d` is how many | %dk | the whole number |
 | `KIT_WORTH_MILLIONS` | the same, in millions | %dm | the whole number |
+| `KIT_DEAD` | the frame of a unit that is dead, in place of the number (*proposed*) | Dead | nothing |
 | `KIT_THEME` | the page of the look: the label of the themes | Theme | no label |
 | `KIT_PALETTE` | the page of the look: the label of the palettes | Colours | no label |
 | `KIT_PALETTE_NOTE` | under that label | For those who see some colours badly | no note |
@@ -966,6 +1002,26 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `health-edge` | `#7F7F7E` | same | same |
 | `health-worth` | `#C6D2DC` | same | same |
 | `health-absorb` | `#FFFFFF` | same | same |
+| `health-trough` | `#1A2026` | same | same |
+| `health-text` | `#FFFFFF` | same | same |
+| `health-dead` | `#6B6B6B` | same | same |
+| `class-warrior` | `#C69B6D` | `#C69B6D` | `#C69B6D` |
+| `class-paladin` | `#F48CBA` | `#F48CBA` | `#F48CBA` |
+| `class-hunter` | `#AAD372` | `#AAD372` | `#AAD372` |
+| `class-rogue` | `#FFF468` | `#FFF468` | `#FFF468` |
+| `class-priest` | `#B9C1CC` | `#D0D8E1` | `#B9C1CC` |
+| `class-shaman` | `#0070DD` | `#0070DD` | `#0070DD` |
+| `class-mage` | `#3FC7EB` | `#3FC7EB` | `#3FC7EB` |
+| `class-warlock` | `#8788EE` | `#8788EE` | `#8788EE` |
+| `class-druid` | `#FF7C0A` | `#FF7C0A` | `#FF7C0A` |
+| `wound-none` | `#3FB950` | `#3C86F6` | `#3FB950` |
+| `wound-light` | `#F5D13B` | `#F5D13B` | `#F5D13B` |
+| `wound-serious` | `#FF9A3C` | `#F28A3A` | `#FF9A3C` |
+| `wound-grave` | `#E8483C` | `#D8362C` | `#E8483C` |
+| `harm-magic` | `#63C7FF` | `#63C7FF` | `#63C7FF` |
+| `harm-curse` | `#A873F5` | `#A873F5` | `#A873F5` |
+| `harm-poison` | `#3FBF5B` | `#3FBF5B` | `#3FBF5B` |
+| `harm-disease` | `#F5D13B` | `#F5D13B` | `#F5D13B` |
 | `loss-control` | `#F06BFF` | `#D8B8EA` | `#C566FF` |
 | `loss-action` | `#FFA98A` | `#D89579` | `#E7AB9F` |
 | `loss-move` | `#3FE8A0` | `#93F3AB` | `#2BF070` |

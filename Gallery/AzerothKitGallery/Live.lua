@@ -1,61 +1,19 @@
--- A bar of the gallery filled by the game: the drawing of Bar.lua with what the game says of a unit. The level, the classification, the
--- reaction, "taken by others" and the threat are never hidden in a way that changes them (docs/client-facts.md, V4 and V5): they give
--- the colour and the sign, and the level beside the player's own the colours of the square (Kit.LevelScale). Health and resource may be
--- hidden: they go to a StatusBar or a text as they are, and are never read, compared or used in a sum; a hidden greatest health gives marks the game places, a control the sign of Control.lua, and what a
--- shield absorbs, hidden for everybody, the white of Kit.Absorb. A trial of the look: the component is StatusBar (K3.9).
+-- A bar of the gallery filled by the game: the drawing of Bar.lua with what the game says of a unit. Who it is, its level and the player's own come
+-- from Kit.Units, the colours of the square from Kit.LevelScale. Health and resource may be hidden: they go to a StatusBar or a text as they are,
+-- and are never read, compared or used in a sum; a hidden greatest health gives marks the game places, a control the sign of Control.lua, and
+-- what a shield absorbs, hidden for everybody, the white of Kit.Absorb. A trial of the look: the components are StatusBar and UnitFrame.
 local _, ns = ...
-local Absorb, Theme, Client, LevelScale = ns.Kit.Absorb, ns.Kit.Theme, ns.Kit.Client, ns.Kit.LevelScale
+local Absorb, Theme, Client, LevelScale, Units = ns.Kit.Absorb, ns.Kit.Theme, ns.Kit.Client, ns.Kit.LevelScale, ns.Kit.Units
 local Bar, L = ns.Bar, ns.L
 
 local Live = {}
 ns.Live = Live
 
--- What a function of the game says; nothing when it is not there or fails.
-local function ask(name, ...)
-	local fn = _G[name]
-	if type(fn) ~= "function" then return end
-	local ok, a, b = pcall(fn, ...)
-	if ok then return a, b end
-end
+local ask = Client.Ask
 
--- A value that may be looked at, or nil when the game hides it.
-local function known(value)
-	if Client.IsSecret(value) then return nil end
-	return value
-end
-
-local function about(name, ...) return known((ask(name, ...))) end
-
--- Who says the colour, in the order of ADR 0004, point 15.
-function Live.Tone(unit)
-	if unit == "player" or about("UnitIsUnit", unit, "player") then return "self" end
-	if about("UnitIsTapDenied", unit) and not about("UnitIsPlayer", unit) then return "tapped" end
-	local reaction = about("UnitReaction", unit, "player")
-	if reaction and reaction > 4 then return "ally" end
-	local threat = ask("UnitThreatSituation", "player", unit)
-	if Client.IsSecret(threat) then
-		if about("UnitAffectingCombat", unit) and about("UnitAffectingCombat", "player") then return "hostile" end
-	elseif threat ~= nil then
-		return "hostile"
-	end
-	local pet = ask("UnitThreatSituation", "pet", unit)
-	if not Client.IsSecret(pet) and pet ~= nil then return "hostile" end
-	if not reaction then return "unknown" end
-	return reaction < 4 and "hostile" or "neutral"
-end
+local function about(name, ...) return Client.Plain((ask(name, ...))) end
 
 local THREAT = { [0] = "safe", "warning", "danger", "danger" }
-local RESOURCE = { RAGE = "vital-rage", ENERGY = "vital-energy", FOCUS = "vital-energy" }
-
--- Whether there is a resource to draw. The greatest is hidden on creatures, but the present one is hidden only for who has that kind
--- of power (client-facts, V10, to try): a zero that can be read is a unit with none, and there is no empty strip under it.
-local function resource(unit)
-	local most = ask("UnitPowerMax", unit)
-	if not Client.IsSecret(most) then return (most or 0) > 0 end
-	local now = ask("UnitPower", unit)
-	return Client.IsSecret(now) or (now or 0) > 0
-end
-
 local changes = {}   -- unit -> how many times its greatest health may have changed
 
 -- The greatest health of `unit` may be another one: its marks are placed again at its next draw.
@@ -63,86 +21,24 @@ function Live.Changed(unit)
 	if unit then changes[unit] = (changes[unit] or 0) + 1 end
 end
 
--- Whether `unit` is a boss: of the world by its classification, else what UnitIsBossMob says (V14, read and not seen). Without that function, or
--- when it fails or is hidden, it is not known, and the classification alone decides. Asked once for each draw: the colour and the sign are of
--- the same answer.
-function Live.Boss(unit)
-	return about("UnitClassification", unit) == "worldboss" or about("UnitIsBossMob", unit) == true
-end
-
--- A boss that can be fought has a colour of its own; a friendly one, or one taken by others, that of what it is to you (ADR 0004, point 26).
-local BOSS = { hostile = "boss", neutral = "boss" }
-
--- --- the player's own level ----------------------------------------------------------------------------------------------------------
--- Read once for each change and never for each bar. When it cannot be read it is asked again at the next bar.
-
-local listening = {}   -- owner -> its function (Live.Listen)
-local own, heard = nil, false
-
--- `given`: the new level the event brought, because UnitLevel may still say the old one. Gives whether it is another one.
-local function readOwn(given)
-	local before = own
-	own = known(given)
-	if type(own) ~= "number" or own < 1 then own = about("UnitLevel", "player") end
-	return own ~= before
-end
-
-local function ownMayChange(given)
-	if not readOwn(given) then return end
-	for _, fn in pairs(listening) do fn("all") end
-end
-
-local function hearOwn()
-	if heard then return end
-	heard = true
-	pcall(Client.Listen, "PLAYER_LEVEL_CHANGED", Live, function(_, _, new) ownMayChange(new) end)
-	pcall(Client.Listen, "PLAYER_ENTERING_WORLD", Live, function() ownMayChange() end)
-end
-
-local function ownLevel()
-	hearOwn()
-	if own == nil then readOwn() end
-	return own
-end
-
 -- What Bar.Draw is told of a unit. Signs of armour, resistance and protections are not there: the game hides them, or line 51 of the
 -- checks is not answered yet.
 function Live.Case(unit)
-	local tone, boss = Live.Tone(unit), Live.Boss(unit)
-	if boss then tone = BOSS[tone] or tone end
-	local class, level = about("UnitClassification", unit), about("UnitLevel", unit)
-	if tone == "self" then level = ownLevel() end
-	-- a boss of the world is "??" also where the game gives a number
-	local case = { live = true, tone = tone, level = "??",
-		difference = LevelScale.Difference(class == "worldboss" and LevelScale.UNKNOWN or level, ownLevel()) }
-	if level and level > 0 and class ~= "worldboss" then case.level = tostring(level) end
-	if boss then
-		case.who = "boss"
-	elseif about("UnitIsPlayer", unit) then
-		case.who = "player"
-		-- flagged for PvP, or in a fight of everybody against everybody (proposed: the same flag)
-		local flag = ask("UnitIsPVP", unit)
-		if about("UnitIsPVPFreeForAll", unit) then
-			case.who = "pvp"
-		elseif Client.IsSecret(flag) then
-			case.flagHidden, case.flag = true, flag
-		elseif flag then
-			case.who = "pvp"
-		end
-	elseif class == "rare" or class == "rareelite" then
-		case.who = "rare"
-	elseif class == "elite" then
-		case.who = "elite"
-	end
+	local tone = Units.Power(unit)
+	local level = Units.Level(unit, tone)
+	local case = { live = true, tone = tone, level = "??", difference = LevelScale.Difference(level, Units.OwnLevel()) }
+	if level and level > 0 then case.level = tostring(level) end
+	local who, flag = Units.Who(unit)
+	case.who = who
+	if flag ~= nil then case.flagHidden, case.flag = true, flag end
 	-- hidden for every other unit, player or creature (V3); these can have more than 100,000
 	case.greatest, case.key = ask("UnitHealthMax", unit), unit .. " " .. (changes[unit] or 0)
-	case.large = class == "elite" or class == "rareelite" or boss or not (level and level > 0)
+	local class = about("UnitClassification", unit)
+	case.large = class == "elite" or class == "rareelite" or who == "boss" or not (level and level > 0)
 	local control = ns.Control.Ask(unit)
 	if control then case.loss, case.spell = "unknown", control.spell end
-	if resource(unit) then
-		local _, word = ask("UnitPowerType", unit)
-		case.resource = { RESOURCE[known(word) or ""] or "vital-mana", 1 }
-	end
+	local resource = Units.Resource(unit)
+	if resource then case.resource = { "vital-" .. resource, 1 } end
 	if tone == "hostile" or tone == "boss" then
 		local threat = about("UnitThreatSituation", "player", unit)
 		case.threat = threat and THREAT[threat] or nil
@@ -308,6 +204,8 @@ end
 
 -- --- what changes ------------------------------------------------------------------------------------------------------------------
 
+local listening = {}   -- owners
+
 -- Each event with what it asks for: the values only, the bar of its unit again, every bar, or the control of its unit.
 local EVENTS = { UNIT_HEALTH = "feed", UNIT_ABSORB_AMOUNT_CHANGED = "feed", UNIT_POWER_UPDATE = "feed", UNIT_MAXHEALTH = "unit", UNIT_MAXPOWER = "unit",
 	UNIT_DISPLAYPOWER = "unit", UNIT_FLAGS = "unit", UNIT_CLASSIFICATION_CHANGED = "unit", UNIT_LEVEL = "unit",
@@ -317,8 +215,9 @@ local EVENTS = { UNIT_HEALTH = "feed", UNIT_ABSORB_AMOUNT_CHANGED = "feed", UNIT
 -- `fn(what, unit)` at each change, `what` "feed", "unit", "all" or "aura"; another level of the player is "all". Once for each owner.
 function Live.Listen(owner, fn)
 	if listening[owner] then return end
-	listening[owner] = fn
-	hearOwn()
+	listening[owner] = true
+	Units.OwnLevelChanged:Listen(owner, function() fn("all") end)
+	Units.OwnLevel()   -- it is heard from now
 	for event, what in pairs(EVENTS) do
 		pcall(Client.Listen, event, owner, function(_, unit)
 			if event == "UNIT_MAXHEALTH" then Live.Changed(unit) end

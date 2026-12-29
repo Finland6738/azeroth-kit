@@ -134,7 +134,7 @@ def levels():
     return (beside(-7, "grigio, e così più in basso"), beside(-6, "verde"), beside(0, "verde"), beside(1, "giallo"), beside(2, "giallo"), beside(3, "arancione"), beside(4, "arancione"),
             beside(5, "rosso"), beside(6, "rosso"), beside(7, "viola, e così più in alto"),
             ("Il gioco non dice il livello", replace(BEAST, level="??"), "viola: è il caso di un boss del mondo"), ("Il livello non si può leggere", replace(BEAST, level="??", known=False), "nessun colore dei sei"),
-            beside(3, "la stessa regola per un amico", FRIEND), beside(-7, "e per un giocatore nemico", ENEMY), beside(5, "e per chi è neutrale", NEUTRAL), ("Tu", YOU, "sempre verde"),
+            beside(3, "la stessa regola per un amico", FRIEND), beside(-7, "e per un giocatore nemico", ENEMY), beside(5, "e per chi è neutrale", NEUTRAL), ("Tu", YOU, "sempre giallo"),
             beside(5, "con uno scudo magico cambia solo l'interno", replace(FRIEND, shape="magic")), beside(-7, "lo stesso per un invulnerabile", replace(ENEMY, shape="full")))
 
 
@@ -403,7 +403,7 @@ class Parts:
         short, long = scale(self.look["healthMarks"], limit)
         parts = (("scelte", "Cosa decidere", "Undici scelte. La prima è sempre quella che ti consiglio, ed è già segnata. Le prime sette le hai già approvate: le altre sono nuove.", self.choices()),
                  ("chi", "Chi è", "Il colore della barra dice solo questo: anche il viola di un boss dice chi è. Il segno sotto il quadrato dice che tipo di nemico è, nello stesso colore. Il numero nel quadrato dice un'altra cosa: il livello rispetto al tuo.", el("seen", self.all_named(who_there_is()))),
-                 ("livelli", "Il livello rispetto al tuo", f"Il numero e l'interno del quadrato dicono quanti livelli ci sono fra te e lui, per tutti allo stesso modo. Qui tu sei al {OWN}. La barra e il segno sotto il quadrato restano del colore di chi è.", el("seen", self.all_named(levels()))),
+                 ("livelli", "Il livello rispetto al tuo", f"Il numero e l'interno del quadrato dicono quanti livelli ci sono fra te e lui, per tutti allo stesso modo. Qui tu sei al {OWN}. Il tuo numero è sempre giallo. La barra e il segno sotto il quadrato restano del colore di chi è.", el("seen", self.all_named(levels()))),
                  ("vita", "Le tacche della vita", f"Fino a {little['upTo']} di vita una tacca ogni {little['short']}. Oltre, una corta ogni {short} e una lunga ogni {number(long)} fino a {number(limit)}; poi dieci volte tanto, a ogni dieci volte. Sotto il quadrato c'è quanto vale la tacca più piccola. Fra {little['upTo'] + 1} e {short} di vita non ce n'è nessuna.",
                   el("seen", self.all_named([(w, b, "") for w, b in healths()]))),
                  ("stati", "Stati e segni", "Una protezione cambia il quadrato e il bordo. Il resto sta sopra.", el("seen", self.all_named(specials(), over=18))),

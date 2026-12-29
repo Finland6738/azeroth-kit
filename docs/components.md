@@ -1,6 +1,6 @@
 # The components and their options
 
-*State (2026-12-28): the names below were fixed in K3.1 for the components of the first version (47, with `ChipGroup` of K3.13), and **the owner approved them on 2026-12-28**. The components under [What is built](#what-is-built) are
+*State (2026-12-28): the names below were fixed in K3.1 for the components of the first version (48, with `ChipGroup` of K3.13 and `UnitFrame` of K3.20), and **the owner approved them on 2026-12-28**. Those of `UnitFrame` came with K3.20 and are *proposed*. The components under [What is built](#what-is-built) are
 in the code; of the others only the names are here. Nothing was seen in the game.*
 
 One thing has one name, the same in every component. What a component is, its variants and its sizes are in [the catalogue](catalogue.md); how it is described in
@@ -36,8 +36,8 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 |---|---|---|---|---|
 | `variant` | choice | which kind it is | all | A T P F `style`; U `kind`; `outlined`, `filled` (A U P), `secondary` (P), `flat` (U), `search` (A U); the tone of a badge, by place |
 | `size` | choice | `sm`, `md`, `lg`; without it the one of the addon's windows | all those with a size | A `dense`, `compact`, `size`; T `compact`, `small`, `large`; U `compact`, `size`; P `dense`, `size` |
-| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, Field, Form, Toolbar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
-| `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar | `height` in all; T `h` |
+| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, Field, Form, Toolbar, UnitFrame | `width` in all; by place in Skeleton, Slider (U), Window (U) |
+| `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar, UnitFrame | `height` in all; T `h` |
 | `align` | choice | `start`, `center`, `end` across the line, and `stretch` in a Layout; for a text, where its letters are | Text, Layout, Table | `justify`, by place; `align` of a column (A U P F) |
 | `justify` | choice | `start`, `center`, `end`, `between`: where the room that is left goes | Layout | none |
 | `gap` | space | between two things | Layout, Toolbar | A P F `gap`; by place in `Flow` (A U) |
@@ -50,7 +50,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
+| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox, UnitFrame | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
 | `title` | text | the words over other words | Card, Accordion, Tooltip, Dialog, Drawer, EmptyState, TitleBar, Window, Alert | A T U P F `title` |
 | `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
 | `hint` | text | the help under a field | Field | U `desc` |
@@ -61,7 +61,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `count` | number | how many | Badge, IconSlot | A F `count`; `SetBadge` (all), by place |
 | `prefix` | text | before what is written | TextBox | none |
 | `suffix` | text | after it: a unit | TextBox, Range | A `unit` |
-| `format` | call | a number into words | Range, Progress, StatusBar, LineChart | T `format`; A `yText` |
+| `format` | call | a number into words | Range, Progress, StatusBar, LineChart, UnitFrame | T `format`; A `yText` |
 | `tooltip` | tip | what the pointer reads, also of a disabled one, and what is read with the keyboard on it | Button, IconButton, Chip, Checkbox, Switch, ButtonGroup, Select, TextBox, Range, IconSlot | A P `tooltip`; A U `tip` |
 | `actions` | list | the buttons at the end: `{ text, variant, onClick }` | Card, Dialog, Drawer, Alert, EmptyState, Message, Toast | `SetActions` (A P); A U `emptyAction`; U `buttons`; A `act` |
 | `children` | children | the things in it | Layout, Card, Accordion, ScrollArea, Dialog, Drawer, Window, Field, Form, Toolbar | `items` of `Flow` (A U), by place |
@@ -70,11 +70,11 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Nav, Progress, StatusBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
+| `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Nav, Progress, StatusBar, UnitFrame | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
 | `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, ChipGroup, ButtonGroup, Tabs, Menu, Select, List, Nav | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
 | `multiple` | flag | more than one can be chosen | Select, List, ButtonGroup, ChipGroup | none |
 | `min` | number | the least value | Range, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
-| `max` | number | the greatest | Range, TextBox, Progress, StatusBar, LineChart | A T P F `max`; U `most`, by place |
+| `max` | number | the greatest | Range, TextBox, Progress, StatusBar, LineChart, UnitFrame | A T P F `max`; U `most`, by place |
 | `step` | number | from one value to the next | Range, TextBox | A T U P F `step` |
 | `stepButtons` | flag | a button for less and one for more | Range, TextBox | U `buttons` |
 | `maxLetters` | number | how long a text may be | TextBox, TextArea | A T P F `maxLetters`; U `letters` |
@@ -105,7 +105,7 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `chosen` | flag | the addon says it is the chosen one | Button, IconButton, Chip, Card | A P `isSelected`; U F `selected`; T `state` |
+| `chosen` | flag | the addon says it is the chosen one | Button, IconButton, Chip, Card, UnitFrame | A P `isSelected`; U F `selected`; T `state` |
 | `disabled` | flag | it answers to nothing | all those that are pressed or written in | `SetEnabled` (all), the other way round; F `enabled` |
 | `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState | none |
 | `error` | error | something is wrong; the words that say what, where there is a place for them | Checkbox, RadioGroup, ChipGroup, Chip, Select, TextBox, TextArea, Field | none |
@@ -146,10 +146,26 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `fillRow` | call | fills it with one of the data | List, Table | A U P F `rowUpdate` |
 | `empty` | text | what is said when there are no rows | List, Table, LineChart | A P `emptyText`; A `empty` |
 | `series` | list | the lines of a chart: `{ text, token, points }` | LineChart | A `points`, `alts` |
-| `power` | choice | whose bar it is, and of what: the colours follow | StatusBar | T `fill`, `state` |
-| `marks` | flag | the marks along the health, and what the smallest one is worth | StatusBar | none |
-| `large` | flag | a hidden health may be over 100,000, as that of an elite or a boss | StatusBar | none |
-| `absorb` | number | the damage a shield on this health can still absorb: the end of the health is white | StatusBar | none |
+| `power` | choice | whose bar it is, and of what: the colours follow | StatusBar, UnitFrame | T `fill`, `state` |
+| `marks` | flag | the marks along the health, and what the smallest one is worth | StatusBar, UnitFrame | none |
+| `large` | flag | a hidden health may be over 100,000, as that of an elite or a boss | StatusBar, UnitFrame | none |
+| `absorb` | number | the damage a shield on this health can still absorb: the end of the health is white | StatusBar, UnitFrame | none |
+| `missing` | number | what is missing of a hidden health, as the game gives it | UnitFrame | none |
+| `resource` | choice | which resource it has: `mana`, `rage`, `energy`; without it there is no bar for it | UnitFrame | none |
+| `resourceValue` | number | how much of it there is now | UnitFrame | none |
+| `resourceMax` | number | its greatest | UnitFrame | none |
+| `number` | choice | the number on the health: `none`, `missing`, `current`, `both` | UnitFrame | none |
+| `colours` | choice | how the health is coloured: `relation`, `class`, `wounds` (what is left of it) | UnitFrame | none |
+| `class` | choice | the class of a player, for that colour | UnitFrame | none |
+| `byCurve` | call | gives the colour of a hidden health on a curve: `(curve)`, three numbers the game may hide | UnitFrame | none |
+| `role` | choice | the sign before the name: `tank`, `healer`, `damage` | UnitFrame | none |
+| `who` | choice | the sign in the square: `player`, `pvp`, `rare`, `elite`, `boss` | UnitFrame | none |
+| `flagged` | flag | whether a player is flagged for PvP, where the game hides it | UnitFrame | none |
+| `level` | number | the level; -1 or 0 when the game does not tell it | UnitFrame | none |
+| `ownLevel` | number | that of the player, to compare with | UnitFrame | none |
+| `inRange` | flag | near enough for a spell; false fades the frame, and it may be hidden | UnitFrame | none |
+| `away` | flag | farther than 100 yards: the sign of the role is only an outline | UnitFrame | none |
+| `dead` | flag | grey and faded, with the sign of the role as an outline | UnitFrame | none |
 
 ### What it tells
 
@@ -259,6 +275,13 @@ them as any option it does not have; the step that brings them takes its line aw
 - **`absorb` makes the end of the health white**, as long as what the shield can still take, up to all of the health. The number and the height of the bar do not change. Only for the variant `health`, with a `min` of 0; 0 or nothing draws nothing.
 - **It takes hidden values as they are**, as `value` and `max` do. Give it at `UNIT_ABSORB_AMOUNT_CHANGED`; the variant `shield` is another thing, a bar that measures the shield alone.
 - **Give it by its name when it may be `nil`**, `bar:Set("absorb", UnitGetTotalAbsorbs(unit))`: a `nil` in the table given to `Set` is not seen, and the white of before would stay.
+
+**The frame of a unit (K3.20).** Its look is in [the rules](look.md#the-frame-of-a-unit). The names of its options, `colours`, `number`, `resource`, `who` and the others, are proposed.
+
+- **It is told everything and asks the game nothing.** `ns.Kit.Units.Give(frame, unit)` asks for it and gives it, all or only what moves: `"health"`, `"resource"`, `"range"`. Give all of it when the unit, its greatest health or its level changes.
+- **It cannot be pressed.** It lies on the protected button of the addon, which chooses the unit; `chosen` draws the line around it.
+- **It takes hidden values as they are**: `value`, `max`, `missing`, `absorb`, `resourceValue`, `resourceMax`, `inRange`, `flagged`. A name, a level or a class that is hidden is not known.
+- **`Strip("harmful")` and `Strip("helpful")`** give a frame as large as the strip and the side of what goes in it; nothing for a `pet`. Who fills them takes its things away before the frame is released.
 
 **A row of chips, and the words of a field at its left (K3.13).** The component `ChipGroup` and the variant `horizontal` of a Field were approved by the owner on 2026-12-28, and so was the rest here.
 
@@ -927,6 +950,41 @@ Family Game; variants `item`, `ability`, `buff`, `debuff`; sizes `sm`, `md`; sta
 | `onClick` | call | — |
 | `texture` | text | — |
 | `tooltip` | tip | — |
+
+### UnitFrame
+
+Family Game; variants `member`, `main`, `pet`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `member`, `main`, `pet` | `member` |
+| `absorb` | number | — |
+| `away` | flag | `false` |
+| `byCurve` | call | — |
+| `chosen` | flag | `false` |
+| `class` | `warrior`, `paladin`, `hunter`, `rogue`, `priest`, `shaman`, `mage`, `warlock`, `druid` | — |
+| `colours` | `relation`, `class`, `wounds` | `relation` |
+| `dead` | flag | `false` |
+| `flagged` | flag | — |
+| `format` | call | — |
+| `height` | number from 1 | — |
+| `inRange` | flag | — |
+| `large` | flag | `false` |
+| `level` | number | — |
+| `marks` | flag | `true` |
+| `max` | number | `100` |
+| `missing` | number | — |
+| `number` | `none`, `missing`, `current`, `both` | — |
+| `ownLevel` | number | — |
+| `power` | `self`, `ally`, `neutral`, `hostile`, `boss`, `tapped`, `unknown` | `self` |
+| `resource` | `mana`, `rage`, `energy` | — |
+| `resourceMax` | number | `100` |
+| `resourceValue` | number | — |
+| `role` | `tank`, `healer`, `damage` | — |
+| `text` | text | — |
+| `value` | number | — |
+| `who` | `player`, `pvp`, `rare`, `elite`, `boss` | — |
+| `width` | number from 1 | — |
 
 ### Menu
 

@@ -779,11 +779,11 @@ number,name,section,when,family,component,as,note
 778,Buff Icon,Game,first version,Game,IconSlot,variant,
 779,Debuff Icon,Game,first version,Game,IconSlot,variant,
 780,Status Effect Indicator,Game,first version,Game,IconSlot,variant,
-781,Target Frame,Game,future,Game,UnitFrame,use,the game has one
-782,Focus Frame,Game,future,Game,UnitFrame,use,the game has one
-783,Party Frame,Game,future,Game,UnitFrame,variant,the game has one
-784,Raid Frame,Game,future,Game,UnitFrame,variant,the game has one
-785,Unit Frame,Game,future,Game,UnitFrame,type,the game has one
+781,Target Frame,Game,first version,Game,UnitFrame,use,the game has one
+782,Focus Frame,Game,first version,Game,UnitFrame,use,the game has one
+783,Party Frame,Game,first version,Game,UnitFrame,variant,the game has one
+784,Raid Frame,Game,first version,Game,UnitFrame,variant,the game has one
+785,Unit Frame,Game,first version,Game,UnitFrame,type,the game has one
 786,Nameplate,Game,future,Game,UnitFrame,variant,view of an addon
 787,Threat Meter,Game,future,Game,Meter,use,view of an addon
 788,Damage Meter,Game,future,Game,Meter,type,

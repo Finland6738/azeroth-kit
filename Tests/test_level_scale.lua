@@ -54,6 +54,11 @@ describe("the colours of a level", function()
 		deepEq(Mock.errors, {})
 	end)
 
+	it("has the player's own always in yellow, whatever the difference", function()
+		for over in pairs(STEPS) do deepEq({ Scale.Tokens(over, true) }, { "health-self", "health-self-back" }) end
+		deepEq({ Scale.Tokens(nil, true) }, { "health-self", "health-self-back" }, "not known")
+	end)
+
 	it("names colours that are the same in every theme", function()
 		for _, palette in ipairs(Kit.ThemeData.palettes) do
 			Kit.Settings.Set("palette", palette)

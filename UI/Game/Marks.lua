@@ -7,7 +7,8 @@
 --   marks:Hide()                                             none; what was made waits for the next Draw
 --
 -- `places`, in points from the top left of `owner`: x, y, length and height of the health; `size`, "sm" or "md"; `under`, where the worth
--- begins; and across, `left`, where it begins, or `middle`, its middle, with `most`, where it ends at most.
+-- begins; and across, `left`, where it begins, or `middle`, its middle, with `most`, where it ends at most. Without `under` there is no worth, and
+-- it takes no room. The marks begin at `y`: with a smaller `height` than that of the health they are along its top edge.
 --
 -- A greatest health that can be read: the kit places the marks, at once. One that is hidden (that of every other unit, V3 of
 -- docs/client-facts.md): the game does. For each mark a StatusBar that is not seen, from 0 to the hidden greatest health, holds the health
@@ -72,6 +73,10 @@ end
 
 -- What a mark is worth, `step`: the ruler and the number. `regions` keeps the three it is made of, on `parent`.
 local function worth(self, parent, regions, places, step)
+	if not places.under then
+		for _, region in pairs(regions) do region:Hide() end
+		return
+	end
 	local side = Theme.Size("healthBar", places.size).ruler
 	local name, token = unpack(D.healthSigns.worth)
 	if not regions.text then
@@ -98,6 +103,7 @@ local function worth(self, parent, regions, places, step)
 	end
 	number:ClearAllPoints()
 	number:SetPoint("LEFT", self.owner, "TOPLEFT", left + side + 1, -middle)
+	for _, region in pairs(regions) do region:Show() end
 end
 
 -- --- a health that can be read ----------------------------------------------------------------------------------------------
@@ -166,7 +172,7 @@ local function lay(self, job)
 	local half = rule.width[places.size == "sm" and "short" or "long"] / 2
 	-- the health and, under it, the worth
 	local width = LEFT + math.max(places.x + places.length, RIGHT)
-	local height = math.max(places.y + places.height, places.under + 2 * m.ruler + 3)
+	local height = math.max(places.y + places.height, places.under and places.under + 2 * m.ruler + 3 or 0)
 
 	local gateOf = {}
 	for i, limit in ipairs(job.limits) do
@@ -325,9 +331,9 @@ function Marks:Draw(places, greatest, key, large)
 		end
 	end
 	-- where things lie changes with these: not at every draw
-	local place = table.concat({ size, places.x, places.y, length, places.height, places.under, places.left or "-", places.middle or "-",
+	local place = table.concat({ size, places.x, places.y, length, places.height, places.under or "-", places.left or "-", places.middle or "-",
 		places.most or "-", Theme.Now("textSize"), Theme.Now("font") }, " ")
-	local room = Theme.Size("healthBar", size).ruler + 3
+	local room = places.under and Theme.Size("healthBar", size).ruler + 3 or 0
 	if not hidden then
 		self.job = nil
 		show(self, 0)

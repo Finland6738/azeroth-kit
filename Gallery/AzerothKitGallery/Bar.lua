@@ -126,7 +126,7 @@ end
 
 local function square(frame, case, m, signs, cx, middle, top, tone, inside, edge)
 	local side = m.square
-	local number, ground = Kit.LevelScale.Tokens(case.difference)
+	local number, ground = Kit.LevelScale.Tokens(case.difference, case.tone == "self")
 	if case.shape then
 		local name = signs.shape[case.shape][1]
 		sign(frame, name, ground, m.guard, cx, middle, true, 0)

@@ -5,9 +5,9 @@ things of [ADR 0003](adr/0003-how-a-component-is-described.md). The whole list i
 
 | When | Names | Components |
 |---|---|---|
-| First version | 339 | **47 components**, built in [K3](roadmap/K3-widgets.md) |
+| First version | 344 | **48 components**, built in [K3](roadmap/K3-widgets.md) |
 | Later | 155 | **26 more components**, and additions to the first ones, when an addon asks |
-| Future | 461 | **64 more components**, and more uses of the others |
+| Future | 456 | **63 more components**, and more uses of the others |
 
 *When* is an order of work, not a limit: any name can be moved forward. The place of each was given by reading the names and the interfaces of today, and the owner can change it.
 
@@ -39,7 +39,7 @@ A family is a folder of the kit, and an addon loads only the families it uses. A
 | **Media** | — | — | ImageViewer, MediaPlayer, MediaRecorder, Gallery, ImageEditor, Waveform, FileBrowser, FileUpload |
 | **Editors** | — | — | Canvas, NodeEditor, PropertyEditor, CurveEditor, KeyframeEditor, Gizmo, Viewport3D |
 | **Social** | — | — | Chat, Feed, Thread, Poll |
-| **Game** | StatusBar, IconSlot | Cooldown | ActionBar, UnitFrame, Meter, FloatingText, Tracker, Paperdoll, TalentTree, DialogueBox, Compass, Reticle, Map, Hud, Monitor |
+| **Game** | StatusBar, IconSlot, UnitFrame | Cooldown | ActionBar, Meter, FloatingText, Tracker, Paperdoll, TalentTree, DialogueBox, Compass, Reticle, Map, Hud, Monitor |
 
 ## The first version
 
@@ -89,13 +89,14 @@ clicked and are not repeated.
 | **AppearanceForm** | — | theme, palette, contrast, size of the text, animations, font: the same page of settings in every addon | md | K3.9 |
 | **StatusBar** | health, resource, experience, shield, plain | takes values the game keeps secret; marks along the health | sm, md | K3.9, K3.14 |
 | **IconSlot** | item, ability, buff, debuff | with a count | sm, md | K3.9 |
+| **UnitFrame** | member, main, pet | three ways to colour the health; dead, far | — | K3.20 |
 
 A component with — under *Variants* has one variant, called `plain` in the code.
 
 **Keyboard** is behaviour of all of them, not a component: focus that is seen, Tab, Enter, Escape for one layer (K2.6).
 
 *Checkbox*, *RadioGroup*, *Spinner*, *Accordion*, *StatusBar* and *IconSlot* are not in the common widgets of any copy. They are in the first version because an addon draws them by hand, or because the
-others need them.
+others need them. *UnitFrame* came later, asked by the owner on 2026-12-29; whether it is in the first tag is still to be said ([K3](roadmap/K3-widgets.md)).
 
 ## Later and future
 

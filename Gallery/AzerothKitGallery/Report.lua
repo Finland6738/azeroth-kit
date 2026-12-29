@@ -268,6 +268,17 @@ local function frames(out)
 	for _, one in ipairs(seen) do out[#out + 1] = "  " .. one end
 end
 
+-- What it saw of the frames of units.
+local function units(out)
+	local seen = ns.UnitFrames.Lines()
+	if #seen == 0 then
+		out[#out + 1] = "frames of units: not opened (/kitg units)"
+		return
+	end
+	out[#out + 1] = "frames of units (/kitg units):"
+	for _, one in ipairs(seen) do out[#out + 1] = "  " .. one end
+end
+
 local function ms(value) return value and ("%.0f ms"):format(value) or "?" end
 
 local function kilobytes(value) return value and ("%.0f"):format(value) or "?" end
@@ -376,6 +387,7 @@ local function whole(short)
 		parts(out)
 		walked(out)
 		frames(out)
+		units(out)
 		measures(out)
 		out[#out + 1] = "fonts of the kit: " .. fonts()
 		listed(out, "what the kit wrote in its report", ns.Kit.Report)

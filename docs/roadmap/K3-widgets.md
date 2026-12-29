@@ -6,9 +6,9 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.19 are written too, and not seen in the game.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.20 are written too, and not seen in the game.*
 
-The 47 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
+The 48 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
 **Every component, in every step below, has tests for:** the mouse, the keyboard where it applies, the disabled state (nothing happens on a click), a long text, a
 change of theme while it is visible, a secret value where a text can come from the client, use again in a list, and no error when a fight starts.
@@ -247,7 +247,7 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
   - [x] The page of the bars and the gallery show the six steps with their limits.
   - [ ] The owner saw it in the game: [where, and what it needs](../../Gallery/README.md#the-level-beside-yours), a few minutes.
 - **Not seen in the game (2026-12-29), all of it.** First: whether the number is read well on its ground in the small size, whether grey is told from the grey-blue of a level that cannot be read, and whether the bars change at a level up.
-- Decided by the owner, 2026-12-29: your own number is always yellow, and no more green. It is changed with K3.20.
+- Decided by the owner, 2026-12-29: your own number is always yellow, and no more green. Done with K3.20.
 - Proposed, for the owner to confirm: the rule for everybody else; "??" violet; a neutral colour when a level cannot be read.
 
 ### The frames of the units: what the owner approved
@@ -272,9 +272,18 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
 - Not here: the bar of the cast, the effects, the groups, moving, and any addon.
 - Proposed: Opus, high effort. The values are hidden by the game, the button is protected, and the next three steps stand on it.
 - Done when:
-  - [ ] The common tests pass, with every way to colour, palette, theme and contrast, hidden values, and a frame used again for another unit.
-  - [ ] The gallery shows it, and a short part of the walk asks what only the game can say.
+  - [x] The common tests pass, with every way to colour, palette, theme and contrast, hidden values, and a frame used again for another unit. On the mock client.
+  - [x] The gallery shows it (`/kitg units`), and a short part of the walk asks what only the game can say (`/kitg part 8`, 3 steps).
   - [ ] The owner saw it in the game.
+- **Not seen in the game (2026-12-29), all of it.** First: whether a hidden health takes the colour of a curve (V17, V18), whether what is missing is written (V20), whether the words are read over a light colour, and whether a click on your own frame works in a fight. With one character nobody can see a member who is far or dead, and what the game says of a distance (V19, V21).
+- Decided by the owner, 2026-12-29: the sign of the role is white and filled, and only an outline for who is dead or farther than 100 yards.
+- Proposed, for the owner to confirm:
+  - the names `UnitFrame`, its variants `member`, `main`, `pet` and its options ([components](../components.md#unitframe)); it is the 48th component of the first version, and whether the release waits for it is still to be said;
+  - the priest light grey; the stops of the green to red scale; an enemy keeps its own colour in all three ways;
+  - the ground of the square at 16 % and not 22 %; `health-self-back` inside your own square on the bars; the sign of a pet on a dark disc;
+  - the text `KIT_DEAD`; the measures; the command `/kitg units`.
+- For K3.22: the four kinds of harmful effects have a colour and no sign; the icons of the kit have none for poison.
+- Asked by the owner on 2026-12-29 and in no step yet: the heals that are coming, on the health, in its colour at 50 %. The client has `UnitGetIncomingHeals` and `UNIT_HEAL_PREDICTION`; read, not tried.
 
 ### K3.21 — The bar of the cast
 - Depends on: K3.20

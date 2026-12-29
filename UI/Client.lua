@@ -11,6 +11,14 @@ Kit.Client = Client
 
 -- --- calls and events --------------------------------------------------------------------------------------------------------
 
+-- What a function of the client says, by its name: its first two results, hidden or not. Nothing when this client does not have it, or it fails.
+function Client.Ask(name, ...)
+	local fn = _G[name]
+	if type(fn) ~= "function" then return end
+	local ok, first, second = pcall(fn, ...)
+	if ok then return first, second end
+end
+
 local function caught(err)
 	local handler = _G.geterrorhandler and _G.geterrorhandler()
 	if handler then handler(err) end
@@ -92,13 +100,7 @@ end
 -- --- who -------------------------------------------------------------------------------------------------------------------------
 
 local SECOND = { "UnitFullName", "UnitNameUnmodified", "UnitName" }
-
-local function ask(name, unit)
-	local fn = _G[name]
-	if type(fn) ~= "function" then return end
-	local ok, first, second = pcall(fn, unit)
-	if ok then return first, second end
-end
+local ask = Client.Ask
 
 local function realm(text) return text == ask("GetRealmName") or text == ask("GetNormalizedRealmName") end
 
@@ -119,6 +121,44 @@ function Client.UnitName(unit)
 		end
 	end
 	return name
+end
+
+-- --- amounts that may be hidden --------------------------------------------------------------------------------------------------
+
+-- An amount in a few letters, as the client shortens it (V11); without its function, the whole number. Hidden goes in, hidden comes out.
+function Client.Short(amount)
+	local fn = _G.AbbreviateNumbers
+	if fn then
+		local ok, words = pcall(fn, amount)
+		if ok and words ~= nil then return words end
+	end
+	if Client.IsSecret(amount) then return tostring(amount) end
+	return ("%d"):format(amount)
+end
+
+-- What is missing, with its sign, from an amount: the empty text when it is 0. Nobody can ask a hidden one whether it is 0, but the client writes
+-- nothing for it (V20, read and not seen); where it does not, "-0" stays.
+function Client.Missing(amount)
+	if not Client.IsSecret(amount) then return amount > 0 and "-" .. Client.Short(amount) or "" end
+	local util = _G.C_StringUtil
+	if util and util.TruncateWhenZero and util.WrapString then
+		local ok, words = pcall(function() return util.WrapString(util.TruncateWhenZero(amount), "-") end)
+		if ok and words ~= nil then return words end
+	end
+	return ("-%s"):format(Client.Short(amount))
+end
+
+-- A curve of the client from a part, 0 to 1, to a colour: `points` is { { part, r, g, b }, ... }. The client reads it for a value nobody else can
+-- read (V17, read and not seen). Nothing on a client without them.
+function Client.ColourCurve(points)
+	local util = _G.C_CurveUtil
+	if not (util and util.CreateColorCurve) then return end
+	local ok, curve = pcall(function()
+		local made = util.CreateColorCurve()
+		for _, point in ipairs(points) do made:AddPoint(point[1], CreateColor(unpack(point, 2))) end
+		return made
+	end)
+	return ok and curve or nil
 end
 
 -- --- keyboard and fight ---------------------------------------------------------------------------------------------------------

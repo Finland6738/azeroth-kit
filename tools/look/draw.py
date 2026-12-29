@@ -1,4 +1,4 @@
-"""The pieces of the page and the 47 components of the first version, each with its cases. Used by tools/look_page.py.
+"""The pieces of the page and the 48 components of the first version, each with its cases. Used by tools/look_page.py.
 
 A piece is a small function that gives HTML; the look is all in kit.css, with the variables made from UI/ThemeData.lua. A case is one drawing of a
 component: its variant, its state, and the words of docs/catalogue.md it shows (`shows`). Tests/test_look_page.py reads them from the page and
@@ -47,7 +47,7 @@ WORDS = {
     "side menu": "menu a lato", "icons only": "solo icone", "tree": "ad albero", "list": "elenco", "name and value": "nome e valore",
     "one line": "una riga", "one or more lines": "una o più linee", "any control with label": "un controllo con etichetta", "health": "salute",
     "resource": "risorsa", "experience": "esperienza", "shield": "scudo", "item": "oggetto", "ability": "abilità", "buff": "beneficio",
-    "debuff": "penalità",
+    "debuff": "penalità", "member": "membro del gruppo", "main": "tu, bersaglio, focus", "pet": "animale",
 }
 LONG = "Un testo molto più lungo del solito, come capita in tedesco o in russo"
 CLICK = ("normal", "hover", "focus", "pressed", "disabled")
@@ -285,6 +285,18 @@ def marked_bar(value, greatest, look, w=200):
     worth = [el(f"worth-of only-{size}", ic(sign), brief(step(rule, greatest, size)), tag="span", style=f"color:var(--c-{token})") for size in ("md", "sm")]
     drawn = f"--long:{rule['width']['long']};--short:{rule['width']['short']};--part:{rule['shortHeight']};--tick:var(--c-{rule['colour']})"
     return el("stack", el("sline", el("status st-health", el("", tag="i", style=f"width:{value}%"), *ticks, style=drawn)), *worth, w=w)
+
+
+def unit_frame(kind, name, tone="health-ally", value=72, role="", number="", white=0, more="", level=("60", "health-self")):
+    """The frame of a unit, as UI/Game/UnitFrame.lua draws it: `tone` is the token of the health, `role` that of the sign, filled unless it is faded."""
+    icon, token = {"role-tank": "shield", "role-healer": "medical_services", "role-damage": "swords"}.get(role, "pets"), role or "vital-back"
+    disc = el("disc", ic(icon, not more), tag="span", style=f"background:var(--c-{token})") if role or kind == "pet" else ""
+    shield = el("absorbed", tag="i", style=f"width:{white}%;left:{value - white}%") if white else ""
+    life = el("hp", el("", tag="i", style=f"width:{value}%;background:var(--c-{tone})"), shield, el("words", disc, raw(name, "grow name"), raw(number) if number else "", tag="span"))
+    body = el("body", *((el("strip", tag="i"),) if kind != "pet" else ()), life, el("power", tag="i"), *((el("strip", tag="i"),) if kind != "pet" else ()))
+    square = el("who-square", ic("person", True), raw(level[0], "level"), style=f"--of:var(--c-{tone});--number:var(--c-{level[1]})") if kind == "main" else ""
+    width, height = {"member": (112, 72), "main": (275, 86), "pet": (112, 26)}[kind]   # USUAL in UnitFrame.lua
+    return el(f"unit unit-{kind} {more}", square, body, style=f"--w:{width};--h:{height}")
 
 
 def slot(icon, kind="item", at="normal", count="", sign=""):
@@ -775,13 +787,25 @@ def slot_cases():
                   Case(slot("diamond", "item", count="1.000"), "item", long=True, note="numero lungo")]
 
 
+def unit_cases():
+    return [Case(unit_frame("member", "Quercia", role="role-healer"), "member"),
+            Case(unit_frame("main", "Tu", "health-self", 80, number="3.120 / 3.900"), "main"),
+            Case(unit_frame("pet", "Lupo", value=60), "pet"),
+            Case(unit_frame("member", "Felce", role="role-tank", white=20), "member", note="con uno scudo: la fine della vita è bianca"),
+            Case(unit_frame("member", "Betulla", "class-mage", 64, "role-damage"), "member", shows=("three ways to colour the health",), note="nel colore della classe"),
+            Case(unit_frame("member", "Canna", "wound-serious", 38, "role-damage"), "member", shows=("three ways to colour the health",), note="secondo quanta vita resta"),
+            Case(unit_frame("member", "Erica", "health-dead", 100, "health-dead", "Morto", more="is-dead"), "member", shows=("dead",), note="morto: grigio, sbiadito, segno solo col contorno"),
+            Case(unit_frame("member", "Salice", value=90, role="role-damage", more="is-far"), "member", shows=("far",), note="lontano: sbiadito; oltre 100 iarde il segno è solo un contorno"),
+            Case(unit_frame("member", LONG, role="role-tank"), "member", long=True, note="nome lungo: si taglia")]
+
+
 def keyboard_cases():
     return [Case(el("inline wrap", field("Lingotto di torio", w=150), button("Annulla", "outline"), button("Invia", "primary", "focus")), "", "focus", (), "l'anello dice dove sei; si vede solo con la tastiera"),
             Case(el("stack gap-xs", *(el("inline", key(k), t(w, ink="text-2")) for k, w in (("Tab", "al controllo dopo"), ("Invio", "preme"), ("Esc", "chiude una cosa sola, quella più in alto")))), note="i tasti")]
 
 
 def components(look):
-    """The 47 of the first version, in the order of the catalogue's families."""
+    """The 48 of the first version, in the order of the catalogue's families."""
     C = Component
     return [
         C("Text", "Base", "I testi, ognuno con il suo carattere e la sua misura.", SMALL, text_cases),
@@ -832,4 +856,5 @@ def components(look):
         C("LineChart", "Charts", "Come un numero cambia nel tempo.", MIDDLE, chart_cases),
         C("StatusBar", "Game", "Salute, risorsa, esperienza.", SMALL, lambda: status_cases(look)),
         C("IconSlot", "Game", "L'icona di un oggetto o di un'abilità. Qui i disegni sono segnaposto: in gioco sono quelli del gioco.", SMALL, slot_cases),
+        C("UnitFrame", "Game", "Il riquadro di qualcuno: del gruppo, tu e il tuo bersaglio, un animale. Le strisce nere aspettano gli effetti.", (), unit_cases),
     ]

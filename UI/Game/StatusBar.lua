@@ -24,6 +24,11 @@
 -- given by its name: bar:Set("absorb", UnitGetTotalAbsorbs(unit)).
 --
 -- It is as wide as `width` says or its anchors, else DEFAULT; `height` is that of the bar.
+--
+-- A component that holds the bar (UnitFrame) may call, and an addon does not:
+--   bar:Within({ ground = "health-trough", marks = .42 })    it is a part of something that has an edge: none of its own, that ground, the marks along
+--                                                            the top for that part of its height, and not what one is worth
+--   bar:Dye("class-druid")   bar:Dye(r, g, b)                another colour for the fill: a token, or numbers, which the game may hide. bar:Dye(): its own
 local _, ns = ...
 local Kit = ns.Kit
 local D, Absorb, Client, Marks, Motion, Registry, Theme = Kit.ThemeData, Kit.Absorb, Kit.Client, Kit.Marks, Kit.Motion, Kit.Registry, Kit.Theme
@@ -33,8 +38,7 @@ local GAP, PAD = D.space.sm, D.space.xs
 
 -- The colour of each `power`, by variant; `usual` when the addon says none, or one of another variant.
 local COLOURS = {
-	health = { usual = "self", self = "health-self", ally = "health-ally", neutral = "plate-neutral", hostile = "plate-hostile",
-		boss = "plate-boss", tapped = "plate-tapped", unknown = "plate-unknown" },
+	health = setmetatable({ usual = "self" }, { __index = D.healthColours }),
 	resource = { usual = "mana", mana = "vital-mana", rage = "vital-rage", energy = "vital-energy" },
 	experience = { usual = "all", all = "vital-experience" },
 	shield = { usual = "all", all = "vital-shield" },
@@ -46,6 +50,17 @@ local function colour(self)
 	local of = COLOURS[self.kit.variant.id]
 	local power = self.kit.options.power
 	return (power and of[power]) or of[of.usual]
+end
+
+-- The fill in the colour it was given last (Dye), or in its own. Numbers no token has go to the texture as they are, and the theme forgets it.
+local function dye(self)
+	local kit = self.kit
+	local fill, given = kit.bar:GetStatusBarTexture(), kit.dye
+	if type(given) == "table" then
+		Theme.Forget(fill)
+		if pcall(Client.Colour, fill, given[1], given[2], given[3], 1) then return end
+	end
+	Theme.Tint(fill, type(given) == "string" and given or colour(self))
 end
 
 local function finite(number) return number == number and number ~= math.huge and number ~= -math.huge end
@@ -149,6 +164,9 @@ local function drawMarks(self, length, y, height, under)
 		return 0
 	end
 	kit.marks = kit.marks or Marks.New(self)
+	if kit.within then
+		return kit.marks:Draw({ size = size, x = 0, y = y, length = length, height = math.max(height * kit.within.marks, 1) }, high, kit.most, options.large)
+	end
 	local edge = D.line.edge   -- the line of the bar stays whole
 	return kit.marks:Draw({ size = size, x = 0, y = y + edge, length = length, height = math.max(height - 2 * edge, 1), left = 0, under = under },
 		high, kit.most, options.large)
@@ -212,11 +230,25 @@ end
 local function paint(self)
 	local kit = self.kit
 	local plain = kit.variant.id == "plain"
-	Theme.Fill(kit.ground, plain and "surface-3" or "vital-back")
-	Theme.Tint(kit.bar:GetStatusBarTexture(), colour(self))
+	Theme.Fill(kit.ground, kit.within and kit.within.ground or plain and "surface-3" or "vital-back")
+	dye(self)
 	Theme.Tint(kit.edge, plain and "border-strong" or "health-edge")
 	Theme.Fill(kit.back, "surface-1")
 	Theme.Text(kit.number, "text-1")
+end
+
+local StatusBar = {}
+
+function StatusBar:Within(how)
+	self.kit.within = how
+	self.kit.edge:SetShown(how == nil)
+	layout(self)
+	paint(self)
+end
+
+function StatusBar:Dye(red, green, blue)
+	self.kit.dye = green ~= nil and { red, green, blue } or red
+	dye(self)
 end
 
 Registry.Add({
@@ -236,7 +268,7 @@ Registry.Add({
 		width = { kind = "number", least = 0 },
 		height = { kind = "number", least = 1 },
 	},
-}, {}, {
+}, StatusBar, {
 	build = function(self)
 		local kit = self.kit
 		kit.ground = self:CreateTexture(nil, "BACKGROUND")
@@ -274,7 +306,8 @@ Registry.Add({
 	},
 	clear = function(self)
 		local kit = self.kit
-		kit.tween, kit.drawn, kit.low, kit.high = nil, nil, nil, nil
+		kit.tween, kit.drawn, kit.low, kit.high, kit.within, kit.dye = nil, nil, nil, nil, nil, nil
+		kit.edge:Show()
 		if kit.marks then kit.marks:Hide() end
 		if kit.absorb then kit.absorb:Hide() end
 		Theme.SetText(kit.number, nil)

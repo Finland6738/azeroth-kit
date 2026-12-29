@@ -284,11 +284,11 @@ describe("what the pages show", function()
 				for tone, of in pairs(tones) do
 					for _, one in ipairs(steps) do
 						local what = ("%s %s %s %s"):format(palette, tostring(shape), tone, tostring(one[1]))
-						local number = one[2] and "plate-level-" .. one[2] or "plate-unknown"
+						local number = tone == "self" and "health-self" or one[2] and "plate-level-" .. one[2] or "plate-unknown"
 						ns.Bar.Draw(bar, { tone = tone, level = "60", difference = one[1], health = .5, greatest = 3000, shape = shape or nil,
 							who = "elite", above = "returns" }, "md")
 						has({ bar.pools.text[1]:GetTextColor() }, number, what .. ", the number")
-						local ground = one[2] and number .. "-back" or "plate-other-back"
+						local ground = number ~= "plate-unknown" and number .. "-back" or "plate-other-back"
 						if shape then
 							has(colour(bar.pools.sign[1]), ground, what .. ", the ground")
 							has(colour(bar.pools.sign[2]), signs[shape][2], what .. ", the edge")
@@ -654,21 +654,21 @@ describe("the bars over the real units", function()
 	end)
 
 	it("says who it is from what the game tells, with no marks where the greatest health is hidden", function()
-		eq(ns.Live.Tone("player"), "self")
-		eq(ns.Live.Tone("nameplate1"), "neutral")
-		eq(ns.Live.Tone("nameplate2"), "hostile")
+		eq(ns.Kit.Units.Tone("player"), "self")
+		eq(ns.Kit.Units.Tone("nameplate1"), "neutral")
+		eq(ns.Kit.Units.Tone("nameplate2"), "hostile")
 		units.nameplate1.reaction = 6
-		eq(ns.Live.Tone("nameplate1"), "ally")
+		eq(ns.Kit.Units.Tone("nameplate1"), "ally")
 		units.nameplate1.tapped = true
-		eq(ns.Live.Tone("nameplate1"), "tapped")
+		eq(ns.Kit.Units.Tone("nameplate1"), "tapped")
 		units.nameplate1.tapped, units.nameplate1.reaction = false, 4
 		units.nameplate1.threat = Mock.Secret(1)
-		eq(ns.Live.Tone("nameplate1"), "neutral")
+		eq(ns.Kit.Units.Tone("nameplate1"), "neutral")
 		units.nameplate1.fighting, units.player.fighting = true, true
-		eq(ns.Live.Tone("nameplate1"), "hostile")
+		eq(ns.Kit.Units.Tone("nameplate1"), "hostile")
 		units.nameplate1.reaction = nil
 		units.nameplate1.threat = nil
-		eq(ns.Live.Tone("nameplate1"), "unknown")
+		eq(ns.Kit.Units.Tone("nameplate1"), "unknown")
 
 		local elite = ns.Live.Case("nameplate2")
 		eq(elite.who, "elite")
@@ -694,12 +694,12 @@ describe("the bars over the real units", function()
 		local function is(unit, level, number, ground, what)
 			ns.Live.Draw(bar, unit, "md")
 			eq(bar.case.level, level, what)
-			deepEq({ Kit.LevelScale.Tokens(bar.case.difference) }, { number, ground }, what)
+			deepEq({ Kit.LevelScale.Tokens(bar.case.difference, unit == "player") }, { number, ground }, what)
 			local have, want = { bar.pools.text[1]:GetTextColor() }, { Kit.Theme.Colour(number) }
 			for i = 1, 3 do near(have[i], want[i], 1e-6, what) end
 		end
 		local unit = units.nameplate2
-		is("player", "60", "plate-level-2", "plate-level-2-back", "yourself")
+		is("player", "60", "health-self", "health-self-back", "yourself, always yellow")
 		is("nameplate2", "14", "plate-level-1", "plate-level-1-back", "far under")
 		for reaction, over in pairs({ [2] = 5, [4] = 3, [6] = 1 }) do   -- an enemy, a neutral one, a friend
 			unit.reaction, unit.threat, unit.level = reaction, nil, 60 + over
@@ -1418,7 +1418,7 @@ describe("the ground behind the gallery", function()
 			for n, stop in ipairs(part.stops) do
 				command("part " .. p)
 				ns.Tour.Go(p, n)
-				if part.id == "fight" or part.id == "frames" then falsy(up(), part.id .. " " .. stop.id) else covers(part.id .. " " .. stop.id) end
+				if part.world then falsy(up(), part.id .. " " .. stop.id) else covers(part.id .. " " .. stop.id) end
 			end
 		end
 		ns.Tour.Stop()

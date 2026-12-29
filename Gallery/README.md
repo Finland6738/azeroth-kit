@@ -45,7 +45,7 @@ a copy of this folder.
 ## The check of the components, in order
 
 The owner has walked through the components in the game, on 2026-12-28 and 2026-12-29: what was not right is in
-[the corrections](../docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again. This is the whole list, in the order to do it in: about 57 minutes, with one character, in
+[the corrections](../docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again. This is the whole list, in the order to do it in: about 61 minutes, with one character, in
 pieces on as many days as wanted. The report keeps what was answered, also after a `/reload` and on another day, as long as the gallery is not
 installed again from another commit (the answers of the walk through the components stay even then).
 
@@ -59,9 +59,10 @@ installed again from another commit (the answers of the walk through the compone
 | 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (5 steps); the first, `shapes`, wants a picture | 5 minutes |
 | 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, the readable and the narrow one, and a look through every page (10 steps) | 7 minutes |
 | 8 | `/kitg part 7` | [frames that are not of the kit](#frames-that-are-not-of-the-kit): your own frame, plain bars, the zone name over the minimap, all three in a fight with a weak creature, and [the violet of a boss and the white of a shield](#a-boss-and-a-shield) (5 steps); the third, `bars`, wants a picture | 5 minutes |
-| 9 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
-| 10 | `/kitg line 64` and `65`, and `52` if a spell stops creatures | the lines still to ask that need a target, a shield or a fight | 2 minutes |
-| 11 | `/kitg paste` | the box holds line 7 alone, from `/run` to its end: copy all of it, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
+| 9 | `/kitg part 8` | [the frames of units](#the-frames-of-units): made-up ones in every state, your own that you click, and the colour of your health as you lose it, in a fight with a weak creature (3 steps) | 4 minutes |
+| 10 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
+| 11 | `/kitg line 64` and `65`, and `52` if a spell stops creatures | the lines still to ask that need a target, a shield or a fight | 2 minutes |
+| 12 | `/kitg paste` | the box holds line 7 alone, from `/run` to its end: copy all of it, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
 | 12 | `/kitg report` | the report: **Copy all** ("Copia tutto"), Ctrl+C, and hand it back with the picture of line 7 | 1 minute |
 
 The parts can be done in any order; this one puts first what the rest stands on. `/kitg part` alone lists them, with what is done. A part
@@ -112,6 +113,7 @@ The fonts of the kit did not show in the first runs in the game because the kit 
 | `/kitg plates` | the page of [the bars](#the-bars-over-the-real-units) |
 | `/kitg plates on`, `on small`, `off` | the new bars over the real units, large or small; off at every start |
 | `/kitg frames`, `frames off` | [frames that are not of the kit](#frames-that-are-not-of-the-kit); off at every start |
+| `/kitg units`, `units off` | [the frames of units](#the-frames-of-units); off at every start |
 | `/kitg stop` | stops what is running |
 | `/kitg help` | this list |
 
@@ -223,8 +225,8 @@ The number of the level and the inside of its square say how many levels are bet
 
 | Where | What is seen | It needs |
 |---|---|---|
-| `/kitg plates` | the same enemy at -7, -6, 0, +1 to +7, then "??" and a level that cannot be read. On top yourself, always green, and your target | nothing |
-| `/kitg plates on` | the real units: grey, green or yellow beside creatures of your zone | creatures of more than one level |
+| `/kitg plates` | the same enemy at -7, -6, 0, +1 to +7, then "??" and a level that cannot be read. On top yourself, always yellow, and your target | nothing |
+| `/kitg plates on` | the real units: grey, green or yellow beside creatures of your zone, and your own number yellow | creatures of more than one level |
 | the same, at a level up | every number changes at once | a level gained with the new bars on |
 
 ## Frames that are not of the kit
@@ -247,6 +249,21 @@ The report says whether your frame is protected, how many clicks chose you in an
 back whole, and the actions the game blocked.
 
 **What it does not say:** how a real party and a real raid are. The groups the game orders by itself, the menu of the right click and the colours of the classes are not there either.
+
+## The frames of units
+
+`/kitg units` shows [the frame of a unit](../docs/look.md#the-frame-of-a-unit), the component `UnitFrame`. `/kitg units off`, `/kitg stop` and the cross of its window take it away. The code is [UnitFrames.lua](AzerothKitGallery/UnitFrames.lua).
+
+| What | Where |
+|---|---|
+| **Your own frame**, the larger one, on a protected button: your real health, shield, resource, level and flag. A click makes you the target, in a fight too, and its line lights up | at the left of the screen |
+| **Made-up units** with invented names: members in every state, the three ways to colour the health, hidden values, the nine classes, the larger frame for you, a friend, enemies and a boss, and pets | in the window |
+
+The buttons of the window change how your health is coloured, the number on it, the theme, the palette and the contrast, also in a fight. The button is made, shown and hidden only out of one.
+
+The report says how many clicks chose you in and out of a fight, what the game answered for the colour of a hidden health, the health that is missing and the distance, and the actions the game blocked.
+
+**What it does not say:** how a member who is far, dead or out of sight is in a real group, because one character has none, and what the game says of a distance between two players.
 
 ## The checks
 
