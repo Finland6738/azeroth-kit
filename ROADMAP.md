@@ -35,9 +35,10 @@ each milestone.
   the structure has a place for all of them: 137 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
-- **Written, not seen in the game:** the look on frames that are not of the kit, tried in the gallery on the frame of a unit, a bar and a skin ([K3.17](docs/roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit)), before any addon.
+- **Seen in the game on 2026-12-29, with one character:** the look on frames that are not of the kit, tried in the gallery on the frame of a unit, a bar and a skin ([K3.17](docs/roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit)), before any addon.
 - **Written, not seen in the game:** a boss that can be fought is violet, and the part of a health a shield still absorbs is white, on every bar of the kit and with nothing read ([K3.18](docs/roadmap/K3-widgets.md#k318--the-violet-bar-of-a-boss-and-the-white-of-a-shield)).
 - **Written, not seen in the game:** the number of a level and the inside of its square say how far it is from yours, no more who it is ([K3.19](docs/roadmap/K3-widgets.md#k319--the-colours-of-a-level)).
+- **In progress:** the frames of the units, for yourself, target, focus, party, raid and pets, as [the owner approved them](docs/roadmap/K3-widgets.md#the-frames-of-the-units-what-the-owner-approved): K3.20 to K3.23, one after the other, in the gallery and in no addon.
 - **Next:** for the owner, in the game, about 57 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
   which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
   steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.
@@ -69,4 +70,4 @@ each milestone.
 9. After the gate, a component of the *later* or *future* list enters with a step of its own, when an addon asks for it. It is new files only.
 10. Each step names the model and the effort proposed for it, with the reason.
 11. **The look works on any frame, not only in the windows of the kit** (the owner, 2026-12-29): colours, fonts, textures and shapes of the theme can be put on the frame of a unit, on a bar and on a skin of a frame of the game.
-    What that asks of the kit and of an addon is in [ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md), point 11. The proof is K3.17, written and not yet seen in the game.
+    What that asks of the kit and of an addon is in [ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md), point 11. The proof is K3.17, seen in the game with one character.

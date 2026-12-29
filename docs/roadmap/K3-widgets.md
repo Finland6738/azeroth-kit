@@ -212,9 +212,10 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
 - Done when:
   - [x] Tests on the mock client: the three things follow a change of theme, palette, contrast and font while they are seen, nothing of the kit is written on a frame it did not make, and a fight that starts blocks nothing.
   - [x] [The page of the interface](../../UI/README.md#on-a-frame-that-is-not-of-the-kit) says how to put the look on a frame of the addon and on one of the game, and what the addon does by itself.
-  - [ ] The owner tried it in the game with one character, in a few minutes: a click on the frame chooses yourself, out of a fight and in it; the theme changed in a fight reaches all three; the frame of the game comes back as it was. It is `/kitg part 7`, 4 minutes.
+  - [x] The owner tried it in the game with one character, in a few minutes: a click on the frame chooses yourself, out of a fight and in it; the theme changed in a fight reaches all three; the frame of the game comes back as it was. It is `/kitg part 7`, 4 minutes.
   - [x] What was not seen in the game is written, a real party and a real raid first.
-- **Not seen in the game (2026-12-29), all of it.** First a real party and a real raid, which one character cannot show. Then: which of the three round or square fills the client draws well when it is short; whether the click works in a fight; whether the game blocks something
+- **Seen in the game on 2026-12-29:** the five steps of part 7 are right, the click works in a fight and out of it, no error and nothing blocked.
+- **Not seen in the game:** first a real party and a real raid, which one character cannot show. Then, not answered one by one: which of the three round or square fills the client draws well when it is short; whether the click works in a fight; whether the game blocks something
   or writes on the plate of the zone at other moments; whether that text, 12 points high, holds the larger sizes.
 - Chosen in the step: the skin is the plate with the name of the zone over the minimap, for the reasons in [the page of the gallery](../../Gallery/README.md#frames-that-are-not-of-the-kit). Proposed, for the owner to confirm: the names `/kitg frames` and `Theme.Again`, and the look of the frame of a unit, which is only of the gallery.
 
@@ -231,7 +232,7 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
     again for another unit keeps neither.
   - [x] What the game has to say is asked by the gallery: lines 64 and 65, and the report ([facts](../client-facts.md), V14, V15, V16).
   - [ ] The owner saw both in the game: [where, and what it needs](../../Gallery/README.md#a-boss-and-a-shield), a few minutes.
-- **Not seen in the game (2026-12-29), all of it.** First: whether the white ends where the health ends and is cut at the start of the bar on a real nameplate, whose layers the game merges; what the game answers with no shield; whether `UnitIsBossMob` is true for a boss of a dungeon.
+- **Not seen in the game (2026-12-29), all of it.** First: whether the white ends where the health ends and is cut at the start of the bar on a real nameplate, whose layers the game merges; what the game answers with no shield; whether `UnitIsBossMob` is true for a boss of a dungeon. The report of the same day says only that the amount of a shield is always hidden, that no shield was heard of, and that no boss was met.
 - Proposed, for the owner to confirm: the violet also for a neutral boss, blue for a friendly one, grey for one taken by others; the names `absorb`, `boss` and `health-absorb`.
 - Decided by the owner, 2026-12-29: the white is solid, and not a veil; who is invulnerable, or protected from magic, keeps the colour of their health bar ([ADR 0004](../adr/0004-the-rules-of-the-look.md#a-boss-and-a-shield-that-absorbs), points 28 and 32).
 
@@ -246,7 +247,58 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
   - [x] The page of the bars and the gallery show the six steps with their limits.
   - [ ] The owner saw it in the game: [where, and what it needs](../../Gallery/README.md#the-level-beside-yours), a few minutes.
 - **Not seen in the game (2026-12-29), all of it.** First: whether the number is read well on its ground in the small size, whether grey is told from the grey-blue of a level that cannot be read, and whether the bars change at a level up.
-- Proposed, for the owner to confirm: the rule for everybody, your own square always green; "??" violet; a neutral colour when a level cannot be read.
+- Decided by the owner, 2026-12-29: your own number is always yellow, and no more green. It is changed with K3.20.
+- Proposed, for the owner to confirm: the rule for everybody else; "??" violet; a neutral colour when a level cannot be read.
+
+### The frames of the units: what the owner approved
+Approved on 2026-12-29 on a drawing the coordinating session made, which stays out of the repository. It is for K3.20 to K3.23, in this order, one at a time: they write the same files.
+
+- **The frame of a member**, from the top: a black strip with the harmful effects; the health with its marks along the top edge, and at its bottom the sign of the role and the name; the resource; a black strip with the beneficial effects from the left and the heals you cast from the right.
+- **Harmful effects** are a sign on the colour of their kind: magic azure, curse violet, poison green, disease yellow.
+- **A beneficial effect your class can cast and that is missing** is made evident, with its icon or with its icon and a gold edge.
+- **Three ways to colour the health:** as the bars over the units; with the colour of the class; green that goes to yellow, orange and red as health is lost. The white of a shield stays in all three.
+- **Dead** is in shades of grey and faded; **far** is faded.
+- **Options:** the sign of the role, the name, the number of the health (none, what is missing, what there is), width, height, groups in rows or in columns. The pets are optional, in **a group of their own and never under the players**.
+- **You, your target and your focus** have a larger frame with the numbers of health and resource. At its left a square as high as the whole frame: the filled icon of who it is, large and with nothing behind it, and under it the level, small. The ground of the square has the colour of the icon,
+  darkened. Red is an enemy, violet a boss, blue a friend, yellow yourself. The number keeps the colours of K3.19, and **your own number is always yellow**, here and on every bar.
+- **The bar of the cast** is under these three, as wide as square and frame together, with the four looks of the bars of Threatwarden: `plate-cast` with a hand, `plate-cast-cooling` with a stopwatch, `plate-cast-locked` with a lock, `plate-cast-unknown` with a question mark. It shows the icon and the name of the spell and the time left. Yours has no sign. It can be turned off.
+- **Everything can be moved** on its own when unlocked, out of a fight, and its place is saved. Each frame can be turned on and off, and the one of the game is hidden while ours is on.
+- **Not decided:** which addon will hold these frames. The kit has the components, and the gallery proves them.
+
+### K3.20 — The frame of a unit
+- Depends on: K3.19. Not together with another step that writes the gallery or the StatusBar
+- Scope: the component `UnitFrame`, with the frame of a member, the larger one with its square, and the small one of a pet. The three ways to colour the health; the tokens for the classes, the four kinds of harmful effects and the green to red scale, with their rules of contrast and distance; dead, far, and
+  the options that need no group. The two functions ADR 0004 promised with it, who a unit is and who is a boss. Your own level is yellow on every bar. The two strips for effects are there, empty. In the gallery with made-up people, and with the larger frame on your own character.
+- Not here: the bar of the cast, the effects, the groups, moving, and any addon.
+- Proposed: Opus, high effort. The values are hidden by the game, the button is protected, and the next three steps stand on it.
+- Done when:
+  - [ ] The common tests pass, with every way to colour, palette, theme and contrast, hidden values, and a frame used again for another unit.
+  - [ ] The gallery shows it, and a short part of the walk asks what only the game can say.
+  - [ ] The owner saw it in the game.
+
+### K3.21 — The bar of the cast
+- Depends on: K3.20
+- Scope: the component `CastBar` (*name proposed*), under a `UnitFrame` or alone. Cast and channel, the four looks, the time left; the client moves the bar.
+- Proposed: Opus. Whether a cast can be interrupted, its name and its time may be hidden.
+- Done when:
+  - [ ] The common tests pass, with hidden values, a cast stopped, delayed and interrupted, and a unit that changes during a cast.
+  - [ ] The owner saw it in the game on their own character and on an enemy.
+
+### K3.22 — The effects on a unit
+- Depends on: K3.20
+- Scope: the two strips of the `UnitFrame`: harmful effects by kind, beneficial ones, the heals you cast, and the one that is missing. In a fight the client draws them by itself, because an addon cannot read them. What is missing is shown only when it is sure: never a false alarm, nothing for who is dead, far or not connected.
+- Proposed: Opus, high effort. The container the client offers is new to the kit, and what it does in a fight is not known.
+- Done when:
+  - [ ] The common tests pass, and nothing is created or turned on in a fight.
+  - [ ] The owner saw it in the game: one own effect put, expired and put again.
+
+### K3.23 — Groups, pets, and moving the frames
+- Depends on: K3.21, K3.22
+- Scope: the groups of a party and of a raid, the group of the pets, rows or columns, the sizes, turning each frame on and off, unlocking and moving with a saved place, and the frames of the game hidden while ours are on. In the gallery over the real units, off at every start.
+- Proposed: Opus, high effort. The game orders protected frames by itself, and a mistake shows only in a fight.
+- Done when:
+  - [ ] Tests on the mock client: members who enter and leave, also in a fight; nothing protected is touched in a fight; the frames of the game come back.
+  - [ ] The owner moved, locked and reloaded in the game. **A real party and a real raid cannot be tried with one character**, and it is said.
 
 ### Corrections from the check in the game
 Each in a step of its own, before the release.
@@ -267,7 +319,7 @@ Each in a step of its own, before the release.
   layer of the pointer, and the colours are put again when the entry has ended (G14, a guess). To be tried in the game: part 5 `shapes`, a picture and the report, then part 2 `tips`.
 
 ### K3.R — Release
-- Depends on: K3.10 to K3.19, and the corrections above
+- Depends on: K3.10 to K3.19, and the corrections above. Whether K3.20 to K3.23 enter this version or the next is for the owner to say
 - Scope: `v0.3.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.
