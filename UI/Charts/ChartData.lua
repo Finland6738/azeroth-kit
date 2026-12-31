@@ -26,8 +26,9 @@ Data.Number = number
 local function shown(value) return Client.IsSecret(value) or value ~= nil end
 Data.Shown = shown
 
--- The points of a series in the order of x: { x, y (nil for a hole), text }.
-local function pointsOf(list)
+-- The points of a series in the order of x: { x, y (nil for a hole), text }. With `range` a point goes from a value to another, { from, to }:
+-- y is the first and `to` the second, and without one of the two it is a hole.
+local function pointsOf(list, range)
 	local out, last = {}, 0
 	if not isTable(list) then return out end
 	for key in pairs(list) do
@@ -35,14 +36,20 @@ local function pointsOf(list)
 	end
 	local placed = false
 	for i = 1, last do
-		local one, x, y, text = list[i], i, nil, nil
+		local one, x, y, to, text = list[i], i, nil, nil, nil
 		if isTable(one) then
 			if one.x ~= nil then x, placed = number(one.x), true end
-			y, text = number(one.y), one.text
-		else
+			text = one.text
+			if range then
+				y, to = number(one.from), number(one.to)
+				if not (y and to) then y, to = nil, nil end
+			else
+				y = number(one.y)
+			end
+		elseif not range then
 			y = number(one)
 		end
-		if x then out[#out + 1] = { x = x, y = y, text = text, n = i } end
+		if x then out[#out + 1] = { x = x, y = y, to = to, text = text, n = i } end
 	end
 	if placed then table.sort(out, function(a, b) if a.x == b.x then return a.n < b.n end return a.x < b.x end) end
 	return out
@@ -58,26 +65,35 @@ local function keyOf(one, place, used)
 	return key
 end
 
--- The option `series` of the component `name`: { key, text, token, points } for each, its colour chosen by its place when it says none; and the
--- columns, every x there is, in order: { x, text, values }, where values[i] is that of the series i.
-function Data.Series(list, name)
+-- A word that says which pile of a chart of columns a series is in: a text or a number, as `id`.
+local function groupOf(one)
+	local group = one.group
+	if not Client.IsSecret(group) and (type(group) == "string" or type(group) == "number") then return group end
+end
+
+-- The option `series` of the component `name`: { key, text, token, points, line, group } for each, its colour chosen by its place when it says
+-- none; and the columns, every x there is, in order: { x, text, values, ends }, where values[i] is that of the series i. A series with
+-- `line = true` is drawn as a line by a chart of columns, `group` names its pile. With `range` the points of the others go from a value to
+-- another: values[i] is the first and ends[i] the second.
+function Data.Series(list, name, range)
 	local series, columns, byX, used = {}, {}, {}, {}
 	for i, one in ipairs(list or {}) do
 		if isTable(one) then
 			local token = one.token
 			if token == nil or Options.Wrong({ kind = "token" }, token) then token = "series-" .. (#series % SERIES + 1) end
-			local points = pointsOf(one.points)
+			local line = not Client.IsSecret(one.line) and one.line == true
+			local points = pointsOf(one.points, range and not line)
 			local index = #series + 1
-			series[index] = { key = keyOf(one, index, used), text = one.text, token = token, points = points }
+			series[index] = { key = keyOf(one, index, used), text = one.text, token = token, points = points, line = line, group = groupOf(one) }
 			for _, point in ipairs(points) do
 				local column = byX[point.x]
 				if not column then
-					column = { x = point.x, values = {} }
+					column = { x = point.x, values = {}, ends = {} }
 					byX[point.x] = column
 					columns[#columns + 1] = column
 				end
 				if column.text == nil and shown(point.text) then column.text = point.text end
-				column.values[index] = point.y
+				column.values[index], column.ends[index] = point.y, point.to
 			end
 		else
 			Client.Wrong(("%s: the series %d is not a table"):format(name, i), 3)

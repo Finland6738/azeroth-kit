@@ -1,6 +1,8 @@
 -- Motion: how things come, go and move (K2.5, layer 2 of ADR 0006). The durations and the distances are data (ThemeData.motion). Lua 5.1.
 -- GPL-3.0. After Theme.lua.
 --
+-- Over 500 lines: every movement shares the same plays and the same ways to start and end them; a second file would have to open them up.
+--
 -- One rule keeps a panel in its place: a call puts the region where it ends at once, and the animation of the client only draws the way there.
 -- No anchor is written here, and an animation changes nothing a script sets. So an animation that is stopped, begun again, or never finished by
 -- the client leaves no offset and no opacity behind. The exception is the end of a fade-out: the Hide has to wait, and a timer does it when the
@@ -446,9 +448,44 @@ function Motion.Release(frame)
 	return true
 end
 
+-- --- growing ----------------------------------------------------------------------------------------------------------------
+
+local SHUT = 0.01   -- as good as nothing: a size of exactly 0 is not asked of the client
+
+-- Not seen while it waits, then from nothing to its size.
+local function makeGrow(group, play)
+	play.unseen = animation(group, "Alpha", 1)
+	play.fade = animation(group, "Alpha", 2)
+	play.size = animation(group, "Scale", 2)
+end
+
+-- A part of a drawing grows to its size after `after` seconds, unseen until then (the columns of a chart, one after the other). `point` is
+-- the edge of the region it grows away from, "BOTTOM", "TOP", "LEFT" or "RIGHT", and (x, y) how far from there the line it starts on is:
+-- so the parts of one column grow as one. Its anchors, its size and its opacity are not touched. "slow" when the speed is not said.
+function Motion.Grow(region, point, x, y, after, speed)
+	local duration = seconds(speed, "slow")
+	follow()
+	drop(region, "grow")
+	if not animates(region) then return false end
+	local play = playOf(region, "grow", makeGrow)
+	local own, flat = region:GetAlpha(), point == "LEFT" or point == "RIGHT"
+	play.unseen:SetDuration(after)
+	play.unseen:SetFromAlpha(0)
+	play.unseen:SetToAlpha(0)
+	play.fade:SetDuration(duration)
+	play.fade:SetFromAlpha(own)
+	play.fade:SetToAlpha(own)
+	play.size:SetDuration(duration)
+	play.size:SetScaleFrom(flat and SHUT or 1, flat and 1 or SHUT)
+	play.size:SetScaleTo(1, 1)
+	play.size:SetOrigin(point, x, y)
+	start(region, play)
+	return true
+end
+
 -- --- the end of everything that goes once -----------------------------------------------------------------------------------
 
-local ONCE = { "fade", "rise", "slide", "rotate", "press", "release" }
+local ONCE = { "fade", "rise", "slide", "rotate", "press", "release", "grow" }
 
 -- Everything that moves this region reaches its end now; a pulse and a turn that repeats go on. For the base of the components, when the region is hidden.
 function Motion.Finish(region)

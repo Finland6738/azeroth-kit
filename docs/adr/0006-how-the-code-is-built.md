@@ -259,6 +259,13 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 74. **Hiding a series takes it out of what is drawn, not out of the list.** The colours go by the place in the whole list and so do the rooms of the names at the end, only the scale is that of what is drawn. What is hidden is a list of keys (`id`, else name, else place) and not of places, so that new data keep the player's choice.
 75. **A legend is one stop of Tab, not one for each name**: the arrows move inside, as in a ButtonGroup. A chart with ten series would otherwise stand between two controls.
 
+### What K3.26 taught
+
+76. **What two charts do the same is a part before the second chart is written**: `ChartLines` and `ChartParts` came out of `LineChart`, which looks and answers as before in its tests. A chart is then short enough to read, and a correction reaches both.
+77. **A round end is built from rectangles and two quarters of a disc**, not from a picture cut in nine: the client draws that one smaller when it is larger than its place ([G13](../client-facts.md)), and a column can be 1 point wide. Nothing lies on anything, so a faint column is faint evenly. The radius is that of a `column` of the theme.
+78. **What grows is at its end already** (`Motion.Grow`): the animation only draws the way there, so a chart released, hidden or with the animations off needs nothing more. A chart does it once, at its first drawing that is seen.
+79. **More x than room are drawn as one**, by what goes furthest and not by a mean: a chart of damage must not hide the one peak or the one loss. No column is thinner than a point, and the pointer still says one x.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

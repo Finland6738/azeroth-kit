@@ -8,6 +8,7 @@ local WIDE, TALL = 360, 200
 local DAMAGE = { 620, 710, 680, 790, 840, 910, 880 }
 local AVERAGE = { 540, 600, 560, 650, 690, 760, 720 }
 local BEST = { 700, 780, 760, 860, 930, 1010, 980 }
+local HEALING = { 210, 260, 240, 310, 280, 350, 330 }
 
 local function list(text)
 	local out = {}
@@ -85,17 +86,102 @@ local CASES = {
 	{ { "loading", "progress" }, function() return { series = {}, loading = true, progress = 0.62 } end },
 }
 
-local more = {}
-for i, case in ipairs(CASES) do
-	local name = table.concat(case[1], " ")
-	more[i] = { "LineChart " .. name, function(parent)
-		local options = case[2]()
-		options.width, options.height = WIDE, TALL
-		return Widgets.Layout(parent, { variant = "column", gap = "xs", children = {
-			Widgets.Text(parent, { variant = "caption", size = "sm", text = name }), Widgets.LineChart(parent, options) } })
-	end }
+-- --- columns and bars -------------------------------------------------------------------------------------------------------
+
+-- A series of the week for each { words, values } given, with what `more` says of it.
+local function series(...)
+	local days, out = list(L["DATA_DAYS"]), {}
+	for i, one in ipairs({ ... }) do
+		out[i] = { text = L[one[1]], points = points(one[2], days) }
+		for key, value in pairs(one[3] or {}) do out[i][key] = value end
+	end
+	return out
 end
-Showcase.more.LineChart = more
+
+local QUESTS, KILLS = { 12, 18, 9, 22, 14, 30, 26 }, { 8, 10, 12, 9, 16, 21, 18 }
+local function kinds() return { "CHART_QUESTS", QUESTS }, { "CHART_KILLS", KILLS } end
+local function both() return series({ "CHART_DAMAGE_DONE", DAMAGE }, { "CHART_HEALING", HEALING }) end
+
+local function ranking()
+	return { series = { { text = L["CHART_DAMAGE"], points = points({ 910, 840, 790, 620, 480, 310 }, list(L["CHART_ROLES"])) } },
+		variant = "bars", values = true }
+end
+
+-- Two piles for each of five days: what you did, and what the group did.
+local function groups()
+	return series({ "CHART_YOU_DAMAGE", { 40, 52, 48, 60, 58 }, { group = "you" } },
+		{ "CHART_YOU_HEALING", { 12, 10, 18, 14, 20 }, { group = "you" } },
+		{ "CHART_GROUP_DAMAGE", { 55, 60, 51, 70, 66 }, { group = "group" } },
+		{ "CHART_GROUP_HEALING", { 30, 26, 34, 28, 38 }, { group = "group" } })
+end
+
+-- From which hour to which one played, each day.
+local function hours()
+	local days, out = list(L["DATA_DAYS"]), {}
+	for i, one in ipairs({ { 18, 22 }, { 20, 23 }, { 19, 21 }, { 21, 24 }, { 17, 23 }, { 10, 23 }, { 9, 20 } }) do
+		out[i] = { from = one[1], to = one[2], text = days[i] }
+	end
+	return { series = { { text = L["CHART_PLAYED"], points = out } }, range = true, min = 0, max = 24, step = 6,
+		format = function(value) return value .. ":00" end }
+end
+
+-- Ten days, the fifth without anybody, with the average over them.
+local function days()
+	local there, average = {}, {}
+	for i, value in ipairs({ 38, 44, 41, 52, false, 36, 49, 58, 55, 61 }) do
+		local x = _G.time({ year = 2026, month = 12, day = i, hour = 0 })
+		there[i] = { x = x, y = value or nil }
+		average[i] = { x = x, y = 40 + i * 2 }
+	end
+	return { { text = L["CHART_ONLINE"], points = there }, { text = L["CHART_AVERAGE"], points = average, line = true } }
+end
+
+local function gained()
+	return { series = series({ "CHART_GAIN", { 40, -15, 22, -30, 55, 70, -8 } }), values = true,
+		tokenOf = function(value) return value < 0 and "danger" or "success" end }
+end
+
+local BARS = {
+	{ { "variant", "columns" }, function() return { series = both() } end },
+	{ { "variant", "bars" }, ranking },
+	{ { "stacked" }, function() return { series = series({ kinds() }, { "CHART_EXPLORING", { 3, 2, 4, 1, 5, 8, 6 } }), stacked = true } end },
+	{ { "stacked", "group" }, function() return { series = groups(), stacked = true } end },
+	{ { "range" }, hours },
+	{ { "line" }, function()
+		return { series = series({ "CHART_YOU", DAMAGE }, { "CHART_AVERAGE", { 600, 640, 690, 720, 760, 780, 800 }, { line = true } }) }
+	end },
+	{ { "stacked", "line" }, function()
+		local quests, kills = kinds()
+		return { series = series(quests, kills, { "CHART_GOAL", { 25, 25, 25, 30, 30, 45, 45 }, { line = true, token = "text-1" } }),
+			stacked = true }
+	end },
+	{ { "line", "scale", "time" }, function() return { series = days(), scale = "time" } end },
+	{ { "tokenOf", "values" }, gained },
+	{ { "entry" }, function() return { series = both() } end },
+}
+
+-- Each case of a component on the page, under its name.
+local function cases(component, all)
+	local out = {}
+	for i, case in ipairs(all) do
+		local name = table.concat(case[1], " ")
+		out[i] = { component .. " " .. name, function(parent)
+			local options = case[2]()
+			options.width, options.height = WIDE, TALL
+			return Widgets.Layout(parent, { variant = "column", gap = "xs", children = {
+				Widgets.Text(parent, { variant = "caption", size = "sm", text = name }), Widgets[component](parent, options) } })
+		end }
+	end
+	Showcase.more[component] = out
+end
+cases("LineChart", CASES)
+cases("BarChart", BARS)
+
+-- What only the game can say of a chart of columns: their round ends, and how they grow one after the other.
+function Showcase.NamedBars(parent)
+	return Widgets.BarChart(parent, { width = 460, height = 260, series = series({ kinds() }), stacked = true, values = true,
+		text = L["CHART_TITLE_DONE"] })
+end
 
 -- What only the game can say of them: a text that goes up along the side, and a line made of dashes.
 function Showcase.NamedChart(parent)

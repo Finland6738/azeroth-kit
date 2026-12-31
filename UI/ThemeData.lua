@@ -630,6 +630,7 @@ D.motion = {
 	rise = 12,
 	turn = 1,
 	pulse = { seconds = .9, low = .35 },
+	grow = { apart = .06, most = .5 },   -- the columns of a chart at its entry: each so long after the one before, the last at most this late
 	easing = "OUT",
 }
 
@@ -642,7 +643,7 @@ D.space = { xs = 4, sm = 8, md = 12, lg = 16, xl = 24, xxl = 32, page = 16, card
 D.radii = { 0, 4, 8, 12, 16, 28, "full" }
 D.radius = {
 	field = 0, select = 0, menu = 0, choiceChip = 0, checkbox = 0, row = 0, bar = 0,
-	snackbar = 4, chosenRow = 4, tableHeader = 8, tooltip = 8, compactWindow = 8, card = 12, window = 12,
+	snackbar = 4, chosenRow = 4, column = 4, tableHeader = 8, tooltip = 8, compactWindow = 8, card = 12, window = 12,
 	panel = 16, toast = 16, dialog = 28,
 	button = "full", iconButton = "full", segment = "full", badge = "full", switch = "full", radio = "full", scrollbar = "full",
 }

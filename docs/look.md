@@ -20,7 +20,7 @@ The look a player sees is **a theme × a palette × high contrast**. A component
 There are three themes, in this order: **Nebula** (dark, violet and orange, the default), **Aurora** (light, blue and teal), **Comet** (dark green, gold and mint). A theme is one table
 in `themes` with a value for every token. A fourth one is one more table, and nothing else changes. It cannot leave a token out, add one, or change a shared one.
 
-**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 138 components of the [catalogue](catalogue.md) find their colours here, and not only the 49 of the first version.
+**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 138 components of the [catalogue](catalogue.md) find their colours here, and not only the 50 of the first version.
 
 ### The groups
 
@@ -158,6 +158,7 @@ The same in every theme (`motion` in the data file). With the setting *animation
 | a panel that enters, an arrow that turns | rise from 12 points below while it grows visible; rotate | 0.32 s (`slow`) |
 | a placeholder that waits | pulse down to 35 % of its opacity and back | 0.9 s each way |
 | a ring that waits | turns, always at the same speed; still with the animations off | 1 s a turn (`turn`) |
+| the columns of a chart, at its entry | each grows from its line, one x after the other; once | 0.32 s each (`slow`), 0.06 s apart, the last at most 0.5 s after the first (`grow`) |
 
 ## Sizes
 
@@ -198,7 +199,7 @@ points of the interface. The table has the measures that components share, and t
 | Radius | What |
 |---|---|
 | 0 | text box, text area, select, menu, choice chip, checkbox, row, bar |
-| 4 | snackbar, chosen row |
+| 4 | snackbar, chosen row, the end of a column |
 | 8 | header of a table, tooltip, compact window |
 | 12 | card, window |
 | 16 | side panel, toast |
@@ -701,6 +702,19 @@ It is so for everybody else, friends and players too (*proposed*). **Your own nu
 - **The tooltip** is the one of the kit, beside the pointer: the words of that x as its title, a line "name: value" for each series, then that of the addon. With the whole x there is a line of one pixel down the chart and a point of 8 on each series; with `tip = "point"` only the point.
 - **Waiting**: `KIT_LOADING` in `body-small`, `text-2`, and 8 points under it a bar 220 wide (less in a narrower chart), in the middle of the chart under the title.
 
+## Columns and bars
+
+*Proposed with K3.26; the drawing the owner approved on 2026-12-31 has the cases so. Not seen in the game.*
+
+- **A column is at most 24 wide**, and the columns of one x take 72 % of its room, 2 points apart. Two parts of a pile have 2 points of ground between them too.
+- **Only the end of the value is round** (the radius `column`, 4, at most half the width); the end on the line of zero is square. In a pile only the last part of each side is round. A column from a value to another is round at both ends. A theme with radius 0 has them square.
+- **The line of zero** is one real pixel in `border-strong`, under the columns. A value of zero is a column one point high, which the pointer finds; in a pile it takes no room.
+- **A column is in the colour of its series**, or in the token `tokenOf` gives for its value. The colour never says it alone: the number is in the tooltip, and with `values` at the end of the column.
+- **A line over the columns** is that of a LineChart, with 6 points of `surface-1` around it, and a point of 8 on each value when they are 24 or more apart. In the legend it has a line, a column a square.
+- **The numbers of `values`** are in `number-small`, `text-2`: over a column, under one that goes down, past the end of a bar. A pile has its total. One that has no room is left out, never cut.
+- **Under the pointer**: a layer (that of a hover) over the whole x, and the tooltip over its highest column; with `tip = "point"` the layer is over the one column.
+- **More x than room**: those that are near are drawn as one, at least a point wide: of each series what goes furthest from zero on each side.
+
 ## The frame of a unit
 
 The component [UnitFrame](components.md#unitframe): a member of a group, the larger one of yourself, your target and your focus, the small one of a pet. The owner approved its drawing on 2026-12-29
@@ -880,6 +894,7 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_TIME_MONTH` | the same, for a month (*proposed*) | %m/%Y | `%Y-%m` |
 | `KIT_ALL_HIDDEN` | a chart whose series the player has all hidden (*proposed*) | Everything is hidden | nothing |
 | `KIT_LOADING` | a chart that waits for its data (*proposed*) | Loading… | only the bar |
+| `KIT_TOTAL` | a stacked chart: the line of the total in its tooltip, before the number (*proposed*) | Total | no line |
 | `KIT_THEME` | the page of the look: the label of the themes | Theme | no label |
 | `KIT_PALETTE` | the page of the look: the label of the palettes | Colours | no label |
 | `KIT_PALETTE_NOTE` | under that label | For those who see some colours badly | no note |

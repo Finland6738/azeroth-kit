@@ -79,29 +79,32 @@ describe("the window of the components", function()
 		end
 	end)
 
-	it("shows the cases of a chart, each drawn or waiting, in every theme", function()
-		command("components LineChart")
-		ns.Components.Finish()
-		eq(#ns.Showcase.more.LineChart, 18)   -- nine of the ground (K3.24), nine of the legend, the tooltip and the wait (K3.25)
-		local page = ns.Components.page
-		for _, theme in ipairs(Kit.ThemeData.themes) do
-			Kit.Settings.Set("theme", theme.id)
-			local cases = 0
-			for i, entry in ipairs(page.plan) do
-				if entry[1]:find("^LineChart %a") and entry == ns.Showcase.more.LineChart[cases + 1] then
-					cases = cases + 1
-					local chart = found(page.made[i], "LineChart", nil, true)[1] or page.made[i]
-					if chart.kit.options.loading then
-						truthy(chart.kit.wait.bar or chart.kit.wait.skeleton, entry[1] .. " in " .. theme.id)
-					else
-						truthy(chart.kit.geometry, entry[1] .. " in " .. theme.id)
+	-- nine of the ground (K3.24) and nine of the legend, the tooltip and the wait (K3.25); the ten of the columns and bars (K3.26)
+	for component, count in pairs({ LineChart = 18, BarChart = 10 }) do
+		it("shows the cases of a " .. component .. ", each drawn or waiting, in every theme", function()
+			command("components " .. component)
+			ns.Components.Finish()
+			eq(#ns.Showcase.more[component], count)
+			local page = ns.Components.page
+			for _, theme in ipairs(Kit.ThemeData.themes) do
+				Kit.Settings.Set("theme", theme.id)
+				local cases = 0
+				for i, entry in ipairs(page.plan) do
+					if entry == ns.Showcase.more[component][cases + 1] then
+						cases = cases + 1
+						local chart = found(page.made[i], component, nil, true)[1] or page.made[i]
+						if chart.kit.options.loading then
+							truthy(chart.kit.wait.bar or chart.kit.wait.skeleton, entry[1] .. " in " .. theme.id)
+						else
+							truthy(chart.kit.geometry, entry[1] .. " in " .. theme.id)
+						end
 					end
 				end
+				eq(cases, count, theme.id)
 			end
-			eq(cases, 18, theme.id)
-		end
-		clean()
-	end)
+			clean()
+		end)
+	end
 
 	it("makes a large page a few cells at a frame", function()
 		command("components Button")

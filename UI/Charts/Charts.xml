@@ -10,6 +10,13 @@
 	<Script file="ChartLegend.lua"/>
 	<Script file="ChartTip.lua"/>
 	<Script file="ChartWait.lua"/>
+	<Script file="ChartLines.lua"/>
+	<Script file="ChartParts.lua"/>
+	<Script file="ChartColumns.lua"/>
+	<Script file="ChartPiles.lua"/>
+	<Script file="ChartPlaces.lua"/>
+	<Script file="ChartNumbers.lua"/>
 	<!-- components -->
 	<Script file="LineChart.lua"/>
+	<Script file="BarChart.lua"/>
 </Ui>

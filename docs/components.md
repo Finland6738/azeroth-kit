@@ -1,6 +1,6 @@
 # The components and their options
 
-*State (2026-12-28): the names below were fixed in K3.1 for the components of the first version (49, with `ChipGroup` of K3.13, `UnitFrame` of K3.20 and `CastBar` of K3.21), and **the owner approved them on 2026-12-28**. Those of `UnitFrame` and `CastBar` came with K3.20 and K3.21 and are *proposed*. The components under [What is built](#what-is-built) are
+*State (2026-12-28): the names below were fixed in K3.1 for the components of the first version (50, with `ChipGroup` of K3.13, `UnitFrame` of K3.20, `CastBar` of K3.21 and `BarChart` of K3.26), and **the owner approved them on 2026-12-28**. Those of `UnitFrame`, `CastBar` and `BarChart` came with K3.20, K3.21 and K3.26 and are *proposed*. The components under [What is built](#what-is-built) are
 in the code; of the others only the names are here. Nothing was seen in the game.*
 
 One thing has one name, the same in every component. What a component is, its variants and its sizes are in [the catalogue](catalogue.md); how it is described in
@@ -36,8 +36,8 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 |---|---|---|---|---|
 | `variant` | choice | which kind it is | all | A T P F `style`; U `kind`; `outlined`, `filled` (A U P), `secondary` (P), `flat` (U), `search` (A U); the tone of a badge, by place |
 | `size` | choice | `sm`, `md`, `lg`; without it the one of the addon's windows | all those with a size | A `dense`, `compact`, `size`; T `compact`, `small`, `large`; U `compact`, `size`; P `dense`, `size` |
-| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, Field, Form, Toolbar, UnitFrame, CastBar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
-| `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar, UnitFrame, CastBar | `height` in all; T `h` |
+| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, BarChart, StatusBar, AppearanceForm, Field, Form, Toolbar, UnitFrame, CastBar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
+| `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, BarChart, StatusBar, UnitFrame, CastBar | `height` in all; T `h` |
 | `align` | choice | `start`, `center`, `end` across the line, and `stretch` in a Layout; for a text, where its letters are | Text, Layout, Table | `justify`, by place; `align` of a column (A U P F) |
 | `justify` | choice | `start`, `center`, `end`, `between`: where the room that is left goes | Layout | none |
 | `gap` | space | between two things | Layout, Toolbar | A P F `gap`; by place in `Flow` (A U) |
@@ -50,9 +50,9 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox, LineChart, UnitFrame, CastBar | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
+| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox, LineChart, BarChart, UnitFrame, CastBar | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
 | `title` | text | the words over other words | Card, Accordion, Tooltip, Dialog, Drawer, EmptyState, TitleBar, Window, Alert | A T U P F `title` |
-| `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState, LineChart | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
+| `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState, LineChart, BarChart | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
 | `hint` | text | the help under a field | Field | U `desc` |
 | `placeholder` | text | what an empty field shows | TextBox, TextArea, Select | A T P F `placeholder`; U `hint`; A `filterHint` |
 | `icon` | icon | the icon beside or over the words | Icon, Button, IconButton, Badge, Chip, Card, EmptyState, TitleBar, Window, TextBox | A U P `icon`; A U `emptyIcon` |
@@ -61,7 +61,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `count` | number | how many | Badge, IconSlot | A F `count`; `SetBadge` (all), by place |
 | `prefix` | text | before what is written | TextBox | none |
 | `suffix` | text | after it: a unit | TextBox, Range | A `unit` |
-| `format` | call | a number into words | Range, Progress, StatusBar, LineChart, UnitFrame | T `format`; A `yText` |
+| `format` | call | a number into words | Range, Progress, StatusBar, LineChart, BarChart, UnitFrame | T `format`; A `yText` |
 | `tooltip` | tip | what the pointer reads, also of a disabled one, and what is read with the keyboard on it | Button, IconButton, Chip, Checkbox, Switch, ButtonGroup, Select, TextBox, Range, IconSlot | A P `tooltip`; A U `tip` |
 | `actions` | list | the buttons at the end: `{ text, variant, onClick }` | Card, Dialog, Drawer, Alert, EmptyState, Message, Toast | `SetActions` (A P); A U `emptyAction`; U `buttons`; A `act` |
 | `children` | children | the things in it | Layout, Card, Accordion, ScrollArea, Dialog, Drawer, Window, Field, Form, Toolbar | `items` of `Flow` (A U), by place |
@@ -73,9 +73,9 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Nav, Progress, StatusBar, UnitFrame, CastBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
 | `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, ChipGroup, ButtonGroup, Tabs, Menu, Select, List, Nav | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
 | `multiple` | flag | more than one can be chosen | Select, List, ButtonGroup, ChipGroup | none |
-| `min` | number | the least value | Range, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
-| `max` | number | the greatest | Range, TextBox, Progress, StatusBar, LineChart, UnitFrame, CastBar | A T P F `max`; U `most`, by place |
-| `step` | number | from one value to the next; of a chart, from one line behind it to the next | Range, TextBox, LineChart | A T U P F `step` |
+| `min` | number | the least value | Range, TextBox, StatusBar, LineChart, BarChart | A T P F `min`; U `least`, by place |
+| `max` | number | the greatest | Range, TextBox, Progress, StatusBar, LineChart, BarChart, UnitFrame, CastBar | A T P F `max`; U `most`, by place |
+| `step` | number | from one value to the next; of a chart, from one line behind it to the next | Range, TextBox, LineChart, BarChart | A T U P F `step` |
 | `stepButtons` | flag | a button for less and one for more | Range, TextBox | U `buttons` |
 | `maxLetters` | number | how long a text may be | TextBox, TextArea | A T P F `maxLetters`; U `letters` |
 | `maxBytes` | number | the same, as the game counts it | TextBox, TextArea | A `maxBytes` |
@@ -107,7 +107,7 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 |---|---|---|---|---|
 | `chosen` | flag | the addon says it is the chosen one | Button, IconButton, Chip, Card, UnitFrame | A P `isSelected`; U F `selected`; T `state` |
 | `disabled` | flag | it answers to nothing | all those that are pressed or written in | `SetEnabled` (all), the other way round; F `enabled` |
-| `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState, LineChart | none |
+| `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState, LineChart, BarChart | none |
 | `error` | error | something is wrong; the words that say what, where there is a place for them | Checkbox, RadioGroup, ChipGroup, Chip, Select, TextBox, TextArea, Field | none |
 | `readonly` | flag | it can be read and copied, not changed | TextBox, TextArea | T U `readOnly` |
 | `indeterminate` | flag | some yes and some no | Checkbox | none |
@@ -144,21 +144,25 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `tree` | call | the rows under a row | Table | A `tree`, `level` |
 | `makeRow` | call | makes what a row holds, once | List, Table | A U P F `rowSetup` |
 | `fillRow` | call | fills it with one of the data | List, Table | A U P F `rowUpdate` |
-| `empty` | text | what is said when there are no rows | List, Table, LineChart | A P `emptyText`; A `empty` |
-| `series` | list | the lines of a chart: `{ id, text, token, points }` | LineChart | A `points`, `alts` |
-| `atLeast` | number | the end its axis has at the least: a value under it still widens it | LineChart | none |
-| `atMost` | number | the same, at the other end | LineChart | none |
-| `scale` | choice | what the values, or the x, are when they are not plain numbers: `log`, `names`, `time` | LineChart | none |
-| `xText` | text | the name of the axis under the chart | LineChart | none |
-| `yText` | text | the name of the axis at its left | LineChart | none (the `yText` of A is `format` here) |
-| `lines` | list | the goals: `{ value, text }`, a dashed line for each | LineChart | none |
-| `legend` | choice | where the names of the series are: `bottom`, `top`, `left`, `right`, `none` | LineChart | none |
-| `legendValues` | flag | beside each name its last value | LineChart | none |
-| `toggle` | flag | the player hides a series with a press on its name, and brings it back | LineChart | none |
-| `off` | ids | the series that are hidden, by `id`, else name, else place | LineChart | none |
-| `tip` | choice | what the pointer reads: `all` the series at that x, or only the nearest `point` | LineChart | none |
-| `tipText` | call | one more line in that, of the addon: `(at)` | LineChart | none |
-| `progress` | number | how far the gathering of the data is, from 0 to 1, while `loading` | LineChart | none |
+| `empty` | text | what is said when there are no rows | List, Table, LineChart, BarChart | A P `emptyText`; A `empty` |
+| `series` | list | the series of a chart: `{ id, text, token, points }`; of a BarChart also `line` and `group` | LineChart, BarChart | A `points`, `alts` |
+| `atLeast` | number | the end its axis has at the least: a value under it still widens it | LineChart, BarChart | none |
+| `atMost` | number | the same, at the other end | LineChart, BarChart | none |
+| `scale` | choice | what the values, or the x, are when they are not plain numbers: `log`, `names`, `time` | LineChart, BarChart | none |
+| `xText` | text | the name of the axis under the chart | LineChart, BarChart | none |
+| `yText` | text | the name of the axis at its left | LineChart, BarChart | none (the `yText` of A is `format` here) |
+| `lines` | list | the goals: `{ value, text }`, a dashed line for each | LineChart, BarChart | none |
+| `legend` | choice | where the names of the series are: `bottom`, `top`, `left`, `right`, `none` | LineChart, BarChart | none |
+| `legendValues` | flag | beside each name its last value | LineChart, BarChart | none |
+| `toggle` | flag | the player hides a series with a press on its name, and brings it back | LineChart, BarChart | none |
+| `off` | ids | the series that are hidden, by `id`, else name, else place | LineChart, BarChart | none |
+| `tip` | choice | what the pointer reads: `all` the series at that x, or only the nearest `point` | LineChart, BarChart | none |
+| `tipText` | call | one more line in that, of the addon: `(at)` | LineChart, BarChart | none |
+| `progress` | number | how far the gathering of the data is, from 0 to 1, while `loading` | LineChart, BarChart | none |
+| `stacked` | flag | the series one on the other: over zero they go up, under zero down | BarChart | none |
+| `range` | flag | each point goes from a value to another, `{ from, to }`, and the scale need not hold zero | BarChart | none |
+| `values` | flag | at the end of each column its number, of each pile its total | BarChart | none |
+| `tokenOf` | call | the colour of a column by its value: `(value, id, x, to)` gives a token | BarChart | none |
 | `power` | choice | whose bar it is, and of what: the colours follow | StatusBar, UnitFrame | T `fill`, `state` |
 | `marks` | flag | the marks along the health, and what the smallest one is worth | StatusBar, UnitFrame | none |
 | `large` | flag | a hidden health may be over 100,000, as that of an elite or a boss | StatusBar, UnitFrame | none |
@@ -198,7 +202,7 @@ The first thing they receive is the component, then what is new.
 | Option | Takes | When | Components | Today |
 |---|---|---|---|---|
 | `onClick` | call | it was pressed, with the mouse or a key: `(widget, button)` | Button, IconButton, Chip, Card, IconSlot | A T U P F `onClick`; A P `press` |
-| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, List, Table, Nav, LineChart | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
+| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, List, Table, Nav, LineChart, BarChart | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
 | `onCommit` | call | the player ended: let go of the slider, pressed Enter | Range, TextBox | A T U P `onEnter`; T `commit` |
 | `onOpen` | call | it was opened | Accordion, Select | none |
 | `onClose` | call | it was closed | Accordion, Dialog, Drawer, Select, Menu, Window, Toast, Alert, Chip | A T U P F `onClose`; U `onHide` |
@@ -263,6 +267,7 @@ them as any option it does not have; the step that brings them takes its line aw
 - **A Sheet is a text that is read**, as the approved page and the catalogue say, not a grid of cells that are written in (an editable table is for later in the catalogue). A row is a text, `{ title }`, `{ text, token }` or `{ text, value }`.
 - **A CopyBox asks two more texts** (approved by the owner, 2026-12-28): `KIT_COPY` for the tooltip of its button and `KIT_COPY_ALL` for the button of many lines.
 - **A point of a LineChart** is a number, or `{ x, y, text }`, `text` the words under the axis; `false` is a hole. There is no option for the words under the axis.
+- **A BarChart takes the same series and points** (K3.26, *proposed*). With `range` a point is `{ from, to, x, text }`. Two words of a series are its own: **`line = true`** draws it as a line over the columns, and **`group`** names its pile, so that with `stacked` there are piles side by side.
 
 **Compositions and pieces of the game (K3.9), approved by the owner, 2026-12-28.**
 
@@ -602,6 +607,45 @@ Family Charts; variants `one-or-more-lines`; sizes `md`; states `loading`.
 | `tip` | `all`, `point` | `all` |
 | `tipText` | call | — |
 | `toggle` | flag | `false` |
+| `width` | number from 0 | — |
+| `xText` | text | — |
+| `yText` | text | — |
+
+### BarChart
+
+Family Charts; variants `columns`, `bars`; sizes `md`; states `loading`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `columns`, `bars` | `columns` |
+| `size` | `md` | `md` |
+| `atLeast` | number | — |
+| `atMost` | number | — |
+| `empty` | text | — |
+| `form` | form | — |
+| `format` | call | — |
+| `height` | number from 0 | — |
+| `legend` | `bottom`, `top`, `left`, `right`, `none` | `bottom` |
+| `legendValues` | flag | `false` |
+| `lines` | list | — |
+| `loading` | flag | `false` |
+| `max` | number | — |
+| `min` | number | — |
+| `note` | text | — |
+| `off` | ids | — |
+| `onChange` | call | — |
+| `progress` | number from 0 to 1 | — |
+| `range` | flag | `false` |
+| `scale` | `log`, `names`, `time` | — |
+| `series` | list | — |
+| `stacked` | flag | `false` |
+| `step` | number from 0 | — |
+| `text` | text | — |
+| `tip` | `all`, `point` | `all` |
+| `tipText` | call | — |
+| `toggle` | flag | `false` |
+| `tokenOf` | call | — |
+| `values` | flag | `false` |
 | `width` | number from 0 | — |
 | `xText` | text | — |
 | `yText` | text | — |

@@ -1,4 +1,4 @@
-"""The pieces of the page and the 49 components of the first version, each with its cases. Used by tools/look_page.py.
+"""The pieces of the page and the 50 components of the first version, each with its cases. Used by tools/look_page.py.
 
 A piece is a small function that gives HTML; the look is all in kit.css, with the variables made from UI/ThemeData.lua. A case is one drawing of a
 component: its variant, its state, and the words of docs/catalogue.md it shows (`shows`). Tests/test_look_page.py reads them from the page and
@@ -45,7 +45,7 @@ WORDS = {
     "confirmation": "conferma", "question with a text": "domanda con un testo", "without backdrop": "senza velo", "right": "a destra", "left": "a sinistra",
     "info": "informazione", "empty": "vuoto", "offline": "non collegato", "no permission": "senza permesso", "full": "intera", "compact": "compatta",
     "side menu": "menu a lato", "icons only": "solo icone", "tree": "ad albero", "list": "elenco", "name and value": "nome e valore",
-    "one line": "una riga", "one or more lines": "una o più linee", "any control with label": "un controllo con etichetta", "health": "salute",
+    "one line": "una riga", "one or more lines": "una o più linee", "columns": "colonne", "bars": "sdraiate", "any control with label": "un controllo con etichetta", "health": "salute",
     "resource": "risorsa", "experience": "esperienza", "shield": "scudo", "item": "oggetto", "ability": "abilità", "buff": "beneficio",
     "debuff": "penalità", "member": "membro del gruppo", "main": "tu, bersaglio, focus", "pet": "animale",
 }
@@ -711,6 +711,57 @@ def chart_cases():
             Case(line_chart(6, False), "one or more lines", long=True, note="sei linee, un nome lungo")]
 
 
+def bar_chart(kind="", lying=False, wait=False, name="Un nome molto lungo di una creatura", tip=False, w=520):
+    """A sample of a chart of columns, or of bars that lie: `kind` is stacked, groups, range, line or nothing (two side by side)."""
+    words = ("lun", "mar", "mer", "gio", "ven")
+    values = ((62, 71, 68, 79, 84), (21, 26, 24, 31, 28), (12, 10, 18, 14, 20), (30, 26, 34, 28, 38))
+
+    def box(x, y, wide, tall, series, faint=False):
+        colour = "var(--c-surface-2)" if faint else f"var(--c-series-{series + 1})"
+        return f'<rect x="{x}" y="{y}" width="{wide}" height="{tall}" rx="4" style="fill:{colour}"/>'
+
+    def said(x, y, what, anchor="middle"):
+        return f'<text class="a" x="{x}" y="{y}" text-anchor="{anchor}">{what}</text>'
+
+    if lying:
+        rows_ = ((name, 91), ("Ladro", 79), ("Lupo", 48))
+        drawn = "".join(box(150, 14 + i * 40, v * 2.8, 22, 0) + said(142, 30 + i * 40, n if len(n) < 20 else n[:18] + "\u2026", "end") + said(156 + v * 2.8, 30 + i * 40, v * 10, "start")
+                        for i, (n, v) in enumerate(rows_))
+        return el("chart", f'<svg viewBox="0 0 500 130" role="img">{drawn}</svg>', w=w)
+    drawn = "".join(f'<line class="g" x1="40" x2="480" y1="{y}" y2="{y}"/>' for y in (20, 70, 120))
+    for i, day in enumerate(words):
+        x = 70 + i * 88
+        drawn += said(x, 142, day)
+        if wait:
+            drawn += box(x - 12, 120 - 30 - i * 12, 24, 30 + i * 12, 0, True)
+        elif kind == "stacked":
+            a, b = values[0][i] // 2, values[1][i]
+            drawn += box(x - 12, 120 - a, 24, a, 0) + box(x - 12, 118 - a - b, 24, b, 1)
+        elif kind == "groups":
+            for side, pair in enumerate(((0, 2), (1, 3))):
+                a, b = values[pair[0]][i] // 2, values[pair[1]][i]
+                drawn += box(x - 25 + side * 26, 120 - a, 24, a, side * 2) + box(x - 25 + side * 26, 118 - a - b, 24, b, side * 2 + 1)
+        elif kind == "range":
+            low, high = values[1][i], values[0][i]
+            drawn += box(x - 12, 120 - high, 24, high - low, 0)
+        elif kind == "line":
+            drawn += box(x - 12, 120 - values[0][i], 24, values[0][i], 0)
+        else:
+            drawn += box(x - 25, 120 - values[0][i], 24, values[0][i], 0) + box(x + 1, 120 - values[1][i], 24, values[1][i], 1)
+    if kind == "line":
+        points = " ".join(f"{70 + i * 88},{120 - v}" for i, v in enumerate((60, 64, 69, 72, 76)))
+        drawn += f'<polyline class="s" style="stroke:var(--c-series-2)" points="{points}"/>'
+    over = el("tip at-point", t("Giovedì", "label-large"), t("Tu: 79", "number-small")) if tip else ""
+    return el("chart", f'<svg viewBox="0 0 500 150" role="img">{drawn}</svg>', over, w=w)
+
+
+def bar_cases():
+    return [Case(bar_chart(tip=True), "columns", "hover", note="due serie, con il suggerimento"), Case(bar_chart("stacked"), "columns", shows=("stacked",), note="impilate"),
+            Case(bar_chart("groups"), "columns", shows=("in groups",), note="impilate a gruppi"), Case(bar_chart("range"), "columns", shows=("from a value to another",), note="da un valore a un altro"),
+            Case(bar_chart("line"), "columns", shows=("a line over them",), note="con una linea"), Case(bar_chart(lying=True), "bars", long=True, note="sdraiate, un nome lungo"),
+            Case(bar_chart(wait=True), "columns", "loading", ("waiting",), "in attesa dei dati")]
+
+
 def form_field(label, control, hint="", error="", required=False, w=240, beside=None):
     """`beside`: the width of the column of the label, when the label is at the left of the control."""
     said = (t(label, "label-medium", "text-2", "wraps"), t("obbligatorio", "label-small", "text-3") if required else "")
@@ -842,7 +893,7 @@ def keyboard_cases():
 
 
 def components(look):
-    """The 49 of the first version, in the order of the catalogue's families."""
+    """The 50 of the first version, in the order of the catalogue's families."""
     C = Component
     return [
         C("Text", "Base", "I testi, ognuno con il suo carattere e la sua misura.", SMALL, text_cases),
@@ -891,6 +942,7 @@ def components(look):
         C("Sheet", "Content", "Un testo da leggere: paragrafi, elenchi, nome e valore.", MIDDLE, sheet_cases),
         C("Table", "Data", "Righe e colonne, da ordinare e filtrare.", SMALL, table_cases),
         C("LineChart", "Charts", "Come un numero cambia nel tempo.", MIDDLE, chart_cases),
+        C("BarChart", "Charts", "Quanto è grande ogni cosa, una accanto all'altra.", MIDDLE, bar_cases),
         C("StatusBar", "Game", "Salute, risorsa, esperienza.", SMALL, lambda: status_cases(look)),
         C("IconSlot", "Game", "L'icona di un oggetto o di un'abilità. Qui i disegni sono segnaposto: in gioco sono quelli del gioco.", SMALL, slot_cases),
         C("UnitFrame", "Game", "Il riquadro di qualcuno: del gruppo, tu e il tuo bersaglio, un animale. Nelle strisce nere, i suoi effetti.", (), lambda: unit_cases(look)),

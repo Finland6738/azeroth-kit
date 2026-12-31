@@ -8,7 +8,7 @@
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
 boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.25 are written too, and not seen in the game.*
 
-The 49 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
+The 50 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
 **Every component, in every step below, has tests for:** the mouse, the keyboard where it applies, the disabled state (nothing happens on a click), a long text, a
 change of theme while it is visible, a secret value where a text can come from the client, use again in a list, and no error when a fight starts.
@@ -408,6 +408,7 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
   - [ ] The owner saw them in the game.
 - **The parts** are `ChartLegend`, `ChartTip` and `ChartWait` in the family Charts ([why](../adr/0006-how-the-code-is-built.md#what-k325-taught), [how a chart holds them](../../UI/README.md#the-legend-the-tooltip-and-the-wait)). The Progress has a list of its own now, `UI/Feedback/Progress.xml`, which an addon with a chart names before `Charts.xml`.
 - The gallery shows the 6 cases in 9 charts, `/kitg components LineChart`. In part 4 of the walk the step `chartlarge` asks to press a name too.
+- **Landed on 2026-12-31** as `9f78a7a`. The whole suite did not finish, because the owner asked to leave it out: 2069 tests had passed and none had failed, in the 42 files that had ended.
 - **Not seen in the game (2026-12-31), all of it.**
 - Proposed, for the owner to confirm:
   - the names of the options are those above, and with them **`off`** (the hidden series), **`onChange`**, **`form`**, **`progress`** and the **`id`** of a series;
@@ -425,8 +426,24 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 - Scope: the component `BarChart`, with the variants `columns` and `bars`, the options `stacked`, `group`, `range` and `tokenOf`, a line over the columns, and the entry one after the other: the 10 cases of the table.
 - Proposed: Sonnet, high effort. Rectangles on a ground that is there.
 - Done when:
-  - [ ] The common tests pass, with values under zero, a column of zero, and more columns than the room.
-  - [ ] The gallery shows the 10 cases, and the owner saw them in the game.
+  - [ ] The common tests pass, with values under zero, a column of zero, and more columns than the room. The tests of the component pass with all three; the common ones were stopped before the end.
+  - [ ] The gallery shows the 10 cases in every theme, `/kitg components BarChart`. They are written; the tests of the gallery were stopped before the end.
+  - [ ] The owner saw them in the game.
+- **The component** is `BarChart`, the 50th, over the ground and the three parts, with six new parts ([how it is made](../../UI/README.md#columns-and-bars), [why](../adr/0006-how-the-code-is-built.md#what-k326-taught), [how it looks](../look.md#columns-and-bars)). `LineChart` answers as before in the tests of the charts; at a drawing with no name pointed at it no longer colours its lines twice. The tooltip writes a value from another as "18 – 22".
+- **Not seen in the game (2026-12-31), all of it.** Only the game can say whether the round ends are smooth and whether the entry is seen as one column after the other: the step `chartcolumns` of part 4 of the walk.
+- The whole suite was not run: the owner asked to leave it out for the steps of K3. Then the owner asked to skip the tests still running: `test_components.lua` and the tests of the gallery were stopped with no result, so **the cases of the gallery have never run**, not on the mock client either.
+- Proposed, for the owner to confirm:
+  - a line is a series with **`line = true`**, and **`group`** is a word of a series too, not an option of the chart;
+  - **`values`**, an option that was not in the list: the drawing writes the numbers in the ranking and in the colour by the value;
+  - **`tokenOf(value, id, x, to)`**; with `range` a point is `{ from, to }`, and `stacked` is not heard;
+  - a hidden series leaves its place to the others; every BarChart enters once, and there is no option against it but the setting of the animations;
+  - the text **`KIT_TOTAL`**: the total of a pile in the tooltip, only when all of it is known and there is one pile;
+  - more x than room are drawn as one, by what goes furthest; the radius `column`, 4; the times of the entry.
+- For the steps after:
+  - **K3.27**: what a line and its marks are is in `ChartLines.lua`, and what a chart does with legend and pointer in `ChartParts.lua`: `LineChart.lua` is at about 250 lines. A shape or a dash goes in `ChartLines` if a line over columns has it too. `tokenOf` of a point takes the same words as that of a column. `Motion.Grow` is for what grows from a line; the entry from the left is another movement.
+  - **K3.28**: an area needs nothing of the columns. The ground of a pile is in `ChartPiles.lua`, which works on the columns of `Data.Series`, the same a stacked area has.
+  - **K3.29**: `ChartParts.Told` and `Faint` are what a chart does with the legend, with axes or not.
+  - **K3.30**: `ChartParts.Hover` and `Pointer` take the pointer; `ChartPlaces.Even` is a scale of places for the `Heatmap`.
 
 ### K3.27 — More lines
 - Depends on: K3.25. Not together with K3.26

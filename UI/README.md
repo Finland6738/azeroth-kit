@@ -40,7 +40,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm |
 | | `Data/` | Table |
-| | `Charts/` | LineChart; under it what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; and what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua` |
+| | `Charts/` | LineChart, BarChart; under them what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua`; what lines and columns [share and are made of](#columns-and-bars): `ChartLines.lua`, `ChartParts.lua`, `ChartColumns.lua`, `ChartPiles.lua`, `ChartPlaces.lua` and `ChartNumbers.lua` |
 | | `Game/` | StatusBar, IconSlot, UnitFrame, CastBar; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health; and `Absorb.lua`, `ns.Kit.Absorb`: the white of a shield on any health bar of the client; `Incoming.lua`, `ns.Kit.Incoming`: the heals on their way, after it; `EffectStrips.lua`, what a UnitFrame has in its two strips; and `LevelScale.lua`, `ns.Kit.LevelScale`: which colours a level has beside the player's own; `WoundScale.lua`, `ns.Kit.WoundScale`: the colour of a health by how much is left, also hidden; `Units.lua`, `ns.Kit.Units`: who a unit is and what a UnitFrame is told of it; `Casts.lua`, `ns.Kit.Casts`: what a unit casts and a CastBar that follows it; `Effects.lua`, `ns.Kit.Effects`: the effects of a unit, and what surely lacks. These three are the only files of the family that ask the game who a unit is. Over them, the frames on the screen: `Movable.lua`, `ns.Kit.Movable`, a place the player moves; `UnitGroup.lua`, `ns.Kit.UnitGroup`, a group in lines of five; `UnitSet.lua`, `ns.Kit.UnitSet`, all of them in place of those of the game |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
@@ -182,6 +182,21 @@ kit.wait:Show(width, height, titles, options.progress)                   -- and 
 | the nearest point | `Kit.ChartTip.Near(series, gone, ground.geometry, x, y)`; a shape of its own says for itself which part is under the pointer |
 | the player's press on a name | toggle the key in a copy of `off`, `self:Set("off", copy)`, then `onChange` |
 | fainter series | `D.veils.faint` on all but the one of `told.over` |
+
+### Columns and bars
+
+`BarChart` is the ground, the three parts above and these. Their heads say every word.
+
+| Part | What it has | Who holds it |
+|---|---|---|
+| `ChartParts.lua` | what a chart does with the parts above: the press on a name of the legend and the pointer on it, the room the legend takes and its place, the frame that takes the pointer, the nearest x, a value of the tooltip | LineChart, BarChart |
+| `ChartLines.lua` | the lines and the dots of the series, the runs thinned where there are more points than room, and a mark on a point | LineChart, BarChart |
+| `ChartColumns.lua` | the rectangles: round where it is asked, used again, faded, and grown at the entry | BarChart |
+| `ChartPiles.lua` | numbers only: who stands beside whom, how high each pile goes, what goes on the scale, what is drawn when some x are drawn as one | BarChart |
+| `ChartPlaces.lua` | where each x is, evenly or in time, which are drawn together, and a point of the drawing changed over for bars that lie | BarChart |
+| `ChartNumbers.lua` | the numbers at the ends | BarChart |
+
+**Bars that lie are not a second drawing**: all of it is worked out along the x and along the values (`a` and `c`), and `Places.Screen` changes them over at the end.
 
 ## Painting
 
