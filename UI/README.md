@@ -43,7 +43,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm |
 | | `Data/` | Table |
-| | `Charts/` | LineChart, BarChart, DonutChart, RadarChart; under them what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua`; what lines and columns [share and are made of](#columns-and-bars): `ChartLines.lua`, `ChartParts.lua`, `ChartColumns.lua`, `ChartPiles.lua`, `ChartPlaces.lua` and `ChartNumbers.lua`; what is [filled under the lines](#areas): `ChartAreas.lua`, `ChartFill.lua` and `ChartStack.lua`; what the [round ones](#round-charts) stand on: `ChartHead.lua`, `ChartRound.lua`, `ChartAngles.lua` and `ChartShares.lua` |
+| | `Charts/` | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap; under them what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua`; what lines and columns [share and are made of](#columns-and-bars): `ChartLines.lua`, `ChartParts.lua`, `ChartColumns.lua`, `ChartPiles.lua`, `ChartPlaces.lua` and `ChartNumbers.lua`; what is [filled under the lines](#areas): `ChartAreas.lua`, `ChartFill.lua` and `ChartStack.lua`; what the [round ones](#round-charts) stand on: `ChartHead.lua`, `ChartRound.lua`, `ChartAngles.lua` and `ChartShares.lua`; what [points and the grid](#points-bubbles-and-the-heatmap) are made of: `ChartScatter.lua`, `ChartBubbles.lua`, `ChartZones.lua`, `ChartCells.lua` and `ChartRamp.lua` |
 | | `Game/` | StatusBar, IconSlot, UnitFrame, CastBar; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health; and `Absorb.lua`, `ns.Kit.Absorb`: the white of a shield on any health bar of the client; `Incoming.lua`, `ns.Kit.Incoming`: the heals on their way, after it; `EffectStrips.lua`, what a UnitFrame has in its two strips; and `LevelScale.lua`, `ns.Kit.LevelScale`: which colours a level has beside the player's own; `WoundScale.lua`, `ns.Kit.WoundScale`: the colour of a health by how much is left, also hidden; `Units.lua`, `ns.Kit.Units`: who a unit is and what a UnitFrame is told of it; `Casts.lua`, `ns.Kit.Casts`: what a unit casts and a CastBar that follows it; `Effects.lua`, `ns.Kit.Effects`: the effects of a unit, and what surely lacks. These three are the only files of the family that ask the game who a unit is. Over them, the frames on the screen: `Movable.lua`, `ns.Kit.Movable`, a place the player moves; `UnitGroup.lua`, `ns.Kit.UnitGroup`, a group in lines of five; `UnitSet.lua`, `ns.Kit.UnitSet`, all of them in place of those of the game |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
@@ -272,6 +272,22 @@ DonutChart, RadarChart and, in the family Feedback, ProgressRing. How they look 
 - `slices:Begin(side)`, a `Put` for each part, `End()`. `Put` takes a hole of a picture there is: `Slices.Hole(.7)` gives the nearest. `Fade` leaves some of them faint.
 - **A legend, a tooltip and a wait** are those of [every chart](#the-legend-the-tooltip-and-the-wait), given parts in place of series.
 - **To draw a slice another way** (a picture filled by the client, say) only `Slices.lua` changes: its calls say angles, radius, hole and colour, and nothing of pieces.
+
+### Points, bubbles and the heatmap
+
+`ScatterPlot` and `Heatmap` stand on [the ground with axes](#a-chart-with-axes). How they look is in [the look](../docs/look.md#points-bubbles-and-the-heatmap), what each option says in [the names](../docs/components.md#rows-and-data).
+
+| Part | What it has | Who holds it |
+|---|---|---|
+| `ChartScatter.lua` | numbers only: the points that can be drawn, the radius of a bubble, which lie under which, the point under the pointer, the four zones | ScatterPlot |
+| `ChartBubbles.lua` | the discs, their rings, the shape in their middle, the one that is pointed at | ScatterPlot |
+| `ChartZones.lua` | the four parts of the plot with their names | ScatterPlot |
+| `ChartCells.lua` | numbers only: the ends of the colour, how strong a value is, which cells are drawn as one, the cell under a point | Heatmap |
+| `ChartRamp.lua` | how a cell is painted, and the scale of the colour where another chart has its legend | Heatmap |
+
+- **A scale of your own for a side** is what the grid does: `Kit.ChartPlaces.Even` puts rows and columns, and passes over names in even steps.
+- **A held scale** (`ScatterPlot`) has its ends some points in from those of the plot, so that what is at one is whole.
+- **The points of a series of your own shape**: `Data.Series(list, name, false, read)`, where `read(points)` gives them; then there are no columns.
 
 ## Painting
 

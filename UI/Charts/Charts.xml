@@ -27,9 +27,16 @@
 	<Script file="ChartAngles.lua"/>
 	<Script file="ChartShares.lua"/>
 	<Script file="ChartRound.lua"/>
+	<Script file="ChartScatter.lua"/>
+	<Script file="ChartZones.lua"/>
+	<Script file="ChartBubbles.lua"/>
+	<Script file="ChartCells.lua"/>
+	<Script file="ChartRamp.lua"/>
 	<!-- components -->
 	<Script file="LineChart.lua"/>
 	<Script file="BarChart.lua"/>
 	<Script file="DonutChart.lua"/>
 	<Script file="RadarChart.lua"/>
+	<Script file="ScatterPlot.lua"/>
+	<Script file="Heatmap.lua"/>
 </Ui>

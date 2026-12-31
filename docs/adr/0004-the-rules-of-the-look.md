@@ -21,7 +21,7 @@ blue-yellow colours with a wrong matrix, so some of them are too close. [ADR 000
 3. **Colours known by their value, or drawn over the game, are the same in every theme**: threat, enemy bars, calls, roles, the bars of a player, families of badges, celebration. A theme cannot change them. This keeps the choice of Threatwarden and Prestige.
 4. **Quests, recipes and enemies share one scale**, `level-1` to `level-6`: they say the same thing, from "nothing for you" to "too hard". There were three groups with nearly the same colours.
 5. **What may lie on what is a list**, with the contrast of each pair. A pair that is not there is not allowed, so a component cannot choose one nobody measured.
-6. **Nothing is made for the first 53 components only.** Tokens are named by role and never by a component; groups, states, sizes and icons are open lists. Every group keeps the same five rules
+6. **Nothing is made for the first 55 components only.** Tokens are named by role and never by a component; groups, states, sizes and icons are open lists. Every group keeps the same five rules
    ([a new group](../look.md#a-new-group-of-colours)), written in the data and not in a test, so a new one needs no code. A component brings its own measures.
 7. **Room for extra themes.** A theme may be `extra`, and may set `shape`, `frame`, `font` and `ambient`, what moves behind a window, besides its colours ([what each one changes](../look.md#extra-themes)). The three of the family set none: the defaults are what they
    look like. Sizes, spaces, states and icons are never of a theme, or each theme would need its own check of every window. Nothing is built or taken from another addon now.

@@ -80,7 +80,7 @@ class Components(unittest.TestCase):
         with open(os.path.join(ROOT, "docs", "catalogue.csv"), encoding="utf-8", newline="") as f:
             expected = {r["component"]: r["family"] for r in csv.DictReader(f) if r["when"] == "first version"}
         self.assertEqual({n: family for n, (family, _, _) in SEEN.components.items()}, expected)
-        self.assertEqual(len(expected), 53)
+        self.assertEqual(len(expected), 55)
 
     def test_each_has_the_variants_the_words_and_the_sizes_of_the_catalogue(self):
         shared = {}

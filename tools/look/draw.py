@@ -46,7 +46,7 @@ WORDS = {
     "confirmation": "conferma", "question with a text": "domanda con un testo", "without backdrop": "senza velo", "right": "a destra", "left": "a sinistra",
     "info": "informazione", "empty": "vuoto", "offline": "non collegato", "no permission": "senza permesso", "full": "intera", "compact": "compatta",
     "side menu": "menu a lato", "icons only": "solo icone", "tree": "ad albero", "list": "elenco", "name and value": "nome e valore",
-    "one line": "una riga", "one or more lines": "una o più linee", "columns": "colonne", "bars": "sdraiate", "ring": "anello", "pie": "torta", "rings": "più anelli", "radar": "radar", "polar": "area polare", "any control with label": "un controllo con etichetta", "health": "salute",
+    "one line": "una riga", "one or more lines": "una o più linee", "columns": "colonne", "bars": "sdraiate", "ring": "anello", "pie": "torta", "rings": "più anelli", "radar": "radar", "polar": "area polare", "spark": "linea piccola", "points": "punti", "bubbles": "bolle", "grid": "griglia", "any control with label": "un controllo con etichetta", "health": "salute",
     "resource": "risorsa", "experience": "esperienza", "shield": "scudo", "item": "oggetto", "ability": "abilità", "buff": "beneficio",
     "debuff": "penalità", "member": "membro del gruppo", "main": "tu, bersaglio, focus", "pet": "animale",
 }
@@ -707,9 +707,99 @@ def line_chart(lines=3, tip=True, w=520, name="Un nome di linea molto lungo"):
     return el("chart", f'<svg viewBox="0 0 500 150" role="img">{grid}{point}{drawn}{foot}</svg>', over, legend, w=w)
 
 
+def area_chart():
+    """Two lines with what is under them."""
+    values = (((20, 34, 30, 52, 60, 78), 1), ((10, 16, 14, 22, 30, 36), 2))
+    drawn = "".join(f'<line class="g" x1="40" x2="400" y1="{y}" y2="{y}"/>' for y in (20, 70, 120))
+    for line, series in values:
+        points = " ".join(f"{40 + i * 72},{120 - v}" for i, v in enumerate(line))
+        drawn += (f'<polygon points="40,120 {points} 400,120" style="fill:var(--c-series-{series});opacity:.16"/>'
+                  f'<polyline class="s" style="stroke:var(--c-series-{series})" points="{points}"/>')
+    return el("chart", f'<svg viewBox="0 0 500 150" role="img">{drawn}</svg>', keys(("Tu", "Media del gruppo")), w=520)
+
+
+def spark_chart():
+    """The small line of a row: no axes, no words."""
+    rows_ = (("Tu", (6, 9, 8, 14, 12, 18)), ("Mirella", (16, 12, 13, 9, 11, 7)))
+    drawn = ""
+    for i, (name, line) in enumerate(rows_):
+        points = " ".join(f"{90 + k * 22},{24 + i * 28 - v}" for k, v in enumerate(line))
+        drawn += said(10, 20 + i * 28, name, anchor="start") + f'<polyline class="s" style="stroke:var(--c-series-1)" points="{points}"/>' + said(230, 20 + i * 28, line[-1] * 40, anchor="start")
+    return el("chart", f'<svg viewBox="0 0 280 60" role="img">{drawn}</svg>', w=280)
+
+
 def chart_cases():
     return [Case(line_chart(1), "one or more lines", "hover", ("tooltip on a point",), "una linea, con il suggerimento sul punto"), Case(line_chart(3, False), "one or more lines", note="tre linee"),
-            Case(line_chart(6, False), "one or more lines", long=True, note="sei linee, un nome lungo")]
+            Case(line_chart(6, False), "one or more lines", long=True, note="sei linee, un nome lungo"), Case(area_chart(), "one or more lines", shows=("areas under the lines",), note="le aree sotto le linee"),
+            Case(spark_chart(), "spark", note="la linea piccola di una riga")]
+
+
+def scatter_chart(kind="points", tip=False, names=("Tu", "Media del gruppo"), wait=False, w=520):
+    """A sample of points on two axes of numbers: `kind` is points, bubbles, coloured (bubbles in a colour by the value) or zones."""
+    drawn = "".join(f'<line class="g" x1="40" x2="480" y1="{y}" y2="{y}"/>{said(34, y + 4, n, anchor="end")}' for y, n in ((20, 900), (70, 600), (120, 300)))
+    drawn += '<line class="g strong" x1="40" x2="480" y1="140" y2="140"/>' + "".join(said(40 + i * 110, 154, i * 15) for i in range(5))
+    drawn += said(260, 170, "Minuti")
+    if kind == "zones":
+        for x, y, wide, tall, veil, corner, anchor, ty in ((40, 10, 190, 60, .03, "Rapide e ricche", "start", 22), (230, 10, 250, 60, .09, "Lunghe e ricche", "end", 22),
+                                                           (40, 70, 190, 70, .09, "Rapide e povere", "start", 134), (230, 70, 250, 70, .03, "Lunghe e povere", "end", 134)):
+            drawn += f'<rect x="{x}" y="{y}" width="{wide}" height="{tall}" style="fill:var(--c-text-1);opacity:{veil}"/>'
+            drawn += said(x + 6 if anchor == "start" else x + wide - 6, ty, corner, anchor=anchor)
+    if wait:
+        drawn += '<rect x="150" y="72" width="220" height="10" rx="5" style="fill:var(--c-surface-3)"/>'
+        return el("chart", f'<svg viewBox="0 0 500 176" role="img">{drawn}</svg>', w=w)
+    mine = ((110, 118, 9), (170, 96, 13), (215, 78, 18), (270, 62, 15), (320, 86, 11), (420, 40, 7))
+    theirs = ((140, 88), (205, 58), (250, 66), (335, 34), (400, 26))
+    if kind in ("bubbles", "coloured"):
+        for x, y, r in sorted(mine, key=lambda one: -one[2]):
+            colour = ("accent" if r >= 13 else "text-3") if kind == "coloured" else "series-1"
+            drawn += f'<circle cx="{x}" cy="{y}" r="{r}" style="fill:var(--c-{colour});opacity:.8;stroke:var(--c-surface-1);stroke-width:var(--l-chosen)"/>'
+    else:
+        drawn += "".join(f'<circle cx="{x}" cy="{y}" r="4.5" style="fill:var(--c-series-1);stroke:var(--c-surface-1);stroke-width:var(--l-chosen)"/>' for x, y, _ in mine)
+        if len(names) > 1:
+            drawn += "".join(f'<path d="M{x},{y - 6} L{x + 6},{y + 4.5} L{x - 6},{y + 4.5} Z" style="fill:var(--c-series-2)"/>' for x, y in theirs)
+    over = el("tip at-point", t("Abbazia", "label-large"), t("Minuti: 31", "number-small"), t("Esperienza: 650", "number-small")) if tip else ""
+    # a series is told by the shape of its points, in the legend too
+    shapes = ('<circle cx="5" cy="5" r="4.5" style="fill:var(--c-series-1)"/>', '<path d="M5,0 L10,9 L0,9 Z" style="fill:var(--c-series-2)"/>')
+    legend = el("inline wrap", *(el("inline", f'<svg viewBox="0 0 10 10" style="width:var(--s-md);height:var(--s-md);flex:none">{shapes[i]}</svg>', t(n, "body-small", "text-2"), tag="span")
+                                 for i, n in enumerate(names))) if kind == "points" else ""
+    return el("chart", f'<svg viewBox="0 0 500 176" role="img">{drawn}</svg>', over, legend, w=w)
+
+
+def scatter_cases():
+    return [Case(scatter_chart(tip=True), "points", "hover", note="due serie, con forme diverse"), Case(scatter_chart("bubbles"), "bubbles", note="la grandezza è un terzo valore"),
+            Case(scatter_chart("coloured"), "bubbles", shows=("a colour by value",), note="il colore secondo il valore"), Case(scatter_chart("zones"), "points", shows=("zones",), note="quattro zone con un nome"),
+            Case(scatter_chart(names=("Un nome di serie molto lungo di un personaggio",)), "points", long=True, note="una serie, un nome lungo"),
+            Case(scatter_chart(wait=True), "points", "loading", ("waiting",), "in attesa dei dati")]
+
+
+def heat_chart(rows_=("lun", "mar", "mer", "gio", "ven"), hole=False, wait=False, tip=False, w=520):
+    """A sample of a heatmap: days as rows, hours as columns, one colour from faint to full."""
+    drawn = ""
+    for r, name in enumerate(rows_):
+        y = 8 + r * 22
+        drawn += said(92, y + 14, name if len(name) < 14 else name[:12] + "\u2026", anchor="end")
+        for c in range(12):
+            x = 100 + c * 32
+            if hole and r == 2 and c in (2, 3):
+                drawn += f'<line x1="{x + 11}" x2="{x + 19}" y1="{y + 10}" y2="{y + 10}" style="stroke:var(--c-text-3);stroke-width:var(--l-chosen)"/>'
+                continue
+            drawn += f'<rect x="{x}" y="{y}" width="30" height="20" rx="3" style="fill:var(--c-surface-2)"/>'
+            if not wait:
+                strength = max(0, 7 - abs(c - 9) + (r * 3 + c) % 3) / 9
+                drawn += f'<rect x="{x}" y="{y}" width="30" height="20" rx="3" style="fill:var(--c-series-1);opacity:{.12 + .83 * strength:.2f}"/>'
+    foot = 8 + len(rows_) * 22
+    drawn += "".join(said(115 + c * 64, foot + 12, f"{c * 4:02d}") for c in range(6))
+    if not wait:
+        drawn += said(372, foot + 34, "0", anchor="end") + said(482, foot + 34, "41", anchor="end")
+        drawn += "".join(f'<rect x="{378 + i * 18}" y="{foot + 25}" width="16" height="10" style="fill:var(--c-series-1);opacity:{.12 + .83 * i / 4:.2f}"/>' for i in range(5))
+    over = el("tip at-point", t("gio, ore 20", "label-large"), t("Online: 41", "number-small")) if tip else ""
+    return el("chart", f'<svg viewBox="0 0 500 {foot + 44}" role="img">{drawn}</svg>', over, w=w)
+
+
+def heatmap_cases():
+    return [Case(heat_chart(tip=True), "grid", "hover", note="con il suggerimento sulla cella"), Case(heat_chart(hole=True), "grid", shows=("no value",), note="le celle senza valore hanno un trattino"),
+            Case(heat_chart(("Un nome di riga molto lungo", "Guaritore", "Tank")), "grid", long=True, note="nomi lunghi"),
+            Case(heat_chart(wait=True), "grid", "loading", ("waiting",), "in attesa dei dati")]
 
 
 def on_circle(turn, far, x=100, y=80):
@@ -1019,6 +1109,8 @@ def components(look):
         C("BarChart", "Charts", "Quanto è grande ogni cosa, una accanto all'altra.", MIDDLE, bar_cases),
         C("DonutChart", "Charts", "Le parti di un tutto.", MIDDLE, donut_cases),
         C("RadarChart", "Charts", "Più misure della stessa cosa, attorno a un centro.", MIDDLE, radar_cases),
+        C("ScatterPlot", "Charts", "Come stanno insieme due numeri, con un punto o una bolla per ogni cosa.", MIDDLE, scatter_cases),
+        C("Heatmap", "Charts", "Quanto, in una griglia di righe e colonne.", MIDDLE, heatmap_cases),
         C("StatusBar", "Game", "Salute, risorsa, esperienza.", SMALL, lambda: status_cases(look)),
         C("IconSlot", "Game", "L'icona di un oggetto o di un'abilità. Qui i disegni sono segnaposto: in gioco sono quelli del gioco.", SMALL, slot_cases),
         C("UnitFrame", "Game", "Il riquadro di qualcuno: del gruppo, tu e il tuo bersaglio, un animale. Nelle strisce nere, i suoi effetti.", (), lambda: unit_cases(look)),

@@ -421,6 +421,9 @@ local PARTS = {
 		{ id = "chartround", scene = function(stage)
 			window(stage, function(content) return { ns.Showcase.NamedRing(content), ns.Showcase.NamedPie(content) } end)
 		end },
+		{ id = "chartpoints", scene = function(stage)
+			window(stage, function(content) return { ns.Showcase.NamedBubbles(content), ns.Showcase.NamedGrid(content) } end)
+		end },
 		{ id = "choices", scene = function(stage)
 			window(stage, function(content)
 				return { Widgets.Range(content, { min = 0, max = 100, value = 40, width = 300 }),

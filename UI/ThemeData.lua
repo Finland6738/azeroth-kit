@@ -553,9 +553,15 @@ D.states = {
 -- over the part of the time of an effect that has passed. `faint`: the other series of a chart while the pointer is over one name of its legend.
 -- `off`: the name of a series that the player hid, which is also struck through. `join`: the dots over a hole of a line, weaker than the line.
 -- `area`: what a line of a chart fills, `pile`: what each of some lines one on the other adds; `areaStart` and `areaEnd`: an area that fades, at its
--- upper edge and at its lower one. `polar`: a part of a polar area, over the lines of its rings.
+-- upper edge and at its lower one. `polar`: a part of a polar area, over the lines of its rings. `bubble`: a bubble of a chart, and its ring; `halo`:
+-- the light under the point that is pointed at; `zone`, `zoneStrong`: the four zones of a chart of points, two weaker and two stronger;
+-- `heatLeast`, `heatMost`: a cell of a heatmap at the least of its scale and at the most.
 D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24, square = .16, far = .45, dead = .50, incoming = .50, gone = .66,
-	faint = .20, off = .55, join = .70, area = .16, pile = .45, areaStart = .75, areaEnd = .05, polar = .88 }
+	faint = .20, off = .55, join = .70, area = .16, pile = .45, areaStart = .75, areaEnd = .05, polar = .88,
+	bubble = .80, halo = .35, zone = .03, zoneStrong = .09, heatLeast = .12, heatMost = .95 }
+
+-- How large the bubbles of a chart are, as radii in points: that of the greatest size, and the least one is drawn at.
+D.bubbles = { most = 18, least = 4 }
 
 -- How strong the glow is behind a thing, and behind the letters of a title. Only with `effects` on; the one of the letters in dark themes only.
 -- 45 % is on the page the owner approved; 55 % is what the addons in use have today (docs/look.md), and was not on that page.
@@ -650,7 +656,7 @@ D.radius = {
 	field = 0, select = 0, menu = 0, choiceChip = 0, checkbox = 0, row = 0, bar = 0,
 	snackbar = 4, chosenRow = 4, column = 4, tableHeader = 8, tooltip = 8, compactWindow = 8, card = 12, window = 12,
 	panel = 16, toast = 16, dialog = 28,
-	button = "full", iconButton = "full", segment = "full", badge = "full", switch = "full", radio = "full", scrollbar = "full",
+	button = "full", iconButton = "full", segment = "full", badge = "full", switch = "full", radio = "full", scrollbar = "full", bubble = "full",
 }
 
 -- The window: `line` is the token of its edge, `lineWidth` in real pixels, `inner` the token of a second line inside, `highlight` the light on

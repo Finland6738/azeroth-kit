@@ -31,7 +31,7 @@ each milestone.
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved, with the colours of a player's bars. The page of the bars and their signs was approved the same day (K2.8).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
-  Of the owner's 955 names, [53 components](docs/catalogue.md) make the first version, and
+  Of the owner's 955 names, [55 components](docs/catalogue.md) make the first version, and
   the structure has a place for all of them: 138 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
@@ -47,7 +47,7 @@ each milestone.
 - **Written, not seen in the game:** columns, and bars that lie for rankings: side by side, stacked, in groups, from a value to another, with a line over them, coloured by their value, one after the other at the entry. It is `BarChart`, the 50th component ([K3.26](docs/roadmap/K3-widgets.md#k326--columns-and-bars)).
 - **Written, not seen in the game:** more of the line chart: curves, steps, dashes, holes, shapes, a small line for a row, the entry from the left ([K3.27](docs/roadmap/K3-widgets.md#k327--more-lines)), and areas under, between and on one another ([K3.28](docs/roadmap/K3-widgets.md#k328--areas)).
 - **Written, not seen in the game:** the round charts: a ring with a number in its middle, a pie, more rings, an empty one, a polar area, a radar, and half a ring towards a goal. They are `DonutChart`, `RadarChart` and `ProgressRing`, the 51st to the 53rd component ([K3.29](docs/roadmap/K3-widgets.md#k329--round-charts)).
-- **Next to write:** the last of the charts [the owner approved](docs/roadmap/K3-widgets.md#the-charts-what-the-owner-approved) on 2026-12-31: points, bubbles and the heatmap, 5 cases in K3.30, with two new components.
+- **Written, not seen in the game:** points and bubbles on two axes of numbers, with four zones that have a name, and a heatmap. They are `ScatterPlot` and `Heatmap`, the 54th and 55th component ([K3.30](docs/roadmap/K3-widgets.md#k330--points-bubbles-and-the-heatmap)). With them all the charts [the owner approved](docs/roadmap/K3-widgets.md#the-charts-what-the-owner-approved) on 2026-12-31 are written.
 - **Next:** for the owner, in the game, about 65 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
   which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
   steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.
@@ -59,7 +59,7 @@ each milestone.
 |---|---|---|---|
 | **[K1 – Tools](docs/roadmap/K1-tools.md)** | entry point, mock client, checks, package, workflows | the gallery addon is tested, checked and packaged by the kit at a tag, as an addon would do it | `v0.1.0` |
 | **[K2 – Look](docs/roadmap/K2-look.md)** | rules of the look, **a page the owner approves**, themes, media, motion, Escape and keyboard | the gallery shows every theme and palette in the game, and every text can be read on every surface | `v0.2.0` |
-| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 53 components of the first version | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
+| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 55 components of the first version | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
 | **[K4 – The addons](docs/roadmap/K4-addons.md)** | the gate, then one addon after the other | no copy of the kit's files is left in the addons | `v1.0.0` |
 | **[K5 – More](docs/roadmap/K5-more.md)** | three extra themes, the next components | they enter as new files only | `v1.1.0` |
 

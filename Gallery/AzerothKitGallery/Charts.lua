@@ -287,6 +287,60 @@ local HALVES = { { { "value", "text" }, make = function(parent)
 	return Widgets.ProgressRing(parent, { value = 72, text = L["CHART_REPUTATION"] })
 end } }
 
+-- --- points, bubbles and the heatmap ---------------------------------------------------------------------------------------
+
+-- A point for each { minutes, experience, gold }, with the name of a dungeon of a list of the texts.
+local function runs(values)
+	local names, out = list(L["CHART_DUNGEONS"]), {}
+	for i, one in ipairs(values) do out[i] = { x = one[1], y = one[2], size = one[3], text = names[i] } end
+	return out
+end
+
+local MINE = { { 12, 300, 30 }, { 18, 420, 60 }, { 24, 520, 120 }, { 29, 610, 90 }, { 35, 480, 45 }, { 44, 700, 20 } }
+local THEIRS = { { 15, 480, 40 }, { 22, 650, 80 }, { 27, 600, 25 }, { 33, 820, 150 }, { 41, 900, 70 } }
+
+local function plot(more)
+	local out = { xText = L["CHART_MINUTES"], yText = L["CHART_EXPERIENCE"], sizeText = L["CHART_REWARD"] }
+	for key, value in pairs(more) do out[key] = value end
+	return out
+end
+
+local function mine() return { { text = L["CHART_DUNGEON"], points = runs(MINE) } } end
+local function ours()
+	return { { id = "you", text = L["CHART_YOU"], points = runs(MINE) }, { id = "group", text = L["CHART_GROUP_AVERAGE"], points = runs(THEIRS) } }
+end
+
+local function zones()
+	local names = list(L["CHART_ZONES"])
+	return { x = 25, y = 500, topLeft = names[1], topRight = names[2], bottomLeft = names[3], bottomRight = names[4] }
+end
+
+-- How many were online at each hour of each day; two hours of Wednesday without a number.
+local function online()
+	local out = {}
+	for day, name in ipairs(list(L["DATA_DAYS"])) do
+		local hours = {}
+		for hour = 0, 23 do
+			local value = math.max(30 - math.abs(hour - 21) * 3, 0) + (day >= 6 and 10 or 0) + (day * 7 + hour * 3) % 6
+			if day == 3 and (hour == 4 or hour == 5) then value = nil end
+			hours[hour + 1] = { x = hour, y = value, text = ("%02d"):format(hour) }
+		end
+		out[day] = { text = name, points = hours }
+	end
+	return out
+end
+
+local POINTS = {
+	{ { "variant", "points" }, function() return plot({ series = ours() }) end },
+	{ { "variant", "bubbles" }, function() return plot({ variant = "bubbles", series = mine() }) end },
+	{ { "tokenOf" }, function()
+		return plot({ variant = "bubbles", series = mine(),
+			tokenOf = function(_, _, _, size) return size >= 80 and "accent" or "text-3" end })
+	end },
+	{ { "zones" }, function() return plot({ series = mine(), zones = zones() }) end },
+}
+local GRIDS = { { { "variant", "grid" }, function() return { series = online(), xText = L["CHART_HOUR"] } end } }
+
 -- Each case of a component on the page, under its name.
 local function cases(component, all)
 	local out = {}
@@ -312,6 +366,18 @@ cases("BarChart", BARS)
 cases("DonutChart", ROUND)
 cases("RadarChart", WEBS)
 cases("ProgressRing", HALVES)
+cases("ScatterPlot", POINTS)
+cases("Heatmap", GRIDS)
+
+-- What only the game can say of the bubbles and of the grid: the thin ring around a bubble at any size, and whether the space between two cells
+-- stays the same when a cell is not a whole number of pixels.
+function Showcase.NamedBubbles(parent)
+	return Widgets.ScatterPlot(parent, plot({ variant = "bubbles", series = ours(), zones = zones(), width = 460, height = 250 }))
+end
+
+function Showcase.NamedGrid(parent)
+	return Widgets.Heatmap(parent, { series = online(), width = 460, height = 200 })
+end
 
 -- What only the game can say of a round chart: whether its edges are smooth, its middle empty, and its pieces without a hair between them. A
 -- ring, for the rim, the hole and the ground between two parts, and a pie, whose pieces are thinnest at the centre.

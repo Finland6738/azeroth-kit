@@ -20,7 +20,7 @@ The look a player sees is **a theme × a palette × high contrast**. A component
 There are three themes, in this order: **Nebula** (dark, violet and orange, the default), **Aurora** (light, blue and teal), **Comet** (dark green, gold and mint). A theme is one table
 in `themes` with a value for every token. A fourth one is one more table, and nothing else changes. It cannot leave a token out, add one, or change a shared one.
 
-**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 138 components of the [catalogue](catalogue.md) find their colours here, and not only the 53 of the first version.
+**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 138 components of the [catalogue](catalogue.md) find their colours here, and not only the 55 of the first version.
 
 ### The groups
 
@@ -145,7 +145,7 @@ and the edge of an error are added to any of them.
 The ground of `disabled` is for what is a box to press or to fill: a button, an icon button, a chip, a field, a slot of an icon, a switch. They take it also when they have none at rest, as a text button: what
 cannot be used is seen at once. A checkbox, a radio button, a row, a tab and a line of a menu only fade.
 
-These veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %; in a chart, while the pointer is on a name of the legend the other series are at 20 %, and the name of a hidden series is at 55 %; the dots that join the two sides of a hole of a line are at 70 %; an area under a line is at 16 %, one of a pile at 45 %, and one that fades goes from 75 % to 5 %; a part of a polar area is at 88 %.
+These veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %; in a chart, while the pointer is on a name of the legend the other series are at 20 %, and the name of a hidden series is at 55 %; the dots that join the two sides of a hole of a line are at 70 %; an area under a line is at 16 %, one of a pile at 45 %, and one that fades goes from 75 % to 5 %; a part of a polar area is at 88 %; a bubble and its ring are at 80 %, the light under a pointed point is at 35 %, the four zones of a chart of points are at 3 % and 9 %, and a cell of a heatmap goes from 12 % to 95 %.
 
 ## Motion
 
@@ -207,7 +207,7 @@ points of the interface. The table has the measures that components share, and t
 | 12 | card, window |
 | 16 | side panel, toast |
 | 28 | dialog |
-| full | button, icon button, segments, badge, switch, radio, scroll bar |
+| full | button, icon button, segments, badge, switch, radio, scroll bar, bubble of a chart |
 
 - In short: **what you press is round, what you fill in or choose from is square.**
 - An edge is one real pixel of the screen, at every scale. An error and a chosen thing have 2.
@@ -756,6 +756,19 @@ It is so for everybody else, friends and players too (*proposed*). **Your own nu
 - **A half ring** goes from the left to the right over the top, `accent` or the tone of its variant on `surface-3`, with the number in the middle and the name under it. It is thicker with high contrast.
 - **Under the pointer** a part has a layer over it and says its name, its value and its share. A name of the radar has a line from the centre and a point on each profile. **The pointer on a name** of the legend leaves the others at 20 %.
 - The colour never says it alone: the legend names each part, and in a radar each profile can have its own shape and dashes.
+
+## Points, bubbles and the heatmap
+
+*Proposed with K3.30; the drawing the owner approved on 2026-12-31 has the 5 cases so. Not seen in the game.*
+
+- **Two axes of numbers**: the lines of the grid are those of the left axis; under the plot the words of the bottom one, over a line in `border-strong`.
+- **A point** is the shape of its series, as on a line, with its ground around it. Under the pointer it has a light of `text-1` at 35 % around it.
+- **A bubble** is round, its area that of its size, at 80 %, with a ring of 2 points in `surface-1` around it at 80 % too. The smaller lie on the larger. With more than one series it has its shape in the middle, in `surface-1`. Under the pointer it has a ring in `text-1`.
+- **Four zones** are `text-1` at 3 % (top left and bottom right) and 9 % (the other two), each with its name in `label-small`, `text-2`, in its outer corner.
+- **A cell of a heatmap** is one colour over `surface-2`, from 12 % for the least to 95 % for the greatest, with 2 points between two cells and round corners where it is large enough. A cell without a value has a short line in `text-3` in its middle and nothing else.
+- **The scale of its colour** stands where a legend does: five steps of 16 by 10, the least and the greatest written at its ends. Under or over the chart it is at the right, at a side the greatest is on top.
+- **Under the pointer** a cell has a layer over it, and says its column, its row and its value.
+- The colour never says it alone: a series of points has its shape, a bubble its size and its number in the tooltip, a cell its value in the tooltip, and the scale says what faint and full are.
 
 ## The frame of a unit
 

@@ -8,7 +8,7 @@
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
 boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.28 are written too, and not seen in the game.*
 
-The 53 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
+The 55 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
 **Every component, in every step below, has tests for:** the mouse, the keyboard where it applies, the disabled state (nothing happens on a click), a long text, a
 change of theme while it is visible, a secret value where a text can come from the client, use again in a list, and no error when a fight starts.
@@ -512,6 +512,7 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 
 ### K3.29 — Round charts
 - Depends on: K3.28
+- Landed on 2026-12-31 as `b2e4f4a`, without the whole suite.
 - Scope: the components `DonutChart` (`ring`, `pie`, `rings`), `RadarChart` (`radar`, `polar`), and `ProgressRing` in the family Feedback, for the half ring: the 7 cases of the table.
 - First: a line of the check in the game, whether a picture filled like a slice has a clean edge and a hole in the middle, and what it costs. **Not asked**: the way chosen is another, a picture whose corners are moved, and it is behind one file ([why](../adr/0006-how-the-code-is-built.md#what-k329-taught)).
 - Proposed: Opus, high effort. Two ways to draw that the kit never used, and the choice between them is a judgement.
@@ -551,8 +552,31 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 - Scope: the components `ScatterPlot` (`points`, `bubbles`), with `zones` and `tokenOf`, and `Heatmap`: the 5 cases of the table. The heatmap is one colour from faint to full, with its scale in the legend. The one of Threatwarden is read first ([comparison](../comparison.md)).
 - Proposed: Sonnet, high effort. Two axes that are there, and a grid of squares.
 - Done when:
-  - [ ] The common tests pass, with points one over the other, and a point that is found under the pointer from 12 away.
-  - [ ] The gallery shows the 5 cases, and the owner saw them in the game.
+  - [ ] The common tests pass, with points one over the other, and a point that is found under the pointer from 12 away. These two cases are tested in `Tests/test_scatter_plot.lua`, with the rest in it and in `Tests/test_heatmap.lua`; the common tests were **not run**.
+  - [x] The cost of 400 points, of 60 bubbles and of a heatmap of 24 by 7 is measured (below).
+  - [ ] The gallery shows the 5 cases, and the owner saw them in the game. They are written; the tests of the gallery were not run.
+- **What is where** ([how it is made](../../UI/README.md#points-bubbles-and-the-heatmap), [how it looks](../look.md#points-bubbles-and-the-heatmap)): `ChartScatter`, `ChartBubbles` and `ChartZones` under `ScatterPlot`; `ChartCells` and `ChartRamp` under `Heatmap`; both on the ground with axes. `Data.Series` takes a reader of points, and a value of the tooltip can come written. The charts that were there look and answer as before: their tests are unchanged and pass.
+- **The cost**, `python -X utf8 Tests/measure_points.py`, on the mock client, the least of five runs, in a chart 360 by 220:
+
+  | What | Made, ms | New data, ms | All that is on the screen |
+  |---|---|---|---|
+  | 400 points, 4 series | 31.8 | 23.5 | 822 |
+  | 60 bubbles, 2 series | 8.8 | 7.1 | 194 |
+  | a heatmap of 24 by 7 | 32.3 | 15.5 | 363 |
+  | a BarChart, 3 series of 8 values | 9.3 | 3.3 | 120 |
+
+  So 400 points or a week by hours cost three to four times what columns cost to make, and some times more with new data. They are not things to give new data at every second. The time of the game is not measured.
+- **Not seen in the game (2026-12-31), all of it.** Only the game can say whether the ring around a bubble is smooth at every size, and whether the space between two cells stays the same when a cell is not a whole number of pixels: the step `chartpoints` of part 4 of the walk.
+- Also here: the page of the looks draws `spark` and the areas of `LineChart`, which it lacked since K3.27 and its test said.
+- Proposed, for the owner to confirm:
+  - the names **`xMin`, `xMax`, `xAtLeast`, `xAtMost`, `xStep`, `xScale`, `xFormat`**, **`sizeText`**, **`sizeFormat`** and **`zones`** = `{ x, y, topLeft, topRight, bottomLeft, bottomRight }`; `tokenOf(y, id, x, size, point)`;
+  - the goals of `lines` are of the left axis only;
+  - a size of zero, under zero, hidden or missing is no bubble; the largest bubble is 18 from its centre (a tenth of a small chart), the least 4; more than 11 that lie on each other share the last depth;
+  - series take circle, triangle, square, diamond and star in turn, and a bubble has the shape in its middle when there is more than one series;
+  - the tooltip names ten points at one place, then `+3`; a ScatterPlot has no `legendValues` and no entry;
+  - a heatmap starts from zero, or from the least value when it is under zero, with one colour only; a cell without a value has a short line; there are no numbers in the cells;
+  - with less room than cells, those next to each other are one, with the value furthest from zero;
+  - a Heatmap has no `toggle`, `off`, `lines` or `scale`: its rows are not series that are hidden.
 
 ### Corrections from the check in the game
 Each in a step of its own, before the release.

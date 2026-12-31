@@ -119,21 +119,22 @@ end
 -- The option `series` of the component `name`: { key, text, token, points, line, group, dash, gaps, point, area, band, fade, border } for each, its
 -- colour chosen by its place when it says none; and the columns, every x there is, in order: { x, text, values, ends }, where values[i] is that
 -- of the series i. A series with `line = true` is drawn as a line by a chart of columns, `group` names its pile. With `range` the points of the
--- others go from a value to another: values[i] is the first and ends[i] the second.
-function Data.Series(list, name, range)
+-- others go from a value to another: values[i] is the first and ends[i] the second. A chart whose points are not at the x of a column gives
+-- `read(points)`, which gives its points in its own way; then there are no columns.
+function Data.Series(list, name, range, read)
 	local series, columns, byX, used = {}, {}, {}, {}
 	for i, one in ipairs(list or {}) do
 		if isTable(one) then
 			local token = one.token
 			if token == nil or Options.Wrong({ kind = "token" }, token) then token = "series-" .. (#series % SERIES + 1) end
 			local line = not Client.IsSecret(one.line) and one.line == true
-			local points = pointsOf(one.points, range and not line)
+			local points = read and read(one.points) or pointsOf(one.points, range and not line)
 			local index = #series + 1
 			local dash, gaps, point = lineOf(one)
 			local area, band, fade = areaOf(one)
 			series[index] = { key = keyOf(one, index, used), text = one.text, token = token, points = points, line = line, group = groupOf(one),
 				dash = dash, gaps = gaps, point = point, area = area, band = band, fade = fade }
-			for _, point in ipairs(points) do
+			for _, point in ipairs(read and {} or points) do
 				local column = byX[point.x]
 				if not column then
 					column = { x = point.x, values = {}, ends = {} }

@@ -1,6 +1,6 @@
 # The components and their options
 
-*State (2026-12-28): the names below were fixed in K3.1 for the components of the first version (53, with `ChipGroup` of K3.13, `UnitFrame` of K3.20, `CastBar` of K3.21, `BarChart` of K3.26, and `DonutChart`, `RadarChart` and `ProgressRing` of K3.29), and **the owner approved them on 2026-12-28**. Those of `UnitFrame`, `CastBar`, `BarChart` and the three of K3.29 came with their steps and are *proposed*. The components under [What is built](#what-is-built) are
+*State (2026-12-28): the names below were fixed in K3.1 for the components of the first version (55, with `ChipGroup` of K3.13, `UnitFrame` of K3.20, `CastBar` of K3.21, `BarChart` of K3.26, and `DonutChart`, `RadarChart` and `ProgressRing` of K3.29, and `ScatterPlot` and `Heatmap` of K3.30), and **the owner approved them on 2026-12-28**. Those of `UnitFrame`, `CastBar`, `BarChart`, the three of K3.29 and the two of K3.30 came with their steps and are *proposed*. The components under [What is built](#what-is-built) are
 in the code; of the others only the names are here. Nothing was seen in the game.*
 
 One thing has one name, the same in every component. What a component is, its variants and its sizes are in [the catalogue](catalogue.md); how it is described in
@@ -36,23 +36,23 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 |---|---|---|---|---|
 | `variant` | choice | which kind it is | all | A T P F `style`; U `kind`; `outlined`, `filled` (A U P), `secondary` (P), `flat` (U), `search` (A U); the tone of a badge, by place |
 | `size` | choice | `sm`, `md`, `lg`; without it the one of the addon's windows | all those with a size | A `dense`, `compact`, `size`; T `compact`, `small`, `large`; U `compact`, `size`; P `dense`, `size` |
-| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, ProgressRing, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, BarChart, DonutChart, RadarChart, StatusBar, AppearanceForm, Field, Form, Toolbar, UnitFrame, CastBar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
-| `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, BarChart, DonutChart, RadarChart, StatusBar, UnitFrame, CastBar | `height` in all; T `h` |
+| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, ProgressRing, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, BarChart, DonutChart, RadarChart, StatusBar, AppearanceForm, Field, Form, Toolbar, UnitFrame, CastBar, ScatterPlot, Heatmap | `width` in all; by place in Skeleton, Slider (U), Window (U) |
+| `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, BarChart, DonutChart, RadarChart, StatusBar, UnitFrame, CastBar, ScatterPlot, Heatmap | `height` in all; T `h` |
 | `align` | choice | `start`, `center`, `end` across the line, and `stretch` in a Layout; for a text, where its letters are | Text, Layout, Table | `justify`, by place; `align` of a column (A U P F) |
 | `justify` | choice | `start`, `center`, `end`, `between`: where the room that is left goes | Layout | none |
 | `gap` | space | between two things | Layout, Toolbar | A P F `gap`; by place in `Flow` (A U) |
 | `padding` | space | from the edge to what is inside | Layout, Card, ScrollArea | A U P F `pad` |
 | `perRow` | number | how many things in a line | Layout, ButtonGroup | U `Columns(width, most)`, by place; T `wrap` |
-| `token` | token | the colour of the thing itself, by its role | Text, Icon, Divider, Spinner, Progress, ProgressRing | `ink` (A U P), `token` (A U), `hue` (A); by place in `Text`, `Icon`, `Divider` |
+| `token` | token | the colour of the thing itself, by its role; of a Heatmap, the one colour that goes from faint to full | Text, Icon, Divider, Spinner, Progress, ProgressRing, Heatmap | `ink` (A U P), `token` (A U), `hue` (A); by place in `Text`, `Icon`, `Divider` |
 | `font` | font | the kind of text, when the variant has another | Text | `font` (A U P F); by place in `Text` |
 
 ### What it says and shows
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox, LineChart, BarChart, DonutChart, RadarChart, UnitFrame, CastBar, ProgressRing | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
+| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox, LineChart, BarChart, DonutChart, RadarChart, UnitFrame, CastBar, ProgressRing, ScatterPlot, Heatmap | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
 | `title` | text | the words over other words | Card, Accordion, Tooltip, Dialog, Drawer, EmptyState, TitleBar, Window, Alert | A T U P F `title` |
-| `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState, LineChart, BarChart, DonutChart, RadarChart | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
+| `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState, LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
 | `hint` | text | the help under a field | Field | U `desc` |
 | `placeholder` | text | what an empty field shows | TextBox, TextArea, Select | A T P F `placeholder`; U `hint`; A `filterHint` |
 | `icon` | icon | the icon beside or over the words | Icon, Button, IconButton, Badge, Chip, Card, EmptyState, TitleBar, Window, TextBox | A U P `icon`; A U `emptyIcon` |
@@ -61,7 +61,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `count` | number | how many | Badge, IconSlot | A F `count`; `SetBadge` (all), by place |
 | `prefix` | text | before what is written | TextBox | none |
 | `suffix` | text | after it: a unit | TextBox, Range | A `unit` |
-| `format` | call | a number into words | Range, Progress, ProgressRing, StatusBar, LineChart, BarChart, DonutChart, RadarChart, UnitFrame | T `format`; A `yText` |
+| `format` | call | a number into words | Range, Progress, ProgressRing, StatusBar, LineChart, BarChart, DonutChart, RadarChart, UnitFrame, ScatterPlot, Heatmap | T `format`; A `yText` |
 | `tooltip` | tip | what the pointer reads, also of a disabled one, and what is read with the keyboard on it | Button, IconButton, Chip, Checkbox, Switch, ButtonGroup, Select, TextBox, Range, IconSlot | A P `tooltip`; A U `tip` |
 | `actions` | list | the buttons at the end: `{ text, variant, onClick }` | Card, Dialog, Drawer, Alert, EmptyState, Message, Toast | `SetActions` (A P); A U `emptyAction`; U `buttons`; A `act` |
 | `children` | children | the things in it | Layout, Card, Accordion, ScrollArea, Dialog, Drawer, Window, Field, Form, Toolbar | `items` of `Flow` (A U), by place |
@@ -73,9 +73,9 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Nav, Progress, ProgressRing, StatusBar, UnitFrame, CastBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
 | `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, ChipGroup, ButtonGroup, Tabs, Menu, Select, List, Nav | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
 | `multiple` | flag | more than one can be chosen | Select, List, ButtonGroup, ChipGroup | none |
-| `min` | number | the least value | Range, TextBox, StatusBar, LineChart, BarChart | A T P F `min`; U `least`, by place |
-| `max` | number | the greatest | Range, TextBox, Progress, ProgressRing, StatusBar, LineChart, BarChart, RadarChart, UnitFrame, CastBar | A T P F `max`; U `most`, by place |
-| `step` | number | from one value to the next; of a chart, from one line behind it to the next | Range, TextBox, LineChart, BarChart, RadarChart | A T U P F `step` |
+| `min` | number | the least value | Range, TextBox, StatusBar, LineChart, BarChart, ScatterPlot, Heatmap | A T P F `min`; U `least`, by place |
+| `max` | number | the greatest | Range, TextBox, Progress, ProgressRing, StatusBar, LineChart, BarChart, RadarChart, UnitFrame, CastBar, ScatterPlot, Heatmap | A T P F `max`; U `most`, by place |
+| `step` | number | from one value to the next; of a chart, from one line behind it to the next | Range, TextBox, LineChart, BarChart, RadarChart, ScatterPlot | A T U P F `step` |
 | `stepButtons` | flag | a button for less and one for more | Range, TextBox | U `buttons` |
 | `maxLetters` | number | how long a text may be | TextBox, TextArea | A T P F `maxLetters`; U `letters` |
 | `maxBytes` | number | the same, as the game counts it | TextBox, TextArea | A `maxBytes` |
@@ -107,7 +107,7 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 |---|---|---|---|---|
 | `chosen` | flag | the addon says it is the chosen one | Button, IconButton, Chip, Card, UnitFrame | A P `isSelected`; U F `selected`; T `state` |
 | `disabled` | flag | it answers to nothing | all those that are pressed or written in | `SetEnabled` (all), the other way round; F `enabled` |
-| `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState, LineChart, BarChart, DonutChart, RadarChart | none |
+| `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState, LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap | none |
 | `error` | error | something is wrong; the words that say what, where there is a place for them | Checkbox, RadioGroup, ChipGroup, Chip, Select, TextBox, TextArea, Field | none |
 | `readonly` | flag | it can be read and copied, not changed | TextBox, TextArea | T U `readOnly` |
 | `indeterminate` | flag | some yes and some no | Checkbox | none |
@@ -144,27 +144,37 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `tree` | call | the rows under a row | Table | A `tree`, `level` |
 | `makeRow` | call | makes what a row holds, once | List, Table | A U P F `rowSetup` |
 | `fillRow` | call | fills it with one of the data | List, Table | A U P F `rowUpdate` |
-| `empty` | text | what is said when there are no rows | List, Table, LineChart, BarChart, DonutChart, RadarChart | A P `emptyText`; A `empty` |
-| `series` | list | the series of a chart: `{ id, text, token, points }`; a line also `dash`, `gaps` and `point`; of a LineChart also `area`, `band` and `fade`; `line` and `group` in a BarChart and in what is `stacked` | LineChart, BarChart, DonutChart, RadarChart | A `points`, `alts` |
-| `atLeast` | number | the end its axis has at the least: a value under it still widens it | LineChart, BarChart | none |
-| `atMost` | number | the same, at the other end | LineChart, BarChart, RadarChart | none |
-| `scale` | choice | what the values, or the x, are when they are not plain numbers: `log`, `names`, `time` | LineChart, BarChart | none |
-| `xText` | text | the name of the axis under the chart | LineChart, BarChart | none |
-| `yText` | text | the name of the axis at its left | LineChart, BarChart | none (the `yText` of A is `format` here) |
-| `lines` | list | the goals: `{ value, text }`, a dashed line for each | LineChart, BarChart | none |
-| `legend` | choice | where the names of the series are: `bottom`, `top`, `left`, `right`, `none` | LineChart, BarChart, DonutChart, RadarChart | none |
+| `empty` | text | what is said when there are no rows | List, Table, LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap | A P `emptyText`; A `empty` |
+| `series` | list | the series of a chart: `{ id, text, token, points }`; a line also `dash`, `gaps` and `point`; of a LineChart also `area`, `band` and `fade`; `line` and `group` in a BarChart and in what is `stacked`; a point of a ScatterPlot is `{ x, y, size, text, id }`, and a series of a Heatmap is a row, its points the cells | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap | A `points`, `alts` |
+| `atLeast` | number | the end its axis has at the least: a value under it still widens it | LineChart, BarChart, ScatterPlot | none |
+| `atMost` | number | the same, at the other end | LineChart, BarChart, RadarChart, ScatterPlot | none |
+| `scale` | choice | what the values, or the x, are when they are not plain numbers: `log`, `names`, `time` | LineChart, BarChart, ScatterPlot | none |
+| `xText` | text | the name of the axis under the chart | LineChart, BarChart, ScatterPlot, Heatmap | none |
+| `yText` | text | the name of the axis at its left | LineChart, BarChart, ScatterPlot, Heatmap | none (the `yText` of A is `format` here) |
+| `lines` | list | the goals: `{ value, text }`, a dashed line for each | LineChart, BarChart, ScatterPlot | none |
+| `xMin` | number | the least value of the axis under the chart, as `min` is of that at its left | ScatterPlot | none |
+| `xMax` | number | the greatest | ScatterPlot | none |
+| `xAtLeast` | number | `atLeast` of the axis under the chart | ScatterPlot | none |
+| `xAtMost` | number | `atMost` of the same | ScatterPlot | none |
+| `xStep` | number | `step` of the same | ScatterPlot | none |
+| `xScale` | choice | `scale` of the same: `log`, `names`, `time` | ScatterPlot | none |
+| `xFormat` | call | `format` of the same: a number of x into words | ScatterPlot | none |
+| `sizeText` | text | what the size of a bubble is, in the tooltip | ScatterPlot | none |
+| `sizeFormat` | call | a size into words | ScatterPlot | none |
+| `zones` | list | four parts of the plot with a name: `{ x, y, topLeft, topRight, bottomLeft, bottomRight }` | ScatterPlot | none |
+| `legend` | choice | where the names of the series are: `bottom`, `top`, `left`, `right`, `none` | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap | none |
 | `legendValues` | flag | beside each name its last value; of a part, its value | LineChart, BarChart, DonutChart, RadarChart | none |
-| `toggle` | flag | the player hides a series with a press on its name, and brings it back | LineChart, BarChart, DonutChart, RadarChart | none |
-| `off` | ids | the series that are hidden, by `id`, else name, else place | LineChart, BarChart, DonutChart, RadarChart | none |
-| `tip` | choice | what the pointer reads: `all` the series at that x or at that name, only the nearest `point`, or `none`. A part of a ring is one, so there the two are the same | LineChart, BarChart, DonutChart, RadarChart | none |
+| `toggle` | flag | the player hides a series with a press on its name, and brings it back | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot | none |
+| `off` | ids | the series that are hidden, by `id`, else name, else place | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot | none |
+| `tip` | choice | what the pointer reads: `all` the series at that x or at that name, only the nearest `point`, or `none`. A part of a ring is one, so there the two are the same | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap | none |
 | `middle` | text | the words in the middle of a ring. Without it, the total | DonutChart | none |
 | `middleText` | text | a smaller line under them | DonutChart | none |
-| `tipText` | call | one more line in that, of the addon: `(at)` | LineChart, BarChart, DonutChart, RadarChart | none |
-| `progress` | number | how far the gathering of the data is, from 0 to 1, while `loading` | LineChart, BarChart, DonutChart, RadarChart | none |
+| `tipText` | call | one more line in that, of the addon: `(at)` | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap | none |
+| `progress` | number | how far the gathering of the data is, from 0 to 1, while `loading` | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap | none |
 | `stacked` | flag | the series one on the other: over zero they go up, under zero down | LineChart, BarChart | none |
 | `range` | flag | each point goes from a value to another, `{ from, to }`, and the scale need not hold zero | BarChart | none |
 | `values` | flag | at the end of each column its number, of each pile its total | BarChart | none |
-| `tokenOf` | call | the colour of a column by its value: `(value, id, x, to)` gives a token; of a point of a line, `(value, id, x)` | LineChart, BarChart | none |
+| `tokenOf` | call | the colour of a column by its value: `(value, id, x, to)` gives a token; of a point of a line, `(value, id, x)`; of a ScatterPlot, `(y, id, x, size, point)` | LineChart, BarChart, ScatterPlot | none |
 | `tokenBetween` | call | the colour of the part of a line from a value to the next: `(value, id, x, to)` gives a token | LineChart | none |
 | `curve` | choice | the way between two points: `straight`, `smooth`, `step` | LineChart | none |
 | `entry` | choice | the lines draw themselves from the left, once: at an `even` speed, or `slowing` at the end | LineChart | none |
@@ -207,7 +217,7 @@ The first thing they receive is the component, then what is new.
 | Option | Takes | When | Components | Today |
 |---|---|---|---|---|
 | `onClick` | call | it was pressed, with the mouse or a key: `(widget, button)` | Button, IconButton, Chip, Card, IconSlot | A T U P F `onClick`; A P `press` |
-| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, List, Table, Nav, LineChart, BarChart, DonutChart, RadarChart | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
+| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, List, Table, Nav, LineChart, BarChart, DonutChart, RadarChart, ScatterPlot | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
 | `onCommit` | call | the player ended: let go of the slider, pressed Enter | Range, TextBox | A T U P `onEnter`; T `commit` |
 | `onOpen` | call | it was opened | Accordion, Select | none |
 | `onClose` | call | it was closed | Accordion, Dialog, Drawer, Select, Menu, Window, Toast, Alert, Chip | A T U P F `onClose`; U `onHide` |
@@ -374,6 +384,22 @@ them as any option it does not have; the step that brings them takes its line aw
 - **A `radar` with a hole** has its line open there and is not filled: a shape closed over a value that nobody knows would say one. `dash` and `point` of a series are as in a LineChart.
 - **A `polar`** answers in the whole room of a part, up to the edge of the chart, so a small one is easy to find.
 - **A `ProgressRing`** has the options of `Progress`, and `text`, its name under the number. Without `format` the number is the percent, rounded down: 100 % is said only when the goal is reached, and more when it is passed. With a hidden value or no goal the ring is empty, and only `format` can write something.
+
+**Points, bubbles and the heatmap (K3.30), proposed.** How they look is in [the rules](look.md#points-bubbles-and-the-heatmap), what they are made of in [UI/README.md](../UI/README.md#points-bubbles-and-the-heatmap).
+
+- **A `ScatterPlot` has two axes of numbers.** That at the left is told as in a LineChart; that at the bottom has the same words with an x before them. The goals of `lines` are on the left axis only. `scale` and `xScale` are `log`, `names` or `time`; a moment is of x.
+- **A point is `{ x, y, size, text, id }`.** Without a value in `x` or in `y`, or with one the game hides, it is not drawn. With more series than one, those without a `point` take circle, triangle, square, diamond and star in turn.
+- **`size` is for bubbles**: the area follows it. The greatest size of all the series is the largest bubble (18 from its centre, or a tenth of the chart when that is less), and none is smaller than 4. Zero, under zero, hidden or missing: no bubble, and it decides no scale.
+- **The larger bubbles lie under the smaller**, at most 11 deep: the smallest of more lie at the same depth. A bubble at an end of a scale is whole.
+- **`zones`** part the plot at `x` and `y`, which widen the scales unless their ends are held. A parting out of a held end leaves only the side it is on. A name that does not fit is cut, and left out in a zone narrower than 24.
+- **`tokenOf(y, id, x, size, point)`** has the words of the other charts, in its own order: `id` is that of the series, `point` that of the point.
+- **Under the pointer**: the nearest point within 12, or the smallest bubble it is over. All those at the same place are said, ten of them by name, then `+3`.
+- **A ScatterPlot has no `legendValues`**: a set of points has no last value. It has no entry.
+- **A series of a `Heatmap` is a row**, the first at the top; `x` of its points says the column, without it their place. The words under a column are the `text` of its points.
+- **The colour goes from zero to the greatest value**, or from the least when it is under zero: there are no two colours for under and over zero. `min` and `max` hold the ends.
+- **A cell without a value has a short line and no colour**, and the tooltip says an en dash. There are no numbers in the cells, and no entry.
+- **When there is less room than cells**, those next to each other are drawn as one, with the value furthest from zero, and the tooltip says the cell that value is of.
+- **`legend`** of a Heatmap is the scale of its colour, with the least and the greatest written. It has no series to hide.
 
 **The effects on a unit and the heals on their way (K3.22), proposed.** Their look is in [the rules](look.md#the-frame-of-a-unit).
 
@@ -741,6 +767,77 @@ Family Charts; variants `radar`, `polar`; sizes `md`; states `loading`.
 | `tipText` | call | — |
 | `toggle` | flag | `false` |
 | `width` | number from 0 | — |
+
+### ScatterPlot
+
+Family Charts; variants `points`, `bubbles`; sizes `md`; states `loading`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `points`, `bubbles` | `points` |
+| `size` | `md` | `md` |
+| `atLeast` | number | — |
+| `atMost` | number | — |
+| `empty` | text | — |
+| `form` | form | — |
+| `format` | call | — |
+| `height` | number from 0 | — |
+| `legend` | `bottom`, `top`, `left`, `right`, `none` | `bottom` |
+| `lines` | list | — |
+| `loading` | flag | `false` |
+| `max` | number | — |
+| `min` | number | — |
+| `note` | text | — |
+| `off` | ids | — |
+| `onChange` | call | — |
+| `progress` | number from 0 to 1 | — |
+| `scale` | `log`, `names`, `time` | — |
+| `series` | list | — |
+| `sizeFormat` | call | — |
+| `sizeText` | text | — |
+| `step` | number from 0 | — |
+| `text` | text | — |
+| `tip` | `all`, `point`, `none` | `all` |
+| `tipText` | call | — |
+| `toggle` | flag | `false` |
+| `tokenOf` | call | — |
+| `width` | number from 0 | — |
+| `xAtLeast` | number | — |
+| `xAtMost` | number | — |
+| `xFormat` | call | — |
+| `xMax` | number | — |
+| `xMin` | number | — |
+| `xScale` | `log`, `names`, `time` | — |
+| `xStep` | number from 0 | — |
+| `xText` | text | — |
+| `yText` | text | — |
+| `zones` | list | — |
+
+### Heatmap
+
+Family Charts; variants `grid`; sizes `md`; states `loading`.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `grid` | `grid` |
+| `size` | `md` | `md` |
+| `empty` | text | — |
+| `format` | call | — |
+| `height` | number from 0 | — |
+| `legend` | `bottom`, `top`, `left`, `right`, `none` | `bottom` |
+| `loading` | flag | `false` |
+| `max` | number | — |
+| `min` | number | — |
+| `note` | text | — |
+| `progress` | number from 0 to 1 | — |
+| `series` | list | — |
+| `text` | text | — |
+| `tip` | `all`, `point`, `none` | `all` |
+| `tipText` | call | — |
+| `token` | token | `series-1` |
+| `width` | number from 0 | — |
+| `xText` | text | — |
+| `yText` | text | — |
 
 ### Range
 

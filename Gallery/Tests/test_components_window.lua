@@ -80,8 +80,10 @@ describe("the window of the components", function()
 	end)
 
 	-- nine of the ground (K3.24), nine of the legend, the tooltip and the wait (K3.25), twelve of more lines (K3.27) and six of
-	-- areas (K3.28); the ten of the columns and bars (K3.26); the seven of the round ones (K3.29)
-	for component, count in pairs({ LineChart = 36, BarChart = 10, DonutChart = 4, RadarChart = 2, ProgressRing = 1 }) do
+	-- areas (K3.28); the ten of the columns and bars (K3.26); the seven of the round ones (K3.29); the five of points, bubbles and the
+	-- heatmap (K3.30)
+	for component, count in pairs({ LineChart = 36, BarChart = 10, DonutChart = 4, RadarChart = 2, ProgressRing = 1,
+		ScatterPlot = 4, Heatmap = 1 }) do
 		it("shows the cases of a " .. component .. ", each drawn or waiting, in every theme", function()
 			command("components " .. component)
 			ns.Components.Finish()

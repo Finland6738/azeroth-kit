@@ -289,6 +289,12 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 92. **What makes a whole is known or is not.** With one part that is hidden, missing or under zero there is no total and no share, in the middle, in the tooltip or in the legend: `ChartShares` says so once, for all of them.
 93. **What a Progress and its ring share is in `ProgressValue`**: the limits, the words and the part of the goal. The ring is a component of its own, because a variant would give the bar options and measures that mean nothing to it.
 
+### What K3.30 taught
+
+94. **What lies over what, among many pictures, is a sublevel and not a frame** (`ChartBubbles`): a bubble and its ring take two sublevels of their own, the larger ones the lower. There are 16 of each of two layers, so bubbles lie at 11 depths at most, and only those that touch need a depth of their own.
+95. **What is drawn of a grid is what is said of it** (`ChartCells`). Where there is less room than cells, a drawn cell takes the value furthest from zero of those it holds, and the pointer on it says that one, with its row and its column.
+96. **A chart whose points are not at the x of a column reads its own** (`Data.Series` with `read`): the names, colours and keys of the series stay the same in every chart, and only the points differ.
+
 How else a slice could be drawn, and why not:
 
 | Way | For it | Against it |
