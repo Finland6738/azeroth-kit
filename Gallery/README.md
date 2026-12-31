@@ -45,7 +45,7 @@ a copy of this folder.
 ## The check of the components, in order
 
 The owner has walked through the components in the game, on 2026-12-28 and 2026-12-29: what was not right is in
-[the corrections](../docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again. This is the whole list, in the order to do it in: about 64 minutes, with one character, in
+[the corrections](../docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again. This is the whole list, in the order to do it in: about 65 minutes, with one character, in
 pieces on as many days as wanted. The report keeps what was answered, also after a `/reload` and on another day, as long as the gallery is not
 installed again from another commit (the answers of the walk through the components stay even then).
 
@@ -59,7 +59,7 @@ installed again from another commit (the answers of the walk through the compone
 | 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (5 steps); the first, `shapes`, wants a picture | 5 minutes |
 | 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, the readable and the narrow one, and a look through every page (10 steps) | 7 minutes |
 | 8 | `/kitg part 7` | [frames that are not of the kit](#frames-that-are-not-of-the-kit): your own frame, plain bars, the zone name over the minimap, all three in a fight with a weak creature, and [the violet of a boss and the white of a shield](#a-boss-and-a-shield) (5 steps); the third, `bars`, wants a picture | 5 minutes |
-| 9 | `/kitg part 8` | [the frames of units](#the-frames-of-units): made-up ones in every state, your own that you click, the colour of your health as you lose it, in a fight with a weak creature, the bar of a cast, and an effect of yours put, ended and put again (5 steps) | 7 minutes |
+| 9 | `/kitg part 8` | [the frames of units](#the-frames-of-units): made-up ones in every state, your own that you click, the colour of your health as you lose it, in a fight with a weak creature, the bar of a cast, an effect of yours put, ended and put again, and [the frames on the screen](#the-frames-on-the-screen) moved, locked and there again after a `/reload` (6 steps) | 8 minutes |
 | 10 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
 | 11 | `/kitg line 64` and `65`, and `52` if a spell stops creatures | the lines still to ask that need a target, a shield or a fight | 2 minutes |
 | 12 | `/kitg paste` | the box holds line 7 alone, from `/run` to its end: copy all of it, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
@@ -114,6 +114,7 @@ The fonts of the kit did not show in the first runs in the game because the kit 
 | `/kitg plates on`, `on small`, `off` | the new bars over the real units, large or small; off at every start |
 | `/kitg frames`, `frames off` | [frames that are not of the kit](#frames-that-are-not-of-the-kit); off at every start |
 | `/kitg units`, `units off` | [the frames of units](#the-frames-of-units); off at every start |
+| `/kitg groups`, `groups off` | [the frames on the screen](#the-frames-on-the-screen), in place of those of the game; off at every start |
 | `/kitg stop` | stops what is running |
 | `/kitg help` | this list |
 
@@ -268,6 +269,16 @@ The buttons of the window change how your health is coloured, the number on it, 
 The report says how many clicks chose you in and out of a fight, what the game answered for the colour of a hidden health, the health that is missing and the distance, and the actions the game blocked. Of a cast it says what the game hides, whether its bar takes the object that counts the time, whether the time was written, and the last events, each with + when something was still being cast. Of the effects it says whether the rows of the game were made and with how many buttons, whether effects are hidden, whether a button answers the addon in a fight and out of one, how many times the watched effect lacked and came back, and what was answered of the heals on their way.
 
 **What it does not say:** how a member who is far, dead or out of sight is in a real group, because one character has none, and what the game says of a distance between two players. Whether the sign of a creature is right is seen only near one that casts; a focus of your own is not in the gallery. No harmful effect is put on you: a creature that poisons shows one. An effect that lacks on somebody else is not seen.
+
+## The frames on the screen
+
+`/kitg groups` puts [the frames of the units](../docs/look.md#the-frames-on-the-screen), `ns.Kit.UnitSet`, in place of those of the game: your own, your target's, your focus's, the group's, where you see yourself when you are alone, and the pets'. `/kitg groups off`, `/kitg stop` and closing the window give back those of the game. The code is [Groups.lua](AzerothKitGallery/Groups.lua).
+
+The buttons of its window turn each of the five on and off, put the group in rows or in columns, show or hide the role and the name, choose the number and the colour of the health, **unlock** and **lock**, and put all **back to the usual places**. The last one shows **a made-up party or a made-up raid of forty**, with their pets, as large and as far from each other as real ones would be. The places are kept, also after a `/reload`; what the buttons chose is not, and the frames are off again. Only the step of the walk comes back by itself after a `/reload`.
+
+The report says for each whether it is protected, seen and moved, how many lines and places were made and what still waits, which frames of the game were seen before, are seen now, and were seen after ours were off, and the actions the game blocked.
+
+**What it does not say:** what a real party or a real raid does, who enters and leaves in a fight, and the pets of others: one character has none of them. The made-up people are plain frames in the window, not in the client's own order.
 
 ## The checks
 

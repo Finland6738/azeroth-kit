@@ -25,7 +25,7 @@ the real client does not have is an error here too, and what nobody knows is ref
 | `special.lua` | `SimpleHTML`, message frame, cooldown, `GameTooltip`, and a tooltip of your own |
 | `animations.lua` | animations, moved by the clock |
 | `input.lua` | the mouse and the keyboard of the test, `UISpecialFrames` |
-| `combat.lua` | combat, secure buttons, the button of a unit, protected calls |
+| `combat.lua` | combat, secure buttons, the button of a unit, protected calls, and what the client itself may do in a fight |
 | `units.lua` | the names of the units, with the surname of a player: `Mock.Name` |
 | `domains.lua` | which names each [domain](#domains) gives, and the events it makes known |
 | `tests.lua` | not the client: `describe`, `it` and the assertions |
@@ -52,6 +52,7 @@ Mock.Use("units", "guild")
 | `guild` | `GetGuildInfo`, the roster, ranks, the guild's club | `Mock.Guild(fields)` |
 | `items` | `C_Item`, loot, trade, merchant, the line of an item in the tooltip | `Mock.Item`, `Mock.Equip`, `Mock.Loot`, `Mock.Trade`, `Mock.merchant` |
 | `spells` | `C_Spell`, auras and the container that draws them, casts and channels, the objects that count a time and what writes it on a text | `Mock.Spell`, `Mock.Auras`, `Mock.AurasSecret`, `Mock.AuraRows`, `Mock.AuraButtons`, `Mock.Cast`, `Mock.OnDuration` |
+| `secure` | the client's two headers of a group and of its pets, `RegisterUnitWatch`, the frames of the units of the game | `Mock.GameFrames()`, `Mock.HeaderChanges()` |
 | `encoding` | `C_EncodingUtil`: CBOR, compression, Base64 | none |
 
 Each domain works without the others. What another one would say is read only if it was taken: without `guild` you are in no guild. Without its domain, a name raises and says

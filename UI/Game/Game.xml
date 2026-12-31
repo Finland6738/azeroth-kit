@@ -11,9 +11,13 @@
 	<Script file="Casts.lua"/>
 	<Script file="EffectStrips.lua"/>
 	<Script file="Effects.lua"/>
+	<Script file="Movable.lua"/>
 	<!-- components -->
 	<Script file="StatusBar.lua"/>
 	<Script file="IconSlot.lua"/>
 	<Script file="UnitFrame.lua"/>
 	<Script file="CastBar.lua"/>
+	<!-- compositions -->
+	<Script file="UnitGroup.lua"/>
+	<Script file="UnitSet.lua"/>
 </Ui>

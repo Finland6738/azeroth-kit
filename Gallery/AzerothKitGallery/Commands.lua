@@ -1,7 +1,7 @@
 -- The slash command of the gallery and the list of what it can do.
 local _, ns = ...
 local Runner, Report, Panel, Look, Walk, Plates, L = ns.Runner, ns.Report, ns.Panel, ns.Look, ns.Walk, ns.Plates, ns.L
-local Components, Tour, Measures, Frames, UnitFrames = ns.Components, ns.Tour, ns.Measures, ns.Frames, ns.UnitFrames
+local Components, Tour, Measures, Frames, UnitFrames, Groups = ns.Components, ns.Tour, ns.Measures, ns.Frames, ns.UnitFrames, ns.Groups
 
 local function say(text)
 	print(L["PREFIX"]:format(text))
@@ -24,11 +24,12 @@ local function clear()
 	Plates.Off()
 	Frames.Off()
 	UnitFrames.Off()
+	Groups.Off()
 end
 
 function commands.help()
 	say(L["HELP"])
-	for i = 1, 16 do print(L["HELP_" .. i]) end
+	for i = 1, 17 do print(L["HELP_" .. i]) end
 end
 
 function commands.look(rest)
@@ -45,6 +46,7 @@ function commands.part(rest)
 	Plates.Off()
 	Frames.Off()
 	UnitFrames.Off()
+	Groups.Off()
 	local n = tonumber(rest)
 	if not (n and Tour.Start(n)) then say(L["NO_PART"]:format(#ns.Stops)) end
 end
@@ -114,6 +116,22 @@ function commands.units(rest)
 	Panel.Close()
 	say(L["UNITS_BEGIN"])
 	UnitFrames.On()
+end
+
+-- The frames of the units on the screen, and "groups off".
+function commands.groups(rest)
+	local word = rest:lower()
+	if word == "off" then
+		Groups.Off()
+		return say(L[ns.Kit.Client.InCombat() and "GROUPS_OFF_FIGHT" or "GROUPS_OFF"])
+	elseif word ~= "" then
+		return say(L["GROUPS_HOW"])
+	end
+	clear()
+	Runner.Stop()
+	Panel.Close()
+	say(L["GROUPS_BEGIN"])
+	Groups.On()
 end
 
 -- The measures alone, again: they are taken after the lines of "auto" too.

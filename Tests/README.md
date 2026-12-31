@@ -28,6 +28,8 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 | `test_marks.lua` | the marks along a health: their scale, those of a StatusBar whose greatest health can be read or not, and the queue that makes them | `python -X utf8 tools/run_tests.py test_marks` |
 | `test_level_scale.lua` | the colours of a level beside the player's own: each limit on both sides, a level unknown, hidden or that is none | `python -X utf8 tools/run_tests.py test_level_scale` |
 | `test_unit_frame.lua` | the frame of a unit: its three variants, the ways to colour the health, hidden values, dead, far, the words, the strips, a frame used again | `python -X utf8 tools/run_tests.py test_unit_frame` |
+| `test_unit_set.lua` | the frames on the screen: who comes, leaves and changes place, in a fight too, with nothing protected touched; pets, target and focus; places moved, kept and reset; the frames of the game hidden and back | `python -X utf8 tools/run_tests.py test_unit_set` |
+| `test_mock_secure.lua` | what the client moves by itself in a fight, on the mock client | `python -X utf8 tools/run_tests.py test_mock_secure` |
 | `test_units.lua` | what the kit asks the game of a unit: who it is, a boss, class, role, level, distance, and what it gives to a frame when the game hides or refuses it | `python -X utf8 tools/run_tests.py test_units` |
 | `test_cast_bar.lua` | the bar of a cast: its four looks, also when only the client can choose, the time, and what it follows: a cast stopped, interrupted, delayed, another spell that fails, another target, a bar used again | `python -X utf8 tools/run_tests.py test_cast_bar` |
 | `test_ui_files.py` | `Kit.xml` and the lists of the families name every file of `UI/`, and loading them makes nothing in the game and writes only in `ns.Kit`. It needs `lupa` | `python -X utf8 Tests/test_ui_files.py` |
@@ -40,5 +42,5 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 `measure_theme.py` is not a test: run by hand, it says the memory of one copy of the kit and the time to paint 2,000 objects again, on this computer (`python -X utf8 Tests/measure_theme.py`, some seconds). Its last
 answers are in [ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md#consequences) and in [K2.3](../docs/roadmap/K2-look.md).
 
-`measure_components.py` is not a test either: what 1,000 of each component cost, new and used again, on the mock client (`python -X utf8 Tests/measure_components.py`, some minutes; with `marks:` after it, only the marks along a health, half a minute, and with `absorb:` only the white of a shield). Its answers are in
+`measure_components.py` is not a test either: what 1,000 of each component cost, new and used again, on the mock client (`python -X utf8 Tests/measure_components.py`, some minutes; with `marks:` after it, only the marks along a health, half a minute, with `absorb:` only the white of a shield, and with `group:` a party and a raid on the screen, some seconds). Its answers are in
 [ADR 0006](../docs/adr/0006-how-the-code-is-built.md#what-k31-taught).

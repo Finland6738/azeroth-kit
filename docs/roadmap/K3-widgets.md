@@ -6,7 +6,7 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.22 are written too, and not seen in the game.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.23 are written too, and not seen in the game.*
 
 The 49 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -319,6 +319,7 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
   - the four signs, three of which mean something else in a page; what harms and has no kind is not shown;
   - the gold is `guard-full`, with no glow; half a second before it is said that something lacks; nothing in a fight;
   - no tooltip on an effect, because the click belongs to the button under it, and no number of its times or seconds.
+- Landed on 2026-12-31 as `e6160d5`; the whole suite: 2237 tests passed, 0 failed, 5 skipped.
 - For K3.23: make the frames, and have them follow someone, before a fight: about 40 small frames of the client for each unit, so 1,600 for a raid of 40, whose cost in the game is not known. In a fight a frame that has them goes to another unit by `Effects.Follow`. For a group, give `lacking` only for who should have it.
 
 ### K3.23 — Groups, pets, and moving the frames
@@ -326,8 +327,18 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
 - Scope: the groups of a party and of a raid, the group of the pets, rows or columns, the sizes, turning each frame on and off, unlocking and moving with a saved place, and the frames of the game hidden while ours are on. In the gallery over the real units, off at every start.
 - Proposed: Opus, high effort. The game orders protected frames by itself, and a mistake shows only in a fight.
 - Done when:
-  - [ ] Tests on the mock client: members who enter and leave, also in a fight; nothing protected is touched in a fight; the frames of the game come back.
+  - [x] Tests on the mock client: members who enter and leave, also in a fight; nothing protected is touched in a fight; the frames of the game come back.
   - [ ] The owner moved, locked and reloaded in the game. **A real party and a real raid cannot be tried with one character**, and it is said.
+- In the gallery with `/kitg groups`, off at every start: the five over the real units, a made-up party and a made-up raid of forty with their pets, in rows and in columns; a sixth step of part 8 of the walk, and the report.
+- **The cost of forty**, on the mock client: 493 ms and 33 MB in all, 5,225 frames of the client. One place for each frame of the game makes the longest 20 ms, so it is done so ([ADR 0006](../adr/0006-how-the-code-is-built.md), point 65). What it takes in the game is not known.
+- **Not seen in the game (2026-12-31), all of it.** With one character: whether the client's header makes the buttons for who is alone, whether the frames of the game go and come back (K17, K18), moving, and the place after a `/reload`. **Not with one character:** a real party and a real raid, who enters or leaves in a fight, and the pets of others. A pet of your own shows in the group of the pets for a class that has one.
+- Proposed, for the owner to confirm:
+  - the names `ns.Kit.UnitSet`, `UnitGroup` and `Movable`, the options `on`, `casts`, `columns`, `solo` and those that say false, and the five texts `KIT_PLACE_…` ([components](../components.md#unitframe));
+  - the usual places, taken as they are in the drawing; the sizes by how many they are; the line at 55 % where the drawing had dashes;
+  - each group of a raid keeps its place, so an empty one leaves a hole;
+  - a fight locks, and they stay locked after it; the right button opens the menu of the unit;
+  - with your frame go that of your pet and the bars of your class of the game, with the target's its combo points: the kit has nothing in their place. The panel of the raid at the edge of the screen stays;
+  - `lacking` is one list for the whole group.
 
 ### The charts: what the owner approved
 Approved on 2026-12-31 on a drawing the coordinating session made, which stays out of the repository: every case of [the samples of Chart.js](https://www.chartjs.org/docs/latest/samples/information.html) in the look of the kit, and four of ours. Ideas only: no line of its code is taken. The steps are K3.24 to K3.30, after the frames of the

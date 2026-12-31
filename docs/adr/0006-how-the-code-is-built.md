@@ -221,6 +221,22 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 60. **What cannot be counted is laid over.** Nobody knows how many effects the client has drawn, so the heals from the right cannot ask those from the left to end before them: they lie over them, each on a dark ground as long as the half icon it would leave.
 61. **What is made in a fight is too late.** A frame that must show the effects of somebody has to be made, and to follow someone, before the fight: about 40 small frames of the client for each unit, once, used again by every later life of the frame.
 
+### What K3.23 taught
+
+62. **In a fight the client orders the group, not the kit.** An addon may not give a protected button another unit there, so the kit writes no order of its own: `UI/ClientSecure.lua` has the client's group header and its watch of a unit do it, and `UnitGroup` only hears who sits where and has the frame on that button follow them. Nothing protected is touched in what it hears: a script of ours is ours also inside what the client does.
+63. **A place is made before somebody sits in it.** Each line has its five buttons at once, and the frame and the rows of effects of each are made for nobody, because one made in a fight stays empty (point 61). There are lines for the groups with somebody, and one more. Who enters a further group in a fight is seen at its end.
+64. **A group of a raid keeps its place**, also when the one before it is empty. Lines that close up would put another member under the pointer of who heals.
+65. **The cost of a group on the screen**, on the mock client and on the owner's computer (`Tests/measure_components.py group:`, the least of three runs, not the times of the game):
+
+    | People | Frames of the client | Made in all | One place for each frame of the game, the longest | Memory | Somebody came or left | The health of one | Another target |
+    |---|---|---|---|---|---|---|---|
+    | 5 | 847 | 61 ms | 20 ms | 5.7 MB | 4.6 ms | 0.3 ms | 0.1 ms |
+    | 40 | 5,225 | 493 ms | 20 ms | 33 MB | 44 ms | 0.4 ms | 2.0 ms |
+
+    Made all at once, forty would stop the game for about half a second there. One place for each frame costs the same in all and no more than 20 ms at a time, so **that is what is done**: a raid is whole in forty frames of the game, under a second. Two places at a time would only make the longest twice as long. The memory is mostly what the mock client remembers of each region. What it takes in the game is not known.
+66. **A frame of the game is hidden by where it is, not by `Hide`.** The game shows its own frames by itself, in a fight too. In a hidden parent they are not seen whoever shows them, nothing of them is replaced or hooked, and giving back the parent gives back all of it.
+67. **What is unlocked is a thing over the frames, not the frames.** The line and the name of `Movable` are not protected, so the mouse, the keys and the lock at the first moment of a fight touch nothing the client forbids. Only the end of a move, out of a fight, moves what is protected.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

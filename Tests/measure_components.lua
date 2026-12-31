@@ -103,6 +103,63 @@ describe("cost", function()
 		local value = each(function(i) all[i]:Set("value", hide(1000 + i)) end)
 		skip(("%d %.3f %.1f %.3f %.3f %.3f"):format(SHIELDED, made, after - before, another, value, alone))
 	end)
+	-- a group on the screen: made one place for each frame of the game, then what its changes cost
+	for _, people in ipairs({ 5, 40 }) do
+		it("group: " .. people, function()
+			Mock.Use("units", "group", "spells", "secure")
+			local ns, members = load(), { raid = people > 5 or nil }
+			local token = people > 5 and "raid" or "party"
+			local function timed(fn)
+				local start = clock()
+				fn()
+				return (clock() - start) * 1000
+			end
+			local function person(unit, i)
+				Mock.Unit(unit, { name = "Fern" .. i, surname = "Oak", guid = "Player-" .. i, level = 60, classification = "normal", health = 60,
+					healthMax = 100, absorb = 5, reaction = 6, class = { "Mage", "MAGE", 8 }, range = { true, true } })
+				Mock.Auras(unit, { { name = "x", spellId = 1, icon = 1, isHarmful = true, dispelName = "Magic" },
+					{ name = "x", spellId = 11, icon = 11, sourceUnit = "player", duration = 10 } })
+			end
+			person("player", 1)
+			for i = 1, people do
+				members[i] = { name = "Fern" .. i, surname = "Oak", you = i == 1 or nil }
+				if people > 5 or i > 1 then person(token .. (people > 5 and i or i - 1), i) end
+			end
+			Mock.Group(members)
+			Mock.NextFrame()
+			collectgarbage()
+			collectgarbage()
+			local _, before = clock()
+			local bare = timed(function() ns.Kit.UnitSet.Set("group", { on = true, heals = { 11 } }) end)
+			local all, longest, frames = 0, 0, 0
+			while ns.Kit.UnitSet.Waits() do
+				local one = timed(Mock.NextFrame)
+				all, longest, frames = all + one, math.max(longest, one), frames + 1
+			end
+			collectgarbage()
+			collectgarbage()
+			local _, after = clock()
+			local made = 0
+			local function count(frame)
+				made = made + 1
+				-- what is in a button of the client's effects is asked only out of a fight, as here
+				for _, child in ipairs({ frame:GetChildren() }) do count(child) end
+			end
+			local _, item = ns.Kit.UnitSet.Get("group")
+			count(item.place.holder)
+			local roster = timed(function()
+				Mock.Fire("GROUP_ROSTER_UPDATE")
+				Mock.NextFrame()
+			end)
+			local TIMES = 100
+			-- without what the mock client takes to look for who hears an event
+			local nobody = timed(function() for _ = 1, TIMES do Mock.Fire("UNIT_HEALTH", "nobody") end end) / TIMES
+			local health = timed(function() for _ = 1, TIMES do Mock.Fire("UNIT_HEALTH", token .. 2) end end) / TIMES - nobody
+			local target = timed(function() Mock.Fire("PLAYER_TARGET_CHANGED") end)
+			skip(("%d %d %.1f %.1f %.1f %d %.0f %.1f %.2f %.2f"):format(#item.group.seats, made, bare, all, longest, frames, after - before, roster, health,
+				target))
+		end)
+	end
 	for _, name in ipairs(ns.Kit.Registry.Names()) do
 		it(name, function()
 			local ns, all = load(), {}

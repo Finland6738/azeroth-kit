@@ -269,6 +269,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The icon `water_drop`, a poison, and the filled forms of it and of `bug_report`. The icons are 281.
 - The page of the look draws them too. In the gallery with `/kitg units`: made-up effects of every kind and your own; part 8 of the walk has a fifth step. The mock client has the rows of effects of the client, the heals on their way and who is connected ([V25 to V28](docs/client-facts.md), and V19 corrected). Tested on the mock client. **Not checked in the game: any of it.** First whether the game lets an addon
   make those rows, and whether they go on in a fight.
+- **The frames on the screen**, `ns.Kit.UnitSet` ([how they look](docs/look.md#the-frames-on-the-screen)): yourself, target and focus with the bar of the cast, the party or the raid in rows or in columns, and the pets in a group of their own, in place of those of the game, which come back when ours are off. Each is turned on and off alone. In a fight the client puts the group in order, and what it
+  forbids to an addon is done at the end. Unlocked, each is moved with the mouse or the arrows, and its place is kept (`frame.<id>`); a fight locks. Its names are proposed.
+- `ns.Kit.Units.Follow` has a `UnitFrame` follow a unit. `ns.Kit.Movable` is a place on the screen that the player moves, `ns.Kit.UnitGroup` a group.
+- In the gallery with `/kitg groups`: the five over the real units, and a made-up party and raid of forty with their pets; part 8 of the walk has a sixth step. A raid of forty is made one place for each frame of the game: on the mock client 493 ms in all, 20 at most at a time ([the numbers](docs/adr/0006-how-the-code-is-built.md#what-k323-taught)). Tested on the mock client. **Not checked in the game: any
+  of it**, and a real party and a real raid cannot be tried with one character.
+- The mock client has the domain `secure`: the client's headers of a group and of its pets, its watch of a unit and the frames of the units of the game ([K11 to K18](docs/client-facts.md)). What the client itself does in a fight is not refused, and a script of an addon inside it is.
 - The kind of option `duration`, for an object of the client that counts a time. The mock client has channels, those objects and what writes them on a text, and the events of a cast.
 - **Your own level is always yellow**, on every bar, and no more green: decided by the owner on 2026-12-29. Not seen in the game.
 - The mock client has `UnitHealthPercent`, `UnitHealthMissing`, `UnitInRange`, `UnitDistanceSquared`, `UnitIsVisible`, colour curves and two functions of `C_StringUtil` ([V17 to V21](docs/client-facts.md)), read in the documentation of the client and not tried; that a texture takes a hidden colour (V18) is a guess.
@@ -288,6 +294,8 @@ are whole. Give `max` when it changes, not together with each `value`.
 **What an addon must do** (when it uses `CastBar`): put it with `bar:Under(frame)` or where it wants, call `ns.Kit.Casts.Follow(bar, unit)` once, and again when that name is of somebody else (not for `"target"` and `"focus"`, which it hears). Give `cooling` when what the player interrupts with is not ready, and take it away when it is.
 
 **What an addon must do** (when it shows the effects of a unit in a `UnitFrame`): call `ns.Kit.Effects.Follow(frame, unit, { heals = { ... }, lacking = { { spells = { ... }, texture = file } } })` once out of a fight, and again when the name is of somebody else or the player learns a spell. Give `lacking` only for who should have it, with every rank and what takes its place. Do not call `frame:Strip`.
+
+**What an addon must do** (when it uses `UnitSet`): save what the player chose, and at each login give it with `ns.Kit.UnitSet.Set(id, options)` for each of the five that is on; the kit keeps only the places, so `get` and `set` of `ns.KitSettings` must take the keys `frame.<id>`. Give the five texts `KIT_PLACE_…` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks), and a button that calls `Unlock` and `Lock`. In its tests, take the domain `secure`.
 
 **What an addon must do** (when it uses `incoming`): give it as `absorb`, by its name, `bar:Set("incoming", UnitGetIncomingHeals(unit))`, at `UNIT_HEAL_PREDICTION` and when the unit changes; with a `UnitFrame`, call `ns.Kit.Units.Give(frame, unit, "health")` at that event.
 

@@ -293,11 +293,13 @@ describe("what the player chose", function()
 		eq(saved.theme, "aurora")
 	end)
 
-	it("has the places of the windows and the orders of the tables, and no other name", function()
+	it("has the places of the windows and of the frames and the orders of the tables, and no other name", function()
 		local saved = {}
 		local Settings = load((addon(saved))).Settings
 		Settings.Set("window.main", { x = 1 })
 		deepEq(Settings.Get("window.main"), { x = 1 })
+		Settings.Set("frame.main", { x = 1, y = 2 })
+		deepEq(Settings.Get("frame.main"), { x = 1, y = 2 })
 		Settings.Set("table.main", { column = "n", descending = true })
 		deepEq(Settings.Get("table.main"), { column = "n", descending = true })
 		raises(function() Settings.Get("colour") end, "no setting of this name: colour")

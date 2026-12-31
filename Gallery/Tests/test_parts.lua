@@ -15,6 +15,7 @@ local function game(saved)
 	_G.UnitName = function() return "Zzzname Qqqsurname" end
 	_G.GetRealmName = function() return "Wwwrealm Vvv" end
 	_G.GetGuildInfo = function() return "Uuuguild" end
+	Mock.Use("secure")
 	Mock.MayAsk("AzerothKitGalleryDB")
 	_G.AzerothKitGalleryDB = saved
 end
@@ -129,6 +130,7 @@ local THERE = {
 	["frames boss"] = function() eq(#onScreen("StatusBar"), 11) end,
 	["frames bars"] = function() eq(#onScreen("StatusBar"), 20) end,   -- health and resource of five, health of ten
 	["units members"] = function() eq(#onScreen("UnitFrame"), 49) end,   -- the made-up ones, that of a cast and your own
+	["units moved"] = function() truthy(select(2, Kit.UnitSet.Get("player")).button:IsVisible()) end,
 	["units yours"] = function() truthy(AzerothKitGalleryOwn:IsVisible()) end,
 	["themes browse"] = function() truthy(ns.Components.window:IsShown()) end,
 }

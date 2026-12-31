@@ -3,7 +3,7 @@
 --
 -- Imitates: InCombatLockdown, PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED, the templates SecureActionButtonTemplate and
 -- SecureUnitButtonTemplate, and what a protected call does in combat: nothing, and ADDON_ACTION_BLOCKED inside the call; IsProtected.
--- Facts K1 to K10 of docs/client-facts.md.
+-- Facts K1 to K10 and K12 of docs/client-facts.md.
 --
 -- A protected call in combat also makes the test fail, as an error would.
 --
@@ -77,8 +77,24 @@ function ui.Frame.methods.IsProtected(self)
 	return protected(record), record.protected == true
 end
 
+-- K12: what the client's own code does to a protected frame is not refused in a fight. The scripts of an addon that run meanwhile are of the addon.
+local trusted = false
+function ui.trust(fn, ...)
+	local was = trusted
+	trusted = true
+	fn(...)
+	trusted = was
+end
+local run = ui.run
+function ui.run(...)
+	local was = trusted
+	trusted = false
+	run(...)
+	trusted = was
+end
+
 function ui.blocked(record, method)
-	if not lockdown then return false end
+	if not lockdown or trusted then return false end
 	if not (RESTRICTED[method] or (PROTECTED[method] and protected(record))) then return false end
 	local call = (record.name or record.kind.name) .. ":" .. method .. "()"
 	local addon = Mock.addonName or "Addon"
@@ -94,6 +110,7 @@ local function secured(record)
 	record.protected = true
 	secure[#secure + 1] = record
 end
+ui.secured = secured
 ui.templates.SecureActionButtonTemplate = { type = "Button", setup = secured }
 
 -- K9, K10: the button of a unit. Its click reads the attributes "type" and "unit" as the client looks for them: with the keys held down

@@ -73,6 +73,20 @@ function G.IsInGroup(category) return inGroup(category) end
 function G.IsInRaid(category) return inGroup(category) and group.raid == true end
 function G.GetNumGroupMembers(category) return inGroup(category) and #group or 0 end
 
+-- J1: the others of your own five.
+function G.GetNumSubgroupMembers()
+	if not group then return 0 end
+	if not group.raid then return #group - 1 end
+	local mine, others = nil, 0
+	for i, member in ipairs(group) do
+		if member.you then mine = member.subgroup or ceil(i / 5) end
+	end
+	for i, member in ipairs(group) do
+		if not member.you and (member.subgroup or ceil(i / 5)) == mine then others = others + 1 end
+	end
+	return others
+end
+
 function G.UnitInRaid(token)
 	if not (group and group.raid) then return nil end
 	for i, member in ipairs(group) do

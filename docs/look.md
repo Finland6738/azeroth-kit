@@ -741,6 +741,28 @@ From the left: the picture of the spell, the fill with the name in its middle an
 - **When nobody casts, nothing is seen and the place stays**, so that what is under it does not move. When a cast ends, in any way, it goes away at once.
 - `ns.Kit.Casts` asks the game and follows a unit, the same in every addon. What the game hides goes to the client as it is.
 
+## The frames on the screen
+
+Where [the frames of the units](#the-frame-of-a-unit) stand, `ns.Kit.UnitSet` ([how to use it](components.md#unitframe)): yours, your target's and your focus's, each with [the bar of its cast](#the-bar-of-the-cast) under it, the group, and the pets. They are in the drawing the owner approved on 2026-12-29. Nothing of them was seen in the game. The measures, the usual places and the names are *proposed*.
+
+- **Each of the five is turned on and off alone**, and while one is on, that of the game is hidden. With your own go the frame of your pet and the bars of your class, with the target's its combo points, because the game holds them there.
+- **A line has five**, in a row or in a column (`columns`), 2 points from one to the next and 6 between two lines. In a raid a line is a group and keeps its place also when one before it is empty.
+- **A frame gets smaller the more they are**, unless the player says width and height:
+
+| In the group | A member | A pet |
+|---|---|---|
+| up to 5 | 112 × 72 | 112 × 26 |
+| up to 10 | 100 × 66 | 100 × 24 |
+| up to 20 | 90 × 58 | 90 × 21 |
+| up to 40 | 82 × 50 | 82 × 18 |
+
+- **The pets are a group of their own**, never under the players, as wide as a member and in rows or columns as the group is.
+- **The usual places**: yours 60 to the left of the middle of the screen and 140 under it, the target's 245 to the right of the middle and at the same height, the focus's 150 over the target's, all counted to the top left corner; the group 20 from the left edge and 40 from the top; the pets 20 from the left, with their top 80 over the bottom.
+- **Unlocked**, each has a line around it, `control-active`, 3 points outside and 2 pixels wide, and at its corner its name, `surface-1` on `control-active`; also one with nobody in it. It is dragged with the mouse, or clicked and moved by 5 points with the arrows; Escape leaves the arrows to the game again. The line of those that the arrows do not move is at 55 % (the drawing had dashes).
+- **Locked, nothing moves and nothing of this is seen.** A fight locks by itself, a move that was going on is undone, and they stay locked after it.
+- **The place is kept for each**, `frame.<id>` of [what the player chooses](#what-the-player-chooses). Where it does not fit in the screen it is shown inside, and what was kept does not change.
+- **A click** makes the unit the target, one with the right button opens its menu.
+
 ## Room for what comes later
 
 What comes later enters as data. `Tests/test_look.py` proves it with a made-up group, a made-up component and a made-up extra theme.
@@ -830,6 +852,7 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_WORTH_THOUSANDS` | what a mark along a health is worth, in thousands; `%d` is how many | %dk | the whole number |
 | `KIT_WORTH_MILLIONS` | the same, in millions | %dm | the whole number |
 | `KIT_DEAD` | the frame of a unit that is dead, in place of the number (*proposed*) | Dead | nothing |
+| `KIT_PLACE_PLAYER`, `KIT_PLACE_TARGET`, `KIT_PLACE_FOCUS`, `KIT_PLACE_GROUP`, `KIT_PLACE_PETS` | the name of each of the frames on the screen while they are unlocked (*proposed*) | Player, Target, Focus, Party or raid, Pets | the line with no name |
 | `KIT_THEME` | the page of the look: the label of the themes | Theme | no label |
 | `KIT_PALETTE` | the page of the look: the label of the palettes | Colours | no label |
 | `KIT_PALETTE_NOTE` | under that label | For those who see some colours badly | no note |
@@ -866,9 +889,10 @@ The keys the kit asks to `get` and `set`. The values are in `choices` in the dat
 | `textSize` | 100, 115, 130 % | 100 |
 | `scale` | 80 to 150 %, by 10 | 100 |
 | `window.<id>` | place and size of a window, as the player left it: `{ x, y, width, height }`, the last two only if the player pulled it ([ADR 0008](adr/0008-where-a-window-is.md)) | — |
+| `frame.<id>` | where the player put the frames of a unit: `{ x, y }`, the top left corner from the middle of the screen. The `id` is `player`, `target`, `focus`, `group` or `pets` | — |
 | `table.<id>` | the order the player chose in a table: `{ column, descending }`, the `id` of the column and yes or no | — |
 
-The addon keeps the look **for the whole account**, and the places of the windows and the orders of the tables **for each character**.
+The addon keeps the look **for the whole account**, and the places of the windows and of the frames and the orders of the tables **for each character**.
 
 ## Every value
 

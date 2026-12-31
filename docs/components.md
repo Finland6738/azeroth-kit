@@ -310,6 +310,25 @@ them as any option it does not have; the step that brings them takes its line aw
 - **`incoming`** has the rules of `absorb`. `Units.Give(frame, unit, "health")` gives both: call it at `UNIT_HEAL_PREDICTION` too.
 - **`frame:Strip(name)`**, of K3.20, is no more there: the frame fills its strips by itself.
 
+**The frames on the screen: groups, pets, and moving them (K3.23), proposed.** `ns.Kit.UnitSet` is no component: it puts together the frames and the bars of the casts above, on protected buttons, in place of those of the game. Its look is in [the rules](look.md#the-frames-on-the-screen).
+
+- **`UnitSet.Set(id, options)`** for `"player"`, `"target"`, `"focus"`, `"group"` or `"pets"`: `on`, and how. The table is all that is wanted of it, so give all of it each time. Without a call nothing is made and the frames of the game stay.
+
+| Options | Of |
+|---|---|
+| `on`, `name` (false: not shown), `colours`, `number`, `format`, `lackingEdge`, `heals`, `lacking` | all; the meanings are those of a UnitFrame and of `Effects.Follow` |
+| `width`, `height` | all but the pets, which take them from the group; for the group without them, by how many they are |
+| `casts` (false: no bar of the cast) | player, target, focus |
+| `columns`, `role` (false: not shown), `solo` (alone, you see yourself in it) | the group; the pets take `columns` from it |
+
+- **The kit keeps only the places**, `frame.<id>` of the settings. What is on and how is saved by who uses it, and given at each login.
+- **`UnitSet.Unlock()`, `Lock()`, `Home(id)`** move them, stop it, and put one or all back. `Unlock` gives false in a fight. `UnitSet.Changed` says that they were unlocked or locked, also by a fight.
+- **Call it when you like, also in a fight.** What the frames look like changes at once; what the client forbids, turning on and off, sizes, places, is done when the fight ends. `UnitSet.Waits()` says whether something is left.
+- **Who comes, leaves or changes place in a fight is put in order by the client.** The kit made the buttons, the frames and the rows of effects before. A group of a raid that nobody was in and that somebody enters in a fight is seen at its end, unless it is the first after those with somebody.
+- **`lacking` of the group is for everybody in it**: one list that says "of a mage" or "of who has mana" is not there. Leave it out when not all should have it.
+- **`ns.Kit.Units.Follow(frame, unit, how)`** has a UnitFrame of your own follow a unit, with its health, its resource, its distance and whether it is the target, and `Units.Leave(frame)` ends it. `how.without` lists the options it does not give, `{ "role", "text" }`. `UnitSet` uses it.
+- **`ns.Kit.Movable`** and **`ns.Kit.UnitGroup`** are its two parts, a place that is moved and a group. An addon needs them only for a frame of its own that is moved in the same way.
+
 **A row of chips, and the words of a field at its left (K3.13).** The component `ChipGroup` and the variant `horizontal` of a Field were approved by the owner on 2026-12-28, and so was the rest here.
 
 - **A ChipGroup** is one [Chip](#chip) for each choice, `choice` or `filter`, in a row that goes to a new line where it has no room. It is as wide as `width` says or its anchors, else all on one line; a chip wider than that is cut, and a `badge` that does not fit in it is not shown. Without `multiple` a click on the chosen one leaves it chosen, as in a RadioGroup. It is one stop of Tab, as a ButtonGroup.

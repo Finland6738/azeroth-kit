@@ -816,8 +816,8 @@ class Shapes(unittest.TestCase):
             if isinstance(c.get("values"), list):
                 self.assertIn(c["default"], c["values"], key)
         rows_ = {r[0].strip("`") for r in rows(read("docs", "look.md"), "### What the player chooses")[1:]}
-        # two rows have no list of values: what is kept of one window and of one table
-        self.assertEqual(rows_, set(choices) | {"window.<id>", "table.<id>"})
+        # three rows have no list of values: what is kept of one window, of one frame on the screen and of one table
+        self.assertEqual(rows_, set(choices) | {"window.<id>", "frame.<id>", "table.<id>"})
 
 
 class Page(unittest.TestCase):

@@ -3,7 +3,7 @@
 --
 -- Imitates: CreateFrame, UIParent, Minimap; Show, Hide, SetShown, IsShown, IsVisible, OnShow, OnHide; SetParent, GetChildren,
 -- GetRegions; the frame level and strata, Raise, Lower; SetAlpha, SetAlphaFromBoolean, GetEffectiveAlpha, SetScale; RegisterEvent,
--- RegisterUnitEvent, UnregisterEvent, OnEvent; OnUpdate; SetMovable, StartMoving, StartSizing, StopMovingOrSizing and the
+-- RegisterUnitEvent, UnregisterEvent, OnEvent; OnUpdate; SetAttribute, GetAttribute, OnAttributeChanged; SetMovable, StartMoving, StartSizing, StopMovingOrSizing and the
 -- settings of a window. Facts W4 to W6, W8 to W11, W13, W15 and G8 of docs/client-facts.md.
 --
 -- Gives the tests:
@@ -199,7 +199,7 @@ local frame = ui.kind("Frame", { region }, { "Frame", "Animatable" })
 ui.Frame = frame
 local f = frame.methods
 alphaAndScale(frame)
-ui.scripts(frame, "OnEvent OnUpdate", "OnAttributeChanged OnLoad OnGamePadButtonDown OnGamePadButtonUp OnGamePadStick")
+ui.scripts(frame, "OnEvent OnUpdate OnAttributeChanged", "OnLoad OnGamePadButtonDown OnGamePadButtonUp OnGamePadStick")
 
 local frames = {}   -- in the order they were made
 ui.frames = frames
@@ -296,13 +296,19 @@ ui.keep(frame, "SetClampedToScreen", "clampedToScreen", ui.check.flag)
 ui.keep(frame, "SetClampRectInsets", "clampInsets", ui.check.numbers(4))
 ui.keep(frame, "SetHitRectInsets", "hitInsets", ui.check.numbers(4))
 
--- SetAttribute keeps a value; a secret one is refused, nobody knows what a secure frame does with it.
+-- SetAttribute keeps a value and runs OnAttributeChanged, also for the value it had (K11); a secret one is refused, nobody knows what a secure frame
+-- does with it.
 function f.SetAttribute(self, name, value)
 	local record = ui.rec(self, "SetAttribute")
 	if ui.blocked(record, "SetAttribute") then return end
 	if type(name) ~= "string" or G.issecretvalue(value) then error("SetAttribute: a name and a value expected", 2) end
 	record.look.attributes = record.look.attributes or {}
 	record.look.attributes[name] = value
+	ui.run(self, "OnAttributeChanged", name, value)
+end
+function f.GetAttribute(self, name)
+	local all = ui.rec(self, "GetAttribute").look.attributes
+	return all and all[name]
 end
 
 -- Moving and sizing -----------------------------------------------------------------------------------------------------

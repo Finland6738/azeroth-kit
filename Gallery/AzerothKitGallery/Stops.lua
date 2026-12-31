@@ -209,6 +209,12 @@ local function units(stage)
 	stage.Later(ns.UnitFrames.Off)
 end
 
+-- The frames of the units on the screen, in place of those of the game.
+local function groups(stage)
+	ns.Groups.On()
+	stage.Later(ns.Groups.Off)
+end
+
 -- A bar of each colour, some with a shield.
 local function kinds(stage)
 	window(stage, function(content) return { examples.StatusBar(content) } end, nil, place(-140, 0, 420, 520))
@@ -456,12 +462,13 @@ local PARTS = {
 		{ id = "skin", scene = frames, lines = ns.Frames.Lines },
 		{ id = "fight", scene = frames, lines = ns.Frames.Lines },
 	} },
-	{ id = "units", minutes = 7, world = true, stops = {
+	{ id = "units", minutes = 8, world = true, stops = {
 		{ id = "members", scene = units },
 		{ id = "yours", scene = units, lines = ns.UnitFrames.Lines },
 		{ id = "wounds", scene = units, lines = ns.UnitFrames.Lines },
 		{ id = "casts", scene = units, lines = ns.UnitFrames.Lines },
 		{ id = "effects", scene = units, lines = ns.UnitFrames.Lines },
+		{ id = "moved", reload = true, scene = groups, lines = ns.Groups.Lines },
 	} },
 }
 

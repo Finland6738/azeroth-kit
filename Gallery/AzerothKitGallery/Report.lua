@@ -279,6 +279,17 @@ local function units(out)
 	for _, one in ipairs(seen) do out[#out + 1] = "  " .. one end
 end
 
+-- What it saw of those on the screen, in place of the ones of the game.
+local function groups(out)
+	local seen = ns.Groups.Lines()
+	if #seen == 0 then
+		out[#out + 1] = "frames of the units on the screen: not opened (/kitg groups)"
+		return
+	end
+	out[#out + 1] = "frames of the units on the screen (/kitg groups):"
+	for _, one in ipairs(seen) do out[#out + 1] = "  " .. one end
+end
+
 local function ms(value) return value and ("%.0f ms"):format(value) or "?" end
 
 local function kilobytes(value) return value and ("%.0f"):format(value) or "?" end
@@ -388,6 +399,7 @@ local function whole(short)
 		walked(out)
 		frames(out)
 		units(out)
+		groups(out)
 		measures(out)
 		out[#out + 1] = "fonts of the kit: " .. fonts()
 		listed(out, "what the kit wrote in its report", ns.Kit.Report)
