@@ -106,3 +106,6 @@ They enter one at a time, each with a step of its own ([K5](roadmap/K5-more.md))
 
 Some of them exist in one addon today: the calendar and the search of everything in Accord, the heatmap and the timeline in Threatwarden, the first-run guide in Unspoken. That addon keeps its own,
 built with the kit, until a second one needs it. Then it moves here.
+
+**Six go forward**, asked by the owner on 2026-12-31: `BarChart`, `DonutChart`, `ProgressRing`, `Heatmap`, `RadarChart` and `ScatterPlot`, with more of `LineChart`, in [K3.24 to K3.30](roadmap/K3-widgets.md#the-charts-what-the-owner-approved). The tables above and
+[the list](catalogue.csv) change in the step that builds each one.

@@ -318,6 +318,99 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
   - [ ] Tests on the mock client: members who enter and leave, also in a fight; nothing protected is touched in a fight; the frames of the game come back.
   - [ ] The owner moved, locked and reloaded in the game. **A real party and a real raid cannot be tried with one character**, and it is said.
 
+### The charts: what the owner approved
+Approved on 2026-12-31 on a drawing the coordinating session made, which stays out of the repository: every case of [the samples of Chart.js](https://www.chartjs.org/docs/latest/samples/information.html) in the look of the kit, and four of ours. Ideas only: no line of its code is taken. The steps are K3.24 to K3.30, after the frames of the
+units, in this order and one at a time, because they write the same files. This is the exception to rule 9 of [the roadmap](../../ROADMAP.md#rules-for-every-step): the owner asked for them, and no addon has to.
+
+**The 53 cases that are made**, each in one step:
+
+| Step | Cases |
+|---|---|
+| K3.24, 9 | least and greatest that are only advised; step of the scale; scale of powers of ten; scale of words; scale of time; names of the axes; title; title with a second line; line of a goal, with its name and number |
+| K3.25, 6 | legend under, over, at the left or at the right; a name of the legend hides its series, and under the pointer it leaves the others faint; legend with the values; tooltip of all the series or of one point; a line of the addon in the tooltip; waiting for the data |
+| K3.26, 10 | columns; bars that lie, for rankings; stacked; stacked in groups; from a value to another; columns with a line; stacked with a line; columns with a line on the scale of time; colour by the value; one column after the other at the entry |
+| K3.27, 12 | curved line; line in steps; dashed line; a hole joined with dots, and a part in another colour; a hole too long stays empty; points with shapes; the shapes in the legend; the shapes in the tooltip; colour of a point by the value; line that draws itself; the same that slows down; small line in a row, without axes |
+| K3.28, 4 | area under a line, to zero, to the bottom or to the top; band between two lines; stacked areas; area that fades |
+| K3.29, 7 | ring with a number in the middle; pie; more rings; half ring towards a goal; empty ring; polar area; radar |
+| K3.30, 5 | points; bubbles; bubbles in a colour by the value; four zones with a name; heatmap |
+
+**Rules of all of them**, seen in the drawing:
+
+- **One scale for the values, never two.** Two measures that are not of the same kind are two charts, one under the other.
+- One series is one colour, always the same, and hiding another does not change it. A colour never says alone who it is: there is a legend, a name or a shape. The words are in the colours of the texts.
+- A line of 2, points of 8 or more, columns up to 24 wide with 2 of ground between two fills that touch, and round only at the end of the value. The area is always under the lines, the tooltip near the pointer, the title at the left.
+- At most 6 parts in a ring and 3 profiles in a radar. A curve never goes over the true values.
+- Every chart has the words for no data, and works with values the game hides as `LineChart` does: they are holes.
+- Motion only at the entry, and none when the animations are off. Nothing beats without end.
+
+**Not made**, as the owner chose: the 13 options (round corners chosen by the addon, names around a polar area, a radar with a missing value, area over the lines, axes in the middle, choice of the grid, title and side of the legend, place of the tooltip, one part in evidence in a pie, a polar area or a radar, entry from above, a line around the chart). Advised against: two scales in a chart of lines or
+of points, a stacked radar, a point that beats without end, a round shade. For who writes an addon, and not asked for: a point lit from the code, new scales and new charts, which the structure allows anyway.
+
+**Proposed, for the owner:** the names of the options, written in the steps; whether the first release waits for these steps.
+
+**Not tried in the game, any of it.** The documentation of the client has lines, corners of a picture that can be moved (`SetVertexOffset`), and a picture filled like a slice (`SetRadialProgressBarPercent` with its two offsets). Each step that uses one of them for the first time asks the game in the gallery.
+
+### K3.24 — The ground of a chart
+- Depends on: K3.23
+- Scope: what every chart with axes shares, taken out of `LineChart` into a part of its own in the family Charts: the room, the scale, the grid, the words of the axes. `LineChart.lua` is over the 500 lines already. Then the 9 cases of the table, first in `LineChart`: `atLeast`, `atMost`, `step`, `scale` (`log`, `names`, `time`), `xText`, `yText`, `text`, `detail`, `lines`.
+- First: **the colours of the series beside each other**. They were made for lines that are apart; now fills touch. Measure each pair for normal eyes and for each palette, in every theme. Violet and pink are the closest: 14.6 with the measure used for the drawing, which asks 15. A value that changes is shown to the owner before it is written.
+- Not here: the legend, the tooltip and any new chart.
+- Proposed: Opus, high effort. The next six steps stand on this part, and `LineChart` must not change for who uses it.
+- Done when:
+  - [ ] `LineChart` looks and answers as before in all its tests, and the part has tests of its own, with hidden values and holes.
+  - [ ] The gallery shows the 9 cases in every theme.
+  - [ ] The owner saw them in the game.
+
+### K3.25 — The legend and the tooltip of a chart
+- Depends on: K3.24
+- Scope: the 6 cases of the table, for every chart: `legend` (`bottom`, `top`, `left`, `right`, `none`), `legendValues`, `toggle`, `tip` (`all`, `point`), `tipText`, `loading`. Waiting is made with `Progress` or `Placeholder`, which the kit has.
+- Proposed: Sonnet, high effort. The pieces are there; the cases are many and clear.
+- Done when:
+  - [ ] The common tests pass; a series that is hidden leaves the scale right and the other colours as they were; the keyboard reaches the names of the legend.
+  - [ ] The owner saw them in the game.
+
+### K3.26 — Columns and bars
+- Depends on: K3.25
+- Scope: the component `BarChart`, with the variants `columns` and `bars`, the options `stacked`, `group`, `range` and `tokenOf`, a line over the columns, and the entry one after the other: the 10 cases of the table.
+- Proposed: Sonnet, high effort. Rectangles on a ground that is there.
+- Done when:
+  - [ ] The common tests pass, with values under zero, a column of zero, and more columns than the room.
+  - [ ] The gallery shows the 10 cases, and the owner saw them in the game.
+
+### K3.27 — More lines
+- Depends on: K3.25. Not together with K3.26
+- Scope: the 12 cases of the table in `LineChart`: `curve` (`straight`, `smooth`, `step`), `dash`, `gaps`, `point`, `tokenOf`, the variant `spark`, and the entry from the left. A curve is many short straight lines, as few as the eye needs.
+- Proposed: Sonnet, high effort. The arithmetic is known, and the drawing says how each looks.
+- Done when:
+  - [ ] The common tests pass; a curve never goes over the least and the greatest of its values; the cost of six curves with 400 points is measured.
+  - [ ] The gallery shows the 12 cases, a small line in a row of a `Table` too, and the owner saw them in the game.
+
+### K3.28 — Areas
+- Depends on: K3.27
+- Scope: the 4 cases of the table in `LineChart`: `area` (`zero`, `bottom`, `top`), `band`, `stacked`, `fade`.
+- First: a line of the check in the game, whether a picture with moved corners has no gap and no double edge beside the next one, also when it is half transparent.
+- Proposed: Opus, medium effort. A fill made of many pieces with moved corners is new to the kit, and where a line crosses zero it is two shapes.
+- Done when:
+  - [ ] The common tests pass, with a line that crosses zero, a hole, and two lines of a band that cross.
+  - [ ] The gallery shows the 4 cases, and the owner saw them in the game.
+
+### K3.29 — Round charts
+- Depends on: K3.28
+- Scope: the components `DonutChart` (`ring`, `pie`, `rings`), `RadarChart` (`radar`, `polar`), and `ProgressRing` in the family Feedback, for the half ring: the 7 cases of the table.
+- First: a line of the check in the game, whether a picture filled like a slice has a clean edge and a hole in the middle, and what it costs. If not, the slices are triangles.
+- Proposed: Opus, high effort. Two ways to draw that the kit never used, and the choice between them is a judgement.
+- Done when:
+  - [ ] The common tests pass, with one part alone, a part of zero, no data, and the pointer on every slice.
+  - [ ] The gallery shows the 7 cases, and the owner saw them in the game.
+
+### K3.30 — Points, bubbles and the heatmap
+- Depends on: K3.25. Not together with another step of the charts
+- Scope: the components `ScatterPlot` (`points`, `bubbles`), with `zones` and `tokenOf`, and `Heatmap`: the 5 cases of the table. The heatmap is one colour from faint to full, with its scale in the legend. The one of Threatwarden is read first ([comparison](../comparison.md)).
+- Proposed: Sonnet, high effort. Two axes that are there, and a grid of squares.
+- Done when:
+  - [ ] The common tests pass, with points one over the other, and a point that is found under the pointer from 12 away.
+  - [ ] The gallery shows the 5 cases, and the owner saw them in the game.
+
 ### Corrections from the check in the game
 Each in a step of its own, before the release.
 
@@ -337,7 +430,7 @@ Each in a step of its own, before the release.
   layer of the pointer, and the colours are put again when the entry has ended (G14, a guess). To be tried in the game: part 5 `shapes`, a picture and the report, then part 2 `tips`.
 
 ### K3.R — Release
-- Depends on: K3.10 to K3.19, and the corrections above. Whether K3.20 to K3.23 enter this version or the next is for the owner to say
+- Depends on: K3.10 to K3.19, and the corrections above. Whether K3.20 to K3.23, and the charts of K3.24 to K3.30, enter this version or the next is for the owner to say
 - Scope: `v0.3.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes, and the gallery works with the tag.

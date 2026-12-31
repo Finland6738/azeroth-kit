@@ -196,12 +196,12 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 
 50. **A sum the kit cannot do is a place where one thing hangs on another.** "The health less the shield" cannot be computed when both are hidden, so a second bar hangs on the end of the first and is filled backwards, and a frame cuts the rest. The same three bricks as the marks, and no value is read.
 51. **The cost of the white of a shield**, on 40 StatusBars together with everything hidden, on the mock client and on the owner's computer (`Tests/measure_components.py absorb:`, the least of three runs, not the times of the game): 6.0 ms and 470 KB to make it on all 40, once;
+    3.1 ms for another shield on all 40; another health 3.3 ms, where it is 2.8 without a shield. It is two StatusBars and a frame for each bar, made only when a bar has a shield for the first time. The game hides the shield always, so a bar that is told of it always has them.
 
 ### What K3.19 taught
 
 52. **A rule about the game that every addon must answer in the same way is a file of plain functions beside its family**, with its numbers in the data: `UI/Game/LevelScale.lua`, as `MarkScale.lua` before it. It is given what the game said and never asks, so it is tested without a frame, and who draws
     decides when to ask again.
-    3.1 ms for another shield on all 40; another health 3.3 ms, where it is 2.8 without a shield. It is two StatusBars and a frame for each bar, made only when a bar has a shield for the first time. The game hides the shield always, so a bar that is told of it always has them.
 
 ### What K3.21 taught
 
