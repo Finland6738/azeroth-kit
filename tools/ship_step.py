@@ -5,11 +5,13 @@ main moves only by `git push origin <sha>:refs/heads/main`, a fast-forward.
 
 1. python tools/kit.py ship-step --title "K1: words" --body-file pr.md [--commit "message"]
    Refuses main, changes that are not committed (without --commit) and any commit of the branch whose author or committer
-   is not the noreply identity. Merges origin/main when it moved, runs the documentation check, the tests and, in an addon,
-   the rule on documents, makes one commit on top of origin/main, pushes the branch, opens the pull request and waits for
+   is not the noreply identity. Merges origin/main when it moved, runs the documentation check, the whole suite of the tests
+   if the user chose so and, in an addon, the rule on documents, makes one commit on top of origin/main, pushes the branch, opens the pull request and waits for
    its checks. It does not move main.
      --commit "message"   first commits every pending change (git add -A) with this message
      --co-author "Name <email>"   the Co-Authored-By line, when no commit of the step has one
+     --suite, --no-suite  the whole suite runs, or not: it is the user's choice. With neither it asks in a terminal, where Enter
+                          is no; where nobody can answer it stops before it changes anything, so that who runs it asks the user
      --no-docs-needed     the rule on documents does not apply (a refactor, tests only)
 2. python tools/kit.py ship-step --merge <sha>
    After the review: moves main to exactly that commit. It refuses a commit that is not the head of an open pull request,
@@ -117,11 +119,30 @@ def run_tool(root, tool):
         stop(f"{tool} failed: nothing was pushed")
 
 
-def local_checks(root, no_docs_needed=False):
-    run_tool(root, "check_docs")
+def has_tests(root):
     tests = os.path.join(root, "Tests")
-    if os.path.isdir(tests) and any(re.fullmatch(r"test_\w+\.(lua|py)", n) for n in os.listdir(tests)):
+    return os.path.isdir(tests) and any(re.fullmatch(r"test_\w+\.(lua|py)", n) for n in os.listdir(tests))
+
+
+def suite_wanted(root, options):
+    """Whether the whole suite runs. It is the user's choice, never taken for them: a session has no terminal, and must ask."""
+    if options.suite is not None or not has_tests(root):
+        return bool(options.suite)
+    try:
+        if sys.stdin and sys.stdin.isatty():
+            return input("Run the whole suite of the tests? It can take many minutes. [y/N] ").strip().lower() in ("y", "yes")
+    except EOFError:   # the null device of Windows says it is a terminal
+        pass
+    stop("whether the whole suite of the tests runs is the user's choice: ask them, then ship again with --suite or --no-suite. "
+         "Nothing was changed")
+
+
+def local_checks(root, no_docs_needed=False, suite=False):
+    run_tool(root, "check_docs")
+    if suite and has_tests(root):
         run_tool(root, "run_tests")
+    elif has_tests(root):
+        print("-- the whole suite of the tests was not run: say it in the pull request", flush=True)
     if os.path.isfile(os.path.join(root, "kit.toml")) and not no_docs_needed:
         run_tool(root, "check_pr_docs")
 
@@ -163,6 +184,7 @@ def prepare(root, options):
         print(f"dry run: {branch} would be committed, checked, made one commit on origin/main, pushed, and its pull request "
               "opened. Nothing was changed.")
         return
+    suite = suite_wanted(root, options)   # before anything is changed
     if pending:
         git(root, "add", "-A")
         git(root, "commit", "-m", commit_message(options.commit, co_author=options.co_author))
@@ -172,7 +194,7 @@ def prepare(root, options):
             stop("merging origin/main gives conflicts: resolve them by hand, then ship again")
     if git(root, "diff", "--quiet", "origin/main", "HEAD", check=False).returncode == 0:
         stop("the branch changes nothing of origin/main")
-    local_checks(root, options.no_docs_needed)
+    local_checks(root, options.no_docs_needed, suite)
     if out(root, "status", "--porcelain"):
         stop("the checks changed files of the repository: look at them, then ship again")
 
@@ -260,6 +282,7 @@ def main(argv):
     parser.add_argument("--body-file", help="the text of the pull request")
     parser.add_argument("--commit", help="commit every pending change first, with this message")
     parser.add_argument("--co-author")
+    parser.add_argument("--suite", action=argparse.BooleanOptionalAction, help="run the whole suite of the tests, or not; else it asks")
     parser.add_argument("--no-docs-needed", action="store_true")
     parser.add_argument("--merge", metavar="SHA", help="move main to the reviewed commit")
     parser.add_argument("--no-checks", action="store_true")

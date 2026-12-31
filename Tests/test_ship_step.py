@@ -156,6 +156,32 @@ class Prepare(Case):
         self.assertEqual((self.git(self.repo, "rev-parse", "HEAD"), self.remote("step/k1-x"), self.calls, self.checked),
                          (head, None, [], []))
 
+    def test_the_whole_suite_is_the_choice_of_the_user(self):
+        self.write(self.repo, {"Tests/test_x.py": "", "a.txt": "a\n"})
+        head = self.git(self.repo, "rev-parse", "HEAD")
+        chosen = []
+        patch = mock.patch.object(ship, "local_checks", lambda root, no_docs_needed, suite: chosen.append(suite))
+        patch.start()
+        self.addCleanup(patch.stop)
+
+        def stdin(terminal, answer):
+            return mock.patch("sys.stdin", mock.Mock(isatty=lambda: terminal)), mock.patch("builtins.input", side_effect=[answer])
+
+        # nobody to ask: no terminal, no input at all, or the null device of Windows, which says it is a terminal
+        for stand in ((stdin(False, "y")), (mock.patch("sys.stdin", None), stdin(True, "y")[1]), (stdin(True, EOFError()))):
+            with stand[0], stand[1]:
+                code, said = self.prepare("--commit", "K1: a")
+            self.assertEqual(code, 1, said)
+            self.assertIn("--suite or --no-suite", said)
+            self.assertEqual((self.git(self.repo, "rev-parse", "HEAD"), self.remote("step/k1-x"), self.calls), (head, None, []))
+        self.assertEqual(chosen, [])
+        self.assertEqual(self.prepare("--commit", "K1: a", "--no-suite")[0], 0)
+        self.assertEqual(self.prepare("--suite")[0], 0)
+        for answer in ("y", " YES ", "", "n", "what"):
+            with stdin(True, answer)[0], stdin(True, answer)[1]:
+                self.assertEqual(self.prepare()[0], 0)
+        self.assertEqual(chosen, [False, True, True, True, False, False, False])
+
 
 class Merge(Case):
     def reviewed(self):
@@ -218,6 +244,14 @@ class Checks(repos.Case):
         self.assertEqual(code, 1, said)
         self.assertIn("check_docs failed", said)
         self.assertEqual(self.git(repo, "ls-remote", "origin", "refs/heads/docs/x"), "")
+
+    def test_the_suite_runs_only_when_it_was_chosen(self):
+        root = self.repository("other", {"Tests/test_x.lua": ""})
+        with mock.patch.object(ship, "run_tool") as run:
+            for suite, tools in ((False, ["check_docs"]), (True, ["check_docs", "run_tests"])):
+                run.reset_mock()
+                ship.local_checks(root, suite=suite)
+                self.assertEqual([call.args[1] for call in run.call_args_list], tools)
 
 
 if __name__ == "__main__":

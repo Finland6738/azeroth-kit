@@ -69,7 +69,8 @@ each milestone.
 4. The code starts from the copy the [comparison](docs/comparison.md) names and takes the corrections of the others. Each correction taken gets a
    test that fails without it.
 5. Before a file moves here: its history is checked for other authors, and media for their licence. The pull request says it.
-6. The tests run on the owner's computer, in parts that run together when they are slow. No workflow runs them.
+6. The tests run on the owner's computer, in parts that run together when they are slow. No workflow runs them. A step runs the tests of what it
+   touched; the whole suite only when the owner chooses it.
 7. A check in the game needs one client and one character, and a few minutes. What was not checked is written in the pull request, in the changelog
    and in the step.
 8. A version or a tag is published only when the owner says yes.

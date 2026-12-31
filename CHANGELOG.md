@@ -284,6 +284,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The mock client has `UnitGetTotalAbsorbs`, `UnitIsBossMob`, `UNIT_ABSORB_AMOUNT_CHANGED` and `SetReverseFill` ([V14 to V16](docs/client-facts.md)), read in the documentation of the client and not seen.
 - The mock client has `SecureUnitButtonTemplate` ([K9 and K10](docs/client-facts.md)): the button is protected, and `Mock.secured` holds what its clicks asked. It also has `GetAtlas` and `ClearTextureSlice` of a texture.
 - **The legend and the tooltip of a chart** ([K3.25](docs/roadmap/K3-widgets.md#k325--the-legend-and-the-tooltip-of-a-chart)): `legend` at any side or none, `legendValues`, `toggle` to hide a series with a press on its name (with the keyboard too; the colours of the others do not change), `tip = "point"`, `tipText` for a line of the addon, and `loading` with `progress` while the data are gathered. Without them a `LineChart` is as it was. They are [three parts](UI/README.md#the-legend-the-tooltip-and-the-wait) the next charts hold. The Progress has a list of its own, `UI/Feedback/Progress.xml`. Tested on the mock client. **Not checked in the game: any of it.**
+- **The whole suite of the tests is a choice of the user** ([how](tools/README.md#ship_steppy-shipping-a-step)): `ship-step` runs it with `--suite` and leaves it out with `--no-suite`. With neither it asks, and where nobody can answer it stops before it changes anything. Before, it always ran it
 
 **What an addon must do** (when it uses the components): name in its `.toc`, after `Kit.xml`, the list of each family it uses and of those they need, each once and in
 [this order](UI/README.md#the-families-in-an-addon). `tools/kit.py check-addon` prints the lines that are missing. In its tests, a file loaded twice for one namespace is an error: `Mock.LoadFamily` loads a family with what it needs.
@@ -318,6 +319,8 @@ Without them there are no labels.
 **What an addon must do** (when it uses a CopyBox or a table with a search): give `KIT_COPY` and `KIT_COPY_ALL` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks), and `KIT_SEARCH` and `KIT_NOTHING_FOUND`.
 
 **What an addon must do** (when it uses menus, tabs or a Select): give the four words of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks) in `KitSettings.text`.
+
+**What an addon must do** (when it ships with `ship-step`): say `--suite` or `--no-suite` where no terminal can ask.
 
 **What an addon must do** (when it adopts the workflows): call them as in [the tools' page](tools/README.md#the-workflows), rename its required
 checks, and give each comment of a `tag:` line of `.pkgmeta` a line of its own.

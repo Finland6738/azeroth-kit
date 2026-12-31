@@ -40,8 +40,11 @@ of the account.
 
 | Call | What it does |
 |---|---|
-| `ship-step --title "…" --body-file pr.md [--commit "…"]` | refuses `main`, and a commit of the branch whose author or committer is not the noreply identity; merges `origin/main` when it moved; runs `check_docs`, the tests and, in an addon, the rule on documents; makes one commit on `origin/main`; pushes; opens the pull request; waits for its checks. `main` does not move |
+| `ship-step --title "…" --body-file pr.md [--commit "…"]` | refuses `main`, and a commit of the branch whose author or committer is not the noreply identity; merges `origin/main` when it moved; runs `check_docs`, the whole suite of the tests **if the user chose so** and, in an addon, the rule on documents; makes one commit on `origin/main`; pushes; opens the pull request; waits for its checks. `main` does not move |
 | `ship-step --merge <sha>` | only the head of an open pull request, one commit on `origin/main`, of the identity, with green checks: `git push origin <sha>:refs/heads/main` |
+
+**The whole suite is a choice of the user.** `--suite` runs it, `--no-suite` leaves it out. With neither, `ship-step` asks in a terminal, where Enter is no; where nobody can
+answer, as in a session of Claude, it stops before it changes anything: the session asks the user and ships again. A repository with no tests is not asked.
 
 `--co-author "Name <email>"` adds the trailer when no commit has one (none is invented). `--no-docs-needed` skips the rule on documents, `--no-checks`
 is for a repository without checks on GitHub, `--dry-run` changes nothing. In the kit: `python -X utf8 tools/ship_step.py …`.

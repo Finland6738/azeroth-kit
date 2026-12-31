@@ -13,12 +13,15 @@ short and plain.
 1. **The kit first, complete and proved; then the addons.** No addon is changed before the kit is finished, checked in the game and
    approved by the owner. Then Accord, Threatwarden and Unspoken, which are released and in use; FDCP and Prestige after them. Until then
    the kit is proved with its own gallery addon.
-2. **One new session for each step**, and never two that write the same files. The coordinating session reads the diff and runs the
-   tests, not only the report, keeps the roadmap up to date, and does not write the code of the modules.
+2. **One new session for each step**, and never two that write the same files. The coordinating session reads the diff and the results of
+   the tests, not only the report, keeps the roadmap up to date, and does not write the code of the modules.
 3. **Model and effort are chosen for each step**, for the best balance of quality, time and cost, with one line of reason. Sonnet for clear
    or mechanical work; Opus with high effort only for real design or hard judgements.
 4. **No test runs on GitHub.** Tests in Python and Lua run only on the owner's computer (4 cores), split into parts that run together when
    they are slow. On GitHub only the documentation check, the wiki and the release.
+   **The whole suite runs only when the owner chooses it.** A step runs the tests of what it touched. When it is ready, ask the owner if they want
+   the whole suite too, unless they have already answered for this work: then their answer holds. No answer is a no. Not run, it is said in the
+   pull request.
 5. **Checks in the game:** one client, WoW Forever, and never two characters online together. Every check must work with one client and one
    character, and be short. What was not checked in the game is said, in the pull request and in the changelog.
 6. **Ask the owner first**, every time, before: publishing a version or a tag; changing an addon; changing the settings or the protections of
@@ -60,9 +63,9 @@ short and plain.
 ## A step
 
 1. Read the step in the roadmap and the documents it names. Take the code from the copy the comparison names, with the fixes of the others.
-2. Write the tests with the code. Run what you touched, and `python -I -X utf8 tools/check_docs.py`.
+2. Write the tests with the code. Run what you touched, and `python -I -X utf8 tools/check_docs.py`. Not the whole suite: rule 4.
 3. In the same branch: `CHANGELOG.md`, the ADR when a decision was taken (and its index), the boxes of the step that are really done.
-4. In the pull request: what and why, how it was tested, **what was not checked in the game**.
+4. In the pull request: what and why, how it was tested, if the whole suite was run, **what was not checked in the game**.
 5. Stop and ask when a choice belongs to the owner: names, look, scope, licence, anything of rule 6.
 
 ## Lua in this repository
