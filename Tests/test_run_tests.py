@@ -123,6 +123,37 @@ class Runner(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertRegex(said, r"(?s)\nTests/test_long\.py:2: \(the whole file\).*NameError")
 
+    def test_a_file_in_lua_in_parts_runs_each_test_once(self):
+        # `ran` is kept by a process from one test to the next: each group finds it at nothing only in a process of its own.
+        head = "-- run_tests: parts 3\nlocal ran = 0\n"
+        loose = 'it("loose", function() end)\n'
+        groups = "".join(f'describe("g{i}", function()\n\tit("alone", function() ran = ran + 1 eq(ran, 1) end)\nend)\n' for i in range(3))
+        nested = 'describe("g3", function()\n\tdescribe("in", function() it("fails", function() fail("here") end) end)\nend)\n'
+        code, said = self.run_in({"Tests/test_parts.lua": head + loose + groups + nested}, "--jobs", "2", "-v")
+        self.assertEqual(code, 1, said)
+        for name in ("loose", "g0 > alone", "g1 > alone", "g2 > alone"):
+            self.assertEqual(said.count(f"        {name}\n"), 1, said)
+        self.assertEqual(said.count(": g3 > in > fails\n"), 1, said)
+        self.assertIn("4 passed, 1 failed, in 1 files", said)
+        code, said = self.run_in({"Tests/test_parts.lua": head + groups}, "g1 >")   # the other parts have nothing to run
+        self.assertEqual(code, 0, said)
+        self.assertIn("1 passed, 0 failed, in 1 files", said)
+
+    def test_a_file_in_parts_that_does_not_load_or_holds_nothing_fails_once(self):
+        for text, words in (("-- run_tests: parts 3\nx(\n", "(the file does not load)"), ("-- run_tests: parts 3\n", "it holds no test")):
+            code, said = self.run_in({"Tests/test_parts.lua": text})
+            self.assertEqual(code, 1, said)
+            self.assertEqual(said.count(words), 1, said)
+            self.assertIn("0 passed, 1 failed, in 1 files", said)
+
+    def test_a_part_that_never_ends_is_stopped_and_the_others_are_counted(self):
+        text = ('-- run_tests: parts 2\ndescribe("a", function() it("ends", function() end) end)\n'
+                'describe("b", function() it("never", function() while true do end end) end)\n')
+        code, said = self.run_in({"Tests/test_parts.lua": text}, "--stall", "8")
+        self.assertEqual(code, 1, said)
+        self.assertIn("(part 2 of 2)\n    no word for 8 seconds: it was stopped", said)
+        self.assertIn("1 passed, 1 failed, in 1 files", said)
+
     def test_the_filter(self):
         files = {"Tests/test_one.lua": 'describe("Group", function()\n' + GOOD + 'it("other", function() end)\nend)\n',
                  "Tests/test_two.py": GOOD_PY + END_PY}

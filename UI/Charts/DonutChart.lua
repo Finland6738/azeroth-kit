@@ -187,7 +187,7 @@ end
 -- The series that are rings here, and their parts.
 local function read(self)
 	local kit = self.kit
-	local most = kit.variant.id == "rings" and MOST or 1
+	local most = kit.variant.series
 	local list = {}
 	for i, one in ipairs(kit.options.series or {}) do
 		if i > most then
@@ -203,7 +203,8 @@ end
 
 Registry.Add({
 	name = "DonutChart", family = "Charts",
-	variants = { { id = "ring" }, { id = "pie" }, { id = "rings" } },
+	-- `series`: how many it draws
+	variants = { { id = "ring", series = 1 }, { id = "pie", series = 1 }, { id = "rings", series = MOST } },
 	sizes = { "md" },
 	states = { "loading" },
 	options = Kit.ChartHead.Options(Legend.Options(ChartTip.Options(Wait.Options({

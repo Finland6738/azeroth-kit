@@ -65,7 +65,7 @@ class Copy(unittest.TestCase):
 
 
 class ThreeCommands(repos.Case):
-    PART = 300   # seconds for each file of the gallery's tests, which has a process of its own; alone the longest takes about 50
+    PART = 300   # seconds for each process of the gallery's tests, a file or a part of one; alone the longest takes about 100
 
     def run_in(self, folder, *command, limit=300):
         done = subprocess.run([sys.executable, *command], cwd=folder, capture_output=True, encoding="utf-8",

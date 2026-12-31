@@ -371,7 +371,7 @@ local function load(who, path, ...)
 	if type(addon) == "string" then Mock.addonName = addon end   -- the name a blocked call is blamed on
 	local name = "Interface/AddOns/" .. H.prefix .. path
 	Mock.files[name] = path
-	local chunk, err = lua.loadstring(H.read(path), "@" .. name)
+	local chunk, err = H.compile(H.read(path), "@" .. name)
 	if not chunk then error(err, 0) end
 	setfenv(chunk, env)
 	return chunk(...)

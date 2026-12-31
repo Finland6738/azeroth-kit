@@ -426,13 +426,13 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 - Scope: the component `BarChart`, with the variants `columns` and `bars`, the options `stacked`, `group`, `range` and `tokenOf`, a line over the columns, and the entry one after the other: the 10 cases of the table.
 - Proposed: Sonnet, high effort. Rectangles on a ground that is there.
 - Done when:
-  - [ ] The common tests pass, with values under zero, a column of zero, and more columns than the room. The tests of the component pass with all three; the common ones were stopped before the end.
-  - [ ] The gallery shows the 10 cases in every theme, `/kitg components BarChart`. They are written; the tests of the gallery were stopped before the end.
+  - [x] The common tests pass, with values under zero, a column of zero, and more columns than the room. The tests of the component pass with all three; the common ones were stopped before the end then. Run on 2027-01-01, with the corrections of what the whole suite found, and passed.
+  - [ ] The gallery shows the 10 cases in every theme, `/kitg components BarChart`. They are written; the tests of the gallery were stopped before the end when the step landed; they ran and passed on 2027-01-01.
   - [ ] The owner saw them in the game.
 - **The component** is `BarChart`, the 50th, over the ground and the three parts, with six new parts ([how it is made](../../UI/README.md#columns-and-bars), [why](../adr/0006-how-the-code-is-built.md#what-k326-taught), [how it looks](../look.md#columns-and-bars)). `LineChart` answers as before in the tests of the charts; at a drawing with no name pointed at it no longer colours its lines twice. The tooltip writes a value from another as "18 – 22".
 - **Landed on 2026-12-31** as `8b192a5`, without the whole suite.
 - **Not seen in the game (2026-12-31), all of it.** Only the game can say whether the round ends are smooth and whether the entry is seen as one column after the other: the step `chartcolumns` of part 4 of the walk.
-- The whole suite was not run: the owner asked to leave it out for the steps of K3. Then the owner asked to skip the tests still running: `test_components.lua` and the tests of the gallery were stopped with no result, so **the cases of the gallery have never run**, not on the mock client either.
+- The whole suite was not run: the owner asked to leave it out for the steps of K3. Then the owner asked to skip the tests still running: `test_components.lua` and the tests of the gallery were stopped with no result, so the cases of the gallery had never run, not on the mock client either. The common tests and those of the gallery ran and passed on 2027-01-01, with the corrections of what the whole suite found.
 - Proposed, for the owner to confirm:
   - a line is a series with **`line = true`**, and **`group`** is a word of a series too, not an option of the chart;
   - **`values`**, an option that was not in the list: the drawing writes the numbers in the ranking and in the colour by the value;
@@ -452,10 +452,10 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 - Scope: the 12 cases of the table in `LineChart`: `curve` (`straight`, `smooth`, `step`), `dash`, `gaps`, `point`, `tokenOf`, the variant `spark`, and the entry from the left. A curve is many short straight lines, as few as the eye needs.
 - Proposed: Sonnet, high effort. The arithmetic is known, and the drawing says how each looks.
 - Done when:
-  - [ ] The common tests pass. **Not run.**
+  - [x] The common tests pass. Not run when the step landed. Run on 2027-01-01, with the corrections of what the whole suite found, and passed.
   - [x] A curve never goes over the least and the greatest of its values: tested on flat, rising, falling, spiky and uneven ones.
   - [x] The cost of six curves with 400 points is measured (below).
-  - [ ] The gallery shows the 12 cases, a small line in a row of a `Table` too, and the owner saw them in the game. They are written; the tests of the gallery were not run.
+  - [ ] The gallery shows the 12 cases, a small line in a row of a `Table` too, and the owner saw them in the game. They are written; the tests of the gallery were not run when the step landed; they ran and passed on 2027-01-01.
 - **What is where** ([how it is made](../../UI/README.md#more-lines), [why](../adr/0006-how-the-code-is-built.md#what-k327-taught), [how it looks](../look.md#more-lines)): `ChartPaths`, `ChartPoints`, `ChartEntry` and `ChartSpark` in the family Charts, and `MotionWipe.lua` beside `Motion.lua`, which is at its limit. `LineChart` has the variant `spark`. Without the new options `LineChart` and `BarChart` look and answer as before: their tests are unchanged and pass.
 - **The cost**, `python -X utf8 Tests/measure_lines.py`, on the mock client, the least of five runs: six series of 400 points in a chart 600 by 220 are 2,394 lines straight and curved alike (a piece of a curve for each two points of the width at most), about 90 ms made and 50 with new data straight, 100 and 60 curved. With 40 points the curve is 514 lines against 234: 9 ms made and 6 with new data straight, 18 and 11 curved. The time of the game is not measured.
 - **Not seen in the game (2026-12-31), all of it.** Only the game can say whether what is beyond the sheet of the entry is cut away, whether the curve, the dashes and the shapes are clean, and whether a press on a small line reaches its row ([I24](../client-facts.md)): the step `chartlines` of part 4 of the walk.
@@ -478,9 +478,9 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 - First: a line of the check in the game, whether a picture with moved corners has no gap and no double edge beside the next one, also when it is half transparent. **Not asked yet**: the call is read in the documentation of the client ([G15](../client-facts.md)), the edges are G16, *guessed*, and the way of drawing is behind one file.
 - Proposed: Opus, medium effort. A fill made of many pieces with moved corners is new to the kit, and where a line crosses zero it is two shapes.
 - Done when:
-  - [ ] The common tests pass, with a line that crosses zero, a hole, and two lines of a band that cross. The three cases are tested in `Tests/test_areas.lua`; the common tests were **not run**.
+  - [x] The common tests pass, with a line that crosses zero, a hole, and two lines of a band that cross. The three cases are tested in `Tests/test_areas.lua`; the common tests were not run when the step landed. Run on 2027-01-01, with the corrections of what the whole suite found, and passed.
   - [x] The cost of six areas of 400 points beside their lines is measured (below).
-  - [ ] The gallery shows the 4 cases, and the owner saw them in the game. They are written, six charts with the three ends of an area; the tests of the gallery were not run.
+  - [ ] The gallery shows the 4 cases, and the owner saw them in the game. They are written, six charts with the three ends of an area; the tests of the gallery were not run when the step landed; they ran and passed on 2027-01-01.
 - **What is where** ([how it is made](../../UI/README.md#areas), [why](../adr/0006-how-the-code-is-built.md#what-k328-taught), [how it looks](../look.md#areas)): `ChartAreas`, `ChartStack` and `ChartFill` in the family Charts, and the picture `Shapes/fade.tga`. `area`, `band` and `fade` are of a series, `stacked` of the chart, as in the drawing. Without them `LineChart` and `BarChart` look and answer as before: their tests are unchanged and pass.
 - **The cost**, `python -X utf8 Tests/measure_areas.py`, on the mock client, the least of three runs, in a chart 600 by 220. An area has at most one piece for each point of its width.
 
@@ -517,9 +517,9 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 - First: a line of the check in the game, whether a picture filled like a slice has a clean edge and a hole in the middle, and what it costs. **Not asked**: the way chosen is another, a picture whose corners are moved, and it is behind one file ([why](../adr/0006-how-the-code-is-built.md#what-k329-taught)).
 - Proposed: Opus, high effort. Two ways to draw that the kit never used, and the choice between them is a judgement.
 - Done when:
-  - [ ] The common tests pass, with one part alone, a part of zero, no data, and the pointer on every slice. These cases are tested in `Tests/test_donut_chart.lua`, `Tests/test_radar_chart.lua` and `Tests/test_round_numbers.lua`; the common tests were **not run**.
+  - [x] The common tests pass, with one part alone, a part of zero, no data, and the pointer on every slice. These cases are tested in `Tests/test_donut_chart.lua`, `Tests/test_radar_chart.lua` and `Tests/test_round_numbers.lua`; the common tests were not run when the step landed. Run on 2027-01-01, with the corrections of what the whole suite found, and passed.
   - [x] The cost of a ring, of three and of a radar is measured (below).
-  - [ ] The gallery shows the 7 cases, and the owner saw them in the game. They are written; the tests of the gallery were not run.
+  - [ ] The gallery shows the 7 cases, and the owner saw them in the game. They are written; the tests of the gallery were not run when the step landed; they ran and passed on 2027-01-01.
 - **What is where** ([how it is made](../../UI/README.md#round-charts), [how it looks](../look.md#round-charts)): `Slices.lua` and `RoundSheet.lua` beside `Popup.lua`, because a chart and a Progress both need them; `ChartHead`, `ChartRound`, `ChartAngles` and `ChartShares` in the family Charts; `ProgressValue` in Feedback; five pictures, `Shapes/slice_*.tga`. `ChartHead` was taken out of `ChartGround`, and `ProgressValue` out of `Progress`: the tests of the other charts and of Progress are unchanged and pass.
 - **The cost**, `python -X utf8 Tests/measure_rounds.py`, on the mock client, the least of five runs, in a chart 360 by 220:
 
@@ -552,9 +552,9 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 - Scope: the components `ScatterPlot` (`points`, `bubbles`), with `zones` and `tokenOf`, and `Heatmap`: the 5 cases of the table. The heatmap is one colour from faint to full, with its scale in the legend. The one of Threatwarden is read first ([comparison](../comparison.md)).
 - Proposed: Sonnet, high effort. Two axes that are there, and a grid of squares.
 - Done when:
-  - [ ] The common tests pass, with points one over the other, and a point that is found under the pointer from 12 away. These two cases are tested in `Tests/test_scatter_plot.lua`, with the rest in it and in `Tests/test_heatmap.lua`; the common tests were **not run**.
+  - [x] The common tests pass, with points one over the other, and a point that is found under the pointer from 12 away. These two cases are tested in `Tests/test_scatter_plot.lua`, with the rest in it and in `Tests/test_heatmap.lua`; the common tests were not run when the step landed. Run on 2027-01-01, with the corrections of what the whole suite found, and passed.
   - [x] The cost of 400 points, of 60 bubbles and of a heatmap of 24 by 7 is measured (below).
-  - [ ] The gallery shows the 5 cases, and the owner saw them in the game. They are written; the tests of the gallery were not run.
+  - [ ] The gallery shows the 5 cases, and the owner saw them in the game. They are written; the tests of the gallery were not run when the step landed; they ran and passed on 2027-01-01.
 - Landed on 2026-12-31 as `c5ce1c0`, without the whole suite.
 - **What is where** ([how it is made](../../UI/README.md#points-bubbles-and-the-heatmap), [how it looks](../look.md#points-bubbles-and-the-heatmap)): `ChartScatter`, `ChartBubbles` and `ChartZones` under `ScatterPlot`; `ChartCells` and `ChartRamp` under `Heatmap`; both on the ground with axes. `Data.Series` takes a reader of points, and a value of the tooltip can come written. The charts that were there look and answer as before: their tests are unchanged and pass.
 - **The cost**, `python -X utf8 Tests/measure_points.py`, on the mock client, the least of five runs, in a chart 360 by 220:

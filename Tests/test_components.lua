@@ -1,6 +1,7 @@
 -- What every component of the kit has to do, whatever it is: the tests go through all those that are registered, and take their cases from the
 -- descriptions (Gallery/AzerothKitGallery/Cases.lua). A new component, or a new variant, is in them by itself. What only one component does
--- is in a file of its family, test_family_<name>.lua.
+-- is in a file of its family, test_family_<name>.lua. It is slow, so the runner divides it: a component is a group, and each group is in one part.
+-- run_tests: parts 4
 local ADDON = "ExampleAddon"
 local WORDS = { text = "Ready", long = "The quick brown fox jumps over the lazy dog, and then it comes back to see whether the dog is still there" }
 
@@ -247,14 +248,25 @@ for _, name in ipairs(names) do
 		it("takes each option, gives it back, and has the usual one again without it", function()
 			local parent = window()
 			local widget = made(component, first(component), parent)
-			for _, case in ipairs(ns.Cases.Of(component, WORDS)) do
+			local cases, others = ns.Cases.Of(component, WORDS), {}
+			-- a variant may take less than another (a ring draws one series): what a case of a variant says goes to a thing of that variant
+			local function of(variant)
+				if not variant or variant == component.variants[1].id then return widget end
+				for _, case in ipairs(cases) do
+					if not others[variant] and case.options.variant == variant then others[variant] = made(component, case, parent) end
+				end
+				return others[variant]
+			end
+			for _, case in ipairs(cases) do
 				for option, value in pairs(case.options) do
 					local spec = component.options[option]
 					if type(value) ~= "function" and not spec.needed then
-						widget:Set(option, value)
-						eq(widget:Get(option), value, option)
-						widget:Set(option, nil)
-						eq(widget:Get(option), spec.usual, option)
+						-- the variant itself is set on the first, which is of another one
+						local one = option == "variant" and widget or of(case.options.variant)
+						one:Set(option, value)
+						eq(one:Get(option), value, option)
+						one:Set(option, nil)
+						eq(one:Get(option), spec.usual, option)
 					end
 				end
 			end

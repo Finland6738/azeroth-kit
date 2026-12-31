@@ -110,11 +110,13 @@ end
 -- Registration ------------------------------------------------------------------------------------------------------------
 
 local tests, setups, path, uses = {}, {}, {}, {}   -- `setups`, `path` and `uses` are those of the group that is being read
+local groups = 0   -- how many groups in no other were read: they go to the parts of a file in turn (tools/run_tests.py)
 
 -- clock(): the seconds of the computer, and the KB of Lua. Only in what Tests/measure_components.py runs: a test never sees them.
 if H.clock then function T.clock() return H.clock(), lua.collectgarbage("count") end end
 function T.describe(name, fn)
 	local outer, used = #setups, #uses
+	if not path[1] then groups = groups + 1 end
 	path[#path + 1] = name
 	fn()
 	path[#path] = nil
@@ -125,7 +127,7 @@ function T.it(name, fn)
 	if type(fn) ~= "function" then error("it(" .. tostring(name) .. "): a function is required", 2) end
 	local full = concat(path, " > ")
 	tests[#tests + 1] = { name = (full ~= "" and full .. " > " or "") .. name, fn = fn, setups = { unpack(setups) },
-		uses = { unpack(uses) } }
+		uses = { unpack(uses) }, group = path[1] and groups or 0 }   -- a test in no group is with the first
 end
 function T.before_boot(fn) setups[#setups + 1] = fn end
 
@@ -197,8 +199,11 @@ return function(report, skipped)
 		report("(the file does not load)", false, describe(err, stack))
 		return
 	end
+	local mine = 0
 	for _, test in ipairs(tests) do
-		if H.wanted(test.name) then
+		local here = lua.math.max(test.group - 1, 0) % H.parts == H.part - 1
+		if here then mine = mine + 1 end
+		if here and H.wanted(test.name) then
 			build(Mock, G)
 			running, reason = true, nil
 			err, stack = attempt(function()
@@ -222,5 +227,5 @@ return function(report, skipped)
 			end
 		end
 	end
-	return #tests
+	return #tests, mine
 end

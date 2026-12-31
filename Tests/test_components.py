@@ -168,6 +168,14 @@ class MadeUp(repos.Case):
             self.assertEqual(result["failed"], [])
             of_text = len(re.findall(r'^\t\tit\("', read("Tests/test_components.lua"), re.M))
             self.assertEqual(len(result["passed"]), of_text)
+        with self.subTest("the common tests in parts: the new component is in one of them"):
+            done = self.run_in(folder, "-c", "import json, os, sys; sys.path.insert(0, 'tools'); import run_tests; file = 'Tests/test_components.lua'; "
+                               "n = run_tests.lua_parts('.', file); "
+                               "print(json.dumps([len(run_tests.lua_tests('.', file, '> Lamp >', part=(i, n))['passed']) for i in range(1, n + 1)]), "
+                               "flush=True); os._exit(0)")
+            counts = json.loads(done.stdout)
+            self.assertGreater(len(counts), 1, "the common tests are divided")
+            self.assertEqual(sorted(counts), [0] * (len(counts) - 1) + [of_text], done.stdout + done.stderr)
         lamp = FAMILY["UI/Lights/Lamp.lua"]
         with self.subTest("a variant added to it, in the common tests"):
             self.write(folder, {"UI/Lights/Lamp.lua": lamp.replace(ROW, '{ id = "broken", fill = "no-such-token", height = 24 }, ' + ROW)})

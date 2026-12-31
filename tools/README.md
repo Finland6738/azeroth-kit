@@ -332,6 +332,9 @@ A whole example is in
 - It ends with 0 when everything passed, 1 when something failed, 2 when it was called in a wrong way.
 - **A long file in Python is divided by class:** 20 tests or more, and each class has a process of its own. The classes are those `unittest` finds, and one that runs fewer tests than it has is
   a failure. The file stays whole with `--jobs 1`, with a filter that is not the name of the file, when it has `setUpModule` or `load_tests`, and when a comment in it says `run_tests: whole`: write that
-  when two classes use the same file or folder. A slow file in Lua is divided by hand.
+  when two classes use the same file or folder.
+- **A slow file in Lua is divided when it says so:** a line `-- run_tests: parts 4` in it, and it runs in 4 processes. Its groups (the `describe` that are in no other) go to the parts in turn, so each
+  is in exactly one and a new one needs no list; a test in no group runs with the first. The parts must have together as many tests as the file, or the run fails. A part keeps nothing of another: a test
+  must not need what an earlier group left.
 
 How a test in Lua is written is in [Mock/README.md](../Mock/README.md).

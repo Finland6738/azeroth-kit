@@ -19,7 +19,7 @@ Kit.ChartRamp = Ramp
 local XS = D.space.xs
 local STEPS = 5
 local LONG, HIGH, GAP = 16, 10, 2        -- a step of the scale, and between two
-local ROUND = 8                          -- the least side of a piece with round corners
+local ROUND = 16                         -- the least side of a piece with round corners: under it their picture is drawn smaller (G13)
 
 function Ramp.Paint(texture, token, opacity, wide, tall)
 	texture:SetSize(wide, tall)

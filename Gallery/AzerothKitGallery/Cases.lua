@@ -64,7 +64,7 @@ end
 
 local function tree(_, datum) return datum.under end
 
--- The lines of a chart: two, over five days, one with a hole and one below zero.
+-- The lines of a chart: two, over five days, one with a hole and one below zero. A variant that says it draws fewer (`series`) gets the first ones.
 local function series(words)
 	local points = {}
 	for i, value in ipairs({ 20, 34, 30, 52, 60 }) do points[i] = { y = value, text = words.text:sub(1, 1) .. i } end
@@ -79,9 +79,12 @@ local function samples(component, name, spec, words)
 	if NAMED[name] then return { NAMED[name] } end
 	if name == "choices" then return { choices(words), full(words) } end
 	if name == "series" then return { series(words), {} } end
+	if name == "zones" then
+		return { { x = 30, y = 20, topLeft = words.text, topRight = words.text, bottomLeft = words.text, bottomRight = words.text } }
+	end
 	if name == "lines" then return { { { value = 40, text = words.text }, { value = 12.5 } } } end
 	-- the second line of a chart, hidden
-	if name == "off" then return { { words.text .. " 2" } } end
+	if name == "off" then return { { words.text .. " 2", words.text:sub(1, 1) .. "2" } } end   -- a line, or a part where the parts are named
 	if component.options.columns then
 		if name == "columns" then return { columns(words) } end
 		if name == "rows" then return { data(words) } end
@@ -105,7 +108,7 @@ local function samples(component, name, spec, words)
 		local util = _G.C_DurationUtil
 		return { util and util.CreateDuration() }
 	end
-	if spec.kind == "children" or spec.kind == "list" then return { children } end
+	if spec.kind == "children" then return { children } end
 	return { VALUES[spec.kind] }
 end
 
@@ -114,6 +117,16 @@ local function sorted(map)
 	for key in pairs(map) do out[#out + 1] = key end
 	table.sort(out)
 	return out
+end
+
+-- The first `series` of these, when the variant draws no more.
+local function fitting(component, variant, list)
+	for _, one in ipairs(component.variants) do
+		if one.id == (variant or component.variants[1].id) and one.series and #list > one.series then
+			return { unpack(list, 1, one.series) }
+		end
+	end
+	return list
 end
 
 -- The cases of a component (Registry.Get), in order: { label, options, state }. `words`: { text, long }, what the texts say.
@@ -137,6 +150,7 @@ function Cases.Of(component, words)
 		for name, value in pairs(needed) do
 			if options[name] == nil then options[name] = value end
 		end
+		if options.series then options.series = fitting(component, options.variant, options.series) end
 		out[#out + 1] = { label = label, options = options, state = state }
 	end
 	for _, variant in ipairs(component.variants) do

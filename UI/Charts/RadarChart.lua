@@ -397,7 +397,7 @@ end
 local function read(self)
 	local kit = self.kit
 	kit.polar = kit.variant.id == "polar"
-	local most, list = kit.polar and 1 or PROFILES, {}
+	local most, list = kit.variant.series, {}
 	for i, one in ipairs(kit.options.series or {}) do
 		if i > most then
 			Client.Wrong(("RadarChart: %s has at most %d series, the others are not drawn"):format(kit.variant.id, most), 3)
@@ -417,7 +417,8 @@ end
 
 Registry.Add({
 	name = "RadarChart", family = "Charts",
-	variants = { { id = "radar" }, { id = "polar" } },
+	-- `series`: how many it draws
+	variants = { { id = "radar", series = PROFILES }, { id = "polar", series = 1 } },
 	sizes = { "md" },
 	states = { "loading" },
 	options = Head.Options(Legend.Options(ChartTip.Options(Wait.Options({

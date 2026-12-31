@@ -1,5 +1,6 @@
 -- The page of the components in the window of the look, on the mock client: every component in every case and look. It is slow, so it has a
--- process of its own beside test_look.lua.
+-- process of its own beside test_look.lua, and the runner divides it: each `describe` is in one of its parts.
+-- run_tests: parts 3
 
 local ADDON = "AzerothKitGallery"
 local ns, Kit
@@ -45,9 +46,10 @@ local function texts(frame, out)
 	return out
 end
 
-describe("the page of the components", function()
-	before_boot(function() load() end)
+before_boot(function() load() end)
 
+-- The two that go through every component are slow: each is in a group, and so in a part, of its own.
+describe("the page of the components in every look", function()
 	it("shows every component that is registered, in every case of its description, and in every look", function()
 		command("look components")
 		local page, names = ns.ComponentsPage, Kit.Registry.Names()
@@ -77,7 +79,9 @@ describe("the page of the components", function()
 		end
 		deepEq(Mock.errors, {})
 	end)
+end)
 
+describe("the page of the components shown again", function()
 	it("uses again the things of the component it showed before", function()
 		command("look components")
 		local page, names = ns.ComponentsPage, Kit.Registry.Names()
@@ -91,7 +95,9 @@ describe("the page of the components", function()
 		CreateFrame = make
 		eq(made, 0)
 	end)
+end)
 
+describe("the page of the components", function()
 	it("opens over the window what would cover the page, only at a click, and takes it away again", function()
 		command("look components")
 		local page = ns.ComponentsPage

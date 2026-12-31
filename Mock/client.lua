@@ -40,6 +40,17 @@ local PARTS = {
 
 local DOMAINS = lua.assert(lua.loadstring(H.readMock("domains.lua"), "@Mock/domains.lua"))()
 
+-- A file is compiled once for all the clients of a process: that was nearly all the time of a test that loads the kit. Each load still runs
+-- it anew, with the environment given then; the functions made by an earlier load keep theirs.
+local compiled = {}   -- name -> { text, chunk }
+function H.compile(text, name)
+	local one = compiled[name]
+	if one and one.text == text then return one.chunk end
+	local chunk, err = lua.loadstring(text, name)
+	if chunk then compiled[name] = { text = text, chunk = chunk } end
+	return chunk, err
+end
+
 -- Builds a new client in the two tables, which are emptied first: who holds `Mock` or `_G` keeps a good reference.
 return function(Mock, G)
 	for _, t in lua.ipairs({ Mock, G }) do
@@ -47,7 +58,7 @@ return function(Mock, G)
 		for key in lua.pairs(t) do t[key] = nil end
 	end
 	local function run(name)
-		local chunk, err = lua.loadstring(H.readMock(name), "@Mock/" .. name)
+		local chunk, err = H.compile(H.readMock(name), "@Mock/" .. name)
 		if not chunk then lua.error(err, 0) end
 		chunk(Mock, G, H)
 	end

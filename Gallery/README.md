@@ -12,7 +12,7 @@ It is built and installed on the owner's computer only, **never published**. One
 |---|---|
 | `.pkgmeta`, `kit.toml`, `tools/kit.py` | what every addon has ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)). `tools/kit.py` is a copy of the one of the kit |
 | `AzerothKitGallery/` | the addon: its `.toc`, the languages (enUS, itIT), `KitSettings.lua`, the checks, the pages of the look, the window of the components and the walk through them. `gallery_addon.py` writes in the `.toc` one line for each family of components |
-| `Tests/test_*.lua` | its tests, on the mock client of the kit it fetched: the checks, the look, the walk through the components, the frames that are not of the kit, the measures. The two that make every component, `test_look_components.lua` and `test_components_window.lua`, are files of their own, so that they run beside the others |
+| `Tests/test_*.lua` | its tests, on the mock client of the kit it fetched: the checks, the look, the walk through the components, the frames that are not of the kit, the measures. The two that make every component, `test_look_components.lua` and `test_components_window.lua`, are files of their own, so that they run beside the others; the first also [runs in parts](../tools/README.md#run_testspy-the-tests) |
 
 `.pkgmeta` takes the kit and, as a second library, the fonts of the other alphabets (`Media/Alphabets`): the gallery shows a line in each.
 

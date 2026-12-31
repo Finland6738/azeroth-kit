@@ -20,6 +20,9 @@ nothing else. The longest files start first. Silence is never a pass: a process 
 A long file in Python (20 tests or more) is divided: each class has a process of its own. It stays whole when it has setUpModule or
 load_tests, or the words "run_tests: whole", for classes that cannot run at the same time because they share a file or a folder.
 
+A slow file in Lua says in a comment at the start of a line how many processes it takes: "-- run_tests: parts 4". Its groups of tests
+(the `describe` that are in no other) go to the parts in turn, so each is in one part without a list of names.
+
 The processes are from Tests/parallel.py of Azeroth Threatwarden, same owner, GPL-3.0.
 """
 import argparse
@@ -38,6 +41,7 @@ MARK = b"\0result "   # starts the line on which a worker gives its result: no t
 SKIP = b"\0skip "     # starts the line on which a file in Python says that a test was skipped
 JOBS, STALL = 4, 600
 LONG = 20   # tests in a file in Python, from which it is divided by class
+PARTS = re.compile(r"^-- run_tests: parts ([1-9][0-9]*)\b", re.M)
 
 
 def find_root(given=None):
@@ -87,9 +91,10 @@ def unzip_bytes(data, wbits):
     return (True, out) if unpack.eof else (False, b"")
 
 
-def lua_tests(root, file, wanted, clock=None):
-    """Runs one test file in a new Lua state. Gives {"passed": [names], "failed": [failures], "skipped": [...], "found": number}.
-    `clock` is for a measure: the tests can then read it."""
+def lua_tests(root, file, wanted, clock=None, part=(1, 1)):
+    """Runs one test file in a new Lua state. Gives {"passed": [names], "failed": [failures], "skipped": [...], "found": number,
+    "mine": number}. `clock` is for a measure: the tests can then read it. `part`: (which, of how many); "found" counts the tests of
+    the file, "mine" those of this part."""
     from lupa import lua51
     # encoding=None: a text of Lua is bytes, as in the game
     lua = lua51.LuaRuntime(encoding=None, unpack_returned_tuples=True, register_eval=False, register_builtins=False)
@@ -110,7 +115,7 @@ def lua_tests(root, file, wanted, clock=None):
             out += [os.path.relpath(os.path.join(here, name), root).replace(os.sep, "/").encode("utf-8") for name in sorted(names)]
         return lua.table_from(out)
 
-    result = {"passed": [], "failed": [], "skipped": [], "found": 0}
+    result = {"passed": [], "failed": [], "skipped": [], "found": 0, "mine": 0}
 
     def report(name, ok, where=None, line=None, message=b"", stack=b""):
         if ok:
@@ -124,20 +129,21 @@ def lua_tests(root, file, wanted, clock=None):
     plain = lua.table_from({name: lua.globals()[name] for name in lua.globals() if name != b"python"})
     given = lua.table_from({
         b"lua": plain, b"read": reader(root), b"readMock": reader(os.path.join(KIT, "Mock")), b"testFile": file.encode("utf-8"),
-        b"list": listed, b"clock": clock, b"zip": zip_bytes, b"unzip": unzip_bytes,
+        b"list": listed, b"clock": clock, b"zip": zip_bytes, b"unzip": unzip_bytes, b"part": part[0], b"parts": part[1],
         # The game has the kit inside an addon; its own files are named after its folder there.
         b"prefix": b"AzerothKit/" if os.path.samefile(root, KIT) else b"",
         b"wanted": lambda name: wanted.lower() in f"{file} > {text(name)}".lower()})
     load = lua.eval(b"function(source, name) return assert(loadstring(source, name)) end")
     run = load(reader(os.path.join(KIT, "Mock"))("tests.lua"), b"@Mock/tests.lua")(given)
-    result["found"] = run(report, skipped) or 0
+    found, mine = run(report, skipped) or (0, 0)
+    result["found"], result["mine"] = found or 0, mine or 0
     return result
 
 
 def worker():
     order = json.loads(sys.stdin.buffer.readline())
     watch_parent()
-    result = lua_tests(order["root"], order["file"], order["filter"])
+    result = lua_tests(order["root"], order["file"], order["filter"], part=order["part"])
     sys.stdout.flush()
     sys.stdout.buffer.write(b"\n" + MARK + json.dumps(result).encode("utf-8") + b"\n")
     sys.stdout.buffer.flush()
@@ -232,6 +238,15 @@ sys.stdout.buffer.write(b"\\n\\0result " + json.dumps({c.__name__: n for c, n in
 """
 
 
+def lua_parts(root, file):
+    """In how many processes a file in Lua says it runs."""
+    if not file.endswith(".lua"):
+        return 1
+    with open(os.path.join(root, *file.split("/")), encoding="utf-8", errors="replace") as f:
+        said = PARTS.search(f.read())
+    return int(said.group(1)) if said else 1
+
+
 def may_divide(root, file, wanted):
     if not file.endswith(".py") or wanted.lower() not in file.lower():
         return False
@@ -245,8 +260,8 @@ def may_divide(root, file, wanted):
 # The processes ---------------------------------------------------------------------------------------------------------------
 
 class Part:
-    """The process of one file, or of one class of it, or (LIST) the one that says which classes it has. Its output is read by a
-    thread of its own; `ended` hears when it is over."""
+    """The process of one file, or of one class of it (Python) or one part of it (Lua: (which, of how many)), or (LIST) the one that
+    says which classes it has. Its output is read by a thread of its own; `ended` hears when it is over."""
 
     def __init__(self, root, file, only, wanted, verbose, ended):
         self.root, self.file, self.only, self.wanted, self.stalled = root, file, only, wanted, None
@@ -255,7 +270,7 @@ class Part:
         order = None
         if file.endswith(".lua"):
             command = [sys.executable, "-X", "utf8", "-B", os.path.abspath(__file__), "--worker"]
-            order = {"root": root, "file": file, "filter": wanted}
+            order = {"root": root, "file": file, "filter": wanted, "part": only or (1, 1)}
         elif only is LIST:
             command = [sys.executable, "-X", "utf8", "-B", "-c", LIST, os.path.join(root, *file.split("/"))]
         else:
@@ -320,7 +335,9 @@ class Part:
             reason = f"no word for {self.stalled:g} seconds: it was stopped" if self.stalled else \
                 f"the process ended with code {code} and no result"
             tail = "\n".join(output.splitlines()[-15:])
-            name = f"(the class {self.only})" if self.only else "(the whole file)"
+            name = "(the whole file)"
+            if self.only:
+                name = f"(part {self.only[0]} of {self.only[1]})" if self.file.endswith(".lua") else f"(the class {self.only})"
             result = {"passed": [], "failed": [failure(name, f"{reason}\n{tail}", *where_in(output, self.root, self.file))],
                       "skipped": []}
         elif not result["found"] and not result["failed"] and self.wanted.lower() in self.file.lower():
@@ -334,8 +351,17 @@ def run(root, files, wanted, verbose, jobs, stall, deliver):
     """Runs every file, `jobs` processes at a time, and calls deliver(file, result) when each one is over."""
     files = sorted(files, key=lambda f: (-os.path.getsize(os.path.join(root, *f.split("/"))), f))
     divide = [f for f in files if jobs > 1 and may_divide(root, f, wanted)]
-    waiting = [(f, LIST) for f in divide] + [(f, None) for f in files if f not in divide]
-    divided = {}   # file -> what its classes gave until now
+    divided = {}   # file -> what its classes or parts gave until now
+    waiting = [(f, LIST) for f in divide]
+    for file in files:
+        if file in divide:
+            continue
+        parts = lua_parts(root, file)
+        if parts == 1:
+            waiting.append((file, None))
+            continue
+        waiting += [(file, (i, parts)) for i in range(1, parts + 1)]
+        divided[file] = {"left": parts, "passed": [], "failed": [], "skipped": [], "found": set(), "mine": 0, "started": None}
     running, ended = [], queue.SimpleQueue()
     try:
         while waiting or running:
@@ -356,7 +382,24 @@ def run(root, files, wanted, verbose, jobs, stall, deliver):
                                           "started": part.started}
                 continue
             result = part.result()
-            if part.only:
+            if part.only and part.file.endswith(".lua"):
+                whole = divided[part.file]
+                whole["started"] = min(part.started, whole["started"] or part.started)
+                # a file that does not load fails in every part, with the same words
+                whole["failed"] += [one for one in result["failed"] if one not in whole["failed"]]
+                whole["passed"] += result["passed"]
+                whole["skipped"] += result["skipped"]
+                if "found" in result:
+                    whole["found"].add(result["found"])
+                    whole["mine"] += result["mine"]
+                whole["left"] -= 1
+                if whole["left"]:
+                    continue
+                if not whole["failed"] and (len(whole["found"]) != 1 or whole["mine"] not in whole["found"]):
+                    whole["failed"].append(failure("(the parts)", f"the file has {sorted(whole['found'])} tests, its parts have {whole['mine']}",
+                                                   part.file))
+                result = {**whole, "seconds": time.monotonic() - whole["started"]}
+            elif part.only:
                 whole = divided[part.file]
                 promised = whole["tests"][part.only]
                 done = len(result["passed"]) + sum(1 for one in result["skipped"] if one["ran"])
