@@ -5,8 +5,8 @@
 --
 -- The variants are `columns` and `bars`: bars that lie are the same drawing with the axes changed over, the first x at the top. The series and
 -- their points are those of a LineChart, and so are the names of what they share: the scale, the goals, the title, the legend, the tooltip and
--- the wait. A series with `line = true` is drawn as a line over the columns. The x are places, each with as much room as the others, in their
--- order; with `scale = "time"` each is where its moment is.
+-- the wait. A series with `line = true` is drawn as a line over the columns, with `dash`, `gaps` and `point` as in a LineChart. The x are places,
+-- each with as much room as the others, in their order; with `scale = "time"` each is where its moment is.
 --
 -- The series stand side by side, or with `stacked` one on the other: what is over zero goes up and what is under goes down, apart. `group`
 -- of a series names its pile, so that there are more piles side by side. With `range` each point goes from a value to another, { from, to },
@@ -21,10 +21,10 @@
 -- It is as wide as `width` says or its anchors, else 360, and as high as `height` or its anchors, else 200.
 local _, ns = ...
 local Kit = ns.Kit
-local D, Client, Options, Registry, Settings, Theme = Kit.ThemeData, Kit.Client, Kit.Options, Kit.Registry, Kit.Settings, Kit.Theme
+local D, Registry, Settings, Theme = Kit.ThemeData, Kit.Registry, Kit.Settings, Kit.Theme
 local Data, Ground, Scale = Kit.ChartData, Kit.ChartGround, Kit.ChartScale
 local Legend, ChartTip, Wait = Kit.ChartLegend, Kit.ChartTip, Kit.ChartWait
-local Lines, Parts, Columns = Kit.ChartLines, Kit.ChartParts, Kit.ChartColumns
+local Lines, Points, Parts, Columns = Kit.ChartLines, Kit.ChartPoints, Kit.ChartParts, Kit.ChartColumns
 local Piles, Places, Numbers = Kit.ChartPiles, Kit.ChartPlaces, Kit.ChartNumbers
 local screen = Places.Screen
 local number, shown = Data.Number, Data.Shown
@@ -39,16 +39,6 @@ local HIT = 8                            -- the least a column is found by the p
 local HEAD = 0.12                        -- of the values, the room for a number under the lowest
 
 -- --- the columns ------------------------------------------------------------------------------------------------------------
-
--- The colour of a column: that of its series, or what `tokenOf` says of its value. A wrong answer changes nothing.
-local function tokenOf(options, one, value, x, to)
-	local ask = options.tokenOf
-	if not ask then return one.token end
-	local token
-	Client.Call(function() token = ask(value, one.key, x, to) end)
-	if Client.IsSecret(token) or token == nil or Options.Wrong({ kind = "token" }, token) then return one.token end
-	return token
-end
 
 -- The parts of one pile, from `a` across `wide` along the x.
 local function drawPile(self, pile, group, lane, a, wide, stacked, range)
@@ -69,7 +59,8 @@ local function drawPile(self, pile, group, lane, a, wide, stacked, range)
 			local long = math.max(high - low, 1)
 			if down then low = high - long else high = low + long end
 			local x = kit.columns[group.columns[1]].x
-			local token = tokenOf(options, one, part.value, x, range and part.to or nil)
+			-- that of its series, or what `tokenOf` says of its value
+			local token = Data.Token(options.tokenOf, one.token, part.value, one.key, x, range and part.to or nil)
 			local roundHigh = range or not down and (not stacked or n == last)
 			local roundLow = range or down and (not stacked or n == first)
 			local bar
@@ -111,10 +102,11 @@ local function drawLines(self, length)
 	local kit, used = self.kit, 0
 	local g = kit.geometry
 	kit.drawer:Draw({ series = kit.series, skip = function(one, i) return not one.line or kit.gone[i] end, along = kit.along,
-		across = kit.across, length = length, place = function(a, c) return screen(kit, a, c) end })
+		across = kit.across, length = length, place = function(a, c) return screen(kit, a, c) end, tokenOf = kit.options.tokenOf })
 	if #kit.columns > 0 and length / #kit.columns >= MARKED then
 		for i, one in ipairs(kit.series) do
-			if one.line and not kit.gone[i] then
+			-- a series with a shape has it from the drawer
+			if one.line and not one.point and not kit.gone[i] then
 				for _, point in ipairs(one.points) do
 					if point.y then
 						used = used + 1
@@ -181,7 +173,8 @@ local function point(self, index)
 			if one.line then
 				n = n + 1
 				local x, y = screen(kit, a, kit.across(value))
-				Lines.Mark(kit.marks, n, kit.plot, x, y, Lines.MARK, one.token, 2)
+				local token = one.point and Data.Token(kit.options.tokenOf, one.token, value, one.key, column.x) or one.token
+				Points.Pointed(kit.marks, n, kit.plot, x, y, one, token, 2)
 				top = math.max(top, kit.across(value))
 			end
 			at.values[#at.values + 1] = Parts.Value(one, value, kit.range and not one.line and column.ends[i] or nil)
@@ -217,7 +210,8 @@ local function pointOnLine(self, found)
 	for i, one in ipairs(found) do
 		local series = kit.series[one.series]
 		local x, y = screen(kit, one.x, one.y)
-		Lines.Mark(kit.marks, i, kit.plot, x, y, Lines.MARK, series.token, 2)
+		local token = series.point and Data.Token(kit.options.tokenOf, series.token, one.point.y, series.key, column.x) or series.token
+		Points.Pointed(kit.marks, i, kit.plot, x, y, series, token, 2)
 		at.values[i] = Parts.Value(series, one.point.y)
 	end
 	Ground.Rest(kit.marks, #found + 1)
@@ -467,14 +461,17 @@ Registry.Add({
 		kit.legendPart, kit.wait = Legend.New(self, told), Wait.New(self)
 		kit.legend, kit.keys = kit.legendPart.words, kit.legendPart.keys
 		kit.bars = Columns.New(kit.plot)
-		kit.drawer = Lines.New(kit.plot, "OVERLAY", -2, true)
+		kit.drawer = Lines.New(kit.plot, "OVERLAY", -2, true, nil, 1)
 		kit.lines, kit.dots = kit.drawer.lines, kit.drawer.dots
 		kit.points, kit.pointOf, kit.marks, kit.said, kit.saidOf = {}, {}, {}, {}, {}
 		kit.series, kit.columns, kit.gone, kit.reach = {}, {}, {}, {}
 	end,
 	fill = function(self, options, changed)
 		local kit = self.kit
-		if changed.series or changed.range then kit.series, kit.columns = Data.Series(options.series, "BarChart", options.range == true) end
+		if changed.series or changed.range then
+			kit.series, kit.columns = Data.Series(options.series, "BarChart", options.range == true)
+			Parts.Marks(kit.series, square)
+		end
 		draw(self)
 	end,
 	look = draw,

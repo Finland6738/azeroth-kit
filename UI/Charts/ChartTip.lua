@@ -5,9 +5,10 @@
 --   Kit.ChartTip.Options(more)                 adds to `more` the options of a chart with a tooltip, and gives it
 --   local tip = Kit.ChartTip.New(plot, hover)  once, in `build`. `plot`: what is said is beside a point of it; `hover`: the frame that takes the
 --                                              pointer. `tip.point` is where the tooltip is
---   tip:Say(options, at, x, y)                 says `at` beside the point (x, y) of the plot: { x, text, values = { { id, text, value, to }, ... },
---                                              total }: `text` the words over the values, `to` the end of a value that goes to another, `total`
---                                              a line under them, already written
+--   tip:Say(options, at, x, y)                 says `at` beside the point (x, y) of the plot: { x, text, values = { { id, text, value, to,
+--                                              mark, token }, ... }, total }: `text` the words over the values, `to` the end of a value that goes to
+--                                              another, `mark` and `token` the shape and the colour drawn beside the line, `total` a line under them,
+--                                              already written
 --   tip:Hush()                                 nothing is said
 --   Kit.ChartTip.Near(series, gone, g, x, y)   the point of the drawn series nearest to (x, y) of the plot, and those at the same place:
 --                                              { { series = i, point = p, x, y }, ... }. Empty when none is within REACH
@@ -27,7 +28,7 @@ local SAME = 0.5                 -- two points this near are at one place
 local SPOT = D.space.sm          -- what the tooltip is beside
 
 function ChartTip.Options(more)
-	more.tip = { kind = "choice", values = { "all", "point" }, usual = "all" }
+	more.tip = { kind = "choice", values = { "all", "point", "none" }, usual = "all" }
 	more.tipText = { kind = "call" }
 	return more
 end
@@ -59,7 +60,9 @@ function ChartTip:Say(options, at, x, y)
 	for _, one in ipairs(at.values) do
 		local said = Scale.Words(options, one.value)
 		if one.to ~= nil then said = said .. " \226\128\147 " .. Scale.Words(options, one.to) end   -- an en dash
-		lines[#lines + 1] = shown(one.text) and one.text .. ": " .. said or said
+		local line = shown(one.text) and one.text .. ": " .. said or said
+		if one.mark then line = { text = line, mark = { shape = one.mark, token = one.token } } end
+		lines[#lines + 1] = line
 	end
 	if at.total then lines[#lines + 1] = at.total end
 	-- the words are made first: the addon may change what it is given

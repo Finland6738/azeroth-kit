@@ -64,6 +64,18 @@ function Theme.Shape(texture, drawing, kind, height)
 	return first and Client.Uncropped(texture) or texture
 end
 
+-- A shape of the points of a line (D.marks) in the colour of `token`: a picture of the kit, or a plain square. Gives how wide it is.
+function Theme.Mark(texture, shape, token, opacity)
+	local mark = D.marks[shape] or error("no shape of a point named " .. tostring(shape), 2)
+	if mark.file then
+		Theme.Shape(texture, mark.file)
+		Theme.Tint(texture, token, opacity)
+	else
+		Theme.Fill(texture, token, opacity)
+	end
+	return mark.side
+end
+
 -- --- icons ------------------------------------------------------------------------------------------------------------------
 
 local icons = Painter.New()

@@ -6,13 +6,16 @@
 --
 --   local told = Kit.ChartParts.Told(fade)   what ChartLegend.New wants: a press hides or shows a series, the pointer on a name calls fade(chart)
 --   local at, drawn = Kit.ChartParts.Faint(chart)          at(series): the opacity of each while a name is pointed at; drawn: one is
+--   Kit.ChartParts.Marks(series, square)     when one of the series has a shape on its points, gives each `mark`, what tells it apart in
+--                                             the tooltip: its shape, else "line", or "square" when square(series)
 --   local side, wide, tall, room = Kit.ChartParts.Measure(chart, goals, width, height, square, last)
 --                                                     measures the legend: the names of the series, then the goals. `room` is for ChartGround.Lay.
 --                                                     square(series): its mark is a square; last(series): its last value (ChartData.Last)
 --   Kit.ChartParts.Place(chart, side, wide, tall, width, height)   after ChartGround.Lay: puts it, and gives it the keyboard
 --   local hover = Kit.ChartParts.Hover(chart, follow, unpoint)     the frame over the plot: follow(hover) while the pointer is there,
 --                                                     unpoint(chart) when it goes. hover.kitChart is the chart
---   Kit.ChartParts.Pointer(chart)             where the pointer is on the plot, from its lower left corner: x, y. Nothing when not known
+--   Kit.ChartParts.Pointer(chart)             where the pointer is on the plot, from its lower left corner: x, y. Nothing when not known, and
+--                                             nothing with `tip = "none"`
 --   Kit.ChartParts.Nearest(reach, at, place)  of the indexes `reach`, the one whose place(index) is nearest to `at`
 --   Kit.ChartParts.Reach(chart)               the columns that have something to say
 --   Kit.ChartParts.Title(scale, column)       the words over the values of that column: on a scale of time its date
@@ -27,6 +30,17 @@ local Parts = {}
 Kit.ChartParts = Parts
 
 local SM = D.space.sm
+
+-- --- what a shape tells apart ----------------------------------------------------------------------------------------------
+
+function Parts.Marks(series, square)
+	local any = false
+	for _, one in ipairs(series) do any = any or one.point ~= nil and not (square and square(one)) end
+	for _, one in ipairs(series) do
+		one.mark = nil
+		if any then one.mark = square and square(one) and "square" or one.point or "line" end
+	end
+end
 
 -- --- the names of the legend ------------------------------------------------------------------------------------------------
 
@@ -65,7 +79,9 @@ local function itemsOf(self, goals, square, last)
 	local options, items = kit.options, {}
 	for i, one in ipairs(kit.series) do
 		if shown(one.text) then
-			local item = { key = one.key, text = one.text, token = one.token, off = kit.gone[i], mark = square and square(one) and "square" or nil }
+			local column = square and square(one)
+			local item = { key = one.key, text = one.text, token = one.token, off = kit.gone[i], mark = column and "square" or nil,
+				shape = not column and one.point or nil }
 			local value
 			if options.legendValues then value = (last or Data.Last)(one) end
 			if value then item.said = Scale.Words(options, value) end
@@ -107,6 +123,7 @@ end
 -- --- the pointer ------------------------------------------------------------------------------------------------------------
 
 local function entered(hover)
+	if hover.kitChart.kit.options.tip == "none" then return end
 	hover:SetScript("OnUpdate", hover.kitFollow)
 	hover.kitFollow(hover)
 end
@@ -128,6 +145,7 @@ function Parts.Hover(self, follow, unpoint)
 end
 
 function Parts.Pointer(self)
+	if self.kit.options.tip == "none" then return end
 	local plot = self.kit.plot
 	local x, y = Client.Plain(plot:GetLeft()), Client.Plain(plot:GetBottom())
 	if not (x and y) then return end
@@ -164,4 +182,6 @@ function Parts.Title(scale, column)
 	return column.text
 end
 
-function Parts.Value(one, value, to) return { id = one.key, text = one.text, value = value, to = to } end
+function Parts.Value(one, value, to)
+	return { id = one.key, text = one.text, value = value, to = to, mark = one.mark, token = one.mark and one.token or nil }
+end

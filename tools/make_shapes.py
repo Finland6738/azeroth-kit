@@ -21,6 +21,7 @@ file, is made smaller as a whole, and its ends stay half a disc:
 Besides them:
 
   circle    a filled circle of 64 px, for dots and handles too
+  mark_N    the shapes of the points of a chart besides the circle and the square, 32 px: a diamond, a triangle and a star
   shadow    a blurred rounded rectangle of 128 px for the shadow under windows, cut in nine with a margin of 48
   glow_s    the same, tighter, for a glow (ADD blend), margin 48
   glow_l    the same, wider, margin 56
@@ -33,6 +34,7 @@ rounded rectangle of 28 are byte for byte those of Accord.
 Usage: python -X utf8 tools/make_shapes.py   (needs Pillow)
 """
 import io
+import math
 import os
 import sys
 
@@ -50,6 +52,7 @@ BEFORE = os.path.join("Gallery", "AzerothKitGallery")
 # name -> (side, radius, inset, blur), and the margin of the nine pieces
 BLURRED = {"shadow": (128, 18, 40, 9, 48), "glow_s": (128, 14, 46, 5, 48), "glow_l": (128, 20, 34, 12, 56)}
 CIRCLE = 64
+MARK = 32
 
 
 def side_of(radius):
@@ -94,6 +97,24 @@ def circle(side):
     return big.resize((side, side), Image.LANCZOS)
 
 
+def marks():
+    """The points of each shape of a mark, in parts of its side: the picture is filled, edge to edge."""
+    star = []
+    for i in range(10):
+        angle = -math.pi / 2 + i * math.pi / 5
+        far = .5 if i % 2 == 0 else .22
+        star.append((.5 + math.cos(angle) * far, .53 + math.sin(angle) * far))
+    return {"mark_diamond": [(.5, 0), (1, .5), (.5, 1), (0, .5)], "mark_triangle": [(.5, .04), (1, .94), (0, .94)], "mark_star": star}
+
+
+def polygon(points, side):
+    from PIL import Image, ImageDraw
+
+    big = Image.new("L", (side * SUPERSAMPLE, side * SUPERSAMPLE), 0)
+    ImageDraw.Draw(big).polygon([(x * side * SUPERSAMPLE, y * side * SUPERSAMPLE) for x, y in points], fill=255)
+    return big.resize((side, side), Image.LANCZOS)
+
+
 def blurred(side, radius, inset, blur):
     from PIL import ImageFilter
 
@@ -125,6 +146,8 @@ def shapes():
         for kind, points in (("round", 1), ("round2", 2)):
             yield f"{kind}_{height}", rounded(side, side / 2, ring=points * side / height)
     yield "circle", circle(CIRCLE)
+    for name, points in marks().items():
+        yield name, polygon(points, MARK)
     for name, (side, radius, inset, blur, _) in BLURRED.items():
         yield name, blurred(side, radius, inset, blur)
 

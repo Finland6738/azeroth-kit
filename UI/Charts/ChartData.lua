@@ -5,7 +5,7 @@
 -- it cannot read. A name or a word that is hidden is kept: it is only written.
 local _, ns = ...
 local Kit = ns.Kit
-local Client, Options = Kit.Client, Kit.Options
+local D, Client, Options = Kit.ThemeData, Kit.Client, Kit.Options
 
 local Data = {}
 Kit.ChartData = Data
@@ -25,6 +25,15 @@ Data.Number = number
 -- Whether there is something to write, hidden or not.
 local function shown(value) return Client.IsSecret(value) or value ~= nil end
 Data.Shown = shown
+
+-- What the addon's ask(...) says, when it is a token of the theme; else `usual`. An error in it goes to the game.
+function Data.Token(ask, usual, ...)
+	if not ask then return usual end
+	local token
+	Client.Call(function(...) token = ask(...) end, ...)
+	if Client.IsSecret(token) or token == nil or Options.Wrong({ kind = "token" }, token) then return usual end
+	return token
+end
 
 -- The points of a series in the order of x: { x, y (nil for a hole), text }. With `range` a point goes from a value to another, { from, to }:
 -- y is the first and `to` the second, and without one of the two it is a hole.
@@ -71,7 +80,18 @@ local function groupOf(one)
 	if not Client.IsSecret(group) and (type(group) == "string" or type(group) == "number") then return group end
 end
 
--- The option `series` of the component `name`: { key, text, token, points, line, group } for each, its colour chosen by its place when it says
+-- How a line of the series is drawn: `dash` (true, or "dots"), `gaps` (the longest hole in x joined with dots) and `point` (a shape of
+-- D.marks). What is none of these is left out, and the line is drawn as without it.
+local function lineOf(one)
+	local dash, point, gaps = one.dash, one.point, number(one.gaps)
+	if Client.IsSecret(dash) then dash = nil end
+	if dash == true then dash = "dashes" elseif dash ~= "dashes" and dash ~= "dots" then dash = nil end
+	if Client.IsSecret(point) or type(point) ~= "string" or not D.marks[point] then point = nil end
+	if gaps and gaps <= 0 then gaps = nil end
+	return dash, gaps, point
+end
+
+-- The option `series` of the component `name`: { key, text, token, points, line, group, dash, gaps, point } for each, its colour chosen by its place when it says
 -- none; and the columns, every x there is, in order: { x, text, values, ends }, where values[i] is that of the series i. A series with
 -- `line = true` is drawn as a line by a chart of columns, `group` names its pile. With `range` the points of the others go from a value to
 -- another: values[i] is the first and ends[i] the second.
@@ -84,7 +104,9 @@ function Data.Series(list, name, range)
 			local line = not Client.IsSecret(one.line) and one.line == true
 			local points = pointsOf(one.points, range and not line)
 			local index = #series + 1
-			series[index] = { key = keyOf(one, index, used), text = one.text, token = token, points = points, line = line, group = groupOf(one) }
+			local dash, gaps, point = lineOf(one)
+			series[index] = { key = keyOf(one, index, used), text = one.text, token = token, points = points, line = line, group = groupOf(one),
+				dash = dash, gaps = gaps, point = point }
 			for _, point in ipairs(points) do
 				local column = byX[point.x]
 				if not column then

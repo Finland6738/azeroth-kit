@@ -6,7 +6,7 @@
 --                                                     the pointer or the keyboard is on the name of a series that is drawn, or on none (nil)
 --   Kit.ChartLegend.Options(more)                     adds to `more` the options of a chart with a legend, and gives it
 --   local side, wide, tall = legend:Measure(items, side, width, height, toggle)
---                             items: { key, text, token, said, mark, off, fixed } for each; `side`: "bottom", "top", "left", "right" or "none".
+--                             items: { key, text, token, said, mark, shape, off, fixed } for each; `side`: "bottom", "top", "left", "right" or "none".
 --                             Gives the side it takes: one at a side that is taller than `height` goes under the chart instead. wide and tall
 --                             are what it takes: 0 and 0 with nothing to write
 --   legend:Place(x, y)        after Measure: from the upper left corner of the owner
@@ -14,7 +14,8 @@
 --   legend:Rest()             all of it away
 --
 -- In an item `said` is the words of its number, which is never cut: where it has no room it is left out. `mark` is "square" for a part or a
--- column, else a line. `off`: hidden by the player, struck through and weaker. `fixed`: it cannot be hidden, as a goal.
+-- column, else a line. `shape`: of D.marks, that of the points of a line, drawn in place of the line. `off`: hidden by the player, struck
+-- through and weaker. `fixed`: it cannot be hidden, as a goal.
 --
 -- Under and over the chart the names go on as many rows as they take; at a side they are in one column, at most a third of the chart wide. A
 -- name that does not fit is cut. `legend.words` and `legend.keys` are the names and the marks of the colours, by the place of the item.
@@ -183,18 +184,24 @@ local function dress(self, i, item, room)
 	local kit = part.kit
 	local pad = self.toggle and not item.fixed and PAD or 0
 	local faint = item.off and D.veils.off or 1
-	local square = item.mark == "square"
+	local square, shape = item.mark == "square", item.shape
 	local mark = square and SQUARE or KEY
-
-	Theme.Fill(kit.mark, item.token, faint)
-	kit.mark:SetSize(mark, square and SQUARE or D.line.chosen + 1)
+	local wide, high, at = mark, square and SQUARE or D.line.chosen + 1, 0
+	if shape then
+		-- a shape is in the middle of the room of a line, so that the names of a column begin at the same place
+		wide = Theme.Mark(kit.mark, shape, item.token, faint)
+		high, at = wide, (KEY - wide) / 2
+	else
+		Theme.Fill(kit.mark, item.token, faint)
+	end
+	kit.mark:SetSize(wide, high)
 	kit.mark:ClearAllPoints()
-	kit.mark:SetPoint("LEFT", part, "LEFT", pad, 0)
+	kit.mark:SetPoint("LEFT", part, "LEFT", pad + at, 0)
 	kit.mark:Show()
 
 	local label = kit.label
 	write(label, item.text, size, "body-small", "text-2", faint)
-	label:SetPoint("LEFT", kit.mark, "RIGHT", XS, 0)
+	label:SetPoint("LEFT", kit.mark, "RIGHT", XS + at, 0)
 	local free = room - mark - XS - 2 * pad
 
 	local number, said = 0, item.said

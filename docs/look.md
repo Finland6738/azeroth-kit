@@ -145,7 +145,7 @@ and the edge of an error are added to any of them.
 The ground of `disabled` is for what is a box to press or to fill: a button, an icon button, a chip, a field, a slot of an icon, a switch. They take it also when they have none at rest, as a text button: what
 cannot be used is seen at once. A checkbox, a radio button, a row, a tab and a line of a menu only fade.
 
-Five veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %; in a chart, while the pointer is on a name of the legend the other series are at 20 %, and the name of a hidden series is at 55 %.
+Six veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %; in a chart, while the pointer is on a name of the legend the other series are at 20 %, and the name of a hidden series is at 55 %; the dots that join the two sides of a hole of a line are at 70 %.
 
 ## Motion
 
@@ -159,6 +159,7 @@ The same in every theme (`motion` in the data file). With the setting *animation
 | a placeholder that waits | pulse down to 35 % of its opacity and back | 0.9 s each way |
 | a ring that waits | turns, always at the same speed; still with the animations off | 1 s a turn (`turn`) |
 | the columns of a chart, at its entry | each grows from its line, one x after the other; once | 0.32 s each (`slow`), 0.06 s apart, the last at most 0.5 s after the first (`grow`) |
+| the lines of a chart, at its entry | they draw themselves from the left, at an even speed or fast first and softly at the end; once | 0.7 s (`wipe`) |
 
 ## Sizes
 
@@ -714,6 +715,18 @@ It is so for everybody else, friends and players too (*proposed*). **Your own nu
 - **The numbers of `values`** are in `number-small`, `text-2`: over a column, under one that goes down, past the end of a bar. A pile has its total. One that has no room is left out, never cut.
 - **Under the pointer**: a layer (that of a hover) over the whole x, and the tooltip over its highest column; with `tip = "point"` the layer is over the one column.
 - **More x than room**: those that are near are drawn as one, at least a point wide: of each series what goes furthest from zero on each side.
+
+## More lines
+
+*Proposed with K3.27; the drawing the owner approved on 2026-12-31 has the cases so. Not seen in the game.*
+
+- **A curve** never goes over or under the two values it joins, and passes through every point. **Steps** keep a value until the next x, then go up or down.
+- **A dashed line** is 6 points and 4 of ground, **a dotted one** 2 and 5. A goal of `lines` keeps its own dashes, and is in no colour of a series.
+- **A hole** is empty. Where the series says how long one may be and still be joined, it is crossed by dots, 3 and 6, at 70 %: nothing is known there.
+- **A part of a line in another colour** is in dashes of 5 and 4 too: the colour never says it alone.
+- **The shapes of the points** are a circle (8), a square (8), a diamond (11), a triangle (10) and a star (12), each with 1 point of `surface-1` around it; they are at least 16 points apart along the line, and the last point always has one. A value alone shows its shape.
+- **In the legend** the shape of a series takes the place of its line. **In the tooltip** each line "name: value" has the shape of its series before it, or a short line for a series without one, or a square for a column.
+- **A small line** (`spark`) is 120 by 24 without a size: only the lines, from zero, and the last value of each with its mark. No title, no axis, no legend, no goal.
 
 ## The frame of a unit
 

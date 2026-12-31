@@ -22,6 +22,7 @@
 	<Script file="UI\ThemeText.lua"/>
 	<Script file="UI\Keys.lua"/>
 	<Script file="UI\Motion.lua"/>
+	<Script file="UI\MotionWipe.lua"/>
 	<!-- base -->
 	<Script file="UI\Pool.lua"/>
 	<Script file="UI\Options.lua"/>

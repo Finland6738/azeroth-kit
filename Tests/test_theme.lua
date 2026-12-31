@@ -5,7 +5,7 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- The order of Kit.xml: test_ui_files.py compares the two.
 local FILES = { "UI/ThemeData.lua", "UI/ThemeCheck.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/Class.lua", "UI/Signal.lua",
 	"UI/Client.lua", "UI/ClientAuras.lua", "UI/ClientSecure.lua", "UI/Settings.lua", "UI/Media.lua", "UI/Painter.lua", "UI/Theme.lua", "UI/ThemeShape.lua", "UI/ThemeText.lua",
-	"UI/Keys.lua", "UI/Motion.lua", "UI/Pool.lua", "UI/Options.lua", "UI/States.lua", "UI/Drag.lua", "UI/Scroll.lua", "UI/Rows.lua",
+	"UI/Keys.lua", "UI/Motion.lua", "UI/MotionWipe.lua", "UI/Pool.lua", "UI/Options.lua", "UI/States.lua", "UI/Drag.lua", "UI/Scroll.lua", "UI/Rows.lua",
 	"UI/Behaviours.lua", "UI/Field.lua", "UI/Place.lua", "UI/Tip.lua", "UI/MenuPanel.lua", "UI/Popup.lua", "UI/Registry.lua" }
 
 -- The kit in an addon with these choices. `change(ThemeData, MediaData)` runs on the data before anything reads them. Gives ns.Kit and

@@ -86,6 +86,73 @@ local CASES = {
 	{ { "loading", "progress" }, function() return { series = {}, loading = true, progress = 0.62 } end },
 }
 
+-- --- more lines -------------------------------------------------------------------------------------------------------------
+
+local SPIKY = { 620, 910, 640, 900, 630, 940, 700 }
+local HOLE, WIDE_HOLE = { 620, 710, false, 790, 840, 600, 880 }, { 620, 710, false, false, false, 910, 880 }
+
+local function line(values, more)
+	local one = { text = L["CHART_YOU"], points = points(values, list(L["DATA_DAYS"])) }
+	for key, value in pairs(more or {}) do one[key] = value end
+	return { one }
+end
+
+-- The three lines of a week, each with what `more` says of it.
+local function marked(...)
+	local out = three()
+	for i, more in ipairs({ ... }) do
+		for key, value in pairs(more) do out[i][key] = value end
+	end
+	return out
+end
+
+local function shaped() return marked({ point = "diamond" }, { point = "triangle" }, { point = "star" }) end
+
+-- A colour for what is under and what is over a number of damage, and for the part of a line that goes down.
+local function byValue(value) return value < 700 and "danger" or "success" end
+local function downward(value, _, _, to) return to < value and "danger" or nil end
+
+-- A row of a table has one small line, on a frame of its own that the table keeps for that row.
+local function sparkRow(_, frame)
+	frame.spark = Widgets.LineChart(frame, { variant = "spark", series = {} })
+end
+
+local function sparkFill(_, frame, datum, _, places)
+	local place = places.trend
+	frame.spark:ClearAllPoints()
+	frame.spark:SetPoint("LEFT", frame, "LEFT", place.left, 0)
+	frame.spark:Set({ width = place.width, height = 20, min = 0, max = 1000, series = { { text = datum.who, points = datum.points } } })
+end
+
+local function sparks(parent)
+	local roles, rows = list(L["CHART_ROLES"]), {}
+	for i, values in ipairs({ DAMAGE, SPIKY, BEST, HOLE }) do
+		rows[i] = { id = i, who = roles[i], last = values[#values], points = values }
+	end
+	return Widgets.Table(parent, { width = WIDE, visibleRows = 4, rows = rows, makeRow = sparkRow, fillRow = sparkFill, onChange = function() end,
+		columns = { { id = "who", title = L["CHART_WHO"], width = 90 },
+			{ id = "trend", title = L["CHART_TREND"], text = function() end, sortable = false },
+			{ id = "last", title = L["CHART_LAST"], width = 70, align = "end" } } })
+end
+
+local MORE = {
+	{ { "curve", "smooth" }, function() return { series = line(SPIKY), curve = "smooth" } end },
+	{ { "curve", "step" }, function() return { series = line(DAMAGE), curve = "step" } end },
+	{ { "dash" }, function() return { series = marked({}, { dash = true }, { dash = "dots" }) } end },
+	{ { "gaps", "tokenBetween" }, function() return { series = line(HOLE, { gaps = 2 }), tokenBetween = downward } end },
+	{ { "gaps" }, function() return { series = line(WIDE_HOLE, { gaps = 2 }) } end },
+	{ { "point" }, function() return { series = shaped() } end },
+	{ { "point", "legend" }, function()
+		return { series = marked({ point = "circle" }, { point = "square" }, { point = "diamond" }), legend = "right", legendValues = true }
+	end },
+	{ { "point", "tip" }, function() return { series = shaped(), curve = "smooth" } end },
+	{ { "tokenOf" }, function() return { series = line(SPIKY), tokenOf = byValue } end },
+	{ { "entry", "even" }, function() return { series = shaped(), entry = "even" } end },
+	{ { "entry", "slowing" }, function() return { series = shaped(), entry = "slowing" } end },
+	{ { "variant", "spark" }, make = sparks },
+}
+for _, case in ipairs(MORE) do CASES[#CASES + 1] = case end
+
 -- --- columns and bars -------------------------------------------------------------------------------------------------------
 
 -- A series of the week for each { words, values } given, with what `more` says of it.
@@ -166,10 +233,16 @@ local function cases(component, all)
 	for i, case in ipairs(all) do
 		local name = table.concat(case[1], " ")
 		out[i] = { component .. " " .. name, function(parent)
-			local options = case[2]()
-			options.width, options.height = WIDE, TALL
+			local shown
+			if case.make then
+				shown = case.make(parent)
+			else
+				local options = case[2]()
+				options.width, options.height = WIDE, TALL
+				shown = Widgets[component](parent, options)
+			end
 			return Widgets.Layout(parent, { variant = "column", gap = "xs", children = {
-				Widgets.Text(parent, { variant = "caption", size = "sm", text = name }), Widgets[component](parent, options) } })
+				Widgets.Text(parent, { variant = "caption", size = "sm", text = name }), shown } })
 		end }
 	end
 	Showcase.more[component] = out
@@ -182,6 +255,15 @@ function Showcase.NamedBars(parent)
 	return Widgets.BarChart(parent, { width = 460, height = 260, series = series({ kinds() }), stacked = true, values = true,
 		text = L["CHART_TITLE_DONE"] })
 end
+
+-- What only the game can say of the lines: whether what is beyond the sheet of the entry is cut away, and how curve, dashes and shapes look.
+function Showcase.NamedLines(parent)
+	return Widgets.LineChart(parent, { width = 460, height = 260, series = marked({ point = "diamond" }, { point = "triangle", dash = true },
+		{ point = "star" }), curve = "smooth", entry = "slowing" })
+end
+
+-- And of the small lines: whether a press on one still chooses the row under it.
+Showcase.NamedSparks = sparks
 
 -- What only the game can say of them: a text that goes up along the side, and a line made of dashes.
 function Showcase.NamedChart(parent)

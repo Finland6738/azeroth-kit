@@ -1,8 +1,8 @@
 -- Part 16: the mouse and the keyboard, given by the test.
 --
--- Imitates: EnableMouse, EnableMouseWheel, IsMouseOver, EnableKeyboard, SetPropagateKeyboardInput, IsKeyboardEnabled,
+-- Imitates: EnableMouse, EnableMouseWheel, SetMouseClickEnabled, IsMouseOver, EnableKeyboard, SetPropagateKeyboardInput, IsKeyboardEnabled,
 -- GetPropagateKeyboardInput, IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown, IsMouseButtonDown, GLOBAL_MOUSE_DOWN,
--- UISpecialFrames. Facts I1 to I16, I19 to I21 of docs/client-facts.md.
+-- UISpecialFrames. Facts I1 to I16, I19 to I21 and I24 of docs/client-facts.md.
 --
 -- For the tests: Mock.Hover, Mock.Unhover, Mock.MouseDown, Mock.MouseUp, Mock.Click, Mock.MoveMouse, Mock.Drag, Mock.Wheel,
 -- Mock.Slide, Mock.PressAt, Mock.Select, Mock.Key, Mock.Type, Mock.Link, Mock.Modifiers, Mock.Under. A helper that acts on a widget the player could not reach
@@ -28,6 +28,12 @@ local function switch(kind, method, field)
 end
 switch(ui.ScriptRegion, "EnableMouse", "mouse")
 switch(ui.ScriptRegion, "EnableMouseWheel", "wheel")
+-- I24: without its clicks a frame still hears the pointer come and go, and a press is for what is under it.
+function ui.ScriptRegion.methods.SetMouseClickEnabled(self, on)
+	local record = ui.rec(self, "SetMouseClickEnabled")
+	if ui.blocked(record, "SetMouseClickEnabled") then return end
+	record.noClicks = not ui.boolean(on) or nil
+end
 switch(ui.Frame, "EnableKeyboard", "keyboard")
 switch(ui.Frame, "SetPropagateKeyboardInput", "propagate")
 function ui.Frame.methods.IsKeyboardEnabled(self) return ui.rec(self, "IsKeyboardEnabled").keyboard or false end
@@ -72,7 +78,7 @@ local function clickable(widget, helper)
 	local record = records[widget]
 	if not record then error(helper .. ": not a widget", 3) end
 	if not ui.visible(widget) then error(helper .. ": the " .. record.kind.name .. " is not on the screen", 3) end
-	if not record.mouse then error(helper .. ": the mouse is not enabled on this " .. record.kind.name .. " (I6)", 3) end
+	if not record.mouse or record.noClicks then error(helper .. ": the mouse is not enabled on this " .. record.kind.name .. " (I6)", 3) end
 	return record
 end
 
@@ -234,7 +240,7 @@ function Mock.Under(x, y, kind)
 	if kind ~= "mouse" and kind ~= "wheel" then error('Mock.Under: "mouse" or "wheel"', 2) end
 	local top
 	for _, record in pairs(records) do
-		if record[kind] and ui.visible(record.object) then
+		if record[kind] and not (kind == "mouse" and record.noClicks) and ui.visible(record.object) then
 			if takes(record, x, y) and (not top or above(record, top)) then top = record end
 		end
 	end

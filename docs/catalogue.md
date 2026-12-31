@@ -5,8 +5,8 @@ things of [ADR 0003](adr/0003-how-a-component-is-described.md). The whole list i
 
 | When | Names | Components |
 |---|---|---|
-| First version | 349 | **50 components**, built in [K3](roadmap/K3-widgets.md) |
-| Later | 150 | **25 more components**, and additions to the first ones, when an addon asks |
+| First version | 350 | **50 components**, built in [K3](roadmap/K3-widgets.md) |
+| Later | 149 | **25 more components**, and additions to the first ones, when an addon asks |
 | Future | 456 | **63 more components**, and more uses of the others |
 
 *When* is an order of work, not a limit: any name can be moved forward. The place of each was given by reading the names and the interfaces of today, and the owner can change it.
@@ -83,7 +83,7 @@ clicked and are not repeated.
 | **Table** | plain, tree | sorted, filtered, chosen row; columns shown or hidden; header always visible | sm, md | K3.8 |
 | **Sheet** | text, list, name and value | long lines go to a new line | md | K3.8 |
 | **CopyBox** | one line, text | — | md | K3.8 |
-| **LineChart** | one or more lines | tooltip on a point | md | K3.8 |
+| **LineChart** | one or more lines, spark | tooltip on a point | md | K3.8 |
 | **BarChart** | columns, bars | stacked, in groups, from a value to another, a line over them; waiting | md | K3.26 |
 | **Field** | plain, horizontal | any control with label; required, hint, error | — | K3.9 |
 | **Form**, **Toolbar** | — | rows that depend on another one | — | K3.9 |
@@ -109,4 +109,4 @@ Some of them exist in one addon today: the calendar and the search of everything
 built with the kit, until a second one needs it. Then it moves here.
 
 **Six go forward**, asked by the owner on 2026-12-31: `BarChart`, `DonutChart`, `ProgressRing`, `Heatmap`, `RadarChart` and `ScatterPlot`, with more of `LineChart`, in [K3.24 to K3.30](roadmap/K3-widgets.md#the-charts-what-the-owner-approved). The tables above and
-[the list](catalogue.csv) change in the step that builds each one: `BarChart` is built (K3.26).
+[the list](catalogue.csv) change in the step that builds each one: `BarChart` is built (K3.26), and the lines of `LineChart`, with its `spark` (the name *Sparkline*, K3.27).

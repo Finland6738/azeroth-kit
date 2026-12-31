@@ -551,9 +551,9 @@ D.states = {
 -- Opacities that are not a state. `handle`: the halo of a range. `square`: the colour of who it is over the dark ground of its square. `far` and
 -- `dead`: the whole frame of a unit that is out of range, or dead. `incoming`: the heals on their way, in the colour of the health. `gone`: the dark
 -- over the part of the time of an effect that has passed. `faint`: the other series of a chart while the pointer is over one name of its legend.
--- `off`: the name of a series that the player hid, which is also struck through.
+-- `off`: the name of a series that the player hid, which is also struck through. `join`: the dots over a hole of a line, weaker than the line.
 D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24, square = .16, far = .45, dead = .50, incoming = .50, gone = .66,
-	faint = .20, off = .55 }
+	faint = .20, off = .55, join = .70 }
 
 -- How strong the glow is behind a thing, and behind the letters of a title. Only with `effects` on; the one of the letters in dark themes only.
 -- 45 % is on the page the owner approved; 55 % is what the addons in use have today (docs/look.md), and was not on that page.
@@ -631,6 +631,7 @@ D.motion = {
 	turn = 1,
 	pulse = { seconds = .9, low = .35 },
 	grow = { apart = .06, most = .5 },   -- the columns of a chart at its entry: each so long after the one before, the last at most this late
+	wipe = .70,   -- the seconds a line of a chart takes to draw itself from the left, at its entry
 	easing = "OUT",
 }
 
@@ -662,6 +663,11 @@ D.ambientMoves = { "drift", "rise", "pulse" }
 
 -- Widths of lines, in real pixels of the screen, but for the ring of the focus, which is in points.
 D.line = { edge = 1, error = 2, chosen = 2 }
+
+-- The shapes on the points of a line, which tell series apart without colour: the picture of each in Media/Shapes (none: a plain square), and
+-- how wide it is, in points. A diamond, a triangle and a star are wider, to look as large as a square.
+D.marks = { circle = { file = "circle", side = 8 }, square = { side = 8 }, diamond = { file = "mark_diamond", side = 11 },
+	triangle = { file = "mark_triangle", side = 10 }, star = { file = "mark_star", side = 12 } }
 
 -- --- fonts -----------------------------------------------------------------------------------------------------------------
 

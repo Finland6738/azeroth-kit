@@ -266,6 +266,13 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 78. **What grows is at its end already** (`Motion.Grow`): the animation only draws the way there, so a chart released, hidden or with the animations off needs nothing more. A chart does it once, at its first drawing that is seen.
 79. **More x than room are drawn as one**, by what goes furthest and not by a mean: a chart of damage must not hide the one peak or the one loss. No column is thinner than a point, and the pointer still says one x.
 
+### What K3.27 taught
+
+80. **A movement the client has no animation for is a step at each frame**, in a file of its own (`MotionWipe.lua`) with the switch of Motion: `Motion.lua` is at its limit and holds what the client moves. One frame drives them all, and it is hidden when nothing moves.
+81. **The entry of a line is drawn apart**, by a second `ChartLines` on a frame that cuts what is beyond it, and at its end the chart draws as it always does. So new data, a release or another theme in the middle need no case of their own, and nothing of the entry is left on the lines of the chart. Whether the game cuts lines so is not seen.
+82. **A variant that has no axes does not call the ground** (`spark`): the ground is a part a chart holds, not a base it is made on.
+83. **The shape of a curve is numbers only** (`ChartPaths`): it never leaves the two values it joins because of its slopes, not because it is cut at the edge, and it is tested without a client.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

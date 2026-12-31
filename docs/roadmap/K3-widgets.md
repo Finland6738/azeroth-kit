@@ -430,6 +430,7 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
   - [ ] The gallery shows the 10 cases in every theme, `/kitg components BarChart`. They are written; the tests of the gallery were stopped before the end.
   - [ ] The owner saw them in the game.
 - **The component** is `BarChart`, the 50th, over the ground and the three parts, with six new parts ([how it is made](../../UI/README.md#columns-and-bars), [why](../adr/0006-how-the-code-is-built.md#what-k326-taught), [how it looks](../look.md#columns-and-bars)). `LineChart` answers as before in the tests of the charts; at a drawing with no name pointed at it no longer colours its lines twice. The tooltip writes a value from another as "18 – 22".
+- **Landed on 2026-12-31** as `8b192a5`, without the whole suite.
 - **Not seen in the game (2026-12-31), all of it.** Only the game can say whether the round ends are smooth and whether the entry is seen as one column after the other: the step `chartcolumns` of part 4 of the walk.
 - The whole suite was not run: the owner asked to leave it out for the steps of K3. Then the owner asked to skip the tests still running: `test_components.lua` and the tests of the gallery were stopped with no result, so **the cases of the gallery have never run**, not on the mock client either.
 - Proposed, for the owner to confirm:
@@ -450,8 +451,24 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 - Scope: the 12 cases of the table in `LineChart`: `curve` (`straight`, `smooth`, `step`), `dash`, `gaps`, `point`, `tokenOf`, the variant `spark`, and the entry from the left. A curve is many short straight lines, as few as the eye needs.
 - Proposed: Sonnet, high effort. The arithmetic is known, and the drawing says how each looks.
 - Done when:
-  - [ ] The common tests pass; a curve never goes over the least and the greatest of its values; the cost of six curves with 400 points is measured.
-  - [ ] The gallery shows the 12 cases, a small line in a row of a `Table` too, and the owner saw them in the game.
+  - [ ] The common tests pass. **Not run.**
+  - [x] A curve never goes over the least and the greatest of its values: tested on flat, rising, falling, spiky and uneven ones.
+  - [x] The cost of six curves with 400 points is measured (below).
+  - [ ] The gallery shows the 12 cases, a small line in a row of a `Table` too, and the owner saw them in the game. They are written; the tests of the gallery were not run.
+- **What is where** ([how it is made](../../UI/README.md#more-lines), [why](../adr/0006-how-the-code-is-built.md#what-k327-taught), [how it looks](../look.md#more-lines)): `ChartPaths`, `ChartPoints`, `ChartEntry` and `ChartSpark` in the family Charts, and `MotionWipe.lua` beside `Motion.lua`, which is at its limit. `LineChart` has the variant `spark`. Without the new options `LineChart` and `BarChart` look and answer as before: their tests are unchanged and pass.
+- **The cost**, `python -X utf8 Tests/measure_lines.py`, on the mock client, the least of five runs: six series of 400 points in a chart 600 by 220 are 2,394 lines straight and curved alike (a piece of a curve for each two points of the width at most), about 90 ms made and 50 with new data straight, 100 and 60 curved. With 40 points the curve is 514 lines against 234: 9 ms made and 6 with new data straight, 18 and 11 curved. The time of the game is not measured.
+- **Not seen in the game (2026-12-31), all of it.** Only the game can say whether what is beyond the sheet of the entry is cut away, whether the curve, the dashes and the shapes are clean, and whether a press on a small line reaches its row ([I24](../client-facts.md)): the step `chartlines` of part 4 of the walk.
+- Proposed, for the owner to confirm:
+  - the names **`curve`**, **`dash`**, **`gaps`**, **`point`**, **`tokenBetween`** and **`entry`** (`even`, `slowing`), and **`tip = "none"`**;
+  - `gaps` is a distance in x, not a number of points that are missing;
+  - **the step is at the next x**; the drawing also had a step in the middle, which is not made;
+  - a part of another colour is dashed, so that the colour is never alone; with `tokenOf`, a series with no `point` has circles;
+  - **a small line says its values under the pointer** and lets a press go to the row; it starts from zero unless `min` says otherwise;
+  - the sizes of the shapes, the dashes (6 and 4, 2 and 5, 5 and 4, 3 and 6), 70 % for a joined hole, 0.7 s for the entry.
+- For the steps after:
+  - **K3.28**: `ChartPaths.Way` gives the way of a line, curved or in steps, as points with the piece each is of: an area follows the same. Under a hole, joined or not, there is no area. The entry draws the lines on a sheet (`ChartEntry`, with a `ChartLines` of its own): what fills under them is drawn on the same sheet, or it is there before its line.
+  - **K3.29**: `Theme.Mark` draws a shape; `Motion.Wipe` is a step at each frame, for what the client has no animation for.
+  - **K3.30**: the shapes and their ground are in `ChartPoints` (`Put`, `Fade`, `Spaced`), and a point under the pointer in `Points.Pointed`: points alone need no line.
 
 ### K3.28 — Areas
 - Depends on: K3.27

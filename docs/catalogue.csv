@@ -384,7 +384,7 @@ number,name,section,when,family,component,as,note
 383,Radial Gauge,Charts,later,Feedback,ProgressRing,same,
 384,Linear Gauge,Charts,later,Feedback,Progress,variant,
 385,Speedometer,Charts,future,Feedback,ProgressRing,variant,
-386,Sparkline,Charts,later,Charts,LineChart,variant,
+386,Sparkline,Charts,first version,Charts,LineChart,variant,
 387,Waterfall Chart,Charts,future,Charts,BarChart,variant,
 388,Funnel Chart,Charts,future,Charts,BarChart,variant,
 389,Sankey Diagram,Charts,future,Charts,SankeyDiagram,type,

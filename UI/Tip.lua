@@ -14,6 +14,7 @@
 --
 -- `value` is a text, its lines cut at each newline, or a list of lines, each a text or { text, token }, with `title` when it has one. A line
 -- with the token success, warning or danger has the icon of that kind; "text-2" is a secondary line. A text the game hides is shown and never read.
+-- A line of a chart may have `mark` = { shape, token }: a shape of D.marks, or "line", drawn beside it.
 --
 -- There is one, shared: what is said last wins. It is a child of UIParent with the scale of its thing, placed beside it and never anchored to
 -- it (Place.lua), inside the screen. It goes away when the pointer leaves and the keyboard is not there, when its thing is hidden, released
@@ -30,16 +31,17 @@ local GAP, BESIDE = D.space.xs, D.space.sm
 local KINDS = { success = "check_circle", warning = "warning", danger = "error" }
 local QUIET = { ["text-2"] = true, ["text-3"] = true }
 local LINE = 12   -- the height of a line, when the game does not say it
+local SHAPE = 12  -- the room of a shape beside a line: the widest of D.marks
 
 -- --- what is said -----------------------------------------------------------------------------------------------------------
 
 local function add(out, line)
-	local text, token = line, nil
-	if not Client.IsSecret(line) and type(line) == "table" then text, token = line.text, line.token end
+	local text, token, mark = line, nil, nil
+	if not Client.IsSecret(line) and type(line) == "table" then text, token, mark = line.text, line.token, line.mark end
 	if Client.IsSecret(text) then
-		out[#out + 1] = { text = text, token = token }
+		out[#out + 1] = { text = text, token = token, mark = mark }
 	elseif text ~= nil then
-		for piece in tostring(text):gmatch("[^\n]+") do out[#out + 1] = { text = piece, token = token } end
+		for piece in tostring(text):gmatch("[^\n]+") do out[#out + 1] = { text = piece, token = token, mark = mark } end
 	end
 end
 
@@ -64,7 +66,7 @@ end
 -- --- the drawing ------------------------------------------------------------------------------------------------------------
 
 function Tip.Box(frame)
-	local box = { texts = {}, marks = {} }
+	local box = { texts = {}, marks = {}, shapes = {} }
 	box.ground = frame:CreateTexture(nil, "BACKGROUND")
 	box.ground:SetAllPoints()
 	Theme.Shape(box.ground, "fill", "tooltip")
@@ -96,6 +98,27 @@ local function natural(fontString, text)
 	return math.ceil(Client.Plain(fontString:GetStringWidth(), MOST)), Client.Plain(fontString:GetStringHeight(), LINE)
 end
 
+-- What tells a series of a chart apart beside its line: the shape of its points (D.marks), or a "line", in its colour.
+local function shapeOf(frame, i, mark, y, high)
+	local box = frame.kitTip
+	local one = box.shapes[i]
+	if not one then
+		one = frame:CreateTexture(nil, "ARTWORK")
+		box.shapes[i] = one
+	end
+	local wide, tall = SHAPE, D.line.chosen + 1
+	if mark.shape == "line" then
+		Theme.Fill(one, mark.token)
+	else
+		wide = Theme.Mark(one, mark.shape, mark.token)
+		tall = wide
+	end
+	one:SetSize(wide, tall)
+	one:ClearAllPoints()
+	one:SetPoint("CENTER", frame, "TOPLEFT", PAD + SHAPE / 2, -y - high / 2)
+	one:Show()
+end
+
 -- Lays `content` in the box of `frame`, `width` wide or as wide as it needs up to the widest of the look, with at most `maxLines` lines under
 -- the title. Gives the width and the height of it all.
 function Tip.Lay(frame, content, width, maxLines)
@@ -111,7 +134,7 @@ function Tip.Lay(frame, content, width, maxLines)
 		local text = textOf(frame, i)
 		Theme.Font(text, item.title and "label-large" or "body-medium")
 		Theme.Text(text, not item.title and QUIET[item.token] and "text-2" or "text-1")
-		item.indent = not item.title and KINDS[item.token] and side + GAP or 0
+		item.indent = not item.title and (KINDS[item.token] and side + GAP or item.mark and SHAPE + GAP) or 0
 		local said, one = natural(text, item.text)
 		item.one = one
 		widest = math.max(widest, said + item.indent)
@@ -133,7 +156,7 @@ function Tip.Lay(frame, content, width, maxLines)
 		text:Show()
 
 		local mark = box.marks[i]
-		if item.indent > 0 then
+		if item.indent > 0 and not item.mark then
 			if not mark then
 				mark = frame:CreateTexture(nil, "ARTWORK")
 				box.marks[i] = mark
@@ -147,12 +170,18 @@ function Tip.Lay(frame, content, width, maxLines)
 		elseif mark then
 			mark:Hide()
 		end
+		if item.mark then
+			shapeOf(frame, i, item.mark, y, item.one)
+		elseif box.shapes[i] then
+			box.shapes[i]:Hide()
+		end
 		y, shown = y + high + GAP, i
 	end
 	for i = shown + 1, #box.texts do
 		box.texts[i]:Hide()
 		Theme.SetText(box.texts[i], nil)
 		if box.marks[i] then box.marks[i]:Hide() end
+		if box.shapes[i] then box.shapes[i]:Hide() end
 	end
 	return width or inner + 2 * PAD, shown > 0 and y - GAP + PAD or 2 * PAD
 end

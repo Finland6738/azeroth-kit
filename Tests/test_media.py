@@ -169,7 +169,8 @@ class Atlas(unittest.TestCase):
 class Shapes(unittest.TestCase):
     def test_the_table_names_the_files_there_are(self):
         self.assertEqual(MEDIA_DATA["radii"], list(make_shapes.RADII))
-        self.assertEqual(MEDIA_DATA["pieces"], {"circle": 0, **{n: v[4] for n, v in make_shapes.BLURRED.items()}})
+        marks = dict.fromkeys(make_shapes.marks(), 0)
+        self.assertEqual(MEDIA_DATA["pieces"], {"circle": 0, **marks, **{n: v[4] for n, v in make_shapes.BLURRED.items()}})
         self.assertEqual(MEDIA_DATA["margins"], [make_shapes.margin_of(r) for r in make_shapes.RADII])
         self.assertEqual([side for side, _ in MEDIA_DATA["discs"]], list(make_shapes.DISCS))
         self.assertEqual(MEDIA_DATA["heights"], list(make_shapes.HEIGHTS))

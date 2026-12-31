@@ -412,6 +412,9 @@ local PARTS = {
 		{ id = "chartcolumns", scene = function(stage)
 			window(stage, function(content) return { ns.Showcase.NamedBars(content) } end)
 		end },
+		{ id = "chartlines", scene = function(stage)
+			window(stage, function(content) return { ns.Showcase.NamedLines(content), ns.Showcase.NamedSparks(content) } end)
+		end },
 		{ id = "choices", scene = function(stage)
 			window(stage, function(content)
 				return { Widgets.Range(content, { min = 0, max = 100, value = 40, width = 300 }),

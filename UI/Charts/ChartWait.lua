@@ -4,7 +4,8 @@
 --
 --   Kit.ChartWait.Options(more)                       adds to `more` the options of a chart that can wait, and gives it
 --   local wait = Kit.ChartWait.New(owner)             once, in `build`
---   wait:Show(width, height, top, progress)           in the middle of what is under `top` points of the chart
+--   wait:Show(width, height, top, progress, quiet)    in the middle of what is under `top` points of the chart; `quiet`: without the words,
+--                                                     for a small chart
 --   wait:Hide()                                       what it holds is released
 local _, ns = ...
 local Kit = ns.Kit
@@ -38,7 +39,7 @@ local function release(self, name)
 	if one then one:Release() end
 end
 
-function Wait:Show(width, height, top, progress)
+function Wait:Show(width, height, top, progress, quiet)
 	local owner, words = self.owner, self.words
 	local size = owner.kit.options.size
 	local wide = math.max(math.min(BAR, width), 1)
@@ -55,7 +56,8 @@ function Wait:Show(width, height, top, progress)
 		bar = self.skeleton
 	end
 
-	local said = Settings.Text("KIT_LOADING")
+	local said
+	if not quiet then said = Settings.Text("KIT_LOADING") end
 	words:SetShown(shown(said))
 	Theme.Font(words, "body-small", size)
 	Theme.Text(words, "text-2")

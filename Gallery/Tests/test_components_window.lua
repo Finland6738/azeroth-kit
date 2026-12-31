@@ -79,8 +79,9 @@ describe("the window of the components", function()
 		end
 	end)
 
-	-- nine of the ground (K3.24) and nine of the legend, the tooltip and the wait (K3.25); the ten of the columns and bars (K3.26)
-	for component, count in pairs({ LineChart = 18, BarChart = 10 }) do
+	-- nine of the ground (K3.24), nine of the legend, the tooltip and the wait (K3.25) and twelve of more lines (K3.27); the ten of the
+	-- columns and bars (K3.26)
+	for component, count in pairs({ LineChart = 30, BarChart = 10 }) do
 		it("shows the cases of a " .. component .. ", each drawn or waiting, in every theme", function()
 			command("components " .. component)
 			ns.Components.Finish()
@@ -93,6 +94,7 @@ describe("the window of the components", function()
 					if entry == ns.Showcase.more[component][cases + 1] then
 						cases = cases + 1
 						local chart = found(page.made[i], component, nil, true)[1] or page.made[i]
+						-- the case of the small lines is a table of them: the first of its rows
 						if chart.kit.options.loading then
 							truthy(chart.kit.wait.bar or chart.kit.wait.skeleton, entry[1] .. " in " .. theme.id)
 						else

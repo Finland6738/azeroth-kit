@@ -20,6 +20,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Theme.lua`, `ThemeShape.lua`, `ThemeText.lua` | `ns.Kit.Theme`, the theme engine: colours; corners, edges, glow and lines; texts |
 | | `Keys.lua` | `ns.Kit.Keys`: one Escape for one thing, Tab and Enter in a form, in a fight too |
 | | `Motion.lua` | `ns.Kit.Motion`: how things come, go and [move](#moving) |
+| | `MotionWipe.lua` | more of `ns.Kit.Motion`: a step at each frame, for what the client has no animation for |
 | 3, base of the components | `Pool.lua` | `ns.Kit.Pool`: what is used again |
 | | `Options.lua` | `ns.Kit.Options`: the kinds of value an option takes, and what is wrong with one |
 | | `States.lua` | `ns.Kit.States`: the flags of a component, and what they draw |
@@ -198,6 +199,38 @@ kit.wait:Show(width, height, titles, options.progress)                   -- and 
 
 **Bars that lie are not a second drawing**: all of it is worked out along the x and along the values (`a` and `c`), and `Places.Screen` changes them over at the end.
 
+### More lines
+
+What a LineChart can be told, and where it is drawn. Their heads say every word; how it looks is in [the look](../docs/look.md#more-lines).
+
+| Of | Option | For |
+|---|---|---|
+| a series | `dash` (true or `"dots"`), `gaps` (the longest hole in x joined with dots), `point` (`circle`, `square`, `diamond`, `triangle`, `star`) | telling lines apart without colour, and saying where nothing is known. A line of a BarChart takes them too |
+| the chart | `curve` (`straight`, `smooth`, `step`) | the way between two points |
+| the chart | `tokenOf(value, id, x)`, `tokenBetween(value, id, x, to)` | the colour of a point by its value, and of a part of a line |
+| the chart | `entry` (`even`, `slowing`) | the lines draw themselves once, when the chart is first seen |
+| the chart | `variant = "spark"` | a small line for a row, with no axes |
+| every chart | `tip = "none"` | no tooltip, and no pointer |
+
+| Part | What it has | Who holds it |
+|---|---|---|
+| `ChartPaths.lua` | numbers only: the way of a curve or of steps, and the cut of a line into dashes | `ChartLines` |
+| `ChartPoints.lua` | the shapes on the points, their ground, and those there is room for | `ChartLines`, LineChart, BarChart |
+| `ChartEntry.lua` | the sheet on which the lines are drawn while they enter | LineChart |
+| `ChartSpark.lua` | the variant `spark` | LineChart |
+
+A small line in a row of a `Table` or a `List` is made on the frame of the row, once, and filled with each datum (`makeRow`, `fillRow`):
+
+```lua
+local function sparkRow(_, frame) frame.spark = Widgets.LineChart(frame, { variant = "spark", series = {} }) end
+local function sparkFill(_, frame, datum, _, places)
+    frame.spark:SetPoint("LEFT", frame, "LEFT", places.trend.left, 0)
+    frame.spark:Set({ width = places.trend.width, min = 0, max = 1000, series = { { text = datum.who, points = datum.points } } })
+end
+```
+
+`min` and `max` give the lines of all the rows one measure; without them each has its own.
+
 ## Painting
 
 A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing to do when the player changes the look.
@@ -206,6 +239,7 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 |---|---|
 | colour a white picture, an icon or an edge | `Theme.Tint(texture, "accent")`; `Theme.Ink` when somebody else moves its opacity |
 | a plain square colour | `Theme.Fill(texture, "surface-1")` |
+| the shape of a point of a chart, in a colour | `Theme.Mark(texture, "diamond", "series-1")`: gives how wide it is (`D.marks`) |
 | a round one | `Theme.Shape(texture, "fill", "card")`, then `Theme.Tint`; what is round to half its height also says it: `Theme.Shape(texture, "fill", "button", 32)` |
 | a border | `Theme.Edge(frame, "field", "outline")`; `edge:SetPixels(2)` |
 | an icon of the kit | `Theme.Icon(texture, "star", 16, filled)`: from the sheet that fits its size in pixels, chosen again when that changes |
@@ -304,6 +338,7 @@ or closed while it opens, stays in its place. With the setting *animations* off 
 | the mouse down and up | `Motion.Press(frame)`, `Motion.Release(frame)` |
 | a placeholder that waits | `Motion.Pulse(region)`, `Motion.StopPulse(region)` |
 | a sign that turns while one waits | `Motion.Turn(texture)`, `Motion.StopTurn(texture)`: `Finish` leaves it going, as a pulse |
+| a step at each frame, where the client has no animation | `Motion.Wipe(region, seconds, slowing, step)`, `Motion.EndWipe(region)`, `Motion.DropWipe(region)` ([MotionWipe.lua](MotionWipe.lua)) |
 | end what goes once | `Motion.Finish(region)` |
 | what moves behind a window | `Motion.Behind(window, draw, compact)`, `Motion.Update(window)` |
 
