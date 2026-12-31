@@ -9,7 +9,7 @@ An addon asks for them through [UI/Media.lua](../UI/Media.lua), by name, never b
 |---|---|---|---|
 | `Fonts/` | Outfit (Regular, Medium, SemiBold), JetBrains Mono (Regular, Medium), Orbitron Bold, Atkinson Hyperlegible Next (Regular, Medium, SemiBold), Roboto Condensed (Regular, Medium) | 0.5 MB | 0.25 MB |
 | `Icons/` | the 281 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 10.5 MB | 0.45 MB |
-| `Shapes/` | the pieces cut in nine for each radius, the discs and their edges for what is round, the shadow and two glows, three shapes of the points of a chart, and what fades under a line | 0.5 MB | 0.05 MB |
+| `Shapes/` | the pieces cut in nine for each radius, the discs and their edges for what is round, the shadow and two glows, three shapes of the points of a chart, what fades under a line, and the quarters of a ring | 0.9 MB | 0.05 MB |
 | `Alphabets/` | Noto Sans for Latin, Greek and Cyrillic, Korean, two Chinese and Japanese. **An addon may leave it out** | 9.1 MB | 5.0 MB |
 
 Each addon has its own copy: **20.6 MB** on disk and about 5.7 MB to download with the other alphabets, **11.5 MB** and about 0.73 MB without
@@ -86,6 +86,9 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
   height (`round_14` to `round_48`, 2 points wide in `round2_`), whose line is 1 point wide on that height. A new height of a round thing is one more number in `HEIGHTS` of the tool and in `heights` of the data.
 - **`mark_diamond`, `mark_triangle` and `mark_star`** (32 pixels, not cut) are the points of a line of a chart besides the circle and the square.
 - **`fade`** (32 pixels, not cut) is white and weaker towards its lower edge: the area of a chart that fades. Each corner of a piece shows the row of its own height.
+- **`slice_0` to `slice_80`** (128 pixels, not cut) are a quarter of a ring, for the round charts and the half ring of a goal: the number is the hole, in hundredths of the radius, and 0 has none. The centre is 6 pixels
+  from the left and from the lower edge and the radius is 106, so there is room around every edge, and a piece can go a little past it. Two edges are straight and two round, each soft over one pixel. A new hole is one more number
+  in `SLICE` of the tool and in `slices` of the data.
 - The gallery has two shapes of its own, `before_fill.tga` and `before_ring.tga`: those of radius 16 as they were until 2026-12-29, drawn by the same tool, for a step that compares them.
 - Not seen in the game: the fonts, the icons and the shapes on the screen; the two families of K3.16, and the sheets twice as high.
 
@@ -184,3 +187,8 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 | `Shapes/round_40.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `18c0ab9795ad1f138bac0e3c9e8a36ac48f5bf13f2c4b194494f6b74852b0f53` |
 | `Shapes/round_48.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `694be1bf709792cf96470a66b1125e9cb9df29125f9b59618562986838887cc9` |
 | `Shapes/shadow.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `862e3ac88055e2a480d896e9890bd8f53e890f49fece6ab14d3176e24b0603bc` |
+| `Shapes/slice_0.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `aec27284c30721b2e96dfdfbbf69e9a421dc8349cf5cf8ebf6243f6b03bf4815` |
+| `Shapes/slice_45.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `638f5652d914f92492e471467279e906d9a9dcc6ae7d04054280363d75502c6e` |
+| `Shapes/slice_65.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `46f19ff40d1a08b6ca8b01ebe256988af671b886db22554d37841028f0e6d658` |
+| `Shapes/slice_72.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `f0e1326e6a0adb0337ac6761408a56815fbba7293501a2fee6e767656f5e769b` |
+| `Shapes/slice_80.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `346ee64421bb7df5a5d1ff909c16ad7bd709a6bfbaac2f3b8d6b6f514fdf0243` |

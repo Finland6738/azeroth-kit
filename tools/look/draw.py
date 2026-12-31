@@ -1,4 +1,4 @@
-"""The pieces of the page and the 50 components of the first version, each with its cases. Used by tools/look_page.py.
+"""The pieces of the page and the 53 components of the first version, each with its cases. Used by tools/look_page.py.
 
 A piece is a small function that gives HTML; the look is all in kit.css, with the variables made from UI/ThemeData.lua. A case is one drawing of a
 component: its variant, its state, and the words of docs/catalogue.md it shows (`shows`). Tests/test_look_page.py reads them from the page and
@@ -7,6 +7,7 @@ compares them with the catalogue, so a component, a variant or a state that is f
 The file is longer than 500 lines because the list of the components is one thing: it is read next to the catalogue, in the same order.
 """
 import html
+import math
 from typing import NamedTuple
 
 
@@ -45,7 +46,7 @@ WORDS = {
     "confirmation": "conferma", "question with a text": "domanda con un testo", "without backdrop": "senza velo", "right": "a destra", "left": "a sinistra",
     "info": "informazione", "empty": "vuoto", "offline": "non collegato", "no permission": "senza permesso", "full": "intera", "compact": "compatta",
     "side menu": "menu a lato", "icons only": "solo icone", "tree": "ad albero", "list": "elenco", "name and value": "nome e valore",
-    "one line": "una riga", "one or more lines": "una o più linee", "columns": "colonne", "bars": "sdraiate", "any control with label": "un controllo con etichetta", "health": "salute",
+    "one line": "una riga", "one or more lines": "una o più linee", "columns": "colonne", "bars": "sdraiate", "ring": "anello", "pie": "torta", "rings": "più anelli", "radar": "radar", "polar": "area polare", "any control with label": "un controllo con etichetta", "health": "salute",
     "resource": "risorsa", "experience": "esperienza", "shield": "scudo", "item": "oggetto", "ability": "abilità", "buff": "beneficio",
     "debuff": "penalità", "member": "membro del gruppo", "main": "tu, bersaglio, focus", "pet": "animale",
 }
@@ -711,6 +712,81 @@ def chart_cases():
             Case(line_chart(6, False), "one or more lines", long=True, note="sei linee, un nome lungo")]
 
 
+def on_circle(turn, far, x=100, y=80):
+    """The place `far` from the centre at a part of a turn, from the top and clockwise."""
+    return f"{x + math.sin(turn * math.tau) * far:.1f},{y - math.cos(turn * math.tau) * far:.1f}"
+
+
+def slices(values, radius=70, hole=0, tokens=None, start=0.0, whole=1.0):
+    """The parts of a whole, each from the end of the one before it, with the ground between them."""
+    out, at, total = "", start, sum(values)
+    for i, value in enumerate(values):
+        end = at + whole * value / total
+        far = int(end - at > .5)
+        inner = f"L{on_circle(end, hole)} A{hole} {hole} 0 {far} 0 {on_circle(at, hole)}" if hole else "L100,80"
+        token = tokens[i] if tokens else f"series-{i + 1}"
+        out += (f'<path d="M{on_circle(at, radius)} A{radius} {radius} 0 {far} 1 {on_circle(end, radius)} {inner} Z" '
+                f'style="fill:var(--c-{token});stroke:var(--c-surface-1);stroke-width:var(--l-chosen)"/>')
+        at = end
+    return out
+
+
+def said(x, y, what, kind="a", anchor="middle"):
+    return f'<text class="{kind}" x="{x}" y="{y}" text-anchor="{anchor}">{what}</text>'
+
+
+def keys(names, mark="key-line"):
+    return el("inline wrap", *(el("inline", el(f"{mark} on-series-{i + 1}", tag="i"), t(n, "body-small", "text-2"), tag="span") for i, n in enumerate(names)))
+
+
+def round_chart(drawn, names=(), tip=None, w=300, box="0 0 200 160"):
+    over = el("tip at-point", t(tip[0], "label-large"), t(tip[1], "number-small")) if tip else ""
+    return el("chart", f'<svg viewBox="{box}" role="img">{drawn}</svg>', over, keys(names) if names else "", w=w)
+
+
+def donut_cases():
+    parts, names, roles = (520, 310, 260, 150), ("Missioni", "Creature", "Asta", "Raccolta"), ("Tank", "Guaritori", "Un nome di ruolo molto lungo")
+    grounds = ("surface-3", "surface-3", "surface-3")
+    empty = '<circle cx="100" cy="80" r="60" style="fill:none;stroke:var(--c-surface-3);stroke-width:20"/>'
+    return [Case(round_chart(slices(parts, 70, 45) + said(100, 82, "1.240", "n") + said(100, 97, "oro"), names, ("Missioni", "520 \u00b7 42%")), "ring", "hover", ("a number in the middle",), "con il numero in mezzo"),
+            Case(round_chart(slices((8, 12, 40)), roles), "pie", long=True, note="la torta, un nome lungo"),
+            Case(round_chart(slices((45, 30, 25), 70, 50) + slices((25, 35, 40), 47, 30), roles[:2]), "rings", note="due anelli"),
+            Case(round_chart(empty + said(100, 84, "Ancora niente")), "ring", shows=("no data",), note="senza dati"),
+            Case(round_chart(slices((1, 1, 1), 70, 45, grounds)), "ring", "loading", ("waiting",), "in attesa dei dati")]
+
+
+def web(values, series, radius=60):
+    points = " ".join(on_circle(i / len(values), radius * v / 100) for i, v in enumerate(values))
+    return (f'<polygon points="{points}" style="fill:var(--c-series-{series});opacity:.16"/>'
+            f'<polygon class="s" points="{points}" style="stroke:var(--c-series-{series})"/>')
+
+
+def radar_cases():
+    names = ("Danni", "Cure", "Difesa", "Morti", "Presenza", "Aiuto")
+    ground = "".join(f'<polygon class="g" style="fill:none" points="{" ".join(on_circle(i / 6, 60 * k / 4) for i in range(6))}"/>' for k in range(1, 5))
+    for i, n in enumerate(names):
+        x, y = on_circle(i / 6, 68).split(",")
+        ground += said(x, float(y) + 4, n, anchor="middle" if i % 3 == 0 else "start" if i < 3 else "end")
+    rings = "".join(f'<circle class="g" style="fill:none" cx="100" cy="80" r="{r}"/>' for r in (35, 70))
+    values, drawn = (75, 40, 55, 90, 30), ""
+    for i, v in enumerate(values):
+        radius = v * .7
+        drawn += (f'<path d="M100,80 L{on_circle(i / 5, radius)} A{radius} {radius} 0 0 1 {on_circle((i + 1) / 5, radius)} Z" '
+                  f'style="fill:var(--c-series-{i + 1});stroke:var(--c-surface-1);stroke-width:var(--l-chosen)"/>')
+    you, group = (85, 40, 60, 70, 90, 55), (60, 55, 65, 50, 70, 65)
+    return [Case(round_chart(ground + web(you, 1) + web(group, 2), ("Tu", "Media del gruppo"), ("Danni", "Tu: 85")), "radar", "hover", ("more profiles",), "due profili"),
+            Case(round_chart(ground + web(you, 1), ("Un nome molto lungo di un profilo",)), "radar", long=True, note="uno solo, un nome lungo"),
+            Case(round_chart(rings + drawn, ("Fuoco", "Gelo", "Arcano", "Ombra", "Natura")), "polar", note="area polare"),
+            Case(round_chart(ground), "radar", "loading", ("waiting",), "in attesa dei dati")]
+
+
+def ring_cases():
+    def half(value, token, name="reputazione"):
+        return round_chart(slices((value, 100 - value), 70, 50, (token, "surface-3"), .75, .5) + said(100, 76, f"{value}%", "n") + said(100, 96, name), box="0 0 200 100", w=200)
+    return [Case(half(72, "accent"), "accent", shows=("value",), note="verso un obiettivo"), Case(half(95, "success"), "success"), Case(half(40, "warning"), "warning"),
+            Case(half(12, "danger", "un nome molto lungo\u2026"), "danger", long=True, note="un nome lungo")]
+
+
 def bar_chart(kind="", lying=False, wait=False, name="Un nome molto lungo di una creatura", tip=False, w=520):
     """A sample of a chart of columns, or of bars that lie: `kind` is stacked, groups, range, line or nothing (two side by side)."""
     words = ("lun", "mar", "mer", "gio", "ven")
@@ -720,12 +796,9 @@ def bar_chart(kind="", lying=False, wait=False, name="Un nome molto lungo di una
         colour = "var(--c-surface-2)" if faint else f"var(--c-series-{series + 1})"
         return f'<rect x="{x}" y="{y}" width="{wide}" height="{tall}" rx="4" style="fill:{colour}"/>'
 
-    def said(x, y, what, anchor="middle"):
-        return f'<text class="a" x="{x}" y="{y}" text-anchor="{anchor}">{what}</text>'
-
     if lying:
         rows_ = ((name, 91), ("Ladro", 79), ("Lupo", 48))
-        drawn = "".join(box(150, 14 + i * 40, v * 2.8, 22, 0) + said(142, 30 + i * 40, n if len(n) < 20 else n[:18] + "\u2026", "end") + said(156 + v * 2.8, 30 + i * 40, v * 10, "start")
+        drawn = "".join(box(150, 14 + i * 40, v * 2.8, 22, 0) + said(142, 30 + i * 40, n if len(n) < 20 else n[:18] + "\u2026", anchor="end") + said(156 + v * 2.8, 30 + i * 40, v * 10, anchor="start")
                         for i, (n, v) in enumerate(rows_))
         return el("chart", f'<svg viewBox="0 0 500 130" role="img">{drawn}</svg>', w=w)
     drawn = "".join(f'<line class="g" x1="40" x2="480" y1="{y}" y2="{y}"/>' for y in (20, 70, 120))
@@ -893,7 +966,7 @@ def keyboard_cases():
 
 
 def components(look):
-    """The 50 of the first version, in the order of the catalogue's families."""
+    """The 53 of the first version, in the order of the catalogue's families."""
     C = Component
     return [
         C("Text", "Base", "I testi, ognuno con il suo carattere e la sua misura.", SMALL, text_cases),
@@ -931,6 +1004,7 @@ def components(look):
         C("Alert", "Feedback", "Un avviso dentro la pagina. Resta finché serve.", (), notice_cases),
         C("EmptyState", "Feedback", "Cosa si vede quando non c'è niente.", (), empty_cases),
         C("Progress", "Feedback", "A che punto siamo.", SMALL, progress_cases),
+        C("ProgressRing", "Feedback", "Quanto manca a un obiettivo, a mezzo anello.", SMALL, ring_cases),
         C("Tooltip", "Feedback", "La spiegazione sotto il puntatore.", (), tooltip_cases),
         C("Window", "Windows", "La finestra: intera, o compatta sopra il gioco.", SMALL, window_cases),
         C("TitleBar", "Windows", "Nome, stato e tasto per chiudere.", SMALL, title_bar_cases),
@@ -943,6 +1017,8 @@ def components(look):
         C("Table", "Data", "Righe e colonne, da ordinare e filtrare.", SMALL, table_cases),
         C("LineChart", "Charts", "Come un numero cambia nel tempo.", MIDDLE, chart_cases),
         C("BarChart", "Charts", "Quanto è grande ogni cosa, una accanto all'altra.", MIDDLE, bar_cases),
+        C("DonutChart", "Charts", "Le parti di un tutto.", MIDDLE, donut_cases),
+        C("RadarChart", "Charts", "Più misure della stessa cosa, attorno a un centro.", MIDDLE, radar_cases),
         C("StatusBar", "Game", "Salute, risorsa, esperienza.", SMALL, lambda: status_cases(look)),
         C("IconSlot", "Game", "L'icona di un oggetto o di un'abilità. Qui i disegni sono segnaposto: in gioco sono quelli del gioco.", SMALL, slot_cases),
         C("UnitFrame", "Game", "Il riquadro di qualcuno: del gruppo, tu e il tuo bersaglio, un animale. Nelle strisce nere, i suoi effetti.", (), lambda: unit_cases(look)),

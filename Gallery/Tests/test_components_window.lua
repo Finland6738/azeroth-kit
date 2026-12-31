@@ -80,8 +80,8 @@ describe("the window of the components", function()
 	end)
 
 	-- nine of the ground (K3.24), nine of the legend, the tooltip and the wait (K3.25), twelve of more lines (K3.27) and six of
-	-- areas (K3.28); the ten of the columns and bars (K3.26)
-	for component, count in pairs({ LineChart = 36, BarChart = 10 }) do
+	-- areas (K3.28); the ten of the columns and bars (K3.26); the seven of the round ones (K3.29)
+	for component, count in pairs({ LineChart = 36, BarChart = 10, DonutChart = 4, RadarChart = 2, ProgressRing = 1 }) do
 		it("shows the cases of a " .. component .. ", each drawn or waiting, in every theme", function()
 			command("components " .. component)
 			ns.Components.Finish()
@@ -98,7 +98,7 @@ describe("the window of the components", function()
 						if chart.kit.options.loading then
 							truthy(chart.kit.wait.bar or chart.kit.wait.skeleton, entry[1] .. " in " .. theme.id)
 						else
-							truthy(chart.kit.geometry, entry[1] .. " in " .. theme.id)
+							truthy(chart.kit.geometry or chart.kit.slices, entry[1] .. " in " .. theme.id)
 						end
 					end
 				end

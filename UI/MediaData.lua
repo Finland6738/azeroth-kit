@@ -46,5 +46,8 @@ ns.Kit.MediaData = {
 	heights = { 14, 16, 18, 20, 22, 24, 26, 28, 32, 40, 48 },
 	-- The other shapes, each one file, with its margin (0: it is not cut).
 	pieces = { circle = 0, shadow = 48, glow_s = 48, glow_l = 56, mark_diamond = 0, mark_triangle = 0, mark_star = 0,
-		fade = 0 },
+		fade = 0, slice_0 = 0, slice_45 = 0, slice_65 = 0, slice_72 = 0, slice_80 = 0 },
+	-- The quarters of a ring, `slice_<hole>`: the side of the picture, how far the centre is from its lower left corner, the radius, all in
+	-- its pixels, and the holes there are, in hundredths of the radius.
+	slices = { side = 128, centre = 6, radius = 106, holes = { 0, 45, 65, 72, 80 } },
 }

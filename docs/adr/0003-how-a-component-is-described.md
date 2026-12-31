@@ -45,7 +45,7 @@ The owner wants the project made for the whole catalogue, because many of those 
 
 *The owner approved the names, point 11, on 2026-12-28. Points 12 to 15 were decided with the code of K3.1; the owner was not asked about them.*
 
-11. **One name for each thing**, in [the page of the components](../components.md), for all the 50 components: a component takes a name from there, or adds it there first. A test compares the two.
+11. **One name for each thing**, in [the page of the components](../components.md), for all the 53 components: a component takes a name from there, or adds it there first. A test compares the two.
 12. **Every option goes through `Set`**, in every component, and `Set` tells nobody: only what the player does is told. There is no `SetText` or `SetEnabled` of a component. In the comparison one `Select` told and another did not.
 13. **What is wrong is an error in the tests and nothing in the game** (point 5): there the option stays as it was, and one line enters the report of the kit, once.
 14. **What a family needs is written in one place, and the addon loads it.** Its list has one line, `<!-- needs: Inputs, Feedback/Chip, Choices/Range -->`, and includes no other list; `Kit.xml` loads no family. The `.toc` of the addon names

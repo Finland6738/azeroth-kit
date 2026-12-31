@@ -20,7 +20,7 @@ The look a player sees is **a theme × a palette × high contrast**. A component
 There are three themes, in this order: **Nebula** (dark, violet and orange, the default), **Aurora** (light, blue and teal), **Comet** (dark green, gold and mint). A theme is one table
 in `themes` with a value for every token. A fourth one is one more table, and nothing else changes. It cannot leave a token out, add one, or change a shared one.
 
-**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 138 components of the [catalogue](catalogue.md) find their colours here, and not only the 50 of the first version.
+**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 138 components of the [catalogue](catalogue.md) find their colours here, and not only the 53 of the first version.
 
 ### The groups
 
@@ -145,7 +145,7 @@ and the edge of an error are added to any of them.
 The ground of `disabled` is for what is a box to press or to fill: a button, an icon button, a chip, a field, a slot of an icon, a switch. They take it also when they have none at rest, as a text button: what
 cannot be used is seen at once. A checkbox, a radio button, a row, a tab and a line of a menu only fade.
 
-These veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %; in a chart, while the pointer is on a name of the legend the other series are at 20 %, and the name of a hidden series is at 55 %; the dots that join the two sides of a hole of a line are at 70 %; an area under a line is at 16 %, one of a pile at 45 %, and one that fades goes from 75 % to 5 %.
+These veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %; in a chart, while the pointer is on a name of the legend the other series are at 20 %, and the name of a hidden series is at 55 %; the dots that join the two sides of a hole of a line are at 70 %; an area under a line is at 16 %, one of a pile at 45 %, and one that fades goes from 75 % to 5 %; a part of a polar area is at 88 %.
 
 ## Motion
 
@@ -160,6 +160,7 @@ The same in every theme (`motion` in the data file). With the setting *animation
 | a ring that waits | turns, always at the same speed; still with the animations off | 1 s a turn (`turn`) |
 | the columns of a chart, at its entry | each grows from its line, one x after the other; once | 0.32 s each (`slow`), 0.06 s apart, the last at most 0.5 s after the first (`grow`) |
 | the lines of a chart, at its entry | they draw themselves from the left, at an even speed or fast first and softly at the end; once | 0.7 s (`wipe`) |
+| a round chart, at its entry | it grows from its centre, fast first and softly at the end; once | 0.5 s (`pop`) |
 
 ## Sizes
 
@@ -177,6 +178,7 @@ points of the interface. The table has the measures that components share, and t
 | `iconSlot` | height 24, icon 22 | height 36, icon 34 | — |
 | `menuRow` | height 24, click 24, font body-medium, icon 14, padding 8 | height 32, click 32, font body-medium, icon 18, padding 12 | — |
 | `progress` | height 3 | height 4 | — |
+| `progressRing` | width 96 | width 180 | — |
 | `range` | height 24, click 24, filled 4, handle 12, track 2 | height 32, click 32, filled 6, handle 16, track 2 | — |
 | `row` | height 20, click 20, font body-medium, icon 14, padding 8 | height 32, click 32, font body-medium, icon 18, padding 12, twoLines 44, withButton 36 | — |
 | `spinner` | height 16 | height 24 | — |
@@ -740,6 +742,21 @@ It is so for everybody else, friends and players too (*proposed*). **Your own nu
 - **Under a hole there is no area**, joined with dots or not, nor under a value alone. In a pile the others stand on what is left.
 - **The pointer on a name** of the legend leaves the areas of the other series at 20 % of what they are, with their lines. The colour never says it alone: the line, its name and its shape are there as without an area.
 
+## Round charts
+
+*Proposed with K3.29; the drawing the owner approved on 2026-12-31 has the 7 cases so. Not seen in the game.*
+
+- **The parts go clockwise from the top**, in the order they are given, each in its colour. **Two parts have 2 points of what is behind them between them**, as wide at the centre as at the rim; one part alone has none. The hole shows what is behind the chart too: nothing is painted over it.
+- **A ring** has a hole of 65 % of its radius, **a pie** none, **two rings** 65 % and 45 % of the whole, with 3 points between them; three are thinner.
+- **The middle of a ring** is a number in the largest title that fits, `text-1`, with a line in `body-small`, `text-2`, under it.
+- **A tiny part** is at least 2 points wide on the rim, and the pointer finds it from 8 points away.
+- **An empty ring** is one whole ring in `surface-3` with the words of the addon in its middle, and no legend. It does not enter: there is nothing to look at.
+- **A polar area** has parts as wide as each other and as long as their value, at 88 %, over two or more rings in `border` with their numbers in `text-1`, which are read over the colours.
+- **A radar** has a web of lines in `border` with as many corners as names, the names around it in `body-small`, `text-2`, each profile a line of 2 with its points and its inside at 16 %. A profile with a value that is not known is open there, and not filled.
+- **A half ring** goes from the left to the right over the top, `accent` or the tone of its variant on `surface-3`, with the number in the middle and the name under it. It is thicker with high contrast.
+- **Under the pointer** a part has a layer over it and says its name, its value and its share. A name of the radar has a line from the centre and a point on each profile. **The pointer on a name** of the legend leaves the others at 20 %.
+- The colour never says it alone: the legend names each part, and in a radar each profile can have its own shape and dashes.
+
 ## The frame of a unit
 
 The component [UnitFrame](components.md#unitframe): a member of a group, the larger one of yourself, your target and your focus, the small one of a pet. The owner approved its drawing on 2026-12-29
@@ -920,6 +937,7 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_ALL_HIDDEN` | a chart whose series the player has all hidden (*proposed*) | Everything is hidden | nothing |
 | `KIT_LOADING` | a chart that waits for its data (*proposed*) | Loading… | only the bar |
 | `KIT_TOTAL` | a stacked chart: the line of the total in its tooltip, before the number (*proposed*) | Total | no line |
+| `KIT_OTHERS` | a ring or a pie with more than six parts: the name of the last, which is all the others together (*proposed*) | Others | that part has no name |
 | `KIT_THEME` | the page of the look: the label of the themes | Theme | no label |
 | `KIT_PALETTE` | the page of the look: the label of the palettes | Colours | no label |
 | `KIT_PALETTE_NOTE` | under that label | For those who see some colours badly | no note |

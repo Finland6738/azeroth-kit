@@ -7,35 +7,10 @@
 local _, ns = ...
 local Kit = ns.Kit
 local D, Client, Registry, Theme = Kit.ThemeData, Kit.Client, Kit.Registry, Kit.Theme
+local Value = Kit.ProgressValue
 
 local WIDTH = 200                 -- when neither `width` nor the anchors say
 local GAP = D.space.xs
-
--- What the fill is given: the client draws hidden values by itself, so only those that can be read are put inside the limits.
-local function values(options)
-	local value, most = options.value, options.max
-	local secretValue, secretMost = Client.IsSecret(value), Client.IsSecret(most)
-	if not secretMost and (most <= 0 or most == math.huge) then return 0, 1 end
-	if not secretValue then
-		value = math.max(0, value)
-		if not secretMost then value = math.min(value, most) end
-	end
-	return value, most
-end
-
--- The words of `format`, or nothing.
-local function figure(options)
-	local format, words = options.format, nil
-	if not format then return end
-	if Client.IsSecret(options.value) or Client.IsSecret(options.max) then
-		-- arithmetic on a hidden value raises: then there are no words
-		local ok, said = pcall(format, options.value, options.max)
-		if ok then words = said end
-	else
-		Client.Call(function() words = format(options.value, options.max) end)
-	end
-	if Client.IsSecret(words) or type(words) == "string" or type(words) == "number" then return words end
-end
 
 local function layout(self)
 	local kit = self.kit
@@ -45,11 +20,11 @@ local function layout(self)
 	kit.room = room
 	local width = options.width or room or WIDTH
 
-	local value, most = values(options)
+	local value, most = Value.Limits(options)
 	kit.bar:SetMinMaxValues(0, most)
 	kit.bar:SetValue(value)
 
-	local words = figure(options)
+	local words = Value.Words(options)
 	local top = 0
 	kit.figure:SetShown(words ~= nil)
 	if words ~= nil then

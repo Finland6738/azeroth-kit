@@ -6,8 +6,8 @@
 --   local tip = Kit.ChartTip.New(plot, hover)  once, in `build`. `plot`: what is said is beside a point of it; `hover`: the frame that takes the
 --                                              pointer. `tip.point` is where the tooltip is
 --   tip:Say(options, at, x, y)                 says `at` beside the point (x, y) of the plot: { x, text, values = { { id, text, value, to,
---                                              mark, token }, ... }, total }: `text` the words over the values, `to` the end of a value that goes to
---                                              another, `mark` and `token` the shape and the colour drawn beside the line, `total` a line under them,
+--                                              mark, token, share }, ... }, total }: `text` the words over the values, `to` the end of a value that goes to
+--                                              another, `share` its part of the whole, already written, `mark` and `token` the shape and the colour drawn beside the line, `total` a line under them,
 --                                              already written
 --   tip:Hush()                                 nothing is said
 --   Kit.ChartTip.Near(series, gone, g, x, y)   the point of the drawn series nearest to (x, y) of the plot, and those at the same place:
@@ -60,6 +60,7 @@ function ChartTip:Say(options, at, x, y)
 	for _, one in ipairs(at.values) do
 		local said = Scale.Words(options, one.value)
 		if one.to ~= nil then said = said .. " \226\128\147 " .. Scale.Words(options, one.to) end   -- an en dash
+		if one.share then said = said .. " \194\183 " .. one.share end                                 -- a dot in the middle
 		local line = shown(one.text) and one.text .. ": " .. said or said
 		if one.mark then line = { text = line, mark = { shape = one.mark, token = one.token } } end
 		lines[#lines + 1] = line

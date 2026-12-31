@@ -170,7 +170,9 @@ class Shapes(unittest.TestCase):
     def test_the_table_names_the_files_there_are(self):
         self.assertEqual(MEDIA_DATA["radii"], list(make_shapes.RADII))
         marks = dict.fromkeys(make_shapes.marks(), 0)
-        self.assertEqual(MEDIA_DATA["pieces"], {"circle": 0, "fade": 0, **marks, **{n: v[4] for n, v in make_shapes.BLURRED.items()}})
+        slices = {f"slice_{hole}": 0 for hole in make_shapes.SLICE["holes"]}
+        self.assertEqual(MEDIA_DATA["pieces"], {"circle": 0, "fade": 0, **marks, **slices, **{n: v[4] for n, v in make_shapes.BLURRED.items()}})
+        self.assertEqual({**MEDIA_DATA["slices"], "holes": tuple(MEDIA_DATA["slices"]["holes"])}, make_shapes.SLICE)
         self.assertEqual(MEDIA_DATA["margins"], [make_shapes.margin_of(r) for r in make_shapes.RADII])
         self.assertEqual([side for side, _ in MEDIA_DATA["discs"]], list(make_shapes.DISCS))
         self.assertEqual(MEDIA_DATA["heights"], list(make_shapes.HEIGHTS))
@@ -197,6 +199,25 @@ class Shapes(unittest.TestCase):
                 _, _, ring = alpha("Media", "Shapes", f"{kind}_{radius}.tga")
                 line = [ring[y][side // 2] for y in range(side // 2)]
                 self.assertEqual((sum(line) + 127) // 255, width, f"{kind}_{radius}: the width of its edge")
+
+    def test_a_quarter_of_a_ring_is_round_has_its_hole_and_is_cut_softly_on_one_side_only(self):
+        slices = MEDIA_DATA["slices"]
+        side, centre, radius = slices["side"], slices["centre"], slices["radius"]
+        self.assertGreaterEqual(side - centre, 1.147 * radius, "room for the corners of the widest piece (UI/Slices.lua)")
+        for hole in slices["holes"]:
+            _, _, rows = alpha("Media", "Shapes", f"slice_{hole}.tga")
+
+            def at(x, y):
+                return rows[side - 1 - (centre + y)][centre + x]
+
+            for degrees in range(5, 90, 5):
+                line = [at(int(r * math.cos(math.radians(degrees))), int(r * math.sin(math.radians(degrees)))) for r in range(side - centre - 1)]
+                self.assertAlmostEqual(sum(line) / 255, radius * (1 - hole / 100), delta=1.6, msg=f"slice_{hole} at {degrees}")
+            middle = int(radius * (1 + hole / 100) / 2)
+            self.assertEqual([at(middle, y) for y in (-2, -1, 0, 1)], [0, 0, 255, 255], "cut at the centre")
+            self.assertEqual([at(x, middle) for x in (-centre, -1, 0, 1)], [255] * 4, "and not on the other side")
+            if hole:
+                self.assertEqual(at(0, 1), 0, "nothing in the hole")
 
     def test_a_disc_and_the_edge_of_each_height_are_as_round_and_the_line_has_its_points(self):
         for side, name in MEDIA_DATA["discs"]:

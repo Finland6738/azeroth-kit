@@ -35,7 +35,8 @@ function Data.Token(ask, usual, ...)
 	return token
 end
 
--- The points of a series in the order of x: { x, y (nil for a hole), text }. With `range` a point goes from a value to another, { from, to }:
+-- The points of a series in the order of x: { x, y (nil for a hole), text, id, token }, the last two as the addon gave them, for a chart whose
+-- points have a name and a colour of their own. With `range` a point goes from a value to another, { from, to }:
 -- y is the first and `to` the second, and without one of the two it is a hole.
 local function pointsOf(list, range)
 	local out, last = {}, 0
@@ -45,10 +46,10 @@ local function pointsOf(list, range)
 	end
 	local placed = false
 	for i = 1, last do
-		local one, x, y, to, text = list[i], i, nil, nil, nil
+		local one, x, y, to, text, id, token = list[i], i, nil, nil, nil, nil, nil
 		if isTable(one) then
 			if one.x ~= nil then x, placed = number(one.x), true end
-			text = one.text
+			text, id, token = one.text, one.id, one.token
 			if range then
 				y, to = number(one.from), number(one.to)
 				if not (y and to) then y, to = nil, nil end
@@ -58,7 +59,7 @@ local function pointsOf(list, range)
 		elseif not range then
 			y = number(one)
 		end
-		if x then out[#out + 1] = { x = x, y = y, to = to, text = text, n = i } end
+		if x then out[#out + 1] = { x = x, y = y, to = to, text = text, n = i, id = id, token = token } end
 	end
 	if placed then table.sort(out, function(a, b) if a.x == b.x then return a.n < b.n end return a.x < b.x end) end
 	return out

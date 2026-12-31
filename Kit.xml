@@ -36,5 +36,7 @@
 	<Script file="UI\Tip.lua"/>
 	<Script file="UI\MenuPanel.lua"/>
 	<Script file="UI\Popup.lua"/>
+	<Script file="UI\Slices.lua"/>
+	<Script file="UI\RoundSheet.lua"/>
 	<Script file="UI\Registry.lua"/>
 </Ui>

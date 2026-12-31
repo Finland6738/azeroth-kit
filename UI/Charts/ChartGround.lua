@@ -1,6 +1,7 @@
 -- The ground of a chart with axes: its title, the room of the drawing, the lines behind it, the words of the two axes and their names, the lines
 -- of the goals, and from a value to a point. Lua 5.1. GPL-3.0. From LineChart.lua, where it was until the other charts needed it. It is a part a
--- chart holds, not a component: who draws lines, columns or points does it over this. After ChartScale.lua.
+-- chart holds, not a component: who draws lines, columns or points does it over this. Its size, its title and its texts are those of every chart,
+-- ChartHead.lua, whose calls are its own too. After ChartScale.lua and ChartHead.lua.
 --
 --   local ground = Kit.ChartGround.New(owner)      once, in `build`. What a chart draws goes on `ground.plot`
 --   Kit.ChartGround.Options(more)                  the options every chart with axes has, with those of this one
@@ -32,29 +33,22 @@
 -- none lies on another; one that is wider than that is cut. The names of the axes and the title are cut where the plot ends.
 local _, ns = ...
 local Kit = ns.Kit
-local D, Class, Client, Registry, Theme = Kit.ThemeData, Kit.Class, Kit.Client, Kit.Registry, Kit.Theme
+local D, Class, Theme, Head = Kit.ThemeData, Kit.Class, Kit.Theme, Kit.ChartHead
 local shown = Kit.ChartData.Shown
+local take, rest, widthOf = Head.Take, Head.Rest, Head.Width
 
-local Ground = Class.New("ChartGround")
+local Ground = Class.New("ChartGround", Head)
 Kit.ChartGround = Ground
 
-local DEFAULT, TALL = 360, 200           -- without a size of its own
 local XS, SM = D.space.xs, D.space.sm
-local NAMES = 80                         -- the widest name at the right
+local NAMES = Head.NAMES                 -- the widest name at the right
 local LABELS = 64                        -- the least distance between two words under the plot
 local AIR = 2                            -- between two words at the left, beside their height
 local ON, OFF, WEIGHT = 6, 4, 2          -- the dashes of a goal; its weight is in real pixels
-Ground.NAMES = NAMES
 
 local OPTIONS = {
-	width = { kind = "number", least = 0 },
-	height = { kind = "number", least = 0 },
-	text = { kind = "text" },
-	note = { kind = "text" },
 	xText = { kind = "text" },
 	yText = { kind = "text" },
-	empty = { kind = "text" },
-	format = { kind = "call" },
 	min = { kind = "number" },
 	max = { kind = "number" },
 	atLeast = { kind = "number" },
@@ -65,124 +59,17 @@ local OPTIONS = {
 }
 
 function Ground.Options(more)
-	local out = {}
-	for name, spec in pairs(OPTIONS) do out[name] = spec end
+	local out = Head.Options(OPTIONS)
 	for name, spec in pairs(more or {}) do out[name] = spec end
 	return out
 end
 
--- --- pieces used again, for the chart too -----------------------------------------------------------------------------------
-
--- The piece `i` of the list `pool`, shown; `make()` makes it the first time.
-function Ground.Take(pool, i, make)
-	local one = pool[i]
-	if not one then
-		one = make()
-		pool[i] = one
-	end
-	one:Show()
-	return one
-end
-
--- Those from `from` on are not needed now.
-function Ground.Rest(pool, from)
-	for i = from, #pool do
-		pool[i]:Hide()
-		if pool[i].SetText then Theme.SetText(pool[i], nil) end
-	end
-end
-
-local take, rest = Ground.Take, Ground.Rest
-
--- A text of one line, with no place and no width yet.
-function Ground:Text(pool, i, font, token, words, justify)
-	local owner = self.owner
-	local one = take(pool, i, function() return owner:CreateFontString(nil, "ARTWORK") end)
-	Theme.Font(one, font, owner.kit.options.size)
-	Theme.Text(one, token)
-	one:SetWordWrap(false)
-	one:SetMaxLines(1)
-	one:SetJustifyH(justify or "LEFT")
-	one:SetWidth(0)
-	Theme.SetText(one, words)
-	one:ClearAllPoints()
-	return one
-end
-
--- How wide a text is; `other` when the game hides its words.
-function Ground.Width(fontString, words, other)
-	if Client.IsSecret(words) then return other end
-	return math.ceil(Client.Plain(fontString:GetStringWidth(), other))
-end
-
-local widthOf = Ground.Width
-
--- How high the letters of a kind of text are: asked once for each drawing, which begins with Room.
-function Ground:High(font)
-	local size = self.heights[font]
-	if not size then
-		local probe = self.probe
-		Theme.Font(probe, font, self.owner.kit.options.size)
-		size = select(2, probe:GetFont())
-		self.heights[font] = size
-	end
-	return size
-end
-
--- --- the room ---------------------------------------------------------------------------------------------------------------
-
 function Ground.New(owner)
-	local self = Class.Object(Ground, { owner = owner, plot = CreateFrame("Frame", nil, owner), grid = {}, dashes = {},
-		leftWords = {}, bottomWords = {}, leftName = {}, bottomName = {}, names = {}, ends = {}, titles = {}, goals = {}, heights = {}, upright = 0 })
-	self.probe = owner:CreateFontString(nil, "ARTWORK")
-	self.probe:Hide()
-	self.empty = owner:CreateFontString(nil, "ARTWORK")
-	Theme.Font(self.empty, "body-small")   -- a text with no font takes no words, not even none
-	self.empty:SetPoint("CENTER", owner, "CENTER")
-	self.empty:SetWordWrap(true)
-	self.empty:SetJustifyH("CENTER")
-	return self
+	return Class.Object(Ground, Head.Build(owner, { grid = {}, dashes = {}, leftWords = {}, bottomWords = {}, leftName = {}, bottomName = {},
+		names = {}, ends = {}, goals = {}, upright = 0 }))
 end
 
-function Ground:Room()
-	local owner = self.owner
-	local options = owner.kit.options
-	local wide, tall = Registry.Room(owner)
-	self.roomWidth, self.roomHeight = wide, tall
-	for font in pairs(self.heights) do self.heights[font] = nil end
-	local width, height = options.width or wide or DEFAULT, options.height or tall or TALL
-	Registry.Resize(owner, width, height)
-	return width, height
-end
-
-function Ground:Resized()
-	local width, height = Registry.Room(self.owner)
-	return width ~= self.roomWidth or height ~= self.roomHeight
-end
-
--- --- title, words, grid -----------------------------------------------------------------------------------------------------
-
--- The title and its second line, from `left` to the right edge. Without `left` it only gives how much room they take.
-local HEAD = { { "text", "title-small", "text-1" }, { "note", "body-small", "text-2" } }
-local function head(self, width, left)
-	local options, top, n = self.owner.kit.options, 0, 0
-	for _, line in ipairs(HEAD) do
-		local words = options[line[1]]
-		if shown(words) then
-			n = n + 1
-			if left then
-				local one = self:Text(self.titles, n, line[2], line[3], words)
-				one:SetWidth(math.max(width - left, 1))
-				one:SetPoint("TOPLEFT", self.owner, "TOPLEFT", left, -top)
-			end
-			top = top + self:High(line[2]) + XS
-		end
-	end
-	if left then rest(self.titles, n + 1) end
-	return top
-end
-
-function Ground:Titles(width) return head(self, width) end
+-- --- words, grid ------------------------------------------------------------------------------------------------------------
 
 -- The words at the left of the plot, not placed yet. Gives how wide the widest is.
 local function measure(self, axis, scale, width)
@@ -288,7 +175,7 @@ function Ground:Lay(spec)
 	self.goals = goals
 
 	-- up and down first: how many words the left has depends on it, and how wide the plot is on them
-	local titles = head(self, width)
+	local titles = self:Titles(width)
 	local above, under = titles + atTop + math.ceil(small / 2), 0
 	if bottom.words then under = small + XS end
 	local belowWords = under + XS
@@ -322,7 +209,7 @@ function Ground:Lay(spec)
 	plot:SetSize(wide, tall)
 	plot:Show()
 
-	head(self, width, start)
+	self:Head(width, start)
 	rest(self.grid, drawGrid(self, drawGrid(self, 0, left, leftScale, g.y, false), bottom, bottomScale, g.x, true) + 1)
 	if left.words ~= false then
 		for i, tick in ipairs(leftScale.ticks) do self.leftWords[i]:SetPoint("RIGHT", plot, "BOTTOMLEFT", -XS, g.y(tick.x)) end
@@ -374,31 +261,15 @@ local function bare(self)
 	self.plot:Hide()
 end
 
--- The words that say why there is nothing, `wide` across, in the middle of `over`.
-local function say(self, words, wide, over)
-	local empty = self.empty
-	empty:SetShown(shown(words))
-	Theme.Font(empty, "body-small", self.owner.kit.options.size)
-	Theme.Text(empty, "text-3")
-	empty:SetWidth(wide)
-	Theme.SetText(empty, words)
-	empty:ClearAllPoints()
-	empty:SetPoint("CENTER", over, "CENTER")
-end
-
-function Ground:Say(words) say(self, words, self.geometry.wide, self.plot) end
+function Ground:Say(words) self:Write(words, self.geometry.wide, self.plot) end
 
 function Ground:Empty(words, width)
 	bare(self)
-	head(self, width, 0)
-	say(self, words, width, self.owner)
+	self:Head(width, 0)
+	self:Write(words, width, self.owner)
 end
 
 function Ground:Clear()
 	bare(self)
-	rest(self.titles, 1)
-	self.empty:Hide()
-	Theme.SetText(self.empty, nil)
-	self.empty:ClearAllPoints()
-	self.empty:SetPoint("CENTER", self.owner, "CENTER")
+	self:Leave()
 end

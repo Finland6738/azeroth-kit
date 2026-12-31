@@ -8,7 +8,7 @@
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
 boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.28 are written too, and not seen in the game.*
 
-The 50 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
+The 53 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
 **Every component, in every step below, has tests for:** the mouse, the keyboard where it applies, the disabled state (nothing happens on a click), a long text, a
 change of theme while it is visible, a secret value where a text can come from the client, use again in a list, and no error when a fight starts.
@@ -473,6 +473,7 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 
 ### K3.28 — Areas
 - Depends on: K3.27
+- Landed on 2026-12-31 as `9037232`, without the whole suite.
 - Scope: the 4 cases of the table in `LineChart`: `area` (`zero`, `bottom`, `top`), `band`, `stacked`, `fade`.
 - First: a line of the check in the game, whether a picture with moved corners has no gap and no double edge beside the next one, also when it is half transparent. **Not asked yet**: the call is read in the documentation of the client ([G15](../client-facts.md)), the edges are G16, *guessed*, and the way of drawing is behind one file.
 - Proposed: Opus, medium effort. A fill made of many pieces with moved corners is new to the kit, and where a line crosses zero it is two shapes.
@@ -512,11 +513,38 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 ### K3.29 — Round charts
 - Depends on: K3.28
 - Scope: the components `DonutChart` (`ring`, `pie`, `rings`), `RadarChart` (`radar`, `polar`), and `ProgressRing` in the family Feedback, for the half ring: the 7 cases of the table.
-- First: a line of the check in the game, whether a picture filled like a slice has a clean edge and a hole in the middle, and what it costs. If not, the slices are triangles.
+- First: a line of the check in the game, whether a picture filled like a slice has a clean edge and a hole in the middle, and what it costs. **Not asked**: the way chosen is another, a picture whose corners are moved, and it is behind one file ([why](../adr/0006-how-the-code-is-built.md#what-k329-taught)).
 - Proposed: Opus, high effort. Two ways to draw that the kit never used, and the choice between them is a judgement.
 - Done when:
-  - [ ] The common tests pass, with one part alone, a part of zero, no data, and the pointer on every slice.
-  - [ ] The gallery shows the 7 cases, and the owner saw them in the game.
+  - [ ] The common tests pass, with one part alone, a part of zero, no data, and the pointer on every slice. These cases are tested in `Tests/test_donut_chart.lua`, `Tests/test_radar_chart.lua` and `Tests/test_round_numbers.lua`; the common tests were **not run**.
+  - [x] The cost of a ring, of three and of a radar is measured (below).
+  - [ ] The gallery shows the 7 cases, and the owner saw them in the game. They are written; the tests of the gallery were not run.
+- **What is where** ([how it is made](../../UI/README.md#round-charts), [how it looks](../look.md#round-charts)): `Slices.lua` and `RoundSheet.lua` beside `Popup.lua`, because a chart and a Progress both need them; `ChartHead`, `ChartRound`, `ChartAngles` and `ChartShares` in the family Charts; `ProgressValue` in Feedback; five pictures, `Shapes/slice_*.tga`. `ChartHead` was taken out of `ChartGround`, and `ProgressValue` out of `Progress`: the tests of the other charts and of Progress are unchanged and pass.
+- **The cost**, `python -X utf8 Tests/measure_rounds.py`, on the mock client, the least of five runs, in a chart 360 by 220:
+
+  | What | Made, ms | New data, ms | Pieces of a picture | Lines | All that is on the screen |
+  |---|---|---|---|---|---|
+  | a ring of 6 parts | 2.1 | 0.9 | 16 | 0 | 35 |
+  | 3 rings of 6 parts | 2.7 | 1.6 | 46 | 0 | 64 |
+  | a radar, 3 profiles of 8 values | 5.0 | 3.9 | 24 | 64 | 153 |
+  | a polar area of 6 parts | 3.9 | 2.8 | 12 | 75 | 107 |
+  | a BarChart, 3 series of 8 values | 8.4 | 2.9 | 0 | 0 | 120 |
+
+  So a round chart costs less to make than columns; a radar costs a little more with new data. The time of the game is not measured.
+- **Not seen in the game (2026-12-31), all of it.** Only the game can say whether the edges are smooth, the middle empty and the pieces without a line between them (G16, G17 of [the facts](../client-facts.md)): the step `chartround` of part 4 of the walk.
+- Proposed, for the owner to confirm:
+  - the names **`middle`** and **`middleText`** of a ring, **`text`** of a ProgressRing, and the text **`KIT_OTHERS`**;
+  - of more than six parts the first five stay and the rest is the sixth; in a polar area, where parts cannot be added up, more than six is an error of the addon; at most three rings;
+  - a part that is hidden, missing or under zero takes away the total and every share;
+  - the holes: 65 % for one ring, 72 % for an empty one and for the half ring, 65 % for the half ring with high contrast; 88 % for a polar area; 0.5 s for the entry; a half ring 180 wide, 96 the small one;
+  - a tiny part is 2 points wide at least, and is found from 8 points away;
+  - the percent is whole, `<1%` under a half, 99 % for what is not the whole; that of a ProgressRing is rounded down, and goes over 100 when the goal is passed;
+  - a ProgressRing with a value the game hides is empty, and writes only what `format` gives;
+  - a radar with a value that is missing is open there and not filled (the case itself was left out of the drawing: this is only so that it raises nothing);
+  - the numbers of a polar area are in the strongest colour of the texts, because they are read over the parts.
+- For the steps after:
+  - **K3.30**: a point is under the pointer by distance, as in `ChartPoints.Pointed`; `ChartAngles` is of no use there. A chart without axes, if the heatmap is one, holds `ChartHead` through `ChartRound` or adds it to a class of its own, as `ChartRound` does. A bubble is the picture `circle`, not a slice.
+  - `Slices` takes any angle, so a gauge with a needle or a ring open at the bottom needs only a component.
 
 ### K3.30 — Points, bubbles and the heatmap
 - Depends on: K3.25. Not together with another step of the charts

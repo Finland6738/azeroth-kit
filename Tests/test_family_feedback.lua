@@ -365,6 +365,120 @@ describe("a progress bar", function()
 	end)
 end)
 
+describe("a half ring towards a goal", function()
+	before_boot(function() load() end)
+
+	-- From where to where each colour goes, in parts of the half turn, from the left end.
+	local function arcs(one)
+		local out = {}
+		local slices, half = one.kit.slices, math.pi / 2
+		for i = 1, slices.used do
+			local look = Mock.Look(slices.pieces[i])
+			local side = slices.half
+			local token = slices.of[i].token
+			local a = math.atan2(look.corners[1][1] - side, look.corners[1][2] + side)
+			local b = math.atan2(look.corners[3][1] + side, look.corners[3][2] + side)
+			local arc = out[token] or { 1, 0 }
+			out[token] = arc
+			arc[1], arc[2] = math.min(arc[1], (a + half) / math.pi), math.max(arc[2], (b + half) / math.pi)
+		end
+		return out
+	end
+
+	it("is done from the left end to its part, and the rest is the ground, with its number and its name", function()
+		local one = put(W.ProgressRing(UIParent, { value = 72, text = "Reputation" }))
+		local have = arcs(one)
+		near(have.accent[1], 0, 1e-6)
+		near(have.accent[2], .72, 1e-6)
+		near(have["surface-3"][1], .72, 1e-6)
+		near(have["surface-3"][2], 1, 1e-6)
+		eq(one.kit.figure:GetText(), "72%")
+		eq(one.kit.name:GetText(), "Reputation")
+		eq(one:GetWidth(), 180)
+		eq(one:GetHeight(), 90 + 12 + 4)
+		painted(Mock.Look(one.kit.slices.pieces[1]).vertexColor, "accent", 1)
+		one:Set({ variant = "success", size = "sm" })
+		one:Set("text", nil)
+		eq(one:GetWidth(), 96)
+		eq(one:GetHeight(), 48)
+		one:Set("token", "state-safe")
+		truthy(arcs(one)["state-safe"])
+	end)
+
+	it("is full when the goal is reached or passed, and says how far; zero is the ground alone", function()
+		local one = put(W.ProgressRing(UIParent, { value = 60, max = 60 }))
+		deepEq(arcs(one)["surface-3"], nil)
+		near(arcs(one).accent[2], 1, 1e-6)
+		eq(one.kit.figure:GetText(), "100%")
+		one:Set("value", 90)
+		near(arcs(one).accent[2], 1, 1e-6)
+		eq(one.kit.figure:GetText(), "150%")
+		one:Set("value", 59.99)
+		eq(one.kit.figure:GetText(), "99%", "not reached yet")
+		truthy(arcs(one)["surface-3"])
+		for _, value in ipairs({ 0, -5 }) do
+			one:Set("value", value)
+			eq(arcs(one).accent, nil)
+			eq(one.kit.figure:GetText(), "0%")
+		end
+		one:Set("value", .001)
+		truthy(arcs(one).accent[2] > .005, "still seen")
+		eq(one.kit.figure:GetText(), "<1%")
+		one:Set("value", math.huge)
+		near(arcs(one).accent[2], 1, 1e-6)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("is the ground alone for a value the game hides or without a goal, and writes only what format gives", function()
+		local one = put(W.ProgressRing(UIParent, { value = Mock.Secret(5) }))
+		for _, options in ipairs({ { value = Mock.Secret(5) }, { value = 5, max = Mock.Secret(9) }, { value = 5, max = 0 }, { value = 5, max = math.huge } }) do
+			one:Set({ value = options.value, max = options.max or 100, format = function() end })
+			eq(arcs(one).accent, nil)
+			one:Set("format", nil)
+			falsy(one.kit.figure:IsShown())
+			local words = Mock.Secret("5 of 9")
+			one:Set("format", function() return words end)
+			truthy(one.kit.figure:IsShown())
+			one:Set("format", nil)
+		end
+		deepEq(Mock.errors, {})
+	end)
+
+	it("takes the width it is given or that of its anchors, and is thicker with high contrast", function()
+		local one = put(W.ProgressRing(UIParent, { value = 50, width = 120, format = function(value, most) return value .. " / " .. most end }))
+		eq(one:GetHeight(), 60)
+		eq(one.kit.figure:GetText(), "50 / 100")
+		truthy(one.kit.slices.pieces[1]:GetTexture():find("slice_72", 1, true))
+		choose("highContrast", true)
+		truthy(one.kit.slices.pieces[1]:GetTexture():find("slice_65", 1, true))
+		one:Set("width", nil)
+		one:ClearAllPoints()
+		one:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 10, -10)
+		one:SetPoint("TOPRIGHT", UIParent, "TOPLEFT", 110, -10)
+		Mock.NextFrame()
+		eq(one:GetHeight(), 50)
+		one:Set("format", function() return ("9"):rep(40) end)
+		falsy(one.kit.figure:IsShown(), "a number is never cut")
+	end)
+
+	it("grows from its centre once, and leaves nothing for the next one", function()
+		choose("animations", true)
+		local one = put(W.ProgressRing(UIParent, { value = 50, text = "Goal" }))
+		local sheet = one.kit.sheet.frame
+		truthy(sheet:GetScale() < .1)
+		Mock.Advance(.6)
+		eq(sheet:GetScale(), 1)
+		one:Set("value", 60)
+		eq(sheet:GetScale(), 1)
+		one:Release()
+		local other = put(W.ProgressRing(UIParent, { value = 100 }))
+		eq(other.kit.name:GetText(), nil)
+		eq(arcs(other)["surface-3"], nil)
+		choose("animations", false)
+		eq(other.kit.sheet.frame:GetScale(), 1)
+	end)
+end)
+
 -- --- the tooltip --------------------------------------------------------------------------------------------------------------------
 
 -- The one tooltip over the page, when it is seen.

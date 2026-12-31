@@ -280,6 +280,28 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 86. **A border of a pile is a curve through its own sums**, not the sum of curves: it never leaves its values, and where it would go under the border before it, it follows that one. The line and what the next series stands on are one list of points.
 87. **A pile of lines asks `ChartPiles`, as columns do**: one answer for the scale, the sides of zero and the total. What a line needs beside it is in `ChartStack`.
 
+### What K3.29 taught
+
+88. **A slice is a picture with its corners moved** (`Slices.lua`, and nothing else knows it). The picture is a quarter of a ring, drawn once for each hole. A slice is two halves, one the mirror of the other, that meet on its middle line; each has the soft side of the picture on its own edge and goes on in pieces of at most an eighth of a turn. So all the edges that are seen are those of a picture, smooth at 80 % and at 150 %, and nothing is painted over the hole or the gap.
+89. **The place in the picture follows the place on the screen by one rule in all four corners** of a piece: moved, turned, made larger, and no more. Then the picture is not bent, whichever way the client cuts the piece in two triangles, and two pieces show the same at the edge they share. It is a rule of numbers, tested without a client.
+90. **A round chart holds the head, not the ground.** What a chart has without axes (title, legend, words in place of the data, pools of texts) was taken out of `ChartGround` into `ChartHead`, a table of methods that `ChartGround` and `ChartRound` both add to themselves. It is not a base to inherit from (point 5).
+91. **Where the pointer is, on a round chart, is an angle and a distance** (`ChartAngles`), numbers only. A small part is found by how far the pointer is from it in points, not in degrees, so it is as easy to find in a large ring as in a small one.
+92. **What makes a whole is known or is not.** With one part that is hidden, missing or under zero there is no total and no share, in the middle, in the tooltip or in the legend: `ChartShares` says so once, for all of them.
+93. **What a Progress and its ring share is in `ProgressValue`**: the limits, the words and the part of the goal. The ring is a component of its own, because a variant would give the bar options and measures that mean nothing to it.
+
+How else a slice could be drawn, and why not:
+
+| Way | For it | Against it |
+|---|---|---|
+| **a picture swept by a Cooldown** | the client has it; round edges of a picture | one frame for each part, with an order among them; a clock that must be stopped; its calls refuse a hidden number from an addon; other addons change every Cooldown they see (numbers, colours); the straight edges are its own |
+| **a picture filled in a circle** (`SetRadialProgressBarPercent` and its offsets) | one texture for each part; it takes a hidden value | it cuts from the centre, so the ground between two parts is a wedge and not 2 points everywhere; how its cut edge looks, and from where it counts, is only known from what other addons say of it. **It is the first to try if the game shows the pieces badly**: it goes behind the same calls |
+| **triangles without a picture** | no picture | the rim is made of straight pieces, and none of its edges is soft |
+| **a ring under a mask** | soft edges | a mask for each side of each part, and the client allows few on one texture |
+| **short lines along the arc** | known to work | hundreds of them, with steps on the rim, and double where they lie on each other |
+| **a line in the colour of the ground over the joints** | simple | it paints over what is behind the chart, which is not always the ground |
+
+What is lost if the guess is wrong (G16, G17 of [the facts](../client-facts.md)): a thin line where two pieces meet, once in each part and at each eighth of a turn. The chart can still be read, and only `Slices.lua` changes.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

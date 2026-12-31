@@ -553,9 +553,9 @@ D.states = {
 -- over the part of the time of an effect that has passed. `faint`: the other series of a chart while the pointer is over one name of its legend.
 -- `off`: the name of a series that the player hid, which is also struck through. `join`: the dots over a hole of a line, weaker than the line.
 -- `area`: what a line of a chart fills, `pile`: what each of some lines one on the other adds; `areaStart` and `areaEnd`: an area that fades, at its
--- upper edge and at its lower one.
+-- upper edge and at its lower one. `polar`: a part of a polar area, over the lines of its rings.
 D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24, square = .16, far = .45, dead = .50, incoming = .50, gone = .66,
-	faint = .20, off = .55, join = .70, area = .16, pile = .45, areaStart = .75, areaEnd = .05 }
+	faint = .20, off = .55, join = .70, area = .16, pile = .45, areaStart = .75, areaEnd = .05, polar = .88 }
 
 -- How strong the glow is behind a thing, and behind the letters of a title. Only with `effects` on; the one of the letters in dark themes only.
 -- 45 % is on the page the owner approved; 55 % is what the addons in use have today (docs/look.md), and was not on that page.
@@ -601,6 +601,7 @@ D.sizes = {
 		md = { height = 20, padding = 8, icon = 14, dot = 6, font = "label-small" },
 	},
 	progress = { sm = { height = 3 }, md = { height = 4 } },   -- 2 more with high contrast
+	progressRing = { sm = { width = 96 }, md = { width = 180 } },   -- the half ring towards a goal, when nobody says how wide
 	statusBar = { sm = { height = 10 }, md = { height = 16, font = "number-small" } },   -- in `sm` the text is beside it
 	-- The bar of who is on the screen. `square`: the one of the level. `who`: the sign on its bottom edge, `above`: on its top edge, `mark`:
 	-- above it, `guard`: the drawing that takes its place, larger because it has lines around it. `loss`: the disc of a control, with `lossIcon` in
@@ -634,6 +635,7 @@ D.motion = {
 	pulse = { seconds = .9, low = .35 },
 	grow = { apart = .06, most = .5 },   -- the columns of a chart at its entry: each so long after the one before, the last at most this late
 	wipe = .70,   -- the seconds a line of a chart takes to draw itself from the left, at its entry
+	pop = .50,    -- the seconds a round chart takes to grow from its centre, at its entry
 	easing = "OUT",
 }
 

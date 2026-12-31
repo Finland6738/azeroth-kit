@@ -51,7 +51,7 @@ class ThePage(unittest.TestCase):
     def test_every_component_of_the_first_version_is_in_it(self):
         names = components_page.names(self.page)
         first = set(first_version()) - BEHAVIOUR_ONLY
-        self.assertEqual(len(first), 49)
+        self.assertEqual(len(first), 52)
         said = {name for _, who in names.values() for name in who.split(", ")}
         self.assertEqual(first - said - set(self.components), set())
         self.assertEqual({name for name in said if not name.startswith("all")} - first, set(), "a name that is no component")

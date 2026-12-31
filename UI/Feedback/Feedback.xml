@@ -11,4 +11,5 @@
 	<Script file="Toast.lua"/>
 	<Script file="Alert.lua"/>
 	<Script file="EmptyState.lua"/>
+	<Script file="ProgressRing.lua"/>
 </Ui>

@@ -1,6 +1,8 @@
 <!-- A part of the family Feedback, the Progress: a chart of the family Charts that waits for its data holds one, and needs not the whole
      Feedback. Only this list names its file (ADR 0003, point 14). It needs none. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- base -->
+	<Script file="ProgressValue.lua"/>
 	<!-- components -->
 	<Script file="Progress.lua"/>
 </Ui>

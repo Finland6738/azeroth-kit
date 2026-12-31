@@ -254,6 +254,39 @@ local BARS = {
 	{ { "entry" }, function() return { series = both() } end },
 }
 
+-- --- round ones --------------------------------------------------------------------------------------------------------------
+
+-- The parts of a whole, with the words of a list of the texts.
+local function parts(key, ...) return points({ ... }, list(L[key])) end
+local function sources() return { { text = L["CHART_GAIN"], points = parts("CHART_SOURCES", 520, 310, 260, 150) } } end
+local function whole() return { series = sources(), middleText = L["CHART_GOLD"] } end
+local function roles() return { variant = "pie", series = { { text = L["CHART_ONLINE"], points = parts("CHART_THREE_ROLES", 8, 12, 40) } } } end
+
+local function weeks()
+	return { variant = "rings", series = { { text = L["CHART_THIS_WEEK"], points = parts("CHART_THREE_ROLES", 45, 30, 25) },
+		{ text = L["CHART_LAST_WEEK"], points = parts("CHART_THREE_ROLES", 25, 35, 40) } } }
+end
+
+local function schools()
+	return { variant = "polar", series = { { text = L["CHART_DAMAGE_DONE"], points = parts("CHART_SCHOOLS", 75, 40, 55, 90, 30) } } }
+end
+
+local function measures()
+	return { variant = "radar", max = 100, series = { { text = L["CHART_YOU"], points = parts("CHART_MEASURES", 85, 40, 60, 70, 90, 55) },
+		{ text = L["CHART_GROUP_AVERAGE"], points = parts("CHART_MEASURES", 60, 55, 65, 50, 70, 65), point = "diamond" } } }
+end
+
+local ROUND = {
+	{ { "variant", "ring", "middleText" }, whole },
+	{ { "variant", "pie" }, roles },
+	{ { "variant", "rings" }, weeks },
+	{ { "empty" }, function() return { series = {}, empty = L["CHART_NO_DATA"] } end },
+}
+local WEBS = { { { "variant", "polar" }, schools }, { { "variant", "radar" }, measures } }
+local HALVES = { { { "value", "text" }, make = function(parent)
+	return Widgets.ProgressRing(parent, { value = 72, text = L["CHART_REPUTATION"] })
+end } }
+
 -- Each case of a component on the page, under its name.
 local function cases(component, all)
 	local out = {}
@@ -276,6 +309,23 @@ local function cases(component, all)
 end
 cases("LineChart", CASES)
 cases("BarChart", BARS)
+cases("DonutChart", ROUND)
+cases("RadarChart", WEBS)
+cases("ProgressRing", HALVES)
+
+-- What only the game can say of a round chart: whether its edges are smooth, its middle empty, and its pieces without a hair between them. A
+-- ring, for the rim, the hole and the ground between two parts, and a pie, whose pieces are thinnest at the centre.
+function Showcase.NamedRing(parent)
+	local options = whole()
+	options.width, options.height = 460, 240
+	return Widgets.DonutChart(parent, options)
+end
+
+function Showcase.NamedPie(parent)
+	local options = roles()
+	options.width, options.height = 460, 200
+	return Widgets.DonutChart(parent, options)
+end
 
 -- What only the game can say of a chart of columns: their round ends, and how they grow one after the other.
 function Showcase.NamedBars(parent)

@@ -33,15 +33,17 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Tip.lua` | `ns.Kit.Tip`: the one tooltip over the page, and the behaviour `tooltip`, the option of the components |
 | | `MenuPanel.lua` | `ns.Kit.MenuPanel`: the choices of a menu, with their keys and their search |
 | | `Popup.lua` | `ns.Kit.Popup`: the one menu that is open over the page, and how it closes; the behaviour `opensMenu`, the option `menu` of a button |
+| | `Slices.lua` | `ns.Kit.Slices`: the slices of a ring or a pie. **Only this file knows how a slice is drawn** ([below](#round-charts)) |
+| | `RoundSheet.lua` | `ns.Kit.RoundSheet`: the square sheet they are on, how it enters, a number that fits in the hole, a part as a percent |
 | | `Registry.lua` | `ns.Kit.Registry` and `ns.Kit.Widgets`: a component enters, is made, set, released |
 | 4, components | `Base/` | Text, Icon, Divider, Layout, Placeholder, Spinner, ScrollArea. One folder for each family, with its list, `<Family>/<Family>.xml` |
 | | `Actions/` | Button, IconButton, ButtonGroup, Toolbar |
 | | `Choices/` | Checkbox, RadioGroup, ChipGroup, Switch, Range, Select; the Range is a part with a list of its own, `Range.xml` |
-| | `Feedback/` | Badge, Chip, Progress, Tooltip, Message, Toast, Alert, EmptyState; the Chip with its Badge is a part with a list of its own, `Chip.xml`, and so is the Progress, `Progress.xml`; under them `Passing.lua`, what goes away by itself |
+| | `Feedback/` | Badge, Chip, Progress, Tooltip, Message, Toast, Alert, EmptyState, ProgressRing; the Chip with its Badge is a part with a list of its own, `Chip.xml`, and so is the Progress, `Progress.xml`, with `ProgressValue.lua`, what it shares with its ring; under them `Passing.lua`, what goes away by itself |
 | | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm |
 | | `Data/` | Table |
-| | `Charts/` | LineChart, BarChart; under them what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua`; what lines and columns [share and are made of](#columns-and-bars): `ChartLines.lua`, `ChartParts.lua`, `ChartColumns.lua`, `ChartPiles.lua`, `ChartPlaces.lua` and `ChartNumbers.lua`; what is [filled under the lines](#areas): `ChartAreas.lua`, `ChartFill.lua` and `ChartStack.lua` |
+| | `Charts/` | LineChart, BarChart, DonutChart, RadarChart; under them what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua`; what lines and columns [share and are made of](#columns-and-bars): `ChartLines.lua`, `ChartParts.lua`, `ChartColumns.lua`, `ChartPiles.lua`, `ChartPlaces.lua` and `ChartNumbers.lua`; what is [filled under the lines](#areas): `ChartAreas.lua`, `ChartFill.lua` and `ChartStack.lua`; what the [round ones](#round-charts) stand on: `ChartHead.lua`, `ChartRound.lua`, `ChartAngles.lua` and `ChartShares.lua` |
 | | `Game/` | StatusBar, IconSlot, UnitFrame, CastBar; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health; and `Absorb.lua`, `ns.Kit.Absorb`: the white of a shield on any health bar of the client; `Incoming.lua`, `ns.Kit.Incoming`: the heals on their way, after it; `EffectStrips.lua`, what a UnitFrame has in its two strips; and `LevelScale.lua`, `ns.Kit.LevelScale`: which colours a level has beside the player's own; `WoundScale.lua`, `ns.Kit.WoundScale`: the colour of a health by how much is left, also hidden; `Units.lua`, `ns.Kit.Units`: who a unit is and what a UnitFrame is told of it; `Casts.lua`, `ns.Kit.Casts`: what a unit casts and a CastBar that follows it; `Effects.lua`, `ns.Kit.Effects`: the effects of a unit, and what surely lacks. These three are the only files of the family that ask the game who a unit is. Over them, the frames on the screen: `Movable.lua`, `ns.Kit.Movable`, a place the player moves; `UnitGroup.lua`, `ns.Kit.UnitGroup`, a group in lines of five; `UnitSet.lua`, `ns.Kit.UnitSet`, all of them in place of those of the game |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
@@ -252,6 +254,24 @@ What a LineChart fills under its lines. How it looks is in [the look](../docs/lo
 - **A band between lines with different x** keeps the points of each, and goes as far as both do. With one of the two hidden there is none.
 - **In a pile an x where a series has no value is a hole for it**, also when it does not name that x. Between a value over zero and one under it the series goes straight from one side of the pile to the other: with a curve it can pass
   there over another, or leave a thin part empty.
+
+### Round charts
+
+DonutChart, RadarChart and, in the family Feedback, ProgressRing. How they look is in [the look](../docs/look.md#round-charts), what each option says in [the names](../docs/components.md#rows-and-data).
+
+| Part | What it has | Who holds it |
+|---|---|---|
+| `ChartHead.lua` | what every chart has, with axes or not: title, note, room of the legend, words in place of the data, pools of texts | `ChartGround`, `ChartRound` |
+| `ChartRound.lua` | the middle and the radius, circles, straight lines, words around and in the middle | DonutChart, RadarChart |
+| `ChartAngles.lua` | numbers only: a point at an angle, the angle of a point, the part under it, the nearest name | the same, `Slices` does not need it |
+| `ChartShares.lua` | numbers only: the parts of a series, six at most, how much of the whole each is, and whether the whole is known | DonutChart |
+| `Slices.lua` | the pieces on the screen, each a quarter of a ring with its corners moved ([G17](../docs/client-facts.md)) | DonutChart, RadarChart, ProgressRing |
+| `RoundSheet.lua` | the sheet that grows from its centre at the entry | `ChartRound`, ProgressRing |
+
+- **Angles are in radians, from the top and clockwise**, everywhere.
+- `slices:Begin(side)`, a `Put` for each part, `End()`. `Put` takes a hole of a picture there is: `Slices.Hole(.7)` gives the nearest. `Fade` leaves some of them faint.
+- **A legend, a tooltip and a wait** are those of [every chart](#the-legend-the-tooltip-and-the-wait), given parts in place of series.
+- **To draw a slice another way** (a picture filled by the client, say) only `Slices.lua` changes: its calls say angles, radius, hole and colour, and nothing of pieces.
 
 ## Painting
 

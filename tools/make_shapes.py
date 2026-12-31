@@ -23,6 +23,9 @@ Besides them:
   circle    a filled circle of 64 px, for dots and handles too
   mark_N    the shapes of the points of a chart besides the circle and the square, 32 px: a diamond, a triangle and a star
   fade      a square of 32 px, whole at its upper edge and nothing at its lower one, in even steps: an area of a chart that fades
+  slice_N   a quarter of a ring for the round charts, 128 px: its centre is 6 px from the left and from the lower edge, its radius 106 px and
+            its hole N in a hundred of that. The side along the bottom is cut softly at the centre; the one at the left goes on to the
+            edge of the picture. UI/Slices.lua turns it and moves its corners
   shadow    a blurred rounded rectangle of 128 px for the shadow under windows, cut in nine with a margin of 48
   glow_s    the same, tighter, for a glow (ADD blend), margin 48
   glow_l    the same, wider, margin 56
@@ -55,6 +58,8 @@ BLURRED = {"shadow": (128, 18, 40, 9, 48), "glow_s": (128, 14, 46, 5, 48), "glow
 CIRCLE = 64
 MARK = 32
 FADE = 32
+# The quarters of a ring: the side of the picture, how far the centre is from its lower left corner, the radius, and the holes in hundredths of it.
+SLICE = {"side": 128, "centre": 6, "radius": 106, "holes": (0, 45, 65, 72, 80)}
 
 
 def side_of(radius):
@@ -127,6 +132,23 @@ def fade(side):
     return Image.frombytes("L", (side, side), bytes(rows))
 
 
+def quarter(side, centre, radius, hole):
+    """A quarter of a ring from its lower left corner: each edge goes from nothing to whole in one pixel, by how far the pixel is from it."""
+    from PIL import Image
+
+    def within(far):
+        return min(max(far + .5, 0), 1)
+
+    values = bytearray()
+    for row in range(side):
+        y = side - centre - row - .5
+        for column in range(side):
+            far = math.hypot(column + .5 - centre, y)
+            part = within(radius - far) * within(y) * (within(far - radius * hole / 100) if hole else 1)
+            values.append(round(255 * part))
+    return Image.frombytes("L", (side, side), bytes(values))
+
+
 def blurred(side, radius, inset, blur):
     from PIL import ImageFilter
 
@@ -161,6 +183,8 @@ def shapes():
     for name, points in marks().items():
         yield name, polygon(points, MARK)
     yield "fade", fade(FADE)
+    for hole in SLICE["holes"]:
+        yield f"slice_{hole}", quarter(SLICE["side"], SLICE["centre"], SLICE["radius"], hole)
     for name, (side, radius, inset, blur, _) in BLURRED.items():
         yield name, blurred(side, radius, inset, blur)
 
