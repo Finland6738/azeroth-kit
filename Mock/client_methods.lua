@@ -109,6 +109,11 @@ local names = {
 		SetCooldownFromDurationObject SetCooldownFromExpirationTime SetCooldownUNIX SetCountdownFont SetDrawBling SetDrawEdge
 		SetDrawSwipe SetEdgeColor SetEdgeScale SetEdgeTexture SetHideCountdownNumbers SetPaused SetReverse SetRotation SetSwipeColor
 		SetSwipeTexture SetTexCoordRange SetUseCircularEdge]],
+	-- those of the mixins of the two, Blizzard_CustomAuraContainer.lua and Blizzard_CustomAuraButton.lua, that the mock client has or the kit may want
+	AuraContainer = [[SetEnabled IsEnabled SetUnit GetUnit UpdateAllAuras AddAuraGroup HasAuraGroup GetAuraGroupFrame GetAuraGroupFrameCount
+		SetAuraGroupEnabled SetAuraGroupFilterString SetAuraGroupMaxFrameCount SetAuraGroupCandidateFilters SetAuraGroupSortMethod
+		SetAuraGroupLayout SetFlowLayoutAnchorPoint SetFlowLayoutGrowthDirection SetFlowLayoutPadding SetFlowLayoutMaximumLineSize]],
+	AuraButton = [[SetIcon AddDispelTypeTexture ClearDispelTypeTextures SetDurationCooldown SetApplicationCount]],
 	GameTooltip = [[AddFontStrings ClearPadding GetLeftLine GetMinimumWidth GetPadding GetRightLine SetMinimumWidth SetPadding
 		SetText AddDoubleLine AddLine AddTexture ClearLines FadeOut GetItem GetOwner GetSpell GetUnit IsOwned NumLines
 		SetAnchorType SetHyperlink SetItemByID SetOwner SetSpellByID SetUnit]],

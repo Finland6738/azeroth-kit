@@ -113,6 +113,11 @@ ui.templates.CooldownFrameTemplate = {
 	end,
 }
 
+ui.keep(cooldown, "SetReverse", "reverse", ui.check.flag)
+ui.keep(cooldown, "SetDrawEdge", "drawEdge", ui.check.flag)
+ui.keep(cooldown, "SetDrawBling", "drawBling", ui.check.flag)
+ui.keep(cooldown, "SetHideCountdownNumbers", "hideNumbers", ui.check.flag)
+ui.keep(cooldown, "SetSwipeColor", "swipeColor", ui.check.numbers(4))
 function cd.Clear(self)
 	local record = ui.rec(self, "Clear")
 	if ui.blocked(record, "Clear") then return end

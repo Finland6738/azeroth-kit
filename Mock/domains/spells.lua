@@ -1,5 +1,5 @@
--- Domain "spells": what the client knows of a spell, auras, and what a unit casts, with the objects that count its time. Facts Q1 to Q3, V22 and V23
--- of docs/client-facts.md.
+-- Domain "spells": what the client knows of a spell, auras, and what a unit casts, with the objects that count its time. Facts Q1 to Q3, V22, V23, V25
+-- and V26 of docs/client-facts.md.
 --
 -- Gives the tests:
 --   Mock.Spell(id, fields)     name, icon, originalIcon, castTime, minRange, maxRange. Mock.Spell(id, false) takes it away
@@ -10,6 +10,8 @@
 --                              channel = true: it is a channel. notInterruptible = "unknown": the client gives nil there.
 --                              secret = true: all of it is hidden, but whether it is a recipe. duration = false: the client has no duration
 --                              object for it; "secret": the object itself is hidden, and nothing takes it
+--   Mock.AuraRows()            the containers that were made; Mock.AuraButtons(row): the buttons of one that show an aura, { button, aura }, in order. Of an
+--                              aura they look at isHarmful, sourceUnit ("player": yours), spellId, dispelName, icon and duration (in seconds)
 --   Mock.OnDuration(object)    what is left of a duration object, in seconds, whatever it hides
 local Mock, G, H = ...
 local lua = H.lua
@@ -231,3 +233,261 @@ local function durationOf(unit, channel)
 end
 function G.UnitCastingDuration(unit) return durationOf(unit, false) end
 function G.UnitChannelDuration(unit) return durationOf(unit, true) end
+
+-- What draws the auras of a unit by itself (V25, V26): a container, and the buttons it makes and fills, also where an addon cannot read them -------------
+--
+-- Its lines are not worked out: a button is beside the one before it, and one that does not fit is not taken to the next line. What nobody knows to be
+-- allowed in a fight, or while auras are hidden, makes the test fail: to make one, to turn it on or off, a group, a layout.
+local ui = Mock.ui
+local records = ui.records
+local BATCH = 10
+local GROUP = { maxFrameCount = true, initializeFrame = true, candidateFilters = true, layout = true }
+local CANDIDATES = { includeSpellIDs = true, excludeSpellIDs = true, includeDispelTypes = true, excludeDispelTypes = true }
+local LAYOUT = { elementSpacing = true, groupSpacing = true, layoutIndex = true, elementWidth = true, elementHeight = true }
+local WORDS = { HELPFUL = true, HARMFUL = true, PLAYER = true, ["!PLAYER"] = true }
+local STYLE = { PreserveAsset = 3, CustomAsset = 4 }
+
+local rows, inside = {}, false
+local function byClient(fn, ...)
+	local before = inside
+	inside = true
+	fn(...)
+	inside = before
+end
+
+-- V26: while auras are hidden an addon cannot touch a button, nor what is in it (the last is the stricter reading).
+local function denied(record)
+	while record do
+		if record.auraButton then return true end
+		record = records[record.parent]
+	end
+	return false
+end
+function ui.rec(widget, method)
+	local record = records[widget]
+	if not record then error(method .. ": call it on a widget, with a colon", 3) end
+	if not inside and secretNow() and denied(record) then
+		error(method .. ": Auras cannot be accessed when secret while tainted by '" .. (Mock.addonName or "?") .. "'", 3)
+	end
+	return record
+end
+
+local container = ui.kind("AuraContainer", { ui.Frame }, { "AuraContainer" })
+local button = ui.kind("AuraButton", { ui.types.Button.kind }, { "AuraButton" })
+local c, b = container.methods, button.methods
+
+local function quiet(what)
+	if secretNow() then Mock.Record("AuraContainer: " .. what .. " in a fight, or while auras are hidden") end
+end
+ui.types.AuraContainer = { kind = container }
+ui.templates.CustomAuraContainerTemplate = {
+	type = "AuraContainer",
+	setup = function(record)
+		quiet("made")
+		record.unit, record.on, record.groups, record.order = "none", false, {}, {}
+		rows[#rows + 1] = record.object
+	end,
+}
+
+local function known(value, words, asked)
+	for key in pairs(value or {}) do
+		if not words[key] then error(asked .. ": the mock client does not know '" .. lua.tostring(key) .. "'", 3) end
+	end
+	return value
+end
+local function filterOf(text)
+	local out = {}
+	for word in lua.string.gmatch(text, "[^|]+") do
+		if not WORDS[word] then error("an aura group: the mock client does not know the filter " .. word, 3) end
+		out[word] = true
+	end
+	if not out.HELPFUL == not out.HARMFUL then error("an aura group: HELPFUL or HARMFUL", 3) end
+	return out
+end
+
+local function fits(aura, group)
+	local filter, only = group.filter, group.candidates or {}
+	local yours = aura.sourceUnit == "player"
+	if (aura.isHarmful == true) ~= (filter.HARMFUL == true) or filter.PLAYER and not yours or filter["!PLAYER"] and yours then return false end
+	if only.includeSpellIDs and not only.includeSpellIDs[aura.spellId] or only.excludeSpellIDs and only.excludeSpellIDs[aura.spellId] then return false end
+	local kind = aura.dispelName
+	return not (only.includeDispelTypes and not only.includeDispelTypes[kind] or only.excludeDispelTypes and only.excludeDispelTypes[kind])
+end
+
+local function dress(record, aura)
+	local parts = record.parts
+	if parts.icon then parts.icon:SetTexture(secretNow() and aura.icon and Mock.Secret(aura.icon) or aura.icon) end
+	for _, one in ipairs(parts.kinds) do
+		local colour = one.how.customDispelColorMap and one.how.customDispelColorMap[aura.dispelName]
+		local picture = one.how.customDispelAssetMap and one.how.customDispelAssetMap[aura.dispelName]
+		one.texture:SetShown(aura.dispelName ~= nil)
+		if picture then
+			one.texture:SetTexture(picture.asset)
+			one.texture:SetTexCoord(picture.texCoords.left, picture.texCoords.right, picture.texCoords.top, picture.texCoords.bottom)
+		end
+		if colour then one.texture:SetVertexColor(colour.r, colour.g, colour.b) end
+	end
+	if parts.clock then
+		parts.clock:SetCooldownFromDurationObject(newDuration(G.GetTime(), aura.duration), true)
+		parts.clock:Show()
+	end
+end
+
+local function fill(record)
+	if not record.on or not ui.visible(record.object) then return end
+	local groups, before = {}, nil
+	for _, key in ipairs(record.order) do groups[#groups + 1] = record.groups[key] end
+	lua.table.sort(groups, function(one, two) return (one.layout.layoutIndex or 0) < (two.layout.layoutIndex or 0) end)
+	for _, group in ipairs(groups) do
+		local taken = 0
+		for _, aura in ipairs(group.on and auras[record.unit] or {}) do
+			if taken < group.most and fits(aura, group) then
+				taken = taken + 1
+				if not group.buttons[taken] then group.more() end
+				local one = group.buttons[taken]
+				local its = records[one]
+				its.aura = aura
+				dress(its, aura)
+				one:ClearAllPoints()
+				if before then
+					local x = group.layout.elementSpacing or 0
+					if record.way < 0 then one:SetPoint("RIGHT", before, "LEFT", -x, 0) else one:SetPoint("LEFT", before, "RIGHT", x, 0) end
+				else
+					one:SetPoint(record.corner or "TOPLEFT", record.object)
+				end
+				one:Show()
+				before = one
+			end
+		end
+		for i = taken + 1, #group.buttons do
+			records[group.buttons[i]].aura = nil
+			group.buttons[i]:Hide()
+		end
+	end
+end
+local function refresh(record) byClient(fill, record) end
+
+local function groupOf(self, key, method)
+	local group = ui.rec(self, method).groups[key]
+	if not group then error(method .. ": no group " .. lua.tostring(key), 3) end
+	quiet(method)
+	return group
+end
+function c.SetEnabled(self, on)
+	local record = ui.rec(self, "SetEnabled")
+	quiet("SetEnabled")
+	record.on = ui.boolean(on)
+	refresh(record)
+end
+function c.IsEnabled(self) return ui.rec(self, "IsEnabled").on end
+function c.SetUnit(self, unit)
+	local record = ui.rec(self, "SetUnit")
+	record.unit = ui.text(unit, "SetUnit")
+	refresh(record)
+end
+function c.GetUnit(self) return ui.rec(self, "GetUnit").unit end
+function c.UpdateAllAuras(self) refresh(ui.rec(self, "UpdateAllAuras")) end
+function c.SetFlowLayoutAnchorPoint(self, point)
+	quiet("SetFlowLayoutAnchorPoint")
+	ui.rec(self, "SetFlowLayoutAnchorPoint").corner = ui.text(point, "SetFlowLayoutAnchorPoint")
+end
+function c.SetFlowLayoutGrowthDirection(self, across, down)
+	quiet("SetFlowLayoutGrowthDirection")
+	ui.number(down, "SetFlowLayoutGrowthDirection")
+	ui.rec(self, "SetFlowLayoutGrowthDirection").way = ui.number(across, "SetFlowLayoutGrowthDirection")
+end
+function c.SetFlowLayoutMaximumLineSize(self, size)
+	quiet("SetFlowLayoutMaximumLineSize")
+	ui.rec(self, "SetFlowLayoutMaximumLineSize").look.line = ui.number(size, "SetFlowLayoutMaximumLineSize")
+end
+function c.AddAuraGroup(self, key, filter, options)
+	local record = ui.rec(self, "AddAuraGroup")
+	quiet("AddAuraGroup")
+	if record.groups[key] then error("AddAuraGroup: there is a group " .. lua.tostring(key), 2) end
+	known(options, GROUP, "AddAuraGroup")
+	known(options.candidateFilters, CANDIDATES, "AddAuraGroup")
+	known(options.layout, LAYOUT, "AddAuraGroup")
+	local group = { filter = filterOf(filter), candidates = options.candidateFilters, layout = options.layout or {}, on = true,
+		most = options.maxFrameCount or lua.math.huge, buttons = {} }
+	-- the client makes ten at once, so that how many there are tells nothing
+	function group.more()
+		for _ = 1, BATCH do
+			local one, its = ui.create(button, nil, self)
+			group.buttons[#group.buttons + 1] = one
+			its.shown, its.reported, its.parts = false, false, { kinds = {} }
+			if options.initializeFrame then byClient(Mock.Run, options.initializeFrame, one) end
+			its.auraButton = true
+		end
+	end
+	group.more()
+	record.groups[key], record.order[#record.order + 1] = group, key
+	refresh(record)
+end
+function c.SetAuraGroupFilterString(self, key, filter)
+	groupOf(self, key, "SetAuraGroupFilterString").filter = filterOf(filter)
+	refresh(records[self])
+end
+function c.SetAuraGroupCandidateFilters(self, key, filters)
+	groupOf(self, key, "SetAuraGroupCandidateFilters").candidates = known(filters, CANDIDATES, "SetAuraGroupCandidateFilters")
+	refresh(records[self])
+end
+function c.SetAuraGroupMaxFrameCount(self, key, most)
+	groupOf(self, key, "SetAuraGroupMaxFrameCount").most = ui.number(most, "SetAuraGroupMaxFrameCount")
+	refresh(records[self])
+end
+function c.SetAuraGroupLayout(self, key, layout)
+	groupOf(self, key, "SetAuraGroupLayout").layout = known(layout, LAYOUT, "SetAuraGroupLayout")
+	refresh(records[self])
+end
+function c.SetAuraGroupEnabled(self, key, on)
+	groupOf(self, key, "SetAuraGroupEnabled").on = ui.boolean(on)
+	refresh(records[self])
+end
+
+-- What an addon gives a button to draw with must be in the button.
+local function within(self, thing, kind, method)
+	local record, own = ui.rec(self, method), ui.widget(thing, kind, method)
+	local up = own.parent
+	while up and up ~= self do up = records[up].parent end
+	if not up then error(method .. ": it must be in the button", 3) end
+	return record.parts
+end
+function b.SetIcon(self, texture) within(self, texture, "Texture", "SetIcon").icon = texture end
+function b.SetDurationCooldown(self, clock) within(self, clock, "Cooldown", "SetDurationCooldown").clock = clock end
+function b.AddDispelTypeTexture(self, texture, how)
+	local kinds = within(self, texture, "Texture", "AddDispelTypeTexture").kinds
+	known(how, { style = true, customDispelColorMap = true, customDispelAssetMap = true }, "AddDispelTypeTexture")
+	if how.style ~= STYLE.PreserveAsset and how.style ~= STYLE.CustomAsset then error("AddDispelTypeTexture: this style is not in the mock client", 2) end
+	for _, one in ipairs(kinds) do
+		if one.texture == texture then error("AddDispelTypeTexture: this texture was given already", 2) end
+	end
+	kinds[#kinds + 1] = { texture = texture, how = how }
+end
+
+-- It hears its unit by itself, while it is on and seen; and looks again when it comes to be seen.
+local ear = G.CreateFrame("Frame")
+ear:RegisterEvent("UNIT_AURA")
+ear:SetScript("OnEvent", function(_, _, unit)
+	for _, row in ipairs(rows) do
+		if records[row].unit == unit then refresh(records[row]) end
+	end
+end)
+local run = ui.run
+function ui.run(widget, name, ...)
+	run(widget, name, ...)
+	if name == "OnShow" and records[widget].kind == container then refresh(records[widget]) end
+end
+
+function Mock.AuraRows() return { lua.unpack(rows) } end
+function Mock.AuraButtons(row)
+	local out = {}
+	for _, key in ipairs(records[row].order) do
+		for _, one in ipairs(records[row].groups[key].buttons) do
+			if records[one].aura and ui.visible(one) then out[#out + 1] = { button = one, aura = records[one].aura } end
+		end
+	end
+	return out
+end
+
+G.AnchorUtil = { FlowDirection = { Left = -1, Right = 1, Up = 1, Down = -1 } }
+Mock.Into("Enum", { CustomAuraButtonDispelTypeTextureStyle = Mock.Namespace("Enum.CustomAuraButtonDispelTypeTextureStyle", STYLE) })

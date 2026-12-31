@@ -287,13 +287,24 @@ def marked_bar(value, greatest, look, w=200):
     return el("stack", el("sline", el("status st-health", el("", tag="i", style=f"width:{value}%"), *ticks, style=drawn)), *worth, w=w)
 
 
-def unit_frame(kind, name, tone="health-ally", value=72, role="", number="", white=0, more="", level=("60", "health-self")):
+def effects(look, harm=(), helps=0, heals=(), lacks=""):
+    """The two strips of a unit frame, as UI/Game/EffectStrips.lua fills them: kinds of `harms`, how many that help, the part of each heal's time that has passed."""
+    over = "".join(el("effect", ic(look["harms"][kind][1], True), tag="span", style=f"background:var(--c-{look['harms'][kind][0]})") for kind in harm)
+    under = [el("effect picture lacks", tag="span")] if lacks else []
+    under += [el("effect picture", tag="span")] * helps + [el("fill-space", tag="i")]
+    under += [el("effect picture", el("gone", tag="i", style=f"--gone:{passed}%"), tag="span") for passed in heals]
+    return el("strip", over, tag="span"), el("strip", *under, tag="span")
+
+
+def unit_frame(kind, name, tone="health-ally", value=72, role="", number="", white=0, more="", level=("60", "health-self"), coming=0, strips=None):
     """The frame of a unit, as UI/Game/UnitFrame.lua draws it: `tone` is the token of the health, `role` that of the sign, filled unless it is faded."""
     icon, token = {"role-tank": "shield", "role-healer": "medical_services", "role-damage": "swords"}.get(role, "pets"), role or "vital-back"
     disc = el("disc", ic(icon, not more), tag="span", style=f"background:var(--c-{token})") if role or kind == "pet" else ""
     shield = el("absorbed", tag="i", style=f"width:{white}%;left:{value - white}%") if white else ""
+    shield += el("coming", tag="i", style=f"left:{value}%;width:{min(coming, 100 - value)}%;background:var(--c-{tone})") if coming else ""
+    over, under = strips or ((el("strip", tag="i"),) * 2 if kind != "pet" else ("", ""))
     life = el("hp", el("", tag="i", style=f"width:{value}%;background:var(--c-{tone})"), shield, el("words", disc, raw(name, "grow name"), raw(number) if number else "", tag="span"))
-    body = el("body", *((el("strip", tag="i"),) if kind != "pet" else ()), life, el("power", tag="i"), *((el("strip", tag="i"),) if kind != "pet" else ()))
+    body = el("body", over, life, el("power", tag="i"), under)
     square = el("who-square", ic("person", True), raw(level[0], "level"), style=f"--of:var(--c-{tone});--number:var(--c-{level[1]})") if kind == "main" else ""
     width, height = {"member": (112, 72), "main": (275, 86), "pet": (112, 26)}[kind]   # USUAL in UnitFrame.lua
     return el(f"unit unit-{kind} {more}", square, body, style=f"--w:{width};--h:{height}")
@@ -806,7 +817,7 @@ def cast_cases():
             Case(cast_bar(LONG, "plate-cast"), long=True, note="nome lungo: si taglia")]
 
 
-def unit_cases():
+def unit_cases(look):
     return [Case(unit_frame("member", "Quercia", role="role-healer"), "member"),
             Case(unit_frame("main", "Tu", "health-self", 80, number="3.120 / 3.900"), "main"),
             Case(unit_frame("pet", "Lupo", value=60), "pet"),
@@ -815,6 +826,13 @@ def unit_cases():
             Case(unit_frame("member", "Canna", "wound-serious", 38, "role-damage"), "member", shows=("three ways to colour the health",), note="secondo quanta vita resta"),
             Case(unit_frame("member", "Erica", "health-dead", 100, "health-dead", "Morto", more="is-dead"), "member", shows=("dead",), note="morto: grigio, sbiadito, segno solo col contorno"),
             Case(unit_frame("member", "Salice", value=90, role="role-damage", more="is-far"), "member", shows=("far",), note="lontano: sbiadito; oltre 100 iarde il segno è solo un contorno"),
+            Case(unit_frame("member", "Ontano", value=55, role="role-tank", strips=effects(look, ("magic", "curse", "poison", "disease"), 2)), "member", shows=("its effects",),
+                 note="i danni che si tolgono: magia, maledizione, veleno, malattia; sotto, quello che aiuta"),
+            Case(unit_frame("member", "Tiglio", value=45, role="role-damage", white=10, coming=25, strips=effects(look, ("poison",), 1, (20, 70))), "member", shows=("its effects",),
+                 note="a destra le tue cure col tempo passato; sulla vita uno scudo e le cure in arrivo"),
+            Case(unit_frame("member", "Acero", role="role-healer", strips=effects(look, helps=1, lacks="icon")), "member", shows=("one that lacks",), note="manca un tuo effetto: solo l'icona"),
+            Case(unit_frame("member", "Olmo", role="role-damage", more="lacks-edge", strips=effects(look, helps=1, lacks="edge")), "member", shows=("one that lacks",),
+                 note="manca un tuo effetto: icona e bordo dorato"),
             Case(unit_frame("member", LONG, role="role-tank"), "member", long=True, note="nome lungo: si taglia")]
 
 
@@ -875,6 +893,6 @@ def components(look):
         C("LineChart", "Charts", "Come un numero cambia nel tempo.", MIDDLE, chart_cases),
         C("StatusBar", "Game", "Salute, risorsa, esperienza.", SMALL, lambda: status_cases(look)),
         C("IconSlot", "Game", "L'icona di un oggetto o di un'abilità. Qui i disegni sono segnaposto: in gioco sono quelli del gioco.", SMALL, slot_cases),
-        C("UnitFrame", "Game", "Il riquadro di qualcuno: del gruppo, tu e il tuo bersaglio, un animale. Le strisce nere aspettano gli effetti.", (), unit_cases),
+        C("UnitFrame", "Game", "Il riquadro di qualcuno: del gruppo, tu e il tuo bersaglio, un animale. Nelle strisce nere, i suoi effetti.", (), lambda: unit_cases(look)),
         C("CastBar", "Game", "Quello che qualcuno sta lanciando: il segno dice se si può interrompere.", (), cast_cases),
     ]

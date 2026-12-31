@@ -213,6 +213,14 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 56. **An object of the client is a value nobody compares.** The same duration object may count another time after a delay, so `Set` with it always counts as new, as a list does. Its kind of option is `duration`.
 57. **What is not known of the client is kept apart, not guessed away.** What a StatusBar moved by the client does with a value given later is not known, so a bar has two fills, one for each way, and only one is shown.
 
+### What K3.22 taught
+
+58. **What the client draws by itself is held by a thin part of the ground**, `UI/ClientAuras.lua`, and the family says only which rows it wants and how one icon looks. It is a file beside `Client.lua`, over which it writes, because that one is long already. Made-up effects and those of the game have one look from one function, but a button of the client is painted once and is not remembered by the theme:
+    a change of theme in a fight would touch it, and that raises an error. It can be so because its colours are the same in every theme and palette; a token that changes with the theme cannot be used there.
+59. **What can be done only out of a fight is a state to reach, not a call to make.** `EffectStrips` keeps what it should be, and `Settle` goes from what is there to that, as far as it is allowed. It is called at each change and at each moment that may allow more: the end of a fight, the end of a restriction. So no list of things to do later grows, and what was asked twice is done once. What is not right yet is not shown.
+60. **What cannot be counted is laid over.** Nobody knows how many effects the client has drawn, so the heals from the right cannot ask those from the left to end before them: they lie over them, each on a dark ground as long as the half icon it would leave.
+61. **What is made in a fight is too late.** A frame that must show the effects of somebody has to be made, and to follow someone, before the fight: about 40 small frames of the client for each unit, once, used again by every later life of the frame.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

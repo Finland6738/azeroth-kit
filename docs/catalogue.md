@@ -89,7 +89,7 @@ clicked and are not repeated.
 | **AppearanceForm** | — | theme, palette, contrast, size of the text, animations, font: the same page of settings in every addon | md | K3.9 |
 | **StatusBar** | health, resource, experience, shield, plain | takes values the game keeps secret; marks along the health | sm, md | K3.9, K3.14 |
 | **IconSlot** | item, ability, buff, debuff | with a count | sm, md | K3.9 |
-| **UnitFrame** | member, main, pet | three ways to colour the health; dead, far | — | K3.20 |
+| **UnitFrame** | member, main, pet | three ways to colour the health; dead, far, its effects, one that lacks | — | K3.20, K3.22 |
 | **CastBar** | — | cast and channel; whether it can be interrupted | — | K3.21 |
 
 A component with — under *Variants* has one variant, called `plain` in the code.

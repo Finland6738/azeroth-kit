@@ -495,7 +495,7 @@ ui.templates = {}
 -- The types of frame the client has and nobody needed here yet (W11).
 local OTHERS = {}
 for name in lua.string.gmatch([[Model PlayerModel CinematicModel DressUpModel TabardModel ModelScene ColorSelect MessageFrame
-	GameTooltip Minimap ItemButton Browser MovieFrame FogOfWarFrame OffScreenFrame Checkout DropdownButton
+	GameTooltip Minimap AuraContainer AuraButton ItemButton Browser MovieFrame FogOfWarFrame OffScreenFrame Checkout DropdownButton
 	ArchaeologyDigSiteFrame ModelSceneFrame UnitPositionFrame]], "%S+") do OTHERS[name] = true end
 
 function ui.create(kind, name, parent)

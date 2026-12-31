@@ -5,9 +5,12 @@
 	<Script file="Marks.lua"/>
 	<Script file="LevelScale.lua"/>
 	<Script file="Absorb.lua"/>
+	<Script file="Incoming.lua"/>
 	<Script file="WoundScale.lua"/>
 	<Script file="Units.lua"/>
 	<Script file="Casts.lua"/>
+	<Script file="EffectStrips.lua"/>
+	<Script file="Effects.lua"/>
 	<!-- components -->
 	<Script file="StatusBar.lua"/>
 	<Script file="IconSlot.lua"/>

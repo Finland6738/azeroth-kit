@@ -464,7 +464,7 @@ L["TOUR_frames_fight"] = "Start a fight with a weak creature. In the fight, targ
 
 -- The frames of units
 L["KIT_DEAD"] = "Dead"
-L["DATA_UNITS"] = "Health as on the bars; two have a shield|Health in the colour of the class|Health from green to yellow, orange and red as it is lost|Chosen, too far for a spell, farther than 100 yards, dead, what is missing, what there is, hidden, no resource|You, an elite, a boss, a dead player, a normal neutral creature|Pets|Small, as for a large group"
+L["DATA_UNITS"] = "Health as on the bars; two have a shield|Health in the colour of the class|Health from green to yellow, orange and red as it is lost|Chosen, too far for a spell, farther than 100 yards, dead, what is missing, what there is, hidden, no resource|You, an elite, a boss, a dead player, a normal neutral creature|Pets|Small, as for a large group|Effects: what harms, your heals, what lacks, icon and gold line, heals on their way and a shield"
 L["HELP_16"] = "  /kitg units - the frames of units: your own, and made-up ones in every state; /kitg units off"
 L["UNITS_TITLE"] = "Frames of units"
 L["UNITS_BEGIN"] = "your own frame at the left, and made-up units in the window. /kitg units off takes them away."
@@ -479,6 +479,8 @@ L["UNITS_number_current"] = "Number: now"
 L["UNITS_number_none"] = "Number: none"
 L["UNITS_casts_on"] = "Bar of the cast: yes"
 L["UNITS_casts_off"] = "Bar of the cast: no"
+L["UNITS_lacking_edge"] = "What lacks: icon and gold line"
+L["UNITS_lacking_icon"] = "What lacks: icon"
 L["DATA_CASTS"] = "It can be interrupted|It can, but your interrupt is not ready|It cannot|The game does not say|Your own: no sign|A channel goes down|Hidden: it cannot|Hidden: it can, your interrupt is not ready|No picture, a long name|A cast of a minute, moved by the game|A channel of a minute, moved by the game|Under the frame of a target"
 L["DATA_SPELLS"] = "Fireball|Mind rays|A very long name of a spell that does not fit in the bar"
 L["PART_units"] = "Frames of units"
@@ -486,3 +488,4 @@ L["TOUR_units_members"] = "Scroll the window. Every name and number can be read,
 L["TOUR_units_yours"] = "At the left is your own frame: your name, your real health and resource, your level in yellow. Target somebody else or nobody, then click it: you are the target and its line lights up. Press \"Number\" until it says what is missing: at full health there is no number."
 L["TOUR_units_wounds"] = "Press \"Your health\" until it says \"what is left\". Lose some health with a weak creature, or fall from a height: green becomes yellow, then orange and red, and the number of what is missing grows. In the fight click your frame: you are the target, and no message of a blocked action."
 L["TOUR_units_casts"] = "Cast something long, such as your Hearthstone, and move to stop it: under your frame the bar grows, says the name and the seconds left, has no sign, and is gone at once when it stops. Do it again with yourself as the target: a second bar shows the same. If a creature that casts is near, target it: the bar has a sign. At the end of the window are all the signs: write in the note if one is not clear."
+L["TOUR_units_effects"] = "Put on yourself an effect you do not have, a heal that lasts or another spell of yours: its icon is under your resource; one of a minute or less is at the right, and darkens as its time goes. Let it end, or take it off with a right click on the icon of the game: a second later your frame has a gold line and the icon pulses. Put it again: both go away. Then, in a fight, nothing in gold may appear. At the end of the window look at the signs of what harms: write in the note if two are hard to tell apart."

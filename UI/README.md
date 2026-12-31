@@ -12,6 +12,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | 1, ground | `Class.lua` | `ns.Kit.Class`: a class with its behaviours, given to a frame (`Put`) or to a table (`Object`) |
 | | `Signal.lua` | `ns.Kit.Signal`: who listens is held weakly, and an error of one stops nobody else |
 | | `Client.lua` | `ns.Kit.Client`: what differs between versions or may be missing in the game: events, safe calls, real pixels, fonts that load |
+| | `ClientAuras.lua` | more of `ns.Kit.Client`: the effects on a unit, read when they can be, and the rows that the client draws by itself |
 | | `Settings.lua` | `ns.Kit.Settings`: `ns.KitSettings` checked, and the choices of the player with their first values |
 | 2, services | `Media.lua` | `ns.Kit.Media`: sets a font, gives an icon or a shape, from `ns.KitSettings.path` |
 | | `Painter.lua` | `ns.Kit.Painter`: remembers how each object was painted, without keeping it alive |
@@ -39,7 +40,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm |
 | | `Data/` | Table |
 | | `Charts/` | LineChart |
-| | `Game/` | StatusBar, IconSlot, UnitFrame, CastBar; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health; and `Absorb.lua`, `ns.Kit.Absorb`: the white of a shield on any health bar of the client; and `LevelScale.lua`, `ns.Kit.LevelScale`: which colours a level has beside the player's own; `WoundScale.lua`, `ns.Kit.WoundScale`: the colour of a health by how much is left, also hidden; `Units.lua`, `ns.Kit.Units`: who a unit is and what a UnitFrame is told of it; `Casts.lua`, `ns.Kit.Casts`: what a unit casts and a CastBar that follows it. These two are the only files of the family that ask the game |
+| | `Game/` | StatusBar, IconSlot, UnitFrame, CastBar; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health; and `Absorb.lua`, `ns.Kit.Absorb`: the white of a shield on any health bar of the client; `Incoming.lua`, `ns.Kit.Incoming`: the heals on their way, after it; `EffectStrips.lua`, what a UnitFrame has in its two strips; and `LevelScale.lua`, `ns.Kit.LevelScale`: which colours a level has beside the player's own; `WoundScale.lua`, `ns.Kit.WoundScale`: the colour of a health by how much is left, also hidden; `Units.lua`, `ns.Kit.Units`: who a unit is and what a UnitFrame is told of it; `Casts.lua`, `ns.Kit.Casts`: what a unit casts and a CastBar that follows it; `Effects.lua`, `ns.Kit.Effects`: the effects of a unit, and what surely lacks. These three are the only files of the family that ask the game |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
 

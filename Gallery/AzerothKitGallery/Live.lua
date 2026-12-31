@@ -207,7 +207,7 @@ end
 local listening = {}   -- owners
 
 -- Each event with what it asks for: the values only, the bar of its unit again, every bar, or the control of its unit.
-local EVENTS = { UNIT_HEALTH = "feed", UNIT_ABSORB_AMOUNT_CHANGED = "feed", UNIT_POWER_UPDATE = "feed", UNIT_MAXHEALTH = "unit", UNIT_MAXPOWER = "unit",
+local EVENTS = { UNIT_HEALTH = "feed", UNIT_ABSORB_AMOUNT_CHANGED = "feed", UNIT_HEAL_PREDICTION = "feed", UNIT_POWER_UPDATE = "feed", UNIT_MAXHEALTH = "unit", UNIT_MAXPOWER = "unit",
 	UNIT_DISPLAYPOWER = "unit", UNIT_FLAGS = "unit", UNIT_CLASSIFICATION_CHANGED = "unit", UNIT_LEVEL = "unit",
 	UNIT_FACTION = "all", PLAYER_FLAGS_CHANGED = "all", UNIT_NAME_UPDATE = "unit", UNIT_THREAT_LIST_UPDATE = "all", UNIT_THREAT_SITUATION_UPDATE = "all", PLAYER_TARGET_CHANGED = "all",
 	PLAYER_REGEN_DISABLED = "all", PLAYER_REGEN_ENABLED = "all", UNIT_AURA = "aura" }

@@ -199,7 +199,8 @@ end
 
 local UNITS = 500   -- how wide the rows of the made-up units are: what the window of /kitg units has room for
 
--- Made-up units in every state: the three ways to colour a health, what a member can be, the larger frame, the one of a pet, and small ones.
+-- Made-up units in every state: the three ways to colour a health, what a member can be, the larger frame, the one of a pet, small ones, and those
+-- with effects.
 local function units(parent)
 	local names, titles, at, things = list(L["FRAMES_NAMES"]), list(L["DATA_UNITS"]), 0, {}
 	local hide = _G.secretwrap or function(value) return value end
@@ -244,6 +245,28 @@ local function units(parent)
 		small[i] = one({ value = value, width = 82, height = 50, resource = "mana", dead = value == 0, colours = "wounds", role = i < 3 and "damage" or nil })
 	end
 	group(small)
+	-- every kind of what harms, what helps, heals with a minute to go and one that began a while ago, what lacks in its two ways, and heals on their
+	-- way with a shield, also hidden
+	local function picture(name) return "Interface\\Icons\\" .. name end
+	local mark, word = picture("Spell_Nature_Regeneration"), picture("Spell_Holy_WordFortitude")
+	local heals, util = {}, _G.C_DurationUtil
+	for i, name in ipairs({ "Spell_Nature_Rejuvenation", "Spell_Holy_Renew" }) do
+		heals[i] = { texture = picture(name) }
+		if util and util.CreateDuration then
+			heals[i].duration = util.CreateDuration()
+			heals[i].duration:SetTimeFromStart(GetTime() - (i - 1) * 40, 60)
+		end
+	end
+	group({ one({ value = 2600, resource = "mana", role = "healer", harmful = { "magic", "curse", "poison", "disease" }, helpful = { mark, word } }),
+		one({ value = 1900, resource = "energy", role = "damage", harmful = { "poison" }, helpful = { mark }, heals = heals, absorb = 500, incoming = 900 }),
+		one({ value = 3300, resource = "mana", role = "damage", helpful = { mark }, lacking = word }),
+		one({ value = 2600, resource = "rage", role = "tank", helpful = { mark }, heals = { heals[1] }, lacking = word, lackingEdge = true }),
+		one({ value = hide(2200), max = hide(4000), resource = "mana", absorb = hide(500), incoming = hide(700) }),
+		one({ value = 3600, resource = "mana", absorb = 500, incoming = 1500 }),
+		one({ value = 1400, resource = "mana", width = 82, height = 50, harmful = { "curse", "disease" }, helpful = { mark, word }, heals = { heals[2] },
+			incoming = 900 }),
+		one({ variant = "main", power = "self", value = 2100, absorb = 300, incoming = 900, resource = "mana", who = "player", level = 60, ownLevel = 60,
+			harmful = { "magic", "poison" }, helpful = { mark }, heals = heals, lacking = word, lackingEdge = true }) })
 	return column(parent, "md", things)
 end
 SHOWCASE.UnitFrame = units

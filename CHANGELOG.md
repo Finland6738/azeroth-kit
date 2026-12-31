@@ -261,6 +261,14 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - `ns.Kit.Casts` asks the game what a unit casts and has a bar follow it: a cast done, stopped, interrupted or delayed, another target, a unit that is gone, a bar used again leave nothing behind.
 - In the gallery with `/kitg units`: made-up casts in every look, your own and your target's; part 8 of the walk has a fourth step, and the report says what the game answered. Tested on the mock client. **Not checked in the game: any of it.** First whether an addon may hand on the object that counts the time, and whether the client writes a time it hides
   ([facts](docs/client-facts.md), V22 to V24).
+- **The effects on a unit**, in the two strips of a `UnitFrame` ([how they look](docs/look.md#the-frame-of-a-unit)): over the health what harms, a sign on the colour of its kind, magic, curse, poison or disease; under the resource what helps from the left and the heals of the player from the right, each with the part of its time that has passed. The client draws them by itself, also when it
+  hides them. An effect the player can give and that lacks pulses in gold, with a gold line around the frame when `lackingEdge` is given: only when it is sure, never in a fight, nor of who is dead, too far or offline.
+- `ns.Kit.Effects` has a `UnitFrame` follow the effects of a unit. The kit has no list of spells: the addon gives them. Rows are made and changed only out of a fight, and what could not be done is done at its end.
+- **The heals on their way**, the option `incoming` of a StatusBar and of a UnitFrame: after the health, in its colour at 50 %, cut at the end of the bar, together with the white of a shield and also when all of them are hidden. `ns.Kit.Units` gives them with the health.
+- `Strip` of a `UnitFrame` is no more there: the frame fills its strips by itself. `ns.Kit.Units.InRange` asks the game only of the others of the group: the game hides both answers, so yourself and a target out of the group could have been faded.
+- The icon `water_drop`, a poison, and the filled forms of it and of `bug_report`. The icons are 281.
+- The page of the look draws them too. In the gallery with `/kitg units`: made-up effects of every kind and your own; part 8 of the walk has a fifth step. The mock client has the rows of effects of the client, the heals on their way and who is connected ([V25 to V28](docs/client-facts.md), and V19 corrected). Tested on the mock client. **Not checked in the game: any of it.** First whether the game lets an addon
+  make those rows, and whether they go on in a fight.
 - The kind of option `duration`, for an object of the client that counts a time. The mock client has channels, those objects and what writes them on a text, and the events of a cast.
 - **Your own level is always yellow**, on every bar, and no more green: decided by the owner on 2026-12-29. Not seen in the game.
 - The mock client has `UnitHealthPercent`, `UnitHealthMissing`, `UnitInRange`, `UnitDistanceSquared`, `UnitIsVisible`, colour curves and two functions of `C_StringUtil` ([V17 to V21](docs/client-facts.md)), read in the documentation of the client and not tried; that a texture takes a hidden colour (V18) is a guess.
@@ -278,6 +286,10 @@ are whole. Give `max` when it changes, not together with each `value`.
 **What an addon must do** (when it uses `UnitFrame`): put it on a protected button of its own, call `ns.Kit.Units.Give(frame, unit)` when the unit or its greatest health changes and with `"health"`, `"resource"` or `"range"` at the events of those, and give `KIT_DEAD` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
 
 **What an addon must do** (when it uses `CastBar`): put it with `bar:Under(frame)` or where it wants, call `ns.Kit.Casts.Follow(bar, unit)` once, and again when that name is of somebody else (not for `"target"` and `"focus"`, which it hears). Give `cooling` when what the player interrupts with is not ready, and take it away when it is.
+
+**What an addon must do** (when it shows the effects of a unit in a `UnitFrame`): call `ns.Kit.Effects.Follow(frame, unit, { heals = { ... }, lacking = { { spells = { ... }, texture = file } } })` once out of a fight, and again when the name is of somebody else or the player learns a spell. Give `lacking` only for who should have it, with every rank and what takes its place. Do not call `frame:Strip`.
+
+**What an addon must do** (when it uses `incoming`): give it as `absorb`, by its name, `bar:Set("incoming", UnitGetIncomingHeals(unit))`, at `UNIT_HEAL_PREDICTION` and when the unit changes; with a `UnitFrame`, call `ns.Kit.Units.Give(frame, unit, "health")` at that event.
 
 **What an addon must do** (when it uses `absorb` of a StatusBar): give it by its name, `bar:Set("absorb", UnitGetTotalAbsorbs(unit))`, at `UNIT_ABSORB_AMOUNT_CHANGED` and when the unit changes. Give `power = "boss"` only for a boss that can be fought.
 

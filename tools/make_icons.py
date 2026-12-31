@@ -121,7 +121,10 @@ _SECOND_FILLED = (
     "alarm", "supervisor_account", "mail", "mark_chat_unread", "thumb_up", "theater_comedy", "map", "castle", "front_hand",
     "home_repair_service", "casino", "move_to_inbox", "outbox", "sell", "folder",
 )
-BATCHES = ((_FIRST, _FIRST_FILLED), (_SECOND, _SECOND_FILLED))
+# K3.22: the sign of a poison, small on its colour, so its filled form too.
+_THIRD = ("water_drop",)
+_THIRD_FILLED = ("water_drop", "bug_report")
+BATCHES = ((_FIRST, _FIRST_FILLED), (_SECOND, _SECOND_FILLED), (_THIRD, _THIRD_FILLED))
 NAMES = tuple(name for names, _ in BATCHES for name in names)
 FILLED = tuple(name for _, filled in BATCHES for name in filled)
 

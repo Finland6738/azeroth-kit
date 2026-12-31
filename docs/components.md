@@ -150,6 +150,7 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `marks` | flag | the marks along the health, and what the smallest one is worth | StatusBar, UnitFrame | none |
 | `large` | flag | a hidden health may be over 100,000, as that of an elite or a boss | StatusBar, UnitFrame | none |
 | `absorb` | number | the damage a shield on this health can still absorb: the end of the health is white | StatusBar, UnitFrame | none |
+| `incoming` | number | the health the heals on their way will give: after the end of the health, in its colour at half strength | StatusBar, UnitFrame | none |
 | `missing` | number | what is missing of a hidden health, as the game gives it | UnitFrame | none |
 | `resource` | choice | which resource it has: `mana`, `rage`, `energy`; without it there is no bar for it | UnitFrame | none |
 | `resourceValue` | number | how much of it there is now | UnitFrame | none |
@@ -166,6 +167,11 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `inRange` | flag | near enough for a spell; false fades the frame, and it may be hidden | UnitFrame | none |
 | `away` | flag | farther than 100 yards: the sign of the role is only an outline | UnitFrame | none |
 | `dead` | flag | grey and faded, with the sign of the role as an outline | UnitFrame | none |
+| `harmful` | list | what harms and can be taken away, by its kind: `magic`, `curse`, `poison`, `disease` | UnitFrame | none |
+| `helpful` | list | what helps: a picture of the game for each | UnitFrame | none |
+| `heals` | list | the heals of the player on it: `{ texture, duration }` for each | UnitFrame | none |
+| `lacking` | text | the picture of an effect it should have and has not | UnitFrame | none |
+| `lackingEdge` | flag | a gold line around the frame too, for what is lacking | UnitFrame | none |
 | `casting` | choice | what is going on: `cast` grows, `channel` goes down; without it nothing is seen | CastBar | T `cast` |
 | `duration` | duration | the client's own object that counts the time of it; `value` of `max` seconds is a bar that stands still | CastBar | none |
 | `notInterruptible` | flag | it cannot be interrupted, as the game says it: it may be hidden, and nothing is "not known" | CastBar | T `lock` |
@@ -292,8 +298,17 @@ them as any option it does not have; the step that brings them takes its line aw
 
 - **It is told everything and asks the game nothing.** `ns.Kit.Units.Give(frame, unit)` asks for it and gives it, all or only what moves: `"health"`, `"resource"`, `"range"`. Give all of it when the unit, its greatest health or its level changes.
 - **It cannot be pressed.** It lies on the protected button of the addon, which chooses the unit; `chosen` draws the line around it.
-- **It takes hidden values as they are**: `value`, `max`, `missing`, `absorb`, `resourceValue`, `resourceMax`, `inRange`, `flagged`. A name, a level or a class that is hidden is not known.
-- **`Strip("harmful")` and `Strip("helpful")`** give a frame as large as the strip and the side of what goes in it; nothing for a `pet`. Who fills them takes its things away before the frame is released.
+- **It takes hidden values as they are**: `value`, `max`, `missing`, `absorb`, `incoming`, `resourceValue`, `resourceMax`, `inRange`, `flagged`. A name, a level or a class that is hidden is not known.
+- **The effects are lists for made-up people, and the client's own rows for real ones** (K3.22, below). A `pet` has none.
+
+**The effects on a unit and the heals on their way (K3.22), proposed.** Their look is in [the rules](look.md#the-frame-of-a-unit).
+
+- **`ns.Kit.Effects.Follow(frame, unit, how)`** shows the effects of a unit from then on, `Effects.Leave(frame)` ends it, and so does releasing the frame. `how.heals` is the list of the numbers of the spells that go to the right when the player cast them; `how.lacking` what the unit should have, `{ { spells = { ... }, texture = file }, ... }`: any number of `spells` will do, and the first of the list that lacks is shown. Without `how` only what harms and what helps.
+- **The kit has no list of spells.** Which effects the player can give, with their ranks and what takes their place, and which of their spells are heals, is of the addon. It gives `lacking` only for who should have them, and calls `Follow` again when the player learns a spell.
+- **Call it out of a fight.** The rows are made there, about 40 small frames for each unit. In a fight a frame that has them can go to another unit; one that has not waits for the end.
+- **Do not set `lacking` on a frame that follows a unit**: `Effects` does. `lackingEdge` is of the addon, a choice of the player.
+- **`incoming`** has the rules of `absorb`. `Units.Give(frame, unit, "health")` gives both: call it at `UNIT_HEAL_PREDICTION` too.
+- **`frame:Strip(name)`**, of K3.20, is no more there: the frame fills its strips by itself.
 
 **A row of chips, and the words of a field at its left (K3.13).** The component `ChipGroup` and the variant `horizontal` of a Field were approved by the owner on 2026-12-28, and so was the rest here.
 
@@ -939,6 +954,7 @@ Family Game; variants `health`, `resource`, `experience`, `shield`, `plain`; siz
 | `absorb` | number | — |
 | `format` | call | — |
 | `height` | number from 1 | — |
+| `incoming` | number | — |
 | `large` | flag | `false` |
 | `marks` | flag | `false` |
 | `max` | number | `100` |
@@ -979,8 +995,14 @@ Family Game; variants `member`, `main`, `pet`; no state.
 | `dead` | flag | `false` |
 | `flagged` | flag | — |
 | `format` | call | — |
+| `harmful` | list | — |
+| `heals` | list | — |
 | `height` | number from 1 | — |
+| `helpful` | list | — |
 | `inRange` | flag | — |
+| `incoming` | number | — |
+| `lacking` | text | — |
+| `lackingEdge` | flag | `false` |
 | `large` | flag | `false` |
 | `level` | number | — |
 | `marks` | flag | `true` |

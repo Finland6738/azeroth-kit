@@ -18,7 +18,10 @@ local function load()
 		class = { "Mage", "MAGE", 8 } })
 end
 
-local function plain(value) return issecretvalue(value) and Mock.Reveal(value) or value end
+local function plain(value)
+	if issecretvalue(value) then return Mock.Reveal(value) end
+	return value
+end
 
 local function wolf(fields)
 	local one = { name = "Wolf", guid = "Creature-1", level = 61, classification = "normal", health = 40, healthMax = 200, absorb = 0, reaction = 4 }
@@ -163,14 +166,31 @@ describe("what a frame is told", function()
 		isNil(Units.Read("target").level)
 	end)
 
-	it("says who is far only when the game looked", function()
+	it("asks who is near of the others of the group alone, as the answer is hidden and a no would fade you and your target", function()
+		local function oak(token, fields)
+			fields.name, fields.guid, fields.level, fields.classification, fields.health, fields.healthMax, fields.absorb = "Oak", "g", 60, "normal", 1, 2, 0
+			Mock.Unit(token, fields)
+			return Units.Read(token).inRange
+		end
+		for _, near in ipairs({ true, false }) do
+			local said = oak("party1", { range = { near, true } })
+			truthy(issecretvalue(said))
+			eq(plain(said), near)
+			eq(plain(oak("raid7", { range = { near, true } })), near)
+			eq(plain(oak("target", { range = { near, true }, grouped = true })), near)
+		end
+		isNil(oak("target", {}), "nobody of the group")
+		isNil(Units.Read("player").inRange)
+		Mock.Unit("raid3", { name = "Tester", guid = "Player-1", level = 60, classification = "normal", health = 1, healthMax = 2, absorb = 0 })
+		isNil(Units.Read("raid3").inRange, "you, by another name")
+	end)
+
+	it("takes an answer that is not hidden too", function()
 		for _, one in ipairs({ { false, false }, { true, true, true }, { false, true, false } }) do
-			Mock.Unit("party1", { name = "Oak", guid = "g", level = 60, classification = "normal", health = 1, healthMax = 2, absorb = 0, range = { one[1], one[2] } })
+			_G.UnitInRange = function() return one[1], one[2] end
+			Mock.Unit("party1", { name = "Oak", guid = "g", level = 60, classification = "normal", health = 1, healthMax = 2, absorb = 0 })
 			eq(Units.Read("party1").inRange, one[3])
 		end
-		Mock.Unit("party1", { name = "Oak", guid = "g", level = 60, classification = "normal", health = 1, healthMax = 2, absorb = 0,
-			range = { Mock.Secret(false), Mock.Secret(true) } })
-		truthy(issecretvalue(Units.Read("party1").inRange))
 	end)
 
 	it("says who is farther than 100 yards, measured by the game or no longer seen by it", function()

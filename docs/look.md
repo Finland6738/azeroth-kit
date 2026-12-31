@@ -70,7 +70,7 @@ The colours of the quality of an item, and those of the classes on a name, are t
 
 ### Contrast
 
-`contrast` in the data file is the list of what may lie on what: 430 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+`contrast` in the data file is the list of what may lie on what: 450 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
 
 | | At least | With high contrast |
 |---|---|---|
@@ -272,7 +272,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 One name, one icon, one meaning, in every addon. The drawings are [Material Symbols Rounded](https://fonts.google.com/icons) (Apache 2.0) at weight 400, in one atlas; what Material does not have is drawn in the same style and enters the same
 atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without a word always has a tooltip.
 
-280 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
+281 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
 
 ### Doing something
 
@@ -470,7 +470,7 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `medical_services` | Healer; healing, potions and bandages |
 | `skull` | A dungeon, a strong enemy |
 | `dragon` | A raid (own drawing) |
-| `visibility` | See, show |
+| `visibility` | See, show; on its colour, a curse |
 | `visibility_off` | Hide |
 | `security` | The safety of a guild |
 | `privacy_tip` | Privacy, consent |
@@ -557,9 +557,17 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `extension` | Addons and modules |
 | `database` | Saved data |
 | `key` | A key that proves who you are |
-| `bug_report` | Report a problem |
+| `bug_report` | Report a problem; on its colour, a disease |
 | `accessibility_new` | Accessibility |
 | `contrast` | High contrast |
+
+### What harms
+
+The signs of the kinds of harmful effects, filled and always on the colour of the kind ([the frame of a unit](#the-frame-of-a-unit)). Three of them are icons that mean something else in a page (*proposed*).
+
+| Icon | Meaning |
+|---|---|
+| `water_drop` | A poison |
 
 ### Threat and other own drawings
 
@@ -583,7 +591,7 @@ atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without 
 | `school_nature` | Nature damage (own drawing) |
 | `school_frost` | Frost damage (own drawing) |
 | `school_shadow` | Shadow damage (own drawing) |
-| `school_arcane` | Arcane damage (own drawing) |
+| `school_arcane` | Arcane damage (own drawing); on its colour, a harmful magic |
 | `school_mixed` | Damage of more than one kind (own drawing) |
 
 ### On the bars of who is on the screen
@@ -698,7 +706,18 @@ The component [UnitFrame](components.md#unitframe): a member of a group, the lar
 - **The number** (`number`): nothing, what is missing, "-1.2K", what there is, or what there is and in all. The name gives way to it and the client cuts it.
 - **Dead**: the health is full in `health-dead`, the disc too, no white and no resource, `KIT_DEAD` in place of the number, all of it at 50 % (`dead`). **Far**, out of the range of a spell: all of it at 45 % (`far`). Dead wins.
 - **The chosen one** has the line `control-active` around it, 2 pixels wide, as everything that is chosen.
-- **The two strips are dark and empty**: `Strip("harmful")` and `Strip("helpful")` give the place, and what goes in it comes with K3.22.
+- **What harms and can be taken away** is in the strip over the health, from the left: a filled sign in `on-state` on the colour of the kind, a dark line around it, as high as the strip, 1 point from one to the next.
+
+| Kind | Colour | Sign |
+|---|---|---|
+| magic | `harm-magic` | `school_arcane` |
+| curse | `harm-curse` | `visibility` |
+| poison | `harm-poison` | `water_drop` |
+| disease | `harm-disease` | `bug_report` |
+
+- **What helps** is in the strip under the resource, from the left, each with its picture of the game. **The heals you cast** are in the same strip from the right: a dark hand, `vital-back` at 66 % (`gone`), covers the part of their time that has passed, from the top and clockwise. Where there is no room the heals win. No number and no tooltip.
+- **What is lacking** (an effect you can give and they do not have) is before the others: its picture with a line in gold, `guard-full`, that pulses. With `lackingEdge` a gold line of 2 pixels goes around the whole frame too, under the line of the chosen one. It is said only when it is sure ([the rules](adr/0004-the-rules-of-the-look.md#the-effects-on-a-unit)).
+- **The heals on their way** follow the health on its bar, in the colour the health has now at 50 % (`incoming`; the owner, 2026-12-29), and are cut at the end of the bar. The white of a shield goes the other way from the same point, so the two touch where the health ends and never lie one on the other.
 - `ns.Kit.Units` asks the game who somebody is and gives it to the frame, the same in every addon. What the game hides goes to the client as it is.
 
 ## The bar of the cast

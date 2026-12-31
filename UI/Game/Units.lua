@@ -10,11 +10,12 @@
 --   Units.Role(unit)        "tank", "healer" or "damage"
 --   Units.Resource(unit)    "mana", "rage" or "energy"; nothing for who has none
 --   Units.OwnLevel()        the level of the player; Units.OwnLevelChanged:Listen(owner, fn) hears of another one
+--   Units.InRange(unit)     whether it is near enough for the spells of the player, maybe hidden; nothing when the game does not look
 --   Units.Away(unit)        whether it is farther than 100 yards; nothing when nobody can say
 --   Units.Read(unit, what)  the options of a UnitFrame, in a table. `what`: "health", "resource" or "range", what moves; without it, all
 --   Units.Give(frame, unit, what)   gives them to a UnitFrame. What the game does not say is taken away from it: a nil in a table would not be seen
 --
--- What may be hidden (health, resource, shield, range, the flag for PvP) is handed on as it is and never looked at. Of the rest, a function that
+-- What may be hidden (health, resource, shield, heals, range, the flag for PvP) is handed on as it is and never looked at. Of the rest, a function that
 -- is not there, fails or answers with something hidden is "not known". `max` makes the marks be placed again (StatusBar), so it is only in all.
 local _, ns = ...
 local Kit = ns.Kit
@@ -144,7 +145,7 @@ end
 
 -- What each kind of change speaks of.
 local MOVES = {
-	health = { "value", "missing", "absorb", "dead", "byCurve" },
+	health = { "value", "missing", "absorb", "incoming", "dead", "byCurve" },
 	resource = { "resourceValue" },
 	range = { "inRange", "away" },
 }
@@ -162,6 +163,7 @@ local curves = {}   -- unit -> that function: the same one each time
 
 local function health(unit, out)
 	out.value, out.absorb = ask("UnitHealth", unit), (ask("UnitGetTotalAbsorbs", unit))
+	out.incoming = (ask("UnitGetIncomingHeals", unit))
 	out.missing = (ask("UnitHealthMissing", unit, true))
 	out.dead = about("UnitIsDeadOrGhost", unit) == true
 	curves[unit] = curves[unit] or curveOf(unit)
@@ -175,8 +177,12 @@ local function name(unit)
 	return first
 end
 
--- Whether it is near enough for the spells of the player; nothing when the game does not look (yourself, who is not in the group).
-local function inRange(unit)
+-- Whether it is near enough for the spells of the player; nothing when the game does not look: at yourself, at who is not in the group. Both answers
+-- of the game may be hidden (V19): then nobody can see that it did not look, and its "no" would fade you and your target. So it is asked only of the
+-- others of the group.
+function Units.InRange(unit)
+	if unit == "player" or about("UnitIsUnit", unit, "player") then return end
+	if not (unit:find("^party") or unit:find("^raid") or about("UnitPlayerOrPetInParty", unit) or about("UnitPlayerOrPetInRaid", unit)) then return end
 	local near, looked = ask("UnitInRange", unit)
 	if not Client.IsSecret(looked) and not looked then return end
 	return near
@@ -197,7 +203,7 @@ function Units.Read(unit, what)
 	local out = {}
 	if not what or what == "health" then health(unit, out) end
 	if not what or what == "resource" then out.resourceValue = ask("UnitPower", unit) end
-	if not what or what == "range" then out.inRange, out.away = inRange(unit), Units.Away(unit) end
+	if not what or what == "range" then out.inRange, out.away = Units.InRange(unit), Units.Away(unit) end
 	if what then return out end
 	out.max, out.resourceMax = ask("UnitHealthMax", unit), (ask("UnitPowerMax", unit))
 	out.text, out.power = name(unit), Units.Power(unit)

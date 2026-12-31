@@ -445,7 +445,11 @@ class Colours(unittest.TestCase):
             kind = rule.get("kind", "text")
             self.assertGreaterEqual(rule["least"], LOOK["leastContrast"][kind], rule["text"])
             self.assertEqual(kind == "disabled", "opacity" in rule, rule["text"])
-        self.assertEqual([r["text"] for r in LOOK["contrast"] if r.get("kind") == "fill"], [["secondary-container"]])
+        fills = [r for r in LOOK["contrast"] if r.get("kind") == "fill"]
+        # and the heals on their way, an amount and never read, at half the colour of each health there is: with a least of their own
+        heals = [r for r in fills if r.get("veil") == "self"]
+        self.assertEqual([r["text"] for r in fills if r not in heals], [["secondary-container"]])
+        self.assertEqual({(r["on"][0], len(r["on"]), r["at"], r["least"]) for r in heals}, {("health-trough", 1, 0.5, 1.6)})
 
     def test_an_exception_is_still_needed(self):
         for rule in LOOK["distance"]:
@@ -540,6 +544,26 @@ class Colours(unittest.TestCase):
         for theme in LOOK["themes"]:   # who sees every colour finds those of the game, and only the priest is not white
             found = {c[len("class-"):]: colour_of(LOOK, theme, "standard", c) for c in CLASSES}
             self.assertEqual({c: v for c, v in found.items() if v != GAME_CLASSES[c]}, {"priest": "#B9C1CC"})
+
+    def test_the_heals_on_their_way(self):
+        """In the colour of the health at half its strength (the owner, 2026-12-29): told from the health before them and from the empty bar after them."""
+        at, fills = LOOK["veils"]["incoming"], ["health-self", "health-ally", *CLASSES, *WOUNDS]
+        self.assertEqual(at, 0.5)
+        beside = {t for r in LOOK["contrast"] if r.get("kind") == "fill" and r.get("veil") == "self" and r["at"] == at and r["on"] == ["health-trough"] for t in r["text"]}
+        self.assertTrue(set(fills) <= beside)
+        for theme in LOOK["themes"]:
+            for palette in LOOK["palettes"]:
+                for fill in fills:
+                    empty = rgb(colour_of(LOOK, theme, palette, "health-trough"))
+                    half = over(rgb(colour_of(LOOK, theme, palette, fill)), empty, at)
+                    self.assertGreaterEqual(contrast(half, empty), LOOK["leastContrast"]["fill"], (theme["id"], palette, fill))
+
+    def test_each_kind_of_harm_has_its_sign(self):
+        """None is told by its colour alone, and what is on a button of the client is not painted again: the colours are the same everywhere."""
+        self.assertEqual(sorted(token for token, _ in LOOK["harms"].values()), sorted(HARMS))
+        self.assertEqual(len({sign for _, sign in LOOK["harms"].values()}), 4)
+        for token in [*HARMS, "on-state", "vital-back"]:
+            self.assertEqual(len({colour_of(LOOK, theme, palette, token) for theme in LOOK["themes"] for palette in LOOK["palettes"]}), 1, token)
 
     def test_what_is_left_of_a_health(self):
         """From the worst to the best, each colour once, inside the bar."""

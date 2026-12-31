@@ -8,7 +8,7 @@ An addon asks for them through [UI/Media.lua](../UI/Media.lua), by name, never b
 | Folder | What | On disk | Compressed |
 |---|---|---|---|
 | `Fonts/` | Outfit (Regular, Medium, SemiBold), JetBrains Mono (Regular, Medium), Orbitron Bold, Atkinson Hyperlegible Next (Regular, Medium, SemiBold), Roboto Condensed (Regular, Medium) | 0.5 MB | 0.25 MB |
-| `Icons/` | the 280 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 10.5 MB | 0.45 MB |
+| `Icons/` | the 281 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 10.5 MB | 0.45 MB |
 | `Shapes/` | the pieces cut in nine for each radius, the discs and their edges for what is round, the shadow and two glows | 0.5 MB | 0.05 MB |
 | `Alphabets/` | Noto Sans for Latin, Greek and Cyrillic, Korean, two Chinese and Japanese. **An addon may leave it out** | 9.1 MB | 5.0 MB |
 
@@ -127,8 +127,8 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 
 | File | Source | Author | Licence | SHA-256 |
 |---|---|---|---|---|
-| `Icons/icons_24.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `b12f323a253944c6ab91e353da34b5fe073732c36501aeaecb6abe5e41c0eb5e` |
-| `Icons/icons_48.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `c8a656426fa9d862a8a645b7ccaaee0418a8278374f48fa1729955152671c547` |
+| `Icons/icons_24.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `f06cd53594351723e21d4d276c7c432aabbd53b9855419848f362e1cf49b7eeb` |
+| `Icons/icons_48.tga` | Material Symbols Rounded, `variablefont/` of google/material-design-icons, and `tools/own_glyphs.py`, drawn by `tools/make_icons.py` | Google; Finland6738 (own drawings) | Apache 2.0; GPL-3.0 (own drawings) | `e73195cb0320fac8d37f1ec59e57a7273eb0d5ba0f09200553ebf4dea1f066a5` |
 | `Icons/MaterialSymbols-LICENSE.txt` | `LICENSE` of google/material-design-icons | Google | the licence | `58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd` |
 
 ## Shapes

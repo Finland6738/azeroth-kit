@@ -41,6 +41,7 @@ SYMBOLS = {"wght": 400, "GRAD": 0, "opsz": 24}
 # What Material does not have, on a grid of 16: drawn from the same shapes the owner's addons use, same author, GPL-3.0. The final drawings come
 # with K2.4.
 OWN_ICONS = {
+    "school_arcane": '<path d="M6.80 2.00L8.14 7.46L13.60 8.80L8.14 10.14L6.80 15.60L5.46 10.14L0.00 8.80L5.46 7.46ZM12.60 0.20L13.24 2.76L15.80 3.40L13.24 4.04L12.60 6.60L11.96 4.04L9.40 3.40L11.96 2.76Z"/>',   # the points of tools/own_glyphs.py
     "state_safe": '<path fill-rule="evenodd" d="M8 .8 14.6 3.2 14 9.4 8 15.4 2 9.4 1.4 3.2ZM5.4 7.1 4.1 8.4 7.1 11.5 12.1 6 10.7 4.8 7 8.8Z"/>',
     "state_warning": '<path fill-rule="evenodd" d="M8 .8 15.6 14.6H.4ZM7 5.2V10H9V5.2ZM7 11.2V13.2H9V11.2Z"/>',
     "state_danger": '<path fill-rule="evenodd" d="M4.9.6H11.1L15.4 4.9V11.1L11.1 15.4H4.9L.6 11.1V4.9ZM4.6 3.6V9.2H6.6V3.6ZM9.4 3.6V9.2H11.4V3.6ZM4.6 '

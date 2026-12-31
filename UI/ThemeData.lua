@@ -459,6 +459,10 @@ D.contrast = {
 	-- the sign of what harms, dark on its colour, and that colour beside the dark strip it is on
 	{ text = { "on-state" }, on = HARMS, kind = "sign", least = 3 },
 	{ text = HARMS, on = { "vital-back" }, kind = "sign", least = 3 },
+	-- the heals on their way, half as strong as the health they follow, beside it
+	{ text = BARS, on = { "health-trough" }, veil = "self", at = .50, kind = "fill", least = 1.6 },
+	{ text = CLASSES, on = { "health-trough" }, veil = "self", at = .50, kind = "fill", least = 1.6 },
+	{ text = WOUNDS, on = { "health-trough" }, veil = "self", at = .50, kind = "fill", least = 1.6 },
 	-- the number of a level on the ground of its own step
 	{ text = { "plate-level-1" }, on = { "plate-level-1-back" }, least = 4.5 },
 	{ text = { "plate-level-2" }, on = { "plate-level-2-back" }, least = 4.5 },
@@ -545,8 +549,9 @@ D.states = {
 }
 
 -- Opacities that are not a state. `handle`: the halo of a range. `square`: the colour of who it is over the dark ground of its square. `far` and
--- `dead`: the whole frame of a unit that is out of range, or dead.
-D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24, square = .16, far = .45, dead = .50 }
+-- `dead`: the whole frame of a unit that is out of range, or dead. `incoming`: the heals on their way, in the colour of the health. `gone`: the dark
+-- over the part of the time of an effect that has passed.
+D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24, square = .16, far = .45, dead = .50, incoming = .50, gone = .66 }
 
 -- How strong the glow is behind a thing, and behind the letters of a title. Only with `effects` on; the one of the letters in dark themes only.
 -- 45 % is on the page the owner approved; 55 % is what the addons in use have today (docs/look.md), and was not on that page.
@@ -769,6 +774,12 @@ D.healthSigns = {
 		immune = { "loss_immune", "loss-none" }, rising = { "loss_rising", "loss-none" },
 	},
 	worth = { "ruler", "health-worth" },
+}
+
+-- What harms and can be taken away, by its kind: its colour, and its sign, filled and dark on it.
+D.harms = {
+	magic = { "harm-magic", "school_arcane" }, curse = { "harm-curse", "visibility" }, poison = { "harm-poison", "water_drop" },
+	disease = { "harm-disease", "bug_report" },
 }
 
 -- The level in the square beside the player's own: the number and the inside of the square say how many levels are between them, and not who it is.

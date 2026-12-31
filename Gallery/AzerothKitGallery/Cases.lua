@@ -15,6 +15,11 @@ local function nothing() end
 local NAMED = {
 	texture = "Interface\\Icons\\INV_Misc_QuestionMark",   -- a picture of the game, in the game
 	format = function(value) return value .. " %" end,
+	-- the effects in the frame of a unit
+	harmful = { "magic", "curse", "poison", "disease" },
+	helpful = { "Interface\\Icons\\INV_Misc_QuestionMark" },
+	heals = { { texture = "Interface\\Icons\\INV_Misc_QuestionMark" } },
+	lacking = "Interface\\Icons\\INV_Misc_QuestionMark",
 }
 
 -- What a thing that holds others holds here: boxes that differ in height, the last with a longer word. `parent` is where they are made.

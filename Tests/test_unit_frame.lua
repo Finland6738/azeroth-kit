@@ -55,8 +55,8 @@ describe("the frame of a unit", function()
 			for _, variant in ipairs({ "member", "main" }) do
 				local note = variant .. " " .. size[1] .. " x " .. size[2]
 				local one = make({ variant = variant, width = variant == "main" and 275 or size[1], height = size[2], resource = "mana", value = 50 })
-				local harmful, side = one:Strip("harmful")
-				local helpful, other = one:Strip("helpful")
+				local harmful, helpful = one.kit.harmful, one.kit.helpful
+				local side, other = one.kit.effects.sides.harmful, one.kit.effects.sides.helpful
 				local a, b, c, d = box(one, harmful), box(one, one.kit.health), box(one, one.kit.resource), box(one, helpful)
 				near(a.top, 1, .01, note)
 				near(b.top - a.bottom, 1, .01, note)
@@ -79,7 +79,6 @@ describe("the frame of a unit", function()
 		falsy(one.kit.resource:IsVisible())
 		eq(box(one, one.kit.health).bottom, before.bottom + 5)
 		local pet = make({ variant = "pet", value = 50, resource = "energy", text = "Wolf" })
-		isNil(pet:Strip("harmful"))
 		falsy(pet.kit.harmful:IsVisible())
 		eq(pet:GetHeight(), 26)
 		truthy(pet.kit.sign:IsVisible())
@@ -386,7 +385,7 @@ describe("the frame of a unit", function()
 		local health = one.kit.health
 		truthy(health:GetFrameLevel() > 40)
 		truthy(one.kit.over:GetFrameLevel() > health.kit.marks.frame:GetFrameLevel())
-		truthy(one:Strip("harmful"):GetFrameLevel() > health:GetFrameLevel())
+		truthy(one.kit.harmful:GetFrameLevel() > health:GetFrameLevel())
 		truthy(one.kit.chosen:GetFrameLevel() > one.kit.over:GetFrameLevel())
 	end)
 

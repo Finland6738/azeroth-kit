@@ -133,3 +133,77 @@ it("V24 the events of a cast are known and only the test fires them, for the uni
 		eq(heard[index], "UNIT_SPELLCAST_" .. name .. " target")
 	end
 end)
+
+local function rowOf(groups)
+	local row = CreateFrame("AuraContainer", nil, UIParent, "CustomAuraContainerTemplate")
+	row:SetPoint("TOPLEFT")
+	row:SetFlowLayoutAnchorPoint("TOPLEFT")
+	row:SetFlowLayoutGrowthDirection(AnchorUtil.FlowDirection.Right, AnchorUtil.FlowDirection.Down)
+	row:SetUnit("target")
+	for i, one in ipairs(groups) do
+		row:AddAuraGroup("g" .. i, one[1], { maxFrameCount = one.most or 10, candidateFilters = one.only, layout = { elementSpacing = 1, layoutIndex = i },
+			initializeFrame = function(button)
+				button:SetSize(10, 10)
+				local icon = button:CreateTexture()
+				button:SetIcon(icon)
+				button.icon = icon
+			end })
+	end
+	return row
+end
+local function names(row)
+	local out = {}
+	for _, one in ipairs(Mock.AuraButtons(row)) do out[#out + 1] = one.aura.name end
+	return table.concat(out, " ")
+end
+
+it("V25 a container shows the auras of its unit by itself, by the filters of its groups, when it is on and seen, in a fight too", function()
+	Mock.Auras("target", { { name = "A", spellId = 1, icon = 7 }, { name = "B", spellId = 2, sourceUnit = "player" }, { name = "C", spellId = 3, isHarmful = true,
+		dispelName = "Magic" }, { name = "D", spellId = 4, isHarmful = true } })
+	local row = rowOf({ { "HELPFUL|PLAYER" }, { "HELPFUL|!PLAYER" }, { "HARMFUL", only = { includeDispelTypes = { Magic = true } } } })
+	eq(names(row), "", "it begins off")
+	row:SetEnabled(true)
+	eq(names(row), "B A C")
+	local first, second = Mock.AuraButtons(row)[1].button, Mock.AuraButtons(row)[2].button
+	eq(second:GetLeft(), first:GetRight() + 1)
+	eq(second.icon:GetTexture(), 7)
+	row:SetAuraGroupCandidateFilters("g2", { excludeSpellIDs = { [1] = true } })
+	eq(names(row), "B C")
+	row:SetAuraGroupEnabled("g3", false)
+	eq(names(row), "B")
+	Mock.EnterCombat()
+	Mock.Auras("target", { { name = "E", sourceUnit = "player" } })
+	eq(names(row), "B")
+	Mock.Fire("UNIT_AURA", "target")
+	eq(names(row), "E")
+	row:Hide()
+	Mock.Auras("target", { { name = "F", sourceUnit = "player" } })
+	Mock.Fire("UNIT_AURA", "target")
+	row:Show()
+	eq(names(row), "F")
+	Mock.Auras("focus", { { name = "G", sourceUnit = "player" } })
+	row:SetUnit("focus")
+	eq(names(row), "G")
+	Mock.LeaveCombat()
+	raises(function() row:AddAuraGroup("g1", "HELPFUL", {}) end, "there is a group")
+	raises(function() row:SetAuraGroupEnabled("nothing", true) end, "no group")
+end)
+
+it("V26 a container that is made or changed in a fight makes the test fail, and nobody touches its buttons while auras are hidden", function()
+	local row = rowOf({ { "HELPFUL" } })
+	Mock.Auras("target", { { name = "A", icon = 7 } })
+	row:SetEnabled(true)
+	local button = Mock.AuraButtons(row)[1].button
+	button:SetSize(12, 12)
+	Mock.EnterCombat()
+	raises(function() button:SetSize(9, 9) end, "cannot be accessed")
+	raises(function() button.icon:SetAlpha(1) end, "cannot be accessed")
+	eq(#Mock.errors, 0)
+	for _, wrong in ipairs({ function() rowOf({}) end, function() row:SetEnabled(false) end, function() row:SetAuraGroupEnabled("g1", false) end }) do
+		wrong()
+		contains(Mock.errors[1].message, "in a fight")
+		Mock.ClearErrors()
+	end
+	Mock.LeaveCombat()
+	button:SetSize(9, 9)
+end)

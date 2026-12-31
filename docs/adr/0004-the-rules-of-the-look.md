@@ -238,7 +238,7 @@ The owner approved its drawing on 2026-12-29 ([K3.20](../roadmap/K3-widgets.md#k
     **The priest is a light grey**, `#B9C1CC`, and `#D0D8E1` for red-green, not the white of the game (*proposed*): on white the white of a shield would not be seen. It is 9.5 at the least from it.
 40. **Green, yellow, orange, red** as health is lost: group `wound`, 11.2 at the least from each other, 10 asked. For red-green the green is a blue. Between two stops the colour is blended, so the scale has no steps to jump. The length of the bar says the same, so the colour is never alone. When the health is hidden the client picks the colour on a curve
     ([facts](../client-facts.md), V17 and V18): the kit reads nothing. The curve is in the documentation of the client, and that a texture takes its hidden colour is a guess: neither was tried. **Proposed, not decided:** the four stops, 20, 40, 65 and 90 %.
-41. **The four kinds of harmful effects** are the owner's colours: magic azure, curse violet, poison green, disease yellow; group `harm`, 10.8 at the least from each other, 10 asked, the same in every palette. Each has a sign on it, in `on-state`. **Which signs is still to be decided, with K3.22**: the icons of the kit have none for poison. Nothing draws these colours yet.
+41. **The four kinds of harmful effects** are the owner's colours: magic azure, curse violet, poison green, disease yellow; group `harm`, 10.8 at the least from each other, 10 asked, the same in every palette. Each has a sign on it, in `on-state`. Which signs is in point 49.
 42. **Dead and far are for the whole frame**, not a colour of the health: dead at 50 % and in greys, far at 45 %, so that the frame leaves the eye. A light name there has 3 on the dark ground, as a thing that is disabled. The ground of the square is the colour of the icon at 16 %, and not at the 22 % of the drawing: there a level had 3.9 on one ground of the red-green palette, 4.5 asked.
     **The sign of the role is white and filled, and only an outline for who is dead or farther than 100 yards**: decided by the owner on 2026-12-29 ("facciamo che le icone dei ruole le fai piene e bianche, se qualcuno è oltre le 100y oppure morto icona outlined"). The distance is the one the game measures, and when it says it did not, whether it still sees them
     ([facts](../client-facts.md), V21; read, not tried).
@@ -255,6 +255,19 @@ It is in the drawing the owner approved on 2026-12-29 ([K3.21](../roadmap/K3-wid
 46. **Whether your own interrupt is ready is never guessed**: it is an option, `cooling`, of the addon. Which spells interrupt, of which class and at which level, is knowledge of an addon, and a list in the kit would be wrong for all of them at once.
 47. **No sign for your own cast** (approved), **nor for who cannot be attacked** (*proposed*): a friend's cast is not to be interrupted, and a hand on it would say the contrary.
 48. **An end is only an end** (*proposed*): the bar goes away at once, with no red flash for "interrupted". Nothing in the drawing says one, and what does not stay cannot be of the wrong target.
+
+### The effects on a unit
+
+The two strips of the approved drawing ([K3.22](../roadmap/K3-widgets.md#k322--the-effects-on-a-unit)). How they look is in [the rules](../look.md#the-frame-of-a-unit).
+
+49. **The signs of what harms** (*proposed*): `school_arcane` for magic, `visibility` for a curse (the evil eye), `water_drop` for poison, `bug_report` for disease, all filled, in `on-state` on the colour of the kind. `water_drop` is new. The other three mean something else in a page, and "one icon, one meaning" bends here: they are read only on these four colours, and never
+    alone. A filled shape is asked because the sign is about 10 points high: an outline of 1 point is lost there. `Tests/test_look.py` measures each on its colour.
+50. **What harms and has no kind is not shown** (*proposed*): a wound or a blow cannot be taken away by anybody, the drawing has four kinds, and the strip is for what someone can do something about.
+51. **That something is lacking is said only when it is sure.** The game hides the effects in a fight, and says nothing both for "not there" and for "hidden": so nothing is said in a fight, nor of who is dead, offline, out of sight, too far or cannot be helped, nor when one effect of the list cannot be read. What the game does not say counts as a no. And it is said at the second look, half a second
+    after the first (*proposed*): an effect that is given again goes away and comes back. A true lack said late costs little, a false one is not believed the next time.
+52. **Its gold is a token there is**, `guard-full`, 9.8 at the least on its grounds, and not a new one (*proposed*). The line around the frame has no glow, where the drawing has one: the rules allow one glow at a time, and that of what is chosen can be there too. It pulses; with the animations off it stands whole.
+53. **The heals on their way** are the colour of the health at 50 %: decided by the owner on 2026-12-29. Over the empty part they have 1.7 at the least, and 1.9 from the health, 1.6 asked: they say an amount, and nothing is read on them. They go forwards from the end of the health and the white of a shield backwards (point 28), so the two never lie one on the other, and what goes over the end of the
+    bar is cut (*proposed*).
 
 ### The fonts that take the place of others
 

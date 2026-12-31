@@ -6,7 +6,7 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.21 are written too, and not seen in the game.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.22 are written too, and not seen in the game.*
 
 The 49 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -283,8 +283,8 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
   - the ground of the square at 16 % and not 22 %; `health-self-back` inside your own square on the bars; the sign of a pet on a dark disc;
   - the text `KIT_DEAD`; the measures; the command `/kitg units`.
 - Landed on 2026-12-29 as `c25b735`; the whole suite: 2154 tests passed, 0 failed, 5 skipped.
-- For K3.22: the four kinds of harmful effects have a colour and no sign; the icons of the kit have none for poison.
-- Asked by the owner on 2026-12-29 and in no step yet: the heals that are coming, on the health, in its colour at 50 %. The client has `UnitGetIncomingHeals` and `UNIT_HEAL_PREDICTION`; read, not tried.
+- For K3.22: the four kinds of harmful effects have a colour and no sign; the icons of the kit have none for poison. Done there.
+- Asked by the owner on 2026-12-29 and made in K3.22: the heals that are coming, on the health, in its colour at 50 %. The client has `UnitGetIncomingHeals` and `UNIT_HEAL_PREDICTION`; read, not tried.
 
 ### K3.21 — The bar of the cast
 - Depends on: K3.20
@@ -300,6 +300,7 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
   - the name `CastBar`, its options and its method `Under` ([components](../components.md#castbar)); it is the 49th component of the first version, and whether the release waits for it is still to be said;
   - no sign for who cannot be attacked, not only for yourself; the bar goes away at once at the end, with no flash for "interrupted"; its place stays empty when nobody casts;
   - the time as "1.3", with a point in Italian too, and whole from 10 seconds on; the measures; the text at 12 points, 11 in the drawing.
+- Landed on 2026-12-31 as `828ad4c`; the whole suite: 2196 tests passed, 0 failed, 5 skipped.
 - For K3.23: `Casts.Follow(bar, "focus")` hears another focus, and `"target"` another target; for a member of a group who changes, call it again.
 
 ### K3.22 — The effects on a unit
@@ -307,8 +308,18 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
 - Scope: the two strips of the `UnitFrame`: harmful effects by kind, beneficial ones, the heals you cast, and the one that is missing. In a fight the client draws them by itself, because an addon cannot read them. What is missing is shown only when it is sure: never a false alarm, nothing for who is dead, far or not connected.
 - Proposed: Opus, high effort. The container the client offers is new to the kit, and what it does in a fight is not known.
 - Done when:
-  - [ ] The common tests pass, and nothing is created or turned on in a fight.
+  - [x] The common tests pass, and nothing is created or turned on in a fight. On the mock client, where either makes a test fail.
   - [ ] The owner saw it in the game: one own effect put, expired and put again.
+- Added to the scope, asked by the owner on 2026-12-29: the heals on their way, on the health, in its colour at 50 %. It is the option `incoming`, of a StatusBar too.
+- In the gallery with `/kitg units`: made-up effects of every kind, and your own on your frame; a fifth step of part 8 of the walk, and the report.
+- **Not seen in the game (2026-12-31), all of it.** First: whether an addon may make the rows of the client and hand its pictures to them (V25), and whether they go on in a fight (V26). Where they are refused the strips stay empty. Then what the game says of the heals on their way (V27), and whether the four signs are told apart at that size.
+- Corrected on the way: both answers of `UnitInRange` are always hidden (V19), so `Units.InRange` asks it only of the others of your group. Before, yourself and a target out of the group could have been faded.
+- Proposed, for the owner to confirm:
+  - the names of the options `harmful`, `helpful`, `heals`, `lacking`, `lackingEdge`, `incoming`, and `ns.Kit.Effects` with what it is told ([components](../components.md#unitframe)); `frame:Strip` of K3.20 is taken away;
+  - the four signs, three of which mean something else in a page; what harms and has no kind is not shown;
+  - the gold is `guard-full`, with no glow; half a second before it is said that something lacks; nothing in a fight;
+  - no tooltip on an effect, because the click belongs to the button under it, and no number of its times or seconds.
+- For K3.23: make the frames, and have them follow someone, before a fight: about 40 small frames of the client for each unit, so 1,600 for a raid of 40, whose cost in the game is not known. In a fight a frame that has them goes to another unit by `Effects.Follow`. For a group, give `lacking` only for who should have it.
 
 ### K3.23 — Groups, pets, and moving the frames
 - Depends on: K3.21, K3.22

@@ -23,6 +23,9 @@
 -- the variant `health`, from a `min` of 0. Nothing, or 0: no white. A nil in the table given to Set is not seen, so a value that may be nil is
 -- given by its name: bar:Set("absorb", UnitGetTotalAbsorbs(unit)).
 --
+-- `incoming` is the health the heals on their way will give: after the end of the health as much of the bar has its colour at half strength
+-- (Incoming.lua), hidden or not, with the rules of `absorb`.
+--
 -- It is as wide as `width` says or its anchors, else DEFAULT; `height` is that of the bar.
 --
 -- A component that holds the bar (UnitFrame) may call, and an addon does not:
@@ -31,7 +34,8 @@
 --   bar:Dye("class-druid")   bar:Dye(r, g, b)                another colour for the fill: a token, or numbers, which the game may hide. bar:Dye(): its own
 local _, ns = ...
 local Kit = ns.Kit
-local D, Absorb, Client, Marks, Motion, Registry, Theme = Kit.ThemeData, Kit.Absorb, Kit.Client, Kit.Marks, Kit.Motion, Kit.Registry, Kit.Theme
+local D, Absorb, Client, Incoming, Marks = Kit.ThemeData, Kit.Absorb, Kit.Client, Kit.Incoming, Kit.Marks
+local Motion, Registry, Theme = Kit.Motion, Kit.Registry, Kit.Theme
 
 local DEFAULT, HIDDEN, SHORTEST = 200, 40, 24
 local GAP, PAD = D.space.sm, D.space.xs
@@ -52,15 +56,21 @@ local function colour(self)
 	return (power and of[power]) or of[of.usual]
 end
 
--- The fill in the colour it was given last (Dye), or in its own. Numbers no token has go to the texture as they are, and the theme forgets it.
+-- The fill in the colour it was given last (Dye), or in its own, and the heals on their way after it. Numbers no token has go to the texture as they
+-- are, and the theme forgets it.
 local function dye(self)
 	local kit = self.kit
 	local fill, given = kit.bar:GetStatusBarTexture(), kit.dye
 	if type(given) == "table" then
 		Theme.Forget(fill)
-		if pcall(Client.Colour, fill, given[1], given[2], given[3], 1) then return end
+		if pcall(Client.Colour, fill, given[1], given[2], given[3], 1) then
+			if kit.incoming then kit.incoming:Dye(given[1], given[2], given[3]) end
+			return
+		end
 	end
-	Theme.Tint(fill, type(given) == "string" and given or colour(self))
+	local token = type(given) == "string" and given or colour(self)
+	Theme.Tint(fill, token)
+	if kit.incoming then kit.incoming:Dye(token) end
 end
 
 local function finite(number) return number == number and number ~= math.huge and number ~= -math.huge end
@@ -142,16 +152,23 @@ end
 
 -- --- the shield and the marks ------------------------------------------------------------------------------------------------
 
--- What a shield covers of the health, on the bar `length` long.
-local function drawAbsorb(self, length)
+-- What a shield covers of the health and what the heals on their way will add to it, on the bar `length` long.
+local function drawParts(self, length)
 	local kit = self.kit
-	local low, high = values(kit.options)
-	if kit.options.absorb == nil or kit.variant.id ~= "health" or Client.IsSecret(low) or low ~= 0 then
-		if kit.absorb then kit.absorb:Hide() end
-		return
+	local options = kit.options
+	local low, high = values(options)
+	local can = kit.variant.id == "health" and not Client.IsSecret(low) and low == 0
+	for name, part in pairs({ absorb = Absorb, incoming = Incoming }) do
+		if can and options[name] ~= nil then
+			if not kit[name] then
+				kit[name] = part.New(kit.bar)
+				if name == "incoming" then dye(self) end
+			end
+			kit[name]:Draw(length, high, options[name])
+		elseif kit[name] then
+			kit[name]:Hide()
+		end
 	end
-	kit.absorb = kit.absorb or Absorb.New(kit.bar)
-	kit.absorb:Draw(length, high, kit.options.absorb)
 end
 
 -- Draws the marks on the bar `length` long and `height` high, `y` from the top, with their worth from `under`. Gives the room that takes.
@@ -223,7 +240,7 @@ local function layout(self)
 	elseif beside then
 		number:SetPoint("RIGHT", self, "TOPLEFT", width, -total / 2)
 	end
-	drawAbsorb(self, bar)
+	drawParts(self, bar)
 	Registry.Resize(self, width, total + drawMarks(self, bar, (total - height) / 2, height, total))
 end
 
@@ -263,6 +280,7 @@ Registry.Add({
 		format = { kind = "call" },
 		text = { kind = "text" },
 		absorb = { kind = "number", hidden = true },
+		incoming = { kind = "number", hidden = true },
 		marks = { kind = "flag", usual = false },
 		large = { kind = "flag", usual = false },
 		width = { kind = "number", least = 0 },
@@ -310,6 +328,7 @@ Registry.Add({
 		kit.edge:Show()
 		if kit.marks then kit.marks:Hide() end
 		if kit.absorb then kit.absorb:Hide() end
+		if kit.incoming then kit.incoming:Hide() end
 		Theme.SetText(kit.number, nil)
 	end,
 })

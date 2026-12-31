@@ -46,12 +46,12 @@ Mock.Use("units", "guild")
 
 | Domain | What it gives | Controls of the test |
 |---|---|---|
-| `units` | `UnitGUID`, `UnitClass`, `UnitHealth`, `UnitGetTotalAbsorbs`, `UnitIsBossMob`, `UnitInRange`, `UnitDistanceSquared`, colour curves, threat and reaction, class colours | `Mock.Unit(token, fields)`, `Mock.ClassColor` |
+| `units` | `UnitGUID`, `UnitClass`, `UnitHealth`, `UnitGetTotalAbsorbs`, `UnitIsBossMob`, `UnitGetIncomingHeals`, `UnitInRange`, `UnitDistanceSquared`, `UnitIsConnected`, `UnitCanAssist`, colour curves, threat and reaction, class colours | `Mock.Unit(token, fields)`, `Mock.ClassColor` |
 | `group` | party and raid, roster, instance | `Mock.Group(members)`, `Mock.Instance(fields)` |
 | `chat` | addon messages with their limits, chat lines, slash commands, the chat frame | `Mock.sent`, `Mock.said`, `Mock.ChatLockdown`, `Mock.Slash`, `Mock.links` |
 | `guild` | `GetGuildInfo`, the roster, ranks, the guild's club | `Mock.Guild(fields)` |
 | `items` | `C_Item`, loot, trade, merchant, the line of an item in the tooltip | `Mock.Item`, `Mock.Equip`, `Mock.Loot`, `Mock.Trade`, `Mock.merchant` |
-| `spells` | `C_Spell`, auras, casts and channels, the objects that count a time and what writes it on a text | `Mock.Spell`, `Mock.Auras`, `Mock.AurasSecret`, `Mock.Cast`, `Mock.OnDuration` |
+| `spells` | `C_Spell`, auras and the container that draws them, casts and channels, the objects that count a time and what writes it on a text | `Mock.Spell`, `Mock.Auras`, `Mock.AurasSecret`, `Mock.AuraRows`, `Mock.AuraButtons`, `Mock.Cast`, `Mock.OnDuration` |
 | `encoding` | `C_EncodingUtil`: CBOR, compression, Base64 | none |
 
 Each domain works without the others. What another one would say is read only if it was taken: without `guild` you are in no guild. Without its domain, a name raises and says

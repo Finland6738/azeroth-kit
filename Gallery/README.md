@@ -45,7 +45,7 @@ a copy of this folder.
 ## The check of the components, in order
 
 The owner has walked through the components in the game, on 2026-12-28 and 2026-12-29: what was not right is in
-[the corrections](../docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again. This is the whole list, in the order to do it in: about 63 minutes, with one character, in
+[the corrections](../docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again. This is the whole list, in the order to do it in: about 64 minutes, with one character, in
 pieces on as many days as wanted. The report keeps what was answered, also after a `/reload` and on another day, as long as the gallery is not
 installed again from another commit (the answers of the walk through the components stay even then).
 
@@ -59,7 +59,7 @@ installed again from another commit (the answers of the walk through the compone
 | 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (5 steps); the first, `shapes`, wants a picture | 5 minutes |
 | 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, the readable and the narrow one, and a look through every page (10 steps) | 7 minutes |
 | 8 | `/kitg part 7` | [frames that are not of the kit](#frames-that-are-not-of-the-kit): your own frame, plain bars, the zone name over the minimap, all three in a fight with a weak creature, and [the violet of a boss and the white of a shield](#a-boss-and-a-shield) (5 steps); the third, `bars`, wants a picture | 5 minutes |
-| 9 | `/kitg part 8` | [the frames of units](#the-frames-of-units): made-up ones in every state, your own that you click, the colour of your health as you lose it, in a fight with a weak creature, and the bar of a cast (4 steps) | 6 minutes |
+| 9 | `/kitg part 8` | [the frames of units](#the-frames-of-units): made-up ones in every state, your own that you click, the colour of your health as you lose it, in a fight with a weak creature, the bar of a cast, and an effect of yours put, ended and put again (5 steps) | 7 minutes |
 | 10 | `/kitg walk` | the walk through [the look](#the-look), K2.7, still open | 10 minutes |
 | 11 | `/kitg line 64` and `65`, and `52` if a spell stops creatures | the lines still to ask that need a target, a shield or a fight | 2 minutes |
 | 12 | `/kitg paste` | the box holds line 7 alone, from `/run` to its end: copy all of it, then paste it in the chat and press Enter. Take a picture of what the game prints | 1 minute |
@@ -258,14 +258,16 @@ back whole, and the actions the game blocked.
 |---|---|
 | **Your own frame**, the larger one, on a protected button: your real health, shield, resource, level and flag. A click makes you the target, in a fight too, and its line lights up | at the left of the screen |
 | **The bar of the cast**, [CastBar](../docs/look.md#the-bar-of-the-cast): what you cast, under your own frame and without a sign, and under it, alone, what your target casts. The code is [CastBars.lua](AzerothKitGallery/CastBars.lua) | at the left of the screen |
+| **The effects on you**, drawn by the game in the two strips of your own frame, and the heals on their way after your health. The first effect you put on yourself while the frame is there is the one the gallery watches: when it is gone, a second later, its icon pulses in gold. One of a minute or less is also a heal, at the right. The code is [OwnEffects.lua](AzerothKitGallery/OwnEffects.lua) | at the left of the screen |
 | **Made-up units** with invented names: members in every state, the three ways to colour the health, hidden values, the nine classes, the larger frame for you, a friend, enemies and a boss, and pets | in the window |
-| **Made-up casts**: every sign, your own, a channel, hidden answers, two that the game moves for a minute, one under a frame | at the end of the window |
+| **Made-up casts**: every sign, your own, a channel, hidden answers, two that the game moves for a minute, one under a frame | after them |
+| **Made-up effects**: every kind of what harms, what helps, heals with their time, what lacks with its icon and with a line around the frame, heals on their way with a shield, also hidden | at the end of the window |
 
-The buttons of the window change how your health is coloured, the number on it, whether the bars of casts are there, the theme, the palette and the contrast, also in a fight. The button is made, shown and hidden only out of one.
+The buttons of the window change how your health is coloured, the number on it, whether the bars of casts are there, whether what lacks has a line around the frame, the theme, the palette and the contrast, also in a fight. The button is made, shown and hidden only out of one.
 
-The report says how many clicks chose you in and out of a fight, what the game answered for the colour of a hidden health, the health that is missing and the distance, and the actions the game blocked. Of a cast it says what the game hides, whether its bar takes the object that counts the time, whether the time was written, and the last events, each with + when something was still being cast.
+The report says how many clicks chose you in and out of a fight, what the game answered for the colour of a hidden health, the health that is missing and the distance, and the actions the game blocked. Of a cast it says what the game hides, whether its bar takes the object that counts the time, whether the time was written, and the last events, each with + when something was still being cast. Of the effects it says whether the rows of the game were made and with how many buttons, whether effects are hidden, whether a button answers the addon in a fight and out of one, how many times the watched effect lacked and came back, and what was answered of the heals on their way.
 
-**What it does not say:** how a member who is far, dead or out of sight is in a real group, because one character has none, and what the game says of a distance between two players. Whether the sign of a creature is right is seen only near one that casts; a focus of your own is not in the gallery.
+**What it does not say:** how a member who is far, dead or out of sight is in a real group, because one character has none, and what the game says of a distance between two players. Whether the sign of a creature is right is seen only near one that casts; a focus of your own is not in the gallery. No harmful effect is put on you: a creature that poisons shows one. An effect that lacks on somebody else is not seen.
 
 ## The checks
 

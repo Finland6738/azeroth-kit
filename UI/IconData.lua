@@ -57,6 +57,7 @@ ns.Kit.IconData = {
 		thumb_up = 386, theater_comedy = 387, map = 388, my_location = 389, flight = 390, pets = 391, directions_run = 392,
 		castle = 393, target = 394, front_hand = 395, auto_fix_high = 396, home_repair_service = 397, casino = 398,
 		move_to_inbox = 399, outbox = 400, sell = 401, folder = 402, newspaper = 403, accessibility_new = 404, contrast = 405,
+		water_drop = 430,
 	},
 	-- the filled form, for what says "this one"
 	filled = {
@@ -79,7 +80,7 @@ ns.Kit.IconData = {
 		fast_forward = 408, fast_rewind = 409, release_alert = 410, volume_up = 411, bedtime = 412, do_not_disturb_on = 413,
 		verified = 414, alarm = 415, supervisor_account = 416, mail = 417, mark_chat_unread = 418, thumb_up = 419,
 		theater_comedy = 420, map = 421, castle = 422, front_hand = 423, home_repair_service = 424, casino = 425,
-		move_to_inbox = 426, outbox = 427, sell = 428, folder = 429,
+		move_to_inbox = 426, outbox = 427, sell = 428, folder = 429, water_drop = 431, bug_report = 432,
 	},
 	-- the shape under a sign with no ground of its own, a little larger: drawn dark, beneath it and at the same size
 	under = {

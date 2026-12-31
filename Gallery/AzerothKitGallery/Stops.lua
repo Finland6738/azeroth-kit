@@ -456,11 +456,12 @@ local PARTS = {
 		{ id = "skin", scene = frames, lines = ns.Frames.Lines },
 		{ id = "fight", scene = frames, lines = ns.Frames.Lines },
 	} },
-	{ id = "units", minutes = 6, world = true, stops = {
+	{ id = "units", minutes = 7, world = true, stops = {
 		{ id = "members", scene = units },
 		{ id = "yours", scene = units, lines = ns.UnitFrames.Lines },
 		{ id = "wounds", scene = units, lines = ns.UnitFrames.Lines },
 		{ id = "casts", scene = units, lines = ns.UnitFrames.Lines },
+		{ id = "effects", scene = units, lines = ns.UnitFrames.Lines },
 	} },
 }
 

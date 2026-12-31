@@ -42,7 +42,9 @@ local function plain(value) return issecretvalue(value) and Mock.Reveal(value) o
 
 local function each(name, frame, out)
 	out = out or {}
-	for _, child in ipairs({ (frame or UIParent):GetChildren() }) do
+	-- in a fight nobody asks a button of the client what is in it
+	local ok, list = pcall(function() return { (frame or UIParent):GetChildren() } end)
+	for _, child in ipairs(ok and list or {}) do
 		local component = child.kit and child.kit.component
 		if component and component.name == name and child:IsVisible() then out[#out + 1] = child end
 		each(name, child, out)
@@ -184,6 +186,76 @@ describe("the frames of units", function()
 		clean()
 	end)
 
+	it("show the effects the game draws on you, and say that the one you put lacks when it is gone", function()
+		local function auras(...)
+			Mock.Auras("player", { ... })
+			Mock.Fire("UNIT_AURA", "player")
+			Mock.Advance(1.2)
+		end
+		local old = { name = "Xxxold", spellId = 1, icon = 101, sourceUnit = "player", duration = 1800 }
+		local new = { name = "Xxxnew", spellId = 2, icon = 102, sourceUnit = "player", duration = 1800 }
+		local own
+		local function row(name)
+			local live, out = own.kit.effects.live[name], {}
+			for _, one in ipairs(live and Mock.AuraButtons(live.row.frame) or {}) do out[#out + 1] = one.aura.icon end
+			return table.concat(out, " ")
+		end
+		auras(old)
+		command("units")
+		own = mine()
+		eq(row("helpful"), "101")
+		auras(old, new)
+		isNil(mine():Get("lacking"))
+		eq(row("helpful"), "101 102", "a long one is not a heal")
+		auras()
+		eq(mine():Get("lacking"), 102, "the one that was there before is not watched")
+		truthy(mine().kit.effects.alert.around:IsVisible())
+		press("What lacks: icon and gold line")
+		falsy(mine().kit.effects.alert.around:IsVisible())
+		Mock.EnterCombat()
+		isNil(mine():Get("lacking"))
+		auras(old)
+		eq(row("helpful"), "101")
+		Mock.LeaveCombat()
+		auras(new)
+		isNil(mine():Get("lacking"))
+		command("report")
+		local text = ns.Panel.Shown()
+		contains(text, "rows of effects: 2 made, with 20 buttons; effects are readable now")
+		contains(text, "in a fight refused 2, out of a fight readable")
+		contains(text, "the effect that is watched: at the left; lacked 1, came back 1")
+		contains(text, "heals on their way, of yourself: nothing now; at each change: none")
+		falsy(text:find("Xxxnew", 1, true))
+		command("units off")
+		eq(row("helpful"), "")
+		clean()
+	end)
+
+	it("put a short effect of yours at the right, as a heal", function()
+		command("units")
+		Mock.Auras("player", { { name = "Xxx", spellId = 3, icon = 103, sourceUnit = "player", duration = 12 } })
+		Mock.Fire("UNIT_AURA", "player")
+		Mock.Advance(1.2)
+		local live = mine().kit.effects.live
+		eq(#Mock.AuraButtons(live.helpful.row.frame), 0)
+		eq(#Mock.AuraButtons(live.heals.row.frame), 1)
+		clean()
+	end)
+
+	it("show the heals on their way to you", function()
+		command("units")
+		me()
+		local you = Mock.Unit("player", { name = "Zzzname", surname = "Qqqsurname", guid = "Player-1", level = 60, classification = "normal", health = 3000,
+			healthMax = 4000, absorb = 200, incoming = 700, class = { "Mage", "MAGE", 8 } })
+		Mock.Fire("UNIT_HEAL_PREDICTION", "player")
+		eq(plain(mine():Get("incoming")), 700)
+		you.incoming = nil
+		Mock.Fire("UNIT_HEAL_PREDICTION", "player")
+		isNil(mine():Get("incoming"))
+		contains(table.concat(ns.UnitFrames.Lines(), "\n"), "at each change: hidden 1, nothing 1")
+		clean()
+	end)
+
 	it("wait for the end of the fight with what is protected", function()
 		Mock.EnterCombat()
 		command("units")
@@ -210,7 +282,7 @@ describe("the frames of units", function()
 		local text = ns.Panel.Shown()
 		contains(text, "health on a curve: the colour is hidden, a texture takes it")
 		contains(text, "missing health: hidden, written hidden, the calls that know a zero are there")
-		contains(text, "in range, of yourself: readable, looked at: false")
+		contains(text, "in range, of yourself: hidden, looked at: hidden")
 		contains(text, "actions the game blocked: 0")
 		falsy(text:find("Zzzname", 1, true))
 		command("stop")

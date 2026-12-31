@@ -7,6 +7,7 @@ return {
 	units = {
 		names = [[UnitGUID UnitExists UnitIsUnit UnitLevel UnitClass UnitRace UnitFactionGroup UnitHealth UnitHealthMax
 			UnitGetTotalAbsorbs UnitIsBossMob UnitHealthMissing UnitHealthPercent UnitInRange UnitDistanceSquared UnitIsVisible
+			UnitGetIncomingHeals UnitIsConnected UnitCanAssist UnitPlayerOrPetInParty UnitPlayerOrPetInRaid
 			C_CurveUtil.CreateColorCurve
 			C_StringUtil.TruncateWhenZero C_StringUtil.WrapString
 			UnitAffectingCombat UnitCanAttack UnitClassification UnitCreatureType UnitIsDead UnitIsDeadOrGhost UnitIsGhost
@@ -14,7 +15,8 @@ return {
 			UnitQuestTrivialLevelRange RAID_CLASS_COLORS C_ClassColor.GetClassColor C_Secrets.ShouldUnitIdentityBeSecret]],
 		events = [[UNIT_HEALTH UNIT_LEVEL UNIT_NAME_UPDATE UNIT_COMBAT UNIT_DIED PARTY_KILL UPDATE_MOUSEOVER_UNIT
 			NAME_PLATE_UNIT_ADDED NAME_PLATE_UNIT_REMOVED PLAYER_ALIVE PLAYER_DEAD PLAYER_UNGHOST PLAYER_FLAGS_CHANGED
-			PLAYER_UPDATE_RESTING PLAYER_ENTER_COMBAT UNIT_ABSORB_AMOUNT_CHANGED UNIT_IN_RANGE_UPDATE UNIT_DISTANCE_CHECK_UPDATE]],
+			PLAYER_UPDATE_RESTING PLAYER_ENTER_COMBAT UNIT_ABSORB_AMOUNT_CHANGED UNIT_IN_RANGE_UPDATE UNIT_DISTANCE_CHECK_UPDATE
+			UNIT_HEAL_PREDICTION UNIT_CONNECTION UNIT_FLAGS UNIT_PHASE]],
 	},
 	group = {
 		names = [[IsInGroup IsInRaid GetNumGroupMembers GetRaidRosterInfo UnitGroupRolesAssigned UnitInRaid
@@ -43,11 +45,11 @@ return {
 		names = [[C_Spell.GetSpellName C_Spell.GetSpellInfo C_Spell.GetSpellTexture C_Secrets.ShouldAurasBeSecret
 			C_UnitAuras.GetAuraDataByIndex UnitCastingInfo UnitChannelInfo UnitCastingDuration UnitChannelDuration
 			C_DurationUtil.CreateDuration C_DurationUtil.CreateDurationTextBinding C_StringUtil.CreateNumericRuleFormatter
-			Enum.StatusBarTimerDirection]],
+			Enum.StatusBarTimerDirection Enum.CustomAuraButtonDispelTypeTextureStyle AnchorUtil]],
 		events = [[UNIT_SPELLCAST_SENT UNIT_SPELLCAST_START UNIT_SPELLCAST_SUCCEEDED UNIT_SPELLCAST_STOP UNIT_SPELLCAST_FAILED
 			UNIT_SPELLCAST_INTERRUPTED UNIT_SPELLCAST_DELAYED UNIT_SPELLCAST_CHANNEL_START UNIT_SPELLCAST_CHANNEL_UPDATE
 			UNIT_SPELLCAST_CHANNEL_STOP UNIT_SPELLCAST_INTERRUPTIBLE UNIT_SPELLCAST_NOT_INTERRUPTIBLE PLAYER_FOCUS_CHANGED
-			SPELL_UPDATE_COOLDOWN UNIT_AURA]],
+			SPELL_UPDATE_COOLDOWN UNIT_AURA ADDON_RESTRICTION_STATE_CHANGED]],
 	},
 	encoding = {
 		names = [[C_EncodingUtil.SerializeCBOR C_EncodingUtil.DeserializeCBOR C_EncodingUtil.CompressString

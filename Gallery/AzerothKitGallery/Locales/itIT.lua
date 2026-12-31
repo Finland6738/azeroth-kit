@@ -464,7 +464,7 @@ L["TOUR_frames_fight"] = "Comincia un combattimento con una creatura debole. Men
 
 -- I riquadri delle unità
 L["KIT_DEAD"] = "Morto"
-L["DATA_UNITS"] = "Vita come sulle barre; due hanno uno scudo|Vita nel colore della classe|Vita dal verde al giallo, arancione e rosso man mano che si perde|Scelto, troppo lontano per una magia, oltre 100 iarde, morto, quanto manca, quanta ce n'è, nascosta, senza risorsa|Tu, un élite, un boss, un giocatore morto, una normale creatura neutrale|Animali|Piccoli, come per un gruppo grande"
+L["DATA_UNITS"] = "Vita come sulle barre; due hanno uno scudo|Vita nel colore della classe|Vita dal verde al giallo, arancione e rosso man mano che si perde|Scelto, troppo lontano per una magia, oltre 100 iarde, morto, quanto manca, quanta ce n'è, nascosta, senza risorsa|Tu, un élite, un boss, un giocatore morto, una normale creatura neutrale|Animali|Piccoli, come per un gruppo grande|Effetti: i danni, le tue cure, quello che manca, icona e bordo dorato, cure in arrivo e uno scudo"
 L["HELP_16"] = "  /kitg units - i riquadri delle unità: il tuo, e altri finti in ogni stato; /kitg units off"
 L["UNITS_TITLE"] = "Riquadri delle unità"
 L["UNITS_BEGIN"] = "il tuo riquadro a sinistra, e unità finte nella finestra. /kitg units off li toglie."
@@ -479,6 +479,8 @@ L["UNITS_number_current"] = "Numero: ora"
 L["UNITS_number_none"] = "Numero: nessuno"
 L["UNITS_casts_on"] = "Barra del lancio: sì"
 L["UNITS_casts_off"] = "Barra del lancio: no"
+L["UNITS_lacking_edge"] = "Quello che manca: icona e bordo dorato"
+L["UNITS_lacking_icon"] = "Quello che manca: icona"
 L["DATA_CASTS"] = "Si può interrompere|Si può, ma la tua interruzione non è pronta|Non si può|Il gioco non lo dice|Il tuo: nessun segno|Una canalizzazione cala|Nascosto: non si può|Nascosto: si può, la tua interruzione non è pronta|Senza figura, un nome lungo|Un lancio di un minuto, mosso dal gioco|Una canalizzazione di un minuto, mossa dal gioco|Sotto il riquadro di un bersaglio"
 L["DATA_SPELLS"] = "Palla di fuoco|Raggi mentali|Un nome di magia molto lungo che non ci sta nella barra"
 L["PART_units"] = "Riquadri delle unità"
@@ -486,3 +488,4 @@ L["TOUR_units_members"] = "Scorri la finestra. Ogni nome e numero si legge, anch
 L["TOUR_units_yours"] = "A sinistra c'è il tuo riquadro: il tuo nome, la tua vita e la tua risorsa vere, il tuo livello in giallo. Prendi come bersaglio un altro o nessuno, poi cliccalo: il bersaglio sei tu e la sua riga si accende. Premi \"Numero\" finché dice quanto manca: a vita piena non c'è nessun numero."
 L["TOUR_units_wounds"] = "Premi \"La tua vita\" finché dice \"quanta ne resta\". Perdi un po' di vita con una creatura debole, o cadi dall'alto: il verde diventa giallo, poi arancione e rosso, e il numero di quanto manca cresce. Nel combattimento clicca il tuo riquadro: il bersaglio sei tu, e nessun messaggio di azione bloccata."
 L["TOUR_units_casts"] = "Lancia qualcosa di lungo, come la tua Pietra del Ritorno, e muoviti per fermarlo: sotto il tuo riquadro la barra cresce, dice il nome e i secondi che mancano, non ha segno, e sparisce subito quando si ferma. Rifallo con te stesso come bersaglio: una seconda barra mostra lo stesso. Se c'è vicino una creatura che lancia magie, prendila come bersaglio: la barra ha un segno. In fondo alla finestra ci sono tutti i segni: scrivi nella nota se uno non è chiaro."
+L["TOUR_units_effects"] = "Metti su di te un effetto che non hai, una cura che dura o un'altra tua magia: la sua icona è sotto la tua risorsa; se dura un minuto o meno è a destra, e si scurisce man mano che il tempo passa. Lascialo finire, o toglilo con un clic destro sull'icona del gioco: un secondo dopo il tuo riquadro ha un bordo dorato e l'icona pulsa. Rimettilo: spariscono tutti e due. Poi, in combattimento, non deve comparire niente di dorato. In fondo alla finestra guarda i segni dei danni: scrivi nella nota se due si distinguono male."

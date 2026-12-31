@@ -9,11 +9,15 @@
 -- whose click chooses the unit. It is as large as `width` and `height` say, or USUAL, and every measure follows from them.
 --
 -- From the top: a dark strip for what harms, the health with its marks along the top and the words along the bottom, the resource, a dark strip
--- for what helps. The strips are empty: frame:Strip("harmful") and frame:Strip("helpful") give a frame as large as the strip and the side of what
--- goes in it, a point from one to the next. Who fills them takes its things away before frame:Release(). `main` has a square as high as itself
--- before them, with who it is and the level; `pet` has only the health and the resource.
+-- for what helps (EffectStrips.lua). `main` has a square as high as itself before them, with who it is and the level; `pet` has only the health and
+-- the resource.
 --
--- The health is a StatusBar: `value`, `max` and `absorb` may be hidden, as there. `colours` says how it is coloured: "relation" by whose it is
+-- The effects of a unit of the game come with Kit.Effects.Follow(frame, unit, how), which asks the game. Told ones are lists: `harmful` of kinds,
+-- "magic", "curse", "poison" or "disease"; `helpful` of pictures; `heals`, those of the player, of { texture = file, duration = object of the client }.
+-- `lacking` is the picture of an effect the unit should have and has not: before the others, in gold, and with `lackingEdge` a gold line around the
+-- frame too. It is not said of who is dead, `away` or out of range.
+--
+-- The health is a StatusBar: `value`, `max`, `absorb` and `incoming` may be hidden, as there. `colours` says how it is coloured: "relation" by whose it is
 -- (`power`), "class" by the `class` of a player, "wounds" by how much is left. Only you and your friends change: an enemy always has the colour of
 -- who it is. A hidden health has the colour that `byCurve(curve)` gives, three numbers the game may hide, and without it that of the relation.
 --
@@ -24,8 +28,8 @@
 -- filled, and only its outline for who is dead or `away`, farther than 100 yards (the owner, 2026-12-29).
 local _, ns = ...
 local Kit = ns.Kit
-local D, Client, LevelScale, Registry, Settings = Kit.ThemeData, Kit.Client, Kit.LevelScale, Kit.Registry, Kit.Settings
-local Theme, Widgets, WoundScale = Kit.Theme, Kit.Widgets, Kit.WoundScale
+local D, Client, EffectStrips, LevelScale, Registry = Kit.ThemeData, Kit.Client, Kit.EffectStrips, Kit.LevelScale, Kit.Registry
+local Settings, Theme, Widgets, WoundScale = Kit.Settings, Kit.Theme, Kit.Widgets, Kit.WoundScale
 
 local USUAL = { member = { 112, 72 }, main = { 275, 86 }, pet = { 112, 26 } }
 local LARGE, LARGE_PET = 64, 23   -- from this height the lines and the words are the larger ones
@@ -251,7 +255,7 @@ local function layout(self)
 		one[1]:SetPoint("TOPLEFT", kit.body, "TOPLEFT", EDGE, -one[2])
 		one[1]:SetSize(inner, math.max(one[3], 1))
 	end
-	kit.sides = not pet and { harmful = harmful, helpful = helpful - 1 } or nil
+	kit.effects:Draw(options, inner, not pet and { harmful = harmful, helpful = helpful - 1 } or nil)
 
 	-- the words, in one row: at the bottom of the health, or in the middle of that of a pet
 	for _, text in ipairs({ kit.name, kit.number }) do Theme.Font(text, "unit-name", size) end
@@ -278,11 +282,11 @@ local function feed(self, all, changed)
 	local options = kit.options
 	if options.dead then
 		kit.health:Set({ value = 1, max = 1 })
-		kit.health:Set("absorb", nil)
+		Registry.Pass({}, kit.health, "absorb", "incoming")
 	elseif all or changed.max or changed.dead then
-		Registry.Pass(options, kit.health, "value", "max", "absorb")
+		Registry.Pass(options, kit.health, "value", "max", "absorb", "incoming")
 	else
-		Registry.Pass(options, kit.health, "value", "absorb")
+		Registry.Pass(options, kit.health, "value", "absorb", "incoming")
 	end
 	if options.dead then
 		kit.resource:Set({ value = 0, max = 1 })
@@ -306,17 +310,17 @@ local function fade(self)
 	end
 end
 
--- The levels, from the frame up: the bars with their marks, the words, the line of the chosen one.
+-- The levels, from the frame up: the bars with their marks, the words and the effects, what lacks (EffectStrips.lua), the line of the chosen one.
 local function levels(self)
 	local kit = self.kit
 	local level = self:GetFrameLevel()
 	for frame, over in pairs({ [kit.all] = 1, [kit.body] = 2, [kit.square.frame] = 2, [kit.edge] = 3, [kit.square.edge] = 3, [kit.health] = 3,
-		[kit.resource] = 3, [kit.over] = 8, [kit.harmful] = 8, [kit.helpful] = 8, [kit.chosen] = 12 }) do
+		[kit.resource] = 3, [kit.over] = 8, [kit.harmful] = 8, [kit.helpful] = 8, [kit.chosen] = 20 }) do
 		Client.SetLevel(frame, level + over)
 	end
 end
 
-local MOVING = { value = true, missing = true, absorb = true, resourceValue = true, byCurve = true }
+local MOVING = { value = true, missing = true, absorb = true, incoming = true, resourceValue = true, byCurve = true }
 
 -- Whether only what moves changed: then nothing is placed or painted again but that.
 local function onlyMoved(changed)
@@ -326,15 +330,6 @@ local function onlyMoved(changed)
 		some = true
 	end
 	return some
-end
-
-local UnitFrame = {}
-
--- The empty strip for what harms ("harmful") or helps ("helpful"): its frame and the side of what goes in it. Nothing in a pet.
-function UnitFrame:Strip(name)
-	local kit = self.kit
-	if Registry.Gone(self) or not kit.sides then return end
-	return kit[name], kit.sides[name]
 end
 
 local function square(parent)
@@ -368,6 +363,7 @@ Registry.Add({
 		max = { kind = "number", hidden = true, usual = 100 },
 		missing = { kind = "number", hidden = true },
 		absorb = { kind = "number", hidden = true },
+		incoming = { kind = "number", hidden = true },
 		marks = { kind = "flag", usual = true },
 		large = { kind = "flag", usual = false },
 		resource = { kind = "choice", values = { "mana", "rage", "energy" } },
@@ -387,10 +383,15 @@ Registry.Add({
 		away = { kind = "flag", usual = false },
 		dead = { kind = "flag", usual = false },
 		chosen = { kind = "flag", usual = false },
+		harmful = { kind = "list" },
+		helpful = { kind = "list" },
+		heals = { kind = "list" },
+		lacking = { kind = "text" },
+		lackingEdge = { kind = "flag", usual = false },
 		width = { kind = "number", least = 1 },
 		height = { kind = "number", least = 1 },
 	},
-}, UnitFrame, {
+}, {}, {
 	build = function(self)
 		local kit = self.kit
 		kit.all = CreateFrame("Frame", nil, self)
@@ -411,6 +412,7 @@ Registry.Add({
 		for _, one in ipairs({ kit.inner, kit.sign }) do one:SetPoint("CENTER", kit.disc, "CENTER") end
 		kit.name, kit.number, kit.left = line(kit.over, "LEFT"), line(kit.over, "RIGHT"), line(kit.over, "RIGHT")
 		kit.number:SetPoint("RIGHT", kit.row, "RIGHT", -SIDE, 0)
+		kit.effects = EffectStrips.New(kit.all, { harmful = kit.harmful, helpful = kit.helpful })
 		kit.chosen = Theme.Edge(self, "bar", "control-active", D.line.chosen)
 	end,
 	fill = function(self, options, changed)
@@ -445,9 +447,10 @@ Registry.Add({
 	end,
 	clear = function(self)
 		local kit = self.kit
+		kit.effects:Clear()
 		kit.health:Release()
 		kit.resource:Release()
-		kit.health, kit.resource, kit.sides, kit.light = nil, nil, nil, nil
+		kit.health, kit.resource, kit.light = nil, nil, nil
 		for _, text in ipairs({ kit.name, kit.number, kit.left }) do Theme.SetText(text, nil) end
 	end,
 })

@@ -310,8 +310,12 @@ end
 
 local function levels(frame, by, out)
 	for _, child in ipairs({ frame:GetChildren() }) do
-		out[#out + 1] = { child, child:GetFrameLevel() + by }
-		levels(child, by, out)
+		-- one the client lets nobody ask in a fight, a button of its effects (ClientAuras.lua), moves with what it is in
+		local ok, level = pcall(child.GetFrameLevel, child)
+		if ok and not Client.IsSecret(level) then
+			out[#out + 1] = { child, level + by }
+			levels(child, by, out)
+		end
 	end
 	return out
 end

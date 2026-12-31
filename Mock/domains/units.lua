@@ -1,5 +1,5 @@
 -- Domain "units": what a test says of a unit, and what the client answers about it. Facts D2 to D5 of docs/client-facts.md,
--- with V3 to V5, V14, V15 and V17 to V21. The names alone are in the core (../units.lua).
+-- with V3 to V5, V14, V15, V17 to V21, V27 and V28. The names alone are in the core (../units.lua).
 --
 -- Gives the tests:
 --   Mock.Unit(token, fields)   the unit at a token ("player", "target", "nameplate1"); gives the fields back, to be changed.
@@ -8,6 +8,8 @@
 --                                name, surname   a new unit needs a name; with a surname it is a player
 --                                guid, level, classification, health, healthMax, reaction, threat, trivialRange
 --                                absorb: what a shield on it can still take; false is a client that answers nil without one
+--                                incoming: the heals on their way; without it the client answers nil. connected = false for one offline;
+--                                grouped = true for one of your party or raid whose token does not say it
 --                                range = {near, looked}: the two answers of UnitInRange; distance, in yards; visible = false for one out of sight
 --                                class = {localized, file, id}, race = {localized, file, id}, faction = {tag, localized}
 --                                creatureType = {name, id}, position = {x, y, z, map}
@@ -24,7 +26,7 @@ local nameOf = G.UnitName
 local units = {}
 
 local FIELDS = {}
-for field in gmatch([[name surname guid level classification health healthMax absorb range distance visible reaction threat trivialRange class race faction
+for field in gmatch([[name surname guid level classification health healthMax absorb incoming range distance visible connected grouped reaction threat trivialRange class race faction
 	creatureType position dead ghost combat tapDenied afk onTaxi boss attackable controlled identitySecret]], "%S+") do
 	FIELDS[field] = true
 end
@@ -174,11 +176,28 @@ function G.UnitGetTotalAbsorbs(token)
 	return secret(value)
 end
 
--- V19: nothing was looked at when the test says nothing.
+-- V27: always secret when there is an answer, and there may be none.
+function G.UnitGetIncomingHeals(token)
+	local value = there(token) and of(token, "incoming")
+	if value then return secret(value) end
+end
+
+-- V28: who is there answers, unless the test says no; whom you can help is whom you cannot attack.
+function G.UnitIsConnected(token)
+	if not there(token) or of(token, "connected") == nil then return there(token) end
+	return of(token, "connected")
+end
+function G.UnitCanAssist(a, b)
+	if not (there(a) and there(b)) then return false end
+	return not flag(other(a, b, "UnitCanAssist"), "attackable")
+end
+function G.UnitPlayerOrPetInParty(token) return there(token) and (of(token, "grouped") or lua.string.find(token, "^party") ~= nil) or false end
+function G.UnitPlayerOrPetInRaid(token) return there(token) and lua.string.find(token, "^raid") ~= nil end
+
+-- V19: both always secret; nothing was looked at when the test says nothing.
 function G.UnitInRange(token)
-	local range = there(token) and of(token, "range")
-	if range then return range[1], range[2] end
-	return false, false
+	local range = there(token) and of(token, "range") or { false, false }
+	return secret(range[1]), secret(range[2])
 end
 
 -- V21: squared, and whether it was measured; who is there is seen, unless the test says no.

@@ -11,6 +11,7 @@
 	<Script file="UI\Class.lua"/>
 	<Script file="UI\Signal.lua"/>
 	<Script file="UI\Client.lua"/>
+	<Script file="UI\ClientAuras.lua"/>
 	<Script file="UI\Settings.lua"/>
 	<!-- services -->
 	<Script file="UI\Media.lua"/>

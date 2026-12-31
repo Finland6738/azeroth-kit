@@ -47,8 +47,8 @@ local function build(self)
 	self.white = covering(self, Absorb.LAYER + 2, "health-absorb", 0)
 end
 
--- Whether there may be something to draw: a hidden amount can be 0, and then the client draws nothing.
-local function some(amount)
+-- Whether there may be something to draw: a hidden amount can be 0, and then the client draws nothing. For Incoming.lua too.
+function Absorb.Some(amount)
 	if amount == nil then return false end
 	return Client.IsSecret(amount) or type(amount) == "number" and amount > 0 and amount < math.huge
 end
@@ -58,7 +58,7 @@ function Absorb:Hide()
 end
 
 function Absorb:Draw(length, most, amount)
-	if not some(amount) then return self:Hide() end
+	if not Absorb.Some(amount) then return self:Hide() end
 	if not self.frame then build(self) end
 	local level = self.bar:GetFrameLevel()   -- the game changes that of a nameplate
 	self.frame:SetFrameLevel(level)
