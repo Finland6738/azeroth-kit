@@ -47,7 +47,7 @@ WORDS = {
     "side menu": "menu a lato", "icons only": "solo icone", "tree": "ad albero", "list": "elenco", "name and value": "nome e valore",
     "one line": "una riga", "one or more lines": "una o più linee", "columns": "colonne", "bars": "sdraiate", "any control with label": "un controllo con etichetta", "health": "salute",
     "resource": "risorsa", "experience": "esperienza", "shield": "scudo", "item": "oggetto", "ability": "abilità", "buff": "beneficio",
-    "debuff": "penalità", "member": "membro del gruppo", "main": "tu, bersaglio, focus", "pet": "animale",
+    "debuff": "penalità", "spark": "piccola", "member": "membro del gruppo", "main": "tu, bersaglio, focus", "pet": "animale",
 }
 LONG = "Un testo molto più lungo del solito, come capita in tedesco o in russo"
 CLICK = ("normal", "hover", "focus", "pressed", "disabled")
@@ -691,8 +691,8 @@ def copy_cases():
                   Case(el("stack", area((LONG + "\n") * 5, "readonly", 300, True), el("inline endwards", button("Copia tutto", icon="content_copy")), w=300), "text", "readonly", long=True, note="testo intero")]
 
 
-def line_chart(lines=3, tip=True, w=520, name="Un nome di linea molto lungo"):
-    """A sample of a chart. Each line has its name at its end."""
+def line_chart(lines=3, tip=True, w=520, name="Un nome di linea molto lungo", area=False):
+    """A sample of a chart. Each line has its name at its end. `area`: what is under them is filled, down to zero."""
     values = ((20, 34, 30, 52, 60, 78), (50, 46, 55, 49, 58, 55), (70, 60, 44, 40, 30, 24), (10, 12, 22, 20, 34, 38), (34, 26, 20, 28, 18, 10), (84, 80, 86, 74, 88, 92))
     names = ("Tu", "Mirella", "Valcor", "Oreste", "Livia", name)
     x = [40 + i * 72 for i in range(6)]
@@ -700,14 +700,27 @@ def line_chart(lines=3, tip=True, w=520, name="Un nome di linea molto lungo"):
     foot = "".join(f'<text class="a" x="{p}" y="142" text-anchor="middle">{d}</text>' for p, d in zip(x, ("lun", "mar", "mer", "gio", "ven", "sab")))
     drawn = "".join(f'<polyline class="s" style="stroke:var(--c-series-{i + 1})" points="{" ".join(f"{a},{120 - v}" for a, v in zip(x, values[i]))}"/>'
                     f'<text class="n" x="408" y="{124 - values[i][-1]}" style="fill:var(--c-series-{i + 1})">{names[i] if len(names[i]) < 13 else names[i][:12] + "…"}</text>' for i in range(lines))
+    under = "".join(f'<polygon style="fill:var(--c-series-{i + 1});opacity:.16" points="{x[0]},120 {" ".join(f"{a},{120 - v}" for a, v in zip(x, values[i]))} {x[-1]},120"/>'
+                    for i in range(lines if area else 0))
     point = f'<line class="g strong" x1="{x[3]}" x2="{x[3]}" y1="20" y2="120"/><circle r="4" cx="{x[3]}" cy="{120 - values[0][3]}" style="fill:var(--c-series-1)"/>' if tip else ""
     legend = el("inline wrap", *(el("inline", el(f"key-line on-series-{i + 1}", tag="i"), t(names[i], "body-small", "text-2"), tag="span") for i in range(lines)))
     over = el("tip at-point", t("Giovedì", "label-large"), t("Tu: 52", "number-small")) if tip else ""
-    return el("chart", f'<svg viewBox="0 0 500 150" role="img">{grid}{point}{drawn}{foot}</svg>', over, legend, w=w)
+    return el("chart", f'<svg viewBox="0 0 500 150" role="img">{grid}{under}{point}{drawn}{foot}</svg>', over, legend, w=w)
+
+
+def small_line(name, values, colour=1):
+    """The line of a row, 120 by 24: from zero, with a point on its last value, and nothing else."""
+    top = max(values)
+    points = [(4 + i * 112 / (len(values) - 1), 20 - v / top * 16) for i, v in enumerate(values)]
+    drawn = (f'<polyline class="s" style="stroke:var(--c-series-{colour})" points="{" ".join(f"{x:.1f},{y:.1f}" for x, y in points)}"/>'
+             f'<circle r="4" cx="{points[-1][0]:.1f}" cy="{points[-1][1]:.1f}" style="fill:var(--c-series-{colour})"/>')
+    return el("inline", t(name, "body-medium"), el("chart", f'<svg viewBox="0 0 120 24" role="img">{drawn}</svg>', w=120))
 
 
 def chart_cases():
     return [Case(line_chart(1), "one or more lines", "hover", ("tooltip on a point",), "una linea, con il suggerimento sul punto"), Case(line_chart(3, False), "one or more lines", note="tre linee"),
+            Case(line_chart(1, False, area=True), "one or more lines", shows=("areas under the lines",), note="con l'area sotto la linea"),
+            Case(small_line("Mirella", (20, 34, 30, 52, 60, 78)), "spark", note="in una riga, accanto al nome"),
             Case(line_chart(6, False), "one or more lines", long=True, note="sei linee, un nome lungo")]
 
 
