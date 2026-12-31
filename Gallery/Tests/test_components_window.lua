@@ -79,6 +79,26 @@ describe("the window of the components", function()
 		end
 	end)
 
+	it("shows the nine cases of a chart, each drawn, in every theme", function()
+		command("components LineChart")
+		ns.Components.Finish()
+		eq(#ns.Showcase.more.LineChart, 9)
+		local page = ns.Components.page
+		for _, theme in ipairs(Kit.ThemeData.themes) do
+			Kit.Settings.Set("theme", theme.id)
+			local cases = 0
+			for i, entry in ipairs(page.plan) do
+				if entry[1]:find("^LineChart %a") and entry == ns.Showcase.more.LineChart[cases + 1] then
+					cases = cases + 1
+					local chart = found(page.made[i], "LineChart", nil, true)[1] or page.made[i]
+					truthy(chart.kit.geometry, entry[1] .. " in " .. theme.id)
+				end
+			end
+			eq(cases, 9, theme.id)
+		end
+		clean()
+	end)
+
 	it("makes a large page a few cells at a frame", function()
 		command("components Button")
 		local page = ns.Components.page

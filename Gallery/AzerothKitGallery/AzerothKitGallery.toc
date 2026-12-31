@@ -37,6 +37,7 @@ PageMotion.lua
 PageKeys.lua
 Cases.lua
 Showcase.lua
+Charts.lua
 CastBars.lua
 OwnEffects.lua
 UnitFrames.lua

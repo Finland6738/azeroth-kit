@@ -236,3 +236,135 @@ describe("a line chart", function()
 		deepEq(Mock.errors, {})
 	end)
 end)
+
+-- --- the nine cases of K3.24, on the ground every chart with axes shares (test_chart_ground.lua) ----------------------------
+
+local TEXTS = { KIT_TIME_DAY = "%d/%m" }
+
+local function tip()
+	local out = {}
+	for _, frame in ipairs({ UIParent:GetChildren() }) do
+		if frame.kitTip and frame:IsShown() then
+			for _, fs in ipairs(frame.kitTip.texts) do
+				if fs:IsShown() then out[#out + 1] = fs:GetText() end
+			end
+		end
+	end
+	return out
+end
+
+describe("a line chart on the ground of the charts", function()
+	before_boot(function()
+		load()
+		ns.KitSettings.text = function(key) return TEXTS[key] end
+	end)
+
+	local function days(...)
+		local names, points = { "Mon", "Tue", "Wed", "Thu" }, {}
+		for i, value in ipairs({ ... }) do points[i] = { y = value, text = names[i] } end
+		return { { text = "You", points = points } }
+	end
+
+	it("`atLeast` and `atMost`: the ends it has at the least, which a value beyond still widens", function()
+		local one = chart({ series = days(620, 710, 910), atLeast = 400, atMost = 1200 })
+		deepEq(labels(one.kit.yLabels), { "400", "600", "800", "1000", "1200" })
+		near(start(one.kit.lines[1])[4], one.kit.geometry.tall * 220 / 800, 0.01)
+		one:Set("series", days(300, 1300, 910))
+		local lines, tall = shownOf(one.kit.lines), one.kit.geometry.tall
+		truthy(start(lines[1])[4] > 0 or labels(one.kit.yLabels)[1] == "300", "the least is on the axis")
+		truthy(finish(lines[1])[4] <= tall and one.kit.ground.left.high >= 1300)
+	end)
+
+	it("`step`: what lies between two lines, thinned when there would be hundreds", function()
+		local one = chart({ series = days(620, 710, 910), step = 250 })
+		deepEq(labels(one.kit.yLabels), { "0", "250", "500", "750", "1000" })
+		eq(#shownOf(one.kit.grid), 5)
+		one:Set("step", 1)
+		truthy(#shownOf(one.kit.grid) <= 14, #shownOf(one.kit.grid))
+		eq(#shownOf(one.kit.grid), #shownOf(one.kit.yLabels))
+	end)
+
+	it("`scale` log: each power as far as the next, zero on the lower edge with its true number under the pointer", function()
+		local one = chart({ series = days(100, 1000, 10000, 0), scale = "log" })
+		local lines, tall = shownOf(one.kit.lines), one.kit.geometry.tall
+		near(start(lines[1])[4], 0, 0.01)
+		near(finish(lines[1])[4], tall / 2, 0.01)
+		near(finish(lines[2])[4], tall, 0.01)
+		eq(finish(lines[3])[4], 0)
+		hover(one, one.kit.geometry.wide - 1)
+		deepEq(tip(), { "Thu", "You: 0" })
+	end)
+
+	it("`scale` names: the names of the addon on the axis and under the pointer", function()
+		local ranks = { "Bronze", "Silver", "Gold" }
+		local one = chart({ series = days(1, 2, 3), scale = "names", format = function(value) return ranks[value] end })
+		deepEq(labels(one.kit.yLabels), ranks)
+		near(start(one.kit.lines[1])[4], 0, 0.01)
+		hover(one, 1)
+		deepEq(tip(), { "Mon", "You: Bronze" })
+	end)
+
+	it("`scale` time: x is a moment, its dates are written, a missing day leaves its room", function()
+		local points = {}
+		for _, day in ipairs({ 1, 2, 3, 6 }) do points[#points + 1] = { x = time({ year = 2026, month = 12, day = day, hour = 0 }), y = day } end
+		local one = chart({ series = { { text = "Online", points = points } }, scale = "time" })
+		local lines, wide = shownOf(one.kit.lines), one.kit.geometry.wide
+		near(finish(lines[1])[3], wide / 5, 0.01)
+		near(start(lines[3])[3], wide * 2 / 5, 0.01)
+		near(finish(lines[3])[3], wide, 0.01)
+		deepEq(labels(one.kit.xLabels), { "06/12", "05/12", "04/12", "03/12", "02/12", "01/12" })
+		hover(one, wide / 5)
+		deepEq(tip(), { "02/12", "Online: 2" })
+	end)
+
+	it("`xText`, `yText`, `text` and `note`: the names of the axes, the title and its second line, also with nothing to draw", function()
+		local one = chart({ series = days(1, 2), xText = "Day", yText = "Damage", text = "Your damage", note = "This week", empty = "Nothing yet" })
+		local ground = one.kit.ground
+		deepEq(labels(ground.titles), { "Your damage", "This week" })
+		deepEq(labels(ground.bottomName), { "Day" })
+		deepEq(labels(ground.leftName), { "Damage" })
+		truthy(ground.bottomName[1]:GetBottom() >= one.kit.legend[1]:GetTop() - 0.01, "the legend is under it")
+		one:Set("series", {})
+		deepEq(labels(ground.titles), { "Your damage", "This week" })
+		deepEq(labels(ground.leftName), {})
+		eq(one.kit.empty:GetText(), "Nothing yet")
+		one:Set("series", days(1, 2))
+		deepEq(labels(ground.leftName), { "Damage" })
+	end)
+
+	it("`lines`: goals with their name at the end and their number in the legend, never in a colour of a series", function()
+		local one = chart({ series = days(620, 710, 910), lines = { { value = 1500, text = "Goal" } } })
+		deepEq(labels(one.kit.names), { "Goal", "You" })
+		deepEq(labels(one.kit.legend), { "You", "Goal: 1500" })
+		truthy(one.kit.ground.left.high >= 1500, "it is on the axis")
+		painted(Mock.Look(shownOf(one.kit.ground.dashes)[1]).vertexColor, "text-2")
+		painted(Mock.Look(one.kit.keys[2]).vertexColor, "text-2")
+		hover(one, 1)
+		deepEq(tip(), { "Mon", "You: 620" }, "a goal is no value of the day")
+		one:Set("lines", {})
+		eq(#shownOf(one.kit.ground.dashes), 0)
+		deepEq(labels(one.kit.legend), { "You" })
+	end)
+
+	it("all of them, with every theme, size and width, and released", function()
+		local one = chart({ series = days(620, 710, 910), text = "Your damage", note = "This week", xText = "Day", yText = "Damage",
+			lines = { { value = 750, text = "Goal" } }, step = 100, atLeast = 400 })
+		for _, theme in ipairs({ "aurora", "comet", "nebula" }) do
+			Kit.Settings.Set("theme", theme)
+			for _, size in ipairs({ 115, 130, 100 }) do
+				Kit.Settings.Set("textSize", size)
+				painted(Mock.Look(shownOf(one.kit.ground.dashes)[1]).vertexColor, "text-2")
+				for _, width in ipairs({ 40, 200, 700 }) do one:Set("width", width) end
+			end
+		end
+		local made = #one.kit.ground.dashes
+		one:Set("width", 300)
+		truthy(#shownOf(one.kit.ground.dashes) < made)
+		one:Release()
+		local again = chart({ series = days(1, 2) })
+		eq(again, one)
+		local ground = again.kit.ground
+		eq(#shownOf(ground.titles) + #shownOf(ground.leftName) + #shownOf(ground.bottomName) + #shownOf(ground.dashes), 0)
+		deepEq(Mock.errors, {})
+	end)
+end)

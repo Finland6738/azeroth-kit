@@ -50,9 +50,9 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox, UnitFrame, CastBar | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
+| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox, LineChart, UnitFrame, CastBar | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
 | `title` | text | the words over other words | Card, Accordion, Tooltip, Dialog, Drawer, EmptyState, TitleBar, Window, Alert | A T U P F `title` |
-| `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
+| `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState, LineChart | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
 | `hint` | text | the help under a field | Field | U `desc` |
 | `placeholder` | text | what an empty field shows | TextBox, TextArea, Select | A T P F `placeholder`; U `hint`; A `filterHint` |
 | `icon` | icon | the icon beside or over the words | Icon, Button, IconButton, Badge, Chip, Card, EmptyState, TitleBar, Window, TextBox | A U P `icon`; A U `emptyIcon` |
@@ -75,7 +75,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 | `multiple` | flag | more than one can be chosen | Select, List, ButtonGroup, ChipGroup | none |
 | `min` | number | the least value | Range, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
 | `max` | number | the greatest | Range, TextBox, Progress, StatusBar, LineChart, UnitFrame, CastBar | A T P F `max`; U `most`, by place |
-| `step` | number | from one value to the next | Range, TextBox | A T U P F `step` |
+| `step` | number | from one value to the next; of a chart, from one line behind it to the next | Range, TextBox, LineChart | A T U P F `step` |
 | `stepButtons` | flag | a button for less and one for more | Range, TextBox | U `buttons` |
 | `maxLetters` | number | how long a text may be | TextBox, TextArea | A T P F `maxLetters`; U `letters` |
 | `maxBytes` | number | the same, as the game counts it | TextBox, TextArea | A `maxBytes` |
@@ -146,6 +146,12 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `fillRow` | call | fills it with one of the data | List, Table | A U P F `rowUpdate` |
 | `empty` | text | what is said when there are no rows | List, Table, LineChart | A P `emptyText`; A `empty` |
 | `series` | list | the lines of a chart: `{ text, token, points }` | LineChart | A `points`, `alts` |
+| `atLeast` | number | the end its axis has at the least: a value under it still widens it | LineChart | none |
+| `atMost` | number | the same, at the other end | LineChart | none |
+| `scale` | choice | what the values, or the x, are when they are not plain numbers: `log`, `names`, `time` | LineChart | none |
+| `xText` | text | the name of the axis under the chart | LineChart | none |
+| `yText` | text | the name of the axis at its left | LineChart | none (the `yText` of A is `format` here) |
+| `lines` | list | the goals: `{ value, text }`, a dashed line for each | LineChart | none |
 | `power` | choice | whose bar it is, and of what: the colours follow | StatusBar, UnitFrame | T `fill`, `state` |
 | `marks` | flag | the marks along the health, and what the smallest one is worth | StatusBar, UnitFrame | none |
 | `large` | flag | a hidden health may be over 100,000, as that of an elite or a boss | StatusBar, UnitFrame | none |
@@ -300,6 +306,18 @@ them as any option it does not have; the step that brings them takes its line aw
 - **It cannot be pressed.** It lies on the protected button of the addon, which chooses the unit; `chosen` draws the line around it.
 - **It takes hidden values as they are**: `value`, `max`, `missing`, `absorb`, `incoming`, `resourceValue`, `resourceMax`, `inRange`, `flagged`. A name, a level or a class that is hidden is not known.
 - **The effects are lists for made-up people, and the client's own rows for real ones** (K3.22, below). A `pet` has none.
+
+**The charts with axes (K3.24), proposed.** Every option but `series` is the same in each of them, because it belongs to [the part they stand on](../UI/README.md#a-chart-with-axes). How they look is in [the rules](look.md#a-chart-with-axes).
+
+- **The second line of the title is `note`**, and not `detail` as the roadmap had it: `note` is that in a Card and a Window already, and one thing has one name.
+- **`min` and `max` hold an end, `atLeast` and `atMost` advise it.** An advised end takes the place of the zero the axis has otherwise, is rounded out to a step, and gives way to a value beyond it. A held end does not: what is out is drawn on the edge.
+- **`step`** counts from zero. Where its lines have no room they are 2, 5, 10… times as far, so hundreds are never drawn and each is still a multiple of what was asked. With `log` it says nothing.
+- **`scale` says one thing**: `log` and `names` are of the values, `time` of the x.
+  - `log`: each power of ten is as far from the next. A value of zero or less has no place on it: it is drawn on the lower edge, never decides where the scale begins, and under the pointer its true number is read. A goal of zero or less is not drawn.
+  - `names`: the values are whole numbers and `format` gives the name of each; one for which it gives nothing has no line. It goes from the least to the greatest value, with no zero.
+  - `time`: `x` is a moment, in seconds since 1970, as `time()` and `GetServerTime()` give it. Round moments of the player's computer are written, from the second to the year, in the words of [`KIT_TIME_…`](look.md#the-texts-the-kit-asks), and not the `text` of the points. Two points are as far as they really are: a missing day leaves its room, and a day of 23 or 25 hours is a hair narrower or wider, with its word still at midnight.
+- **`lines`**: a goal is on the axis, so it widens it, unless `min` or `max` holds it out: then it is not drawn. Its name is at the end of the line, its number after its name in the legend. It is in no tooltip.
+- **Words that do not fit**: a number at the left is never cut; a name there is cut at a third of the chart. Under the chart some are left out, never the last. The title and the names of the axes are cut where the chart ends.
 
 **The effects on a unit and the heals on their way (K3.22), proposed.** Their look is in [the rules](look.md#the-frame-of-a-unit).
 
@@ -526,13 +544,22 @@ Family Charts; variants `one-or-more-lines`; sizes `md`; no state.
 |---|---|---|
 | `variant` | `one-or-more-lines` | `one-or-more-lines` |
 | `size` | `md` | `md` |
+| `atLeast` | number | — |
+| `atMost` | number | — |
 | `empty` | text | — |
 | `format` | call | — |
 | `height` | number from 0 | — |
+| `lines` | list | — |
 | `max` | number | — |
 | `min` | number | — |
+| `note` | text | — |
+| `scale` | `log`, `names`, `time` | — |
 | `series` | list | — |
+| `step` | number from 0 | — |
+| `text` | text | — |
 | `width` | number from 0 | — |
+| `xText` | text | — |
+| `yText` | text | — |
 
 ### Range
 

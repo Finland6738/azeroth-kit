@@ -120,6 +120,10 @@ local THERE = {
 		eq(#rows:Get("rows"), 1000)
 	end,
 	["typing chartsmall"] = function() eq(#onScreen("LineChart"), 1) end,
+	["typing chartnames"] = function()
+		eq(#onScreen("LineChart"), 1)
+		truthy(onScreen("LineChart")[1].kit.ground.leftName[1]:IsShown())
+	end,
 	["things shapes"] = function() eq(#onScreen("Button") >= 1, true) end,
 	["things bars"] = function() eq(#onScreen("StatusBar"), 11) end,
 	["things icons"] = function() eq(#onScreen("IconSlot"), 9) end,

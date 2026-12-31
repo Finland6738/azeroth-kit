@@ -237,6 +237,22 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 66. **A frame of the game is hidden by where it is, not by `Hide`.** The game shows its own frames by itself, in a fight too. In a hidden parent they are not seen whoever shows them, nothing of them is replaced or hooked, and giving back the parent gives back all of it.
 67. **What is unlocked is a thing over the frames, not the frames.** The line and the name of `Movable` are not protected, so the mouse, the keys and the lock at the first moment of a fight touch nothing the client forbids. Only the end of a move, out of a fight, moves what is protected.
 
+### What K3.24 taught
+
+68. **What the charts share is a part, not a component above them.** `ChartGround` is held by a chart, as `Scroll` is by a list: it owns the room, the grid, the words and the goals, and gives back how a value becomes a point. It draws no data, and knows no kind of chart. Four files, each on the one before: `ChartData` (what is read, and what is a hole), `ChartTime` (round moments), `ChartScale` (the scales, plain numbers), `ChartGround` (the screen). The first three make nothing on the screen, so nearly all is tested without a frame.
+69. **A scale does not know its side.** It is `{ low, high, ticks, Over(length) }`, and the ground puts any at the left or at the bottom. So the bars that lie are the columns with the two axes changed over, and a new kind of scale (the places of columns, the rows of a heatmap) is one more table, with no change to the ground.
+70. **What the game hides is left out once, where the data come in.** After `ChartData` no value is hidden, so no drawing has to ask. A hidden word is kept to the end, and has a width chosen for it.
+71. **What was hard to choose in the scales.** *Zero on powers of ten*: on the lower edge, with its true number under the pointer; a hole would say that nothing was measured, and an error would take the chart away for one bad day. *A step with too many lines*: longer by 2, 5, 10… times, so that a line is still where the addon meant one. *Words with no room*: a number is never cut, because half a number is another number; under the chart they are left out from the last back.
+    *Summer time*: the points stay on their seconds and only the words go by the calendar, so a line is never drawn at an hour that was not there, and no day is counted as 86,400 seconds. A midnight that does not exist is the first hour of that day. *Nothing round between two held ends*: the ends themselves are written.
+72. **It costs nearly what it did.** `LineChart` before and after, on the mock client and on the owner's computer, the least of twenty runs for the first and of eight for the second:
+
+    | Chart | Made | Memory | New data |
+    |---|---|---|---|
+    | two lines of three points | 0.91 ms, now 0.94 | 62.2 KB, now 64.9 | 0.68 ms, now 0.70 |
+    | one line of 5,000 points | 34.3 ms, now 34.5 | 3,245 KB, now 3,247 | 32.0 ms, now 32.1 |
+
+    A small chart is 3 % slower, 0.03 ms, and has 2.7 KB more: the lists of what a chart may now have, looked at each time. The theme is asked less than before, because the height of the letters is kept for one drawing. That it draws as before was tried with 120 charts made at random, the old one beside the new one: every region in the same place, with the same look and words, also after a change of theme, of size and of data, and in the tooltip.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

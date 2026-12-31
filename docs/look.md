@@ -679,6 +679,17 @@ It is so for everybody else, friends and players too (*proposed*). **Your own nu
 - **When two bars would cover each other** they lose, in this order, `healthCrowded`: the numbers (*proposed*), the advice (*proposed*), the worth of a mark, the short marks, more and less armour, the resource, the name (*proposed*). A call stays, as a control does.
 - **What the game hides** is not guessed: a control of an unknown kind is `loss_unknown`, a health whose greatest value is hidden has its marks and their worth placed by the game, without anybody reading it, an unknown level is "??".
 
+## A chart with axes
+
+*Proposed with K3.24; the drawing the owner approved on 2026-12-31 has it so. Not seen in the game.*
+
+- **The title** at the left, in line with the plot: `title-small` in `text-1`, and under it `note` in `body-small`, `text-2`.
+- **Behind the data** a line of one real pixel in `border` at each value that is written, and nothing else: no line around, no line at the words under it. The values are in `number-small`, `text-3`.
+- **The name of an axis** in `body-small`, `text-2`: under the words of the axis at the bottom, in the middle of the plot; at the left it goes upwards.
+- **A goal** is a dashed line, 6 points and 4 of ground, of two real pixels in `text-2`, over the data. It is in no colour of a series: it is not one. Its name is at its end like that of a line, and its number is in the legend.
+- **Names at the end of the lines never lie on each other**: they are moved apart, the highest first.
+- **Fills that touch have 2 points of ground between them**, for the charts that have fills: two colours beside each other are never the only thing that parts them ([ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances)).
+
 ## The frame of a unit
 
 The component [UnitFrame](components.md#unitframe): a member of a group, the larger one of yourself, your target and your focus, the small one of a pet. The owner approved its drawing on 2026-12-29
@@ -853,6 +864,9 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_WORTH_MILLIONS` | the same, in millions | %dm | the whole number |
 | `KIT_DEAD` | the frame of a unit that is dead, in place of the number (*proposed*) | Dead | nothing |
 | `KIT_PLACE_PLAYER`, `KIT_PLACE_TARGET`, `KIT_PLACE_FOCUS`, `KIT_PLACE_GROUP`, `KIT_PLACE_PETS` | the name of each of the frames on the screen while they are unlocked (*proposed*) | Player, Target, Focus, Party or raid, Pets | the line with no name |
+| `KIT_TIME_HOUR` | a chart with `scale = "time"`: how an hour is written, as a pattern of `date` (*proposed*) | %H:%M | `%H:%M` |
+| `KIT_TIME_DAY` | the same, for a day (*proposed*) | %m/%d | `%m-%d` |
+| `KIT_TIME_MONTH` | the same, for a month (*proposed*) | %m/%Y | `%Y-%m` |
 | `KIT_THEME` | the page of the look: the label of the themes | Theme | no label |
 | `KIT_PALETTE` | the page of the look: the label of the palettes | Colours | no label |
 | `KIT_PALETTE_NOTE` | under that label | For those who see some colours badly | no note |

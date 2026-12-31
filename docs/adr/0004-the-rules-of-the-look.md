@@ -109,6 +109,8 @@ What the table of the bars leaves out on purpose:
 Why the smaller numbers:
 
 - **7, not 10**: a scale of six steps, or a group that lies on the narrow band of lightness a text can have, does not fit in 10 for colour-blind eyes. These always have a number, a shape or a word beside. The six lines of a chart keep 10 with normal eyes, and only there go down to 7.
+- **The six lines when they are fills that touch** (measured again on 2026-12-31, for K3.24, every pair in every theme, palette and contrast): the nearest pair for normal eyes is `series-2` and `series-5` of Aurora in blue-yellow, 16.9 where 10 is asked;
+  for the eyes a palette is made for it is `series-3` and `series-5` of Aurora in red-green, 7.3 for a protanope where 7 is asked. Violet and pink, which a drawing had measured another way as the closest, are 20.7 apart at the least. **No colour changes.** Two fills that touch also have 2 points of ground between them, and a legend, a name or a shape says who each is.
 - **9** for `accent-text` from `warn`: in Nebula a link and a warning are both orange and the owner wants to keep the theme. A warning always has its triangle.
 - **Aurora has no exception any more.** It was kept as it is in use, and these pairs were already too close before the kit: `control-active` and `ok` (9.6, and 2.6 for a tritanope, who sees teal and green as one),
   two greens of the graph (8.8), two lines of a chart for a protanope (6.6). On the page of K2.2 the owner accepted the small changes that end them: `ok` `#156A44`; `graph-3` `#729D30`, `graph-4` `#159B36`, `graph-8` `#8737C3`;

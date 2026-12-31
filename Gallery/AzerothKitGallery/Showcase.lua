@@ -5,7 +5,8 @@ local _, ns = ...
 local Registry, Widgets = ns.Kit.Registry, ns.Kit.Widgets
 local Cases, L = ns.Cases, ns.L
 
-local Showcase = { failed = {} }
+-- `more`: beside its example, what the page of a component shows of it, by its name: a list of { what, make(parent) } (Charts.lua)
+local Showcase = { failed = {}, more = {} }
 ns.Showcase = Showcase
 
 local MOST_FAILED = 20
@@ -404,6 +405,7 @@ function Showcase.Plan(page, name, window)
 	local plan = {}
 	openers(plan, page, component, words, window)
 	if SHOWCASE[name] then plan[#plan + 1] = { name, function(parent) return SHOWCASE[name](parent, page) end } end
+	for _, one in ipairs(Showcase.more[name] or {}) do plan[#plan + 1] = one end
 	local ok, cases = pcall(Cases.Of, component, words)
 	if not ok then
 		local message = cases

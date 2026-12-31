@@ -406,6 +406,9 @@ local PARTS = {
 		{ id = "chartlarge", scale = 150, scene = function(stage)
 			window(stage, function(content) return { examples.LineChart(content) } end)
 		end },
+		{ id = "chartnames", scene = function(stage)
+			window(stage, function(content) return { ns.Showcase.NamedChart(content) } end)
+		end },
 		{ id = "choices", scene = function(stage)
 			window(stage, function(content)
 				return { Widgets.Range(content, { min = 0, max = 100, value = 40, width = 300 }),

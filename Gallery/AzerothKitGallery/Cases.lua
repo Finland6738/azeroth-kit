@@ -79,6 +79,7 @@ local function samples(component, name, spec, words)
 	if NAMED[name] then return { NAMED[name] } end
 	if name == "choices" then return { choices(words), full(words) } end
 	if name == "series" then return { series(words), {} } end
+	if name == "lines" then return { { { value = 40, text = words.text }, { value = 12.5 } } } end
 	if component.options.columns then
 		if name == "columns" then return { columns(words) } end
 		if name == "rows" then return { data(words) } end

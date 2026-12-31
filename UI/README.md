@@ -40,7 +40,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm |
 | | `Data/` | Table |
-| | `Charts/` | LineChart |
+| | `Charts/` | LineChart; under it what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua` |
 | | `Game/` | StatusBar, IconSlot, UnitFrame, CastBar; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health; and `Absorb.lua`, `ns.Kit.Absorb`: the white of a shield on any health bar of the client; `Incoming.lua`, `ns.Kit.Incoming`: the heals on their way, after it; `EffectStrips.lua`, what a UnitFrame has in its two strips; and `LevelScale.lua`, `ns.Kit.LevelScale`: which colours a level has beside the player's own; `WoundScale.lua`, `ns.Kit.WoundScale`: the colour of a health by how much is left, also hidden; `Units.lua`, `ns.Kit.Units`: who a unit is and what a UnitFrame is told of it; `Casts.lua`, `ns.Kit.Casts`: what a unit casts and a CastBar that follows it; `Effects.lua`, `ns.Kit.Effects`: the effects of a unit, and what surely lacks. These three are the only files of the family that ask the game who a unit is. Over them, the frames on the screen: `Movable.lua`, `ns.Kit.Movable`, a place the player moves; `UnitGroup.lua`, `ns.Kit.UnitGroup`, a group in lines of five; `UnitSet.lua`, `ns.Kit.UnitSet`, all of them in place of those of the game |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
@@ -118,6 +118,37 @@ How one is used, and the name of every option, is in [the page of the components
 - **The `kind` of a pressable one is `"Button"`.** Nobody sets a script on a component: they go in `how.scripts`, put together with those of the behaviours.
 - **`clear` leaves nothing for the next one.** The common tests make each case out of each other one and compare it with a new one.
 - What is wrong is said with `Client.Wrong`: an error in the tests, one line in the report in the game.
+
+## A chart with axes
+
+A chart is a component that holds the ground, `Kit.ChartGround`, and draws its data over it. The heads of the four files say every word; in short:
+
+```lua
+options = Ground.Options({ series = { kind = "list" } })                 -- those of every chart, and yours
+kit.ground = Ground.New(self)                                             -- in `build`; what you draw goes on ground.plot
+
+local width, height = ground:Room()                                       -- each time it is drawn
+local goals = Scale.Goals(options, "BarChart")
+local range = Data.Range(series, goals)                                   -- nothing: ground:Empty(options.empty, width)
+local g = ground:Lay({ width = width, height = height, goals = goals, names = series, room = { bottom = legendHeight },
+    left = { name = options.yText, grid = true, goals = true, make = function(length, apart) return Scale.Values(options, range, length, apart) end },
+    bottom = { name = options.xText, words = true, make = function() return Scale.Along(columns) end } })
+-- g.x(value), g.y(value): points from the lower left corner of the plot; g.wide, g.tall
+ground:Names(ends)                                                        -- always, with {} when there are none
+```
+
+| For | Do |
+|---|---|
+| bars that lie | give the axis of the values, with `grid` and `goals`, as `bottom`, and the other as `left` with `short = true` |
+| columns, rows of a heatmap | a scale of your own for that side: `{ ticks = { { x, text } }, Over = function(length) return function(x) ... end end }` |
+| stacked, from a value to another, a band | widen the range with what is really drawn, `Data.Widen(range, total)`, before `Scale.Values` |
+| values on both axes, as points have | `Scale.Values` on both, each with a range of its own; the options are those of one axis, so give the other a table of its own |
+| a legend at the bottom | say its height in `room.bottom`. At the top or at a side the ground has no room for it yet: K3.25 adds it there, beside `bottom` |
+| pieces used again | `Ground.Take(pool, i, make)` and `Ground.Rest(pool, from)`; a text with `ground:Text` |
+| a size that changes | in `OnSizeChanged`, draw again only `if ground:Resized()` |
+| release | `ground:Clear()` in `clear` |
+
+Two fills that touch have 2 points of ground between them. `Client.Date` and `Client.Moment` are the calendar of the player's computer.
 
 ## Painting
 

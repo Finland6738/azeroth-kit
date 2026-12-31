@@ -180,6 +180,7 @@ one: `issecretvalue` comes before a comparison, a condition and a key.
 | X8 | `SetFont` of a font object needs the flags | not measured | raises without them | Blizzard's documentation in its code: the argument cannot be `nil` | read |
 | X9 | `SetFontObject` keeps the colour that `SetTextColor` gave to a text | not measured | as the fact; the shadow is that of the font again | gallery for the colour; for the shadow our guess | seen |
 | X10 | a font object keeps the path of a file of an addon, and a text that wears it is measured with that file: so the `false` of X2 says nothing of the file | not measured | as the fact | the owner, 2026-12-27: the Orbitron of an addon that a font string had just refused, on a font object, on a shown text: `GetFont` gave its path and the width was 188.33, where the file takes 187.2 and the game's font about 157. Then the report of kit-153ef09: the six fonts of the kit through font objects, each with a width of its own (JetBrains Mono 202.50, the game's 139.17; Outfit 163.33 to 165.83 and Orbitron 212.50, the game's 177.50), and the owner found them all right on the screen | seen |
+| X11 | `SetRotation` of a font string turns what is drawn around its middle, and leaves its width, its height and its anchors as they were | not measured | the measures as the fact; nothing is drawn | none: the method is in the documentation of the client, what it leaves as it was is our guess. The step `chartnames` of the gallery shows the name of an axis that goes upwards | guessed |
 
 ## Mouse and keyboard
 

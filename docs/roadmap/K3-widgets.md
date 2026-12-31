@@ -6,7 +6,7 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.23 are written too, and not seen in the game.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.24 are written too, and not seen in the game.*
 
 The 49 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -339,6 +339,7 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
   - a fight locks, and they stay locked after it; the right button opens the menu of the unit;
   - with your frame go that of your pet and the bars of your class of the game, with the target's its combo points: the kit has nothing in their place. The panel of the raid at the edge of the screen stays;
   - `lacking` is one list for the whole group.
+- Landed on 2026-12-31 as `d15026a`; the whole suite: 2303 tests passed, 0 failed, 5 skipped.
 
 ### The charts: what the owner approved
 Approved on 2026-12-31 on a drawing the coordinating session made, which stays out of the repository: every case of [the samples of Chart.js](https://www.chartjs.org/docs/latest/samples/information.html) in the look of the kit, and four of ours. Ideas only: no line of its code is taken. The steps are K3.24 to K3.30, after the frames of the
@@ -374,14 +375,28 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 
 ### K3.24 — The ground of a chart
 - Depends on: K3.23
-- Scope: what every chart with axes shares, taken out of `LineChart` into a part of its own in the family Charts: the room, the scale, the grid, the words of the axes. `LineChart.lua` is over the 500 lines already. Then the 9 cases of the table, first in `LineChart`: `atLeast`, `atMost`, `step`, `scale` (`log`, `names`, `time`), `xText`, `yText`, `text`, `detail`, `lines`.
+- Scope: what every chart with axes shares, taken out of `LineChart` into a part of its own in the family Charts: the room, the scale, the grid, the words of the axes. `LineChart.lua` is over the 500 lines already. Then the 9 cases of the table, first in `LineChart`: `atLeast`, `atMost`, `step`, `scale` (`log`, `names`, `time`), `xText`, `yText`, `text`, `note` (it was `detail` here), `lines`.
 - First: **the colours of the series beside each other**. They were made for lines that are apart; now fills touch. Measure each pair for normal eyes and for each palette, in every theme. Violet and pink are the closest: 14.6 with the measure used for the drawing, which asks 15. A value that changes is shown to the owner before it is written.
 - Not here: the legend, the tooltip and any new chart.
 - Proposed: Opus, high effort. The next six steps stand on this part, and `LineChart` must not change for who uses it.
 - Done when:
-  - [ ] `LineChart` looks and answers as before in all its tests, and the part has tests of its own, with hidden values and holes.
-  - [ ] The gallery shows the 9 cases in every theme.
+  - [x] `LineChart` looks and answers as before in all its tests, and the part has tests of its own, with hidden values and holes.
+  - [x] The gallery shows the 9 cases in every theme: on the mock client, `/kitg components LineChart`.
   - [ ] The owner saw them in the game.
+- **The colours of the series beside each other**, measured again with the measure of the kit: 16.9 at the least for normal eyes, where 10 is asked, and 7.3 for the eyes a palette is made for, where 7 is asked; violet and pink are 20.7 apart. No colour changes ([ADR 0004](../adr/0004-the-rules-of-the-look.md#the-least-distances)). Fills that touch will also have 2 points of ground between them.
+- **The part** is `ChartData`, `ChartTime`, `ChartScale` and `ChartGround` in the family Charts ([why](../adr/0006-how-the-code-is-built.md#what-k324-taught), [how a chart stands on it](../../UI/README.md#a-chart-with-axes)). A small chart takes 0.94 ms where it took 0.91, a large one the same.
+- **Not seen in the game (2026-12-31), all of it.** Only the game can say whether a text that goes upwards is sharp and in its place (X11) and whether the dashes are even: the step `chartnames` of part 4 of the walk. Whether `date` and `time` of the client answer there as in Lua for every zone was not tried either.
+- Proposed, for the owner to confirm:
+  - **`note` in place of `detail`** for the second line of the title, as in a Card and a Window. The other eight names are those above;
+  - the three texts `KIT_TIME_HOUR`, `KIT_TIME_DAY` and `KIT_TIME_MONTH`, patterns of a date in the language of the player; without them the dates are as in ISO 8601;
+  - zero or less on a scale of powers of ten is on the lower edge; `scale` says one thing, so powers of ten along a time are not there;
+  - an advised end is rounded out to a step; a goal is in the second colour of the texts, with its number in the legend and not in the tooltip.
+- For the steps after:
+  - **K3.25**: the legend is still in `LineChart.lua`, and takes its room with `room.bottom`; the other three sides are added to `room`, in `ChartGround.Lay`. The tooltip is `point` there: `ground.geometry` says where, `Scale.Words` how a value is written, `ground.bottom.Say` which moment.
+  - **K3.26**: columns are a scale of places of their own at the bottom; bars that lie are the same with the axes changed over, which the tests of the part try already. Stacked and from-to values widen the range with `Data.Widen`.
+  - **K3.27, K3.28**: they change only how `LineChart` draws a run; it has about 170 lines to its limit, so what draws curves and areas goes in files of its own. `spark` does not call the ground.
+  - **K3.29**: nothing of the ground but `Data.Series`; the shapes have no axes.
+  - **K3.30**: `ScatterPlot` has `Scale.Values` on both axes; the options `min`, `step` and the others speak of one, so the names for the other are to be chosen there. `Heatmap` has places on both and no grid.
 
 ### K3.25 — The legend and the tooltip of a chart
 - Depends on: K3.24

@@ -1,5 +1,10 @@
 <!-- The family Charts: numbers as drawings. It needs no other family. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- base -->
+	<Script file="ChartData.lua"/>
+	<Script file="ChartTime.lua"/>
+	<Script file="ChartScale.lua"/>
+	<Script file="ChartGround.lua"/>
 	<!-- components -->
 	<Script file="LineChart.lua"/>
 </Ui>

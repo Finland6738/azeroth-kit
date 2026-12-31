@@ -118,6 +118,19 @@ function Client.Clock()
 	return fn and fn() or nil
 end
 
+-- The date of `at`, seconds since 1970, in the zone of the computer: words by a pattern of `date`, or its parts with "*t". Nothing when the client
+-- has no date for it.
+function Client.Date(pattern, at)
+	local ok, said = pcall(date, pattern, at)
+	return ok and said or nil
+end
+
+-- The seconds since 1970 of an hour of a day in the zone of the computer, with or without summer time as it was that day.
+function Client.Moment(year, month, day, hour)
+	local ok, at = pcall(time, { year = year, month = month, day = day, hour = hour, min = 0, sec = 0 })
+	return ok and at or nil
+end
+
 -- The edit box the keys of the player go to now, one of the kit or not; nothing when there is none.
 function Client.Focused()
 	local fn = _G.GetCurrentKeyBoardFocus
