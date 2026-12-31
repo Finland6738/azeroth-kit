@@ -19,6 +19,15 @@ function Client.Ask(name, ...)
 	if ok then return first, second end
 end
 
+local function answers(ok, ...) return ok and { ... } or {} end
+
+-- The same with every result, in a table by their number: empty when there is none.
+function Client.Answers(name, ...)
+	local fn = _G[name]
+	if type(fn) ~= "function" then return {} end
+	return answers(pcall(fn, ...))
+end
+
 local function caught(err)
 	local handler = _G.geterrorhandler and _G.geterrorhandler()
 	if handler then handler(err) end
@@ -65,6 +74,39 @@ function Client.Listen(event, owner, fn)
 		events[event] = Kit.Signal.New()
 	end
 	events[event]:Listen(owner, fn)
+end
+
+local ears = {}   -- unit -> the frame that hears what happens to it, and event -> its signal
+
+-- `fn(owner)` runs at each `event` that speaks of `unit`. What the event says is not handed on: of a cast the game may hide it, and who hears
+-- asks anew. Gives whether this client has that event.
+function Client.ListenUnit(event, unit, owner, fn)
+	local ear = ears[unit]
+	if not ear then
+		ear = { frame = CreateFrame("Frame"), events = {} }
+		ear.frame:SetScript("OnEvent", function(_, name)
+			if ear.events[name] then ear.events[name]:Fire() end
+		end)
+		ears[unit] = ear
+	end
+	if not ear.events[event] then
+		if not pcall(ear.frame.RegisterUnitEvent, ear.frame, event, unit) then return false end
+		ear.events[event] = Kit.Signal.New()
+	end
+	ear.events[event]:Listen(owner, fn)
+	return true
+end
+
+-- `owner` hears nothing more of `unit`. What nobody hears any more is not asked of the game.
+function Client.LeaveUnit(unit, owner)
+	local ear = ears[unit]
+	for event, signal in pairs(ear and ear.events or {}) do
+		signal:Leave(owner)
+		if next(signal.of) == nil then
+			ear.frame:UnregisterEvent(event)
+			ear.events[event] = nil
+		end
+	end
 end
 
 -- `fn()` runs at the next frame.
@@ -159,6 +201,68 @@ function Client.ColourCurve(points)
 		return made
 	end)
 	return ok and curve or nil
+end
+
+-- --- time the client moves by itself ---------------------------------------------------------------------------------------------
+
+-- Gives a status bar a duration object of the client, which then moves the fill by itself: it grows with the time that passed or, with `down`,
+-- goes down with the time that is left (V22, read and not seen). Gives whether the client took it: the object may be hidden.
+function Client.Timer(bar, duration, down)
+	local enum = _G.Enum
+	local ways = enum and enum.StatusBarTimerDirection
+	local way = ways and ways[down and "RemainingTime" or "ElapsedTime"] or (down and 1 or 0)
+	return (pcall(bar.SetTimerDuration, bar, duration, 0, way))   -- 0: at once, not smoothed
+end
+
+local EVERY = .1                                                                -- seconds between two times that are written
+local TENTHS = { { threshold = 0, format = "%.1f" }, { threshold = 10, format = "%.0f" } }   -- from 10 seconds on, whole ones
+local writers = {}   -- text -> what writes on it; false on a client that has no such thing
+
+local function writer(text)
+	local time, words = _G.C_DurationUtil, _G.C_StringUtil
+	if not (time and time.CreateDurationTextBinding and words and words.CreateNumericRuleFormatter) then return false end
+	local ok, made = pcall(function()
+		local formatter, one = words.CreateNumericRuleFormatter(), time.CreateDurationTextBinding()
+		formatter:SetBreakpoints(TENTHS)
+		one:SetFontString(text)
+		one:SetFormatter(formatter)
+		one:SetUpdateInterval(EVERY)
+		one:SetExpiredText("")
+		one:SetZeroDurationText("")
+		return one
+	end)
+	return ok and made
+end
+
+-- The client writes on `text` the seconds that are left of a duration object, and goes on by itself: nobody else can, where they are hidden (V23,
+-- read and not seen). Without `duration` it stops, and the text is empty; so it is on a client that cannot. Gives whether it writes.
+function Client.WriteTime(text, duration)
+	if writers[text] == nil and duration ~= nil then writers[text] = writer(text) end
+	local one = writers[text]
+	local ok = one and duration ~= nil and pcall(function()
+		one:SetDuration(duration)
+		one:SetEnabled(true)
+		one:UpdateFontString()
+	end)
+	if ok then return true end
+	if one then pcall(one.SetEnabled, one, false) end
+	text:SetText("")
+	return false
+end
+
+-- --- a yes or no that may be hidden -------------------------------------------------------------------------------------------------
+
+-- Paints a texture with one of two colours, `yes` and `no`, each { r, g, b }, by a flag the game hides: the client chooses. Gives whether it did.
+function Client.PaintEither(texture, flag, yes, no)
+	return (pcall(function() texture:SetVertexColorFromBoolean(flag, CreateColor(unpack(yes, 1, 3)), CreateColor(unpack(no, 1, 3))) end))
+end
+
+-- Shows the first of two things of the same place, or the second, by such a flag. Gives whether the client did.
+function Client.ShowEither(first, second, flag)
+	return (pcall(function()
+		first:SetAlphaFromBoolean(flag, 1, 0)
+		second:SetAlphaFromBoolean(flag, 0, 1)
+	end))
 end
 
 -- --- keyboard and fight ---------------------------------------------------------------------------------------------------------
@@ -306,6 +410,21 @@ end
 Client.WHITE = "Interface\\Buttons\\WHITE8X8"
 
 local STRETCHED = _G.Enum and _G.Enum.UITextureSliceMode and _G.Enum.UITextureSliceMode.Stretched or 0
+
+-- Puts a picture of the game on a texture, a file or its number, when the client takes it. Gives whether it did. For a file it does not have the
+-- client answers true and holds nothing (G11); a file the game hides is not asked about.
+function Client.Picture(texture, file)
+	if file == nil or not Client.IsSecret(file) and file == "" then return false end
+	local ok, done = pcall(texture.SetTexture, texture, file)
+	if not ok then return false end
+	if Client.IsSecret(file) then return true end
+	if not Client.IsSecret(done) and done == false then return false end
+	local held = texture:GetTexture()
+	return Client.IsSecret(held) or held ~= nil
+end
+
+-- For a picture that was given and is not there; and the border a picture of the game has in itself, as a part of it.
+Client.MISSING, Client.TRIM = "Interface\\Icons\\INV_Misc_QuestionMark", .08
 
 -- The picture is not moved to whole pixels by the client: a line of one pixel would be lost or doubled at some scales.
 function Client.Crisp(texture)

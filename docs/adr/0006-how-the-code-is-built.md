@@ -8,7 +8,7 @@
 ## Context
 
 The owner asked that the project follows design patterns and handles its classes well. Part of it is already decided (settings given by the addon, themes as data, components that register themselves), but
-nothing says how an object is made in the kit, and 137 components will be written by many sessions.
+nothing says how an object is made in the kit, and 138 components will be written by many sessions.
 
 The code of today shows what happens without a rule. In Accord a button makes its own copy of each of its functions, one file has more than ten components in 1,200 lines, a button replaces the client's own
 `SetEnabled`, and the code of hover and press is written again in several components. Two defects of the [comparison](../comparison.md#defects-of-today) come from there: a script set over another one (7), and a panel that
@@ -202,6 +202,16 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 52. **A rule about the game that every addon must answer in the same way is a file of plain functions beside its family**, with its numbers in the data: `UI/Game/LevelScale.lua`, as `MarkScale.lua` before it. It is given what the game said and never asks, so it is tested without a frame, and who draws
     decides when to ask again.
     3.1 ms for another shield on all 40; another health 3.3 ms, where it is 2.8 without a shield. It is two StatusBars and a frame for each bar, made only when a bar has a shield for the first time. The game hides the shield always, so a bar that is told of it always has them.
+
+### What K3.21 taught
+
+53. **A thing that has its own life is a component beside another, not a part in it.** `CastBar` could have been a part that a `UnitFrame` holds, as its two bars are. It is not, for four reasons: it is used alone, also on a frame that is not of the kit; its four looks are not those of the frame; it changes at other events; and the size of a `UnitFrame` is that of the protected button
+    under it, which nobody can change in a fight, so a part that comes and goes would leave a hole in what is clicked. The addon makes both and says `bar:Under(frame)`, one call, so that the place is the same everywhere. Turning it off is hiding it, or not making it: it is not protected, also where its parent is.
+54. **An event says that something may be new, never what.** `ns.Kit.Casts` hears ten events of a cast and reads none of them: at each one it asks the game again. A spell that fails while another is cast tells `FAILED` for the same unit; "interrupted" and "stopped" come in an order nobody promised; what the event carries may be hidden. Asking makes all of them right without a rule for each.
+    It asks also at the next frame, and each half a second while a bar shows a cast, because a unit that goes out of sight may tell nothing.
+55. **What follows something is bound to one use of the object, not to the object.** A bar that was released is another one's soon. Who follows remembers the options it was given for (`kit.options`, another table at each use), and leaves by itself when they are not those any more.
+56. **An object of the client is a value nobody compares.** The same duration object may count another time after a delay, so `Set` with it always counts as new, as a list does. Its kind of option is `duration`.
+57. **What is not known of the client is kept apart, not guessed away.** What a StatusBar moved by the client does with a value given later is not known, so a bar has two fills, one for each way, and only one is shown.
 
 ## Alternatives considered
 

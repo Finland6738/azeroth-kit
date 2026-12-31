@@ -41,8 +41,13 @@ return {
 	},
 	spells = {
 		names = [[C_Spell.GetSpellName C_Spell.GetSpellInfo C_Spell.GetSpellTexture C_Secrets.ShouldAurasBeSecret
-			C_UnitAuras.GetAuraDataByIndex UnitCastingInfo]],
-		events = [[UNIT_SPELLCAST_SENT UNIT_SPELLCAST_START UNIT_SPELLCAST_SUCCEEDED SPELL_UPDATE_COOLDOWN UNIT_AURA]],
+			C_UnitAuras.GetAuraDataByIndex UnitCastingInfo UnitChannelInfo UnitCastingDuration UnitChannelDuration
+			C_DurationUtil.CreateDuration C_DurationUtil.CreateDurationTextBinding C_StringUtil.CreateNumericRuleFormatter
+			Enum.StatusBarTimerDirection]],
+		events = [[UNIT_SPELLCAST_SENT UNIT_SPELLCAST_START UNIT_SPELLCAST_SUCCEEDED UNIT_SPELLCAST_STOP UNIT_SPELLCAST_FAILED
+			UNIT_SPELLCAST_INTERRUPTED UNIT_SPELLCAST_DELAYED UNIT_SPELLCAST_CHANNEL_START UNIT_SPELLCAST_CHANNEL_UPDATE
+			UNIT_SPELLCAST_CHANNEL_STOP UNIT_SPELLCAST_INTERRUPTIBLE UNIT_SPELLCAST_NOT_INTERRUPTIBLE PLAYER_FOCUS_CHANGED
+			SPELL_UPDATE_COOLDOWN UNIT_AURA]],
 	},
 	encoding = {
 		names = [[C_EncodingUtil.SerializeCBOR C_EncodingUtil.DeserializeCBOR C_EncodingUtil.CompressString

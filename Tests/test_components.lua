@@ -18,6 +18,7 @@ end
 
 -- `only`: one list, with what it says it needs; else every family.
 local function load(style, only)
+	Mock.Use("spells")   -- the time of a cast is counted by the client
 	prefixes = prefixes + 1
 	local saved = {}
 	ns = { KitSettings = { name = "Example Addon", prefix = "ExampleComponents" .. prefixes, style = style,

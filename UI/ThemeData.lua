@@ -357,6 +357,7 @@ local ROWS = { "bg", "surface-1", "surface-2" }
 local LEVELS = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6" }
 local PLATE_LEVELS = { "plate-level-1", "plate-level-2", "plate-level-3", "plate-level-4", "plate-level-5", "plate-level-6" }
 local SQUARE_LEVELS = { "plate-level-1", "plate-level-2", "plate-level-3", "plate-level-4", "plate-level-5", "plate-level-6", "health-worth" }
+local CASTS = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }
 local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" }
 local ROLES = { "role-tank", "role-healer", "role-damage" }
 local VITALS = { "vital-mana", "vital-rage", "vital-energy", "vital-experience", "vital-shield" }
@@ -417,6 +418,9 @@ D.contrast = {
 	{ text = STATES, on = SURFACES, kind = "sign", least = 3 },
 	{ text = { "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped", "plate-unknown", "plate-cast", "plate-cast-locked",
 		"plate-cast-cooling", "plate-cast-unknown" }, on = { "plate-back", "plate-disc" }, kind = "sign", least = 3 },
+	-- the sign at the end of the bar of a cast, and that bar on its ground
+	{ text = { "on-state" }, on = CASTS, kind = "sign", least = 3 },
+	{ text = CASTS, on = { "vital-back" }, kind = "sign", least = 3 },
 	{ text = { "call-flame", "call-wave", "call-leaf", "call-bolt", "call-bell", "call-key", "call-feather", "call-hammer",
 		"call-tower", "call-horn", "call-rose", "call-snow" }, on = { "bg", "surface-1", "surface-2", "plate-back" }, kind = "sign", least = 3 },
 	{ text = { "on-role" }, on = ROLES, kind = "sign", least = 3 },

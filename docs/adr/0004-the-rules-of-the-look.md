@@ -21,7 +21,7 @@ blue-yellow colours with a wrong matrix, so some of them are too close. [ADR 000
 3. **Colours known by their value, or drawn over the game, are the same in every theme**: threat, enemy bars, calls, roles, the bars of a player, families of badges, celebration. A theme cannot change them. This keeps the choice of Threatwarden and Prestige.
 4. **Quests, recipes and enemies share one scale**, `level-1` to `level-6`: they say the same thing, from "nothing for you" to "too hard". There were three groups with nearly the same colours.
 5. **What may lie on what is a list**, with the contrast of each pair. A pair that is not there is not allowed, so a component cannot choose one nobody measured.
-6. **Nothing is made for the first 48 components only.** Tokens are named by role and never by a component; groups, states, sizes and icons are open lists. Every group keeps the same five rules
+6. **Nothing is made for the first 49 components only.** Tokens are named by role and never by a component; groups, states, sizes and icons are open lists. Every group keeps the same five rules
    ([a new group](../look.md#a-new-group-of-colours)), written in the data and not in a test, so a new one needs no code. A component brings its own measures.
 7. **Room for extra themes.** A theme may be `extra`, and may set `shape`, `frame`, `font` and `ambient`, what moves behind a window, besides its colours ([what each one changes](../look.md#extra-themes)). The three of the family set none: the defaults are what they
    look like. Sizes, spaces, states and icons are never of a theme, or each theme would need its own check of every window. Nothing is built or taken from another addon now.
@@ -244,6 +244,17 @@ The owner approved its drawing on 2026-12-29 ([K3.20](../roadmap/K3-widgets.md#k
     ([facts](../client-facts.md), V21; read, not tried).
 43. **The questions to the game are in one file**, `ns.Kit.Units`: what a unit is to you (point 15), whether it is a boss (points 26 and 27), its class, role, resource, level and distance. They were in the gallery, where the owner saw them over the real units, and are no more there. `UnitFrame` asks nothing itself: it is told, so made-up people and real ones are drawn by the same code,
     and an addon that knows better can say so.
+
+### The bar of a cast
+
+It is in the drawing the owner approved on 2026-12-29 ([K3.21](../roadmap/K3-widgets.md#k321--the-bar-of-the-cast)). How it looks is in [the rules](../look.md#the-bar-of-the-cast).
+
+44. **The colour and the sign say one thing: whether it can be interrupted, and with what.** Four answers, each with a sign, as the bars of Threatwarden have them: it can, it can but nothing of yours is ready, it cannot, the game does not say. "It cannot" wins over "nothing is ready", because no waiting changes it. "The game does not say" has a look of its own, and
+    is never drawn as a yes or as a no.
+45. **When the game hides the answer, the client chooses the look**, and the kit does not know which one is seen: the colour by `SetVertexColorFromBoolean`, the sign by the opacity of two signs that lie one on the other. The owner said yes to this for the bars of Threatwarden (its question Q70, 2026-12-26). Where the client refuses, it is "not known".
+46. **Whether your own interrupt is ready is never guessed**: it is an option, `cooling`, of the addon. Which spells interrupt, of which class and at which level, is knowledge of an addon, and a list in the kit would be wrong for all of them at once.
+47. **No sign for your own cast** (approved), **nor for who cannot be attacked** (*proposed*): a friend's cast is not to be interrupted, and a hand on it would say the contrary.
+48. **An end is only an end** (*proposed*): the bar goes away at once, with no red flash for "interrupted". Nothing in the drawing says one, and what does not stay cannot be of the wrong target.
 
 ### The fonts that take the place of others
 

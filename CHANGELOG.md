@@ -256,6 +256,12 @@ Each version will have a part **What an addon must do**: the steps for an addon 
   white and filled, and an outline for who is dead or farther than 100 yards. Two strips are there, empty, for the effects. Its names are proposed, and it is the 48th component of the catalogue. In the gallery with `/kitg units` and part 8 of the walk. Nothing of it was seen in the game.
 - `ns.Kit.Units` says who a unit is and who is a boss, the same in every addon, and gives a `UnitFrame` all it shows; it was in the gallery. `ns.Kit.WoundScale` is the green to red scale, also for a hidden health.
 - New tokens, measured in every palette: `class-warrior` to `class-druid`, `wound-none` to `wound-grave`, `harm-magic` to `harm-disease`, `health-trough`, `health-text`, `health-dead`. No distance that was there is lower. The priest is a light grey, so that the white of a shield is seen (proposed).
+- **The bar of the cast**, the component `CastBar` ([how it looks](docs/look.md#the-bar-of-the-cast)): the picture and the name of the spell, the seconds left, and a sign that says whether it can be interrupted: a hand, a stopwatch when nothing of yours is ready, a lock, a question mark when the game does not say. Yours has none. It lies
+  under the frame of a unit, `bar:Under(frame)`, or alone, and can be turned off, in a fight too. The client moves the fill and writes the time by itself, also when it hides them, and chooses the look when it hides the answer. Its names are proposed, and it is the 49th component of the catalogue.
+- `ns.Kit.Casts` asks the game what a unit casts and has a bar follow it: a cast done, stopped, interrupted or delayed, another target, a unit that is gone, a bar used again leave nothing behind.
+- In the gallery with `/kitg units`: made-up casts in every look, your own and your target's; part 8 of the walk has a fourth step, and the report says what the game answered. Tested on the mock client. **Not checked in the game: any of it.** First whether an addon may hand on the object that counts the time, and whether the client writes a time it hides
+  ([facts](docs/client-facts.md), V22 to V24).
+- The kind of option `duration`, for an object of the client that counts a time. The mock client has channels, those objects and what writes them on a text, and the events of a cast.
 - **Your own level is always yellow**, on every bar, and no more green: decided by the owner on 2026-12-29. Not seen in the game.
 - The mock client has `UnitHealthPercent`, `UnitHealthMissing`, `UnitInRange`, `UnitDistanceSquared`, `UnitIsVisible`, colour curves and two functions of `C_StringUtil` ([V17 to V21](docs/client-facts.md)), read in the documentation of the client and not tried; that a texture takes a hidden colour (V18) is a guess.
 - The mock client has `UnitGetTotalAbsorbs`, `UnitIsBossMob`, `UNIT_ABSORB_AMOUNT_CHANGED` and `SetReverseFill` ([V14 to V16](docs/client-facts.md)), read in the documentation of the client and not seen.
@@ -270,6 +276,8 @@ are whole. Give `max` when it changes, not together with each `value`.
 **What an addon must do** (when it draws the level of a unit): take both colours from `ns.Kit.LevelScale.Tokens(ns.Kit.LevelScale.Difference(level, own), isPlayer)`, with `isPlayer` true for the player's own, which is always yellow. Read the player's own level once, at `PLAYER_ENTERING_WORLD` and from the second value of `PLAYER_LEVEL_CHANGED`, then draw the levels again.
 
 **What an addon must do** (when it uses `UnitFrame`): put it on a protected button of its own, call `ns.Kit.Units.Give(frame, unit)` when the unit or its greatest health changes and with `"health"`, `"resource"` or `"range"` at the events of those, and give `KIT_DEAD` of [the texts the kit asks](docs/look.md#the-texts-the-kit-asks).
+
+**What an addon must do** (when it uses `CastBar`): put it with `bar:Under(frame)` or where it wants, call `ns.Kit.Casts.Follow(bar, unit)` once, and again when that name is of somebody else (not for `"target"` and `"focus"`, which it hears). Give `cooling` when what the player interrupts with is not ready, and take it away when it is.
 
 **What an addon must do** (when it uses `absorb` of a StatusBar): give it by its name, `bar:Set("absorb", UnitGetTotalAbsorbs(unit))`, at `UNIT_ABSORB_AMOUNT_CHANGED` and when the unit changes. Give `power = "boss"` only for a boss that can be fought.
 

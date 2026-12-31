@@ -298,9 +298,13 @@ function sb.SetReverseFill(self, reverse)
 	if G.issecretvalue(reverse) then error("SetReverseFill: a value that is not secret expected", 2) end
 	ui.rec(self, "SetReverseFill").look.reverseFill = reverse and true or false
 end
-function sb.SetTimerDuration(self, duration, ...)
+-- V22: the client then moves the fill by itself. Kept only: the object, how it is smoothed and which way it goes (0 grows, 1 goes down).
+function sb.SetTimerDuration(self, duration, interpolation, direction)
 	if duration == nil then error("SetTimerDuration: a duration expected", 2) end
-	ui.rec(self, "SetTimerDuration").look.timerDuration = duration
+	if G.issecretvalue(duration) then error("SetTimerDuration: a secret value is not allowed for tainted code", 2) end
+	local look = ui.rec(self, "SetTimerDuration").look
+	look.timerDuration, look.timerInterpolation = duration, ui.optional(interpolation, "SetTimerDuration") or 0
+	look.timerDirection = ui.optional(direction, "SetTimerDuration") or 0
 end
 
 -- ScrollFrame -------------------------------------------------------------------------------------------------------------

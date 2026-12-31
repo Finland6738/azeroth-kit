@@ -4,7 +4,7 @@
 --   usual     the value when nobody says one. Without it the component decides: the entry of its variant, or its content
 --   needed    true when the component shows nothing without it
 --   values    of a "choice": the list; `least` and `most` of a "number"
---   hidden    true for a number that may be hidden by the game, and then is not looked at
+--   hidden    true for one that may be hidden by the game, and then is not looked at
 local _, ns = ...
 local Kit = ns.Kit
 local D, Client = Kit.ThemeData, Kit.Client
@@ -33,6 +33,8 @@ local kinds = {
 		return false
 	end },
 	call = { is("function"), "a function" },
+	-- what the client counts by itself: its duration object, handed on and never asked
+	duration = { function(value) return type(value) == "userdata" or type(value) == "table" and not frame(value) end, "a duration object of the client" },
 	token = { function(value) return D.shared.colours[value] ~= nil or D.themes[1].colours[value] ~= nil end, "a token of a colour" },
 	font = { function(value) return D.type[value] ~= nil end, "a kind of text (ThemeData.type)" },
 	icon = { function(value) return Kit.IconData.places[value] ~= nil end, "the name of an icon" },

@@ -135,6 +135,42 @@ describe("the client", function()
 		eq(heard, "in")
 	end)
 
+	it("sends what happens to one unit to who asked of it, without what the event says, and asks nothing that nobody hears", function()
+		Mock.Use("spells")
+		local Client = load().Client
+		local frames = {}
+		hooksecurefunc("CreateFrame", function() frames[#frames + 1] = true end)
+		local first, second, heard = {}, {}, {}
+		local function hear(owner, ...) heard[#heard + 1] = { owner, select("#", ...) } end
+		eq(Client.ListenUnit("UNIT_SPELLCAST_START", "target", first, hear), true)
+		Client.ListenUnit("UNIT_SPELLCAST_STOP", "target", first, hear)
+		Client.ListenUnit("UNIT_SPELLCAST_START", "target", second, hear)
+		eq(#frames, 1, "one frame for a unit")
+		Mock.Fire("UNIT_SPELLCAST_START", "player", "Cast-1", 133)
+		eq(#heard, 0)
+		Client.LeaveUnit("target", second)
+		Mock.Fire("UNIT_SPELLCAST_START", "target", "Cast-1", 133)
+		deepEq(heard, { { first, 0 } })
+		Client.LeaveUnit("target", first)
+		Mock.Fire("UNIT_SPELLCAST_START", "target", "Cast-1", 133)
+		eq(#heard, 1)
+		Client.LeaveUnit("nobody", first)
+		_G.KIT_TESTS = nil
+		eq(Client.ListenUnit("NO_SUCH_EVENT", "target", first, hear), false)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("gives every answer of a function of the client, and none for one that is not there or fails", function()
+		local Client = load().Client
+		_G.ManyAnswers = function(a) return a, nil, 3, nil, 5 end
+		local said = Client.Answers("ManyAnswers", 1)
+		eq(said[1] + said[3] + said[5], 9)
+		isNil(said[2])
+		_G.ManyAnswers = function() error("no") end
+		deepEq(Client.Answers("ManyAnswers"), {})
+		deepEq(Client.Answers("NoAnswers"), {})
+	end)
+
 	it("says how large a real pixel is", function()
 		local Client = load().Client
 		local frame = CreateFrame("Frame", nil, UIParent)

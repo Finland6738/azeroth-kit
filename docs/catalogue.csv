@@ -769,7 +769,7 @@ number,name,section,when,family,component,as,note
 768,Stamina Bar,Game,first version,Game,StatusBar,variant,
 769,Experience Bar,Game,first version,Game,StatusBar,type,
 770,Shield Bar,Game,first version,Game,StatusBar,variant,
-771,Cast Bar,Game,later,Game,StatusBar,variant,
+771,Cast Bar,Game,first version,Game,CastBar,type,
 772,Cooldown Indicator,Game,later,Game,Cooldown,type,
 773,Cooldown Timer,Game,later,Game,Cooldown,same,
 774,Ability Icon,Game,first version,Game,IconSlot,type,

@@ -39,13 +39,13 @@ The owner wants the project made for the whole catalogue, because many of those 
    hand in the engine, and no file of another component changes.
 9. **Tokens are named by role, never by component.** A new family that needs colours adds a group of colours, with a value in every theme and palette, like the groups of today. States and sizes are
    lists that can grow: a component names the ones it has.
-10. **Names are kept.** The names of the 137 components and of their families are fixed now. What is not built yet is not in the code, not even as an empty function: asking for it is an error that says so.
+10. **Names are kept.** The names of the 138 components and of their families are fixed now. What is not built yet is not in the code, not even as an empty function: asking for it is an error that says so.
 
 ### What K3.1 fixed
 
 *The owner approved the names, point 11, on 2026-12-28. Points 12 to 15 were decided with the code of K3.1; the owner was not asked about them.*
 
-11. **One name for each thing**, in [the page of the components](../components.md), for all the 48 components: a component takes a name from there, or adds it there first. A test compares the two.
+11. **One name for each thing**, in [the page of the components](../components.md), for all the 49 components: a component takes a name from there, or adds it there first. A test compares the two.
 12. **Every option goes through `Set`**, in every component, and `Set` tells nobody: only what the player does is told. There is no `SetText` or `SetEnabled` of a component. In the comparison one `Select` told and another did not.
 13. **What is wrong is an error in the tests and nothing in the game** (point 5): there the option stays as it was, and one line enters the report of the kit, once.
 14. **What a family needs is written in one place, and the addon loads it.** Its list has one line, `<!-- needs: Inputs, Feedback/Chip, Choices/Range -->`, and includes no other list; `Kit.xml` loads no family. The `.toc` of the addon names

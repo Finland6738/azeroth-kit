@@ -51,7 +51,7 @@ Mock.Use("units", "guild")
 | `chat` | addon messages with their limits, chat lines, slash commands, the chat frame | `Mock.sent`, `Mock.said`, `Mock.ChatLockdown`, `Mock.Slash`, `Mock.links` |
 | `guild` | `GetGuildInfo`, the roster, ranks, the guild's club | `Mock.Guild(fields)` |
 | `items` | `C_Item`, loot, trade, merchant, the line of an item in the tooltip | `Mock.Item`, `Mock.Equip`, `Mock.Loot`, `Mock.Trade`, `Mock.merchant` |
-| `spells` | `C_Spell`, auras, casts | `Mock.Spell`, `Mock.Auras`, `Mock.AurasSecret`, `Mock.Cast` |
+| `spells` | `C_Spell`, auras, casts and channels, the objects that count a time and what writes it on a text | `Mock.Spell`, `Mock.Auras`, `Mock.AurasSecret`, `Mock.Cast`, `Mock.OnDuration` |
 | `encoding` | `C_EncodingUtil`: CBOR, compression, Base64 | none |
 
 Each domain works without the others. What another one would say is read only if it was taken: without `guild` you are in no guild. Without its domain, a name raises and says

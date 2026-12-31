@@ -1,5 +1,6 @@
 -- The frame of a unit in the game (/kitg units), off at every start: the larger one of the player's own character, on a protected button whose
--- click makes them the target, in a fight too, filled by the game through Kit.Units; and a window with made-up units in every state (Showcase.lua).
+-- click makes them the target, in a fight too, filled by the game through Kit.Units; a window with made-up units in every state (Showcase.lua);
+-- and the bars of real casts (CastBars.lua).
 -- What only the game can say is asked with it: whether a health it hides takes the colour of a curve and a missing one is written, V17 to V21 of
 -- docs/client-facts.md. The button is made, placed, shown and hidden only out of a fight.
 --
@@ -8,7 +9,7 @@
 local addonName, ns = ...
 local Kit = ns.Kit
 local Client, Settings, Theme, Units, Widgets = Kit.Client, Kit.Settings, Kit.Theme, Kit.Units, Kit.Widgets
-local Live, Showcase, L = ns.Live, ns.Showcase, ns.L
+local CastBars, Live, Showcase, L = ns.CastBars, ns.Live, ns.Showcase, ns.L
 
 local UnitFrames = { on = false }
 ns.UnitFrames = UnitFrames
@@ -19,7 +20,7 @@ local MINE = "player"
 
 local saw = { clicks = {}, blocked = 0 }
 local button, frame, window, listening
-local look = { colours = "relation", number = "both" }   -- what the buttons of the window chose
+local look = { colours = "relation", number = "both", casts = "on" }   -- what the buttons of the window chose
 
 local function say(text) print(L["PREFIX"]:format(text)) end
 
@@ -60,6 +61,7 @@ local function make()
 	frame = Widgets.UnitFrame(button, { variant = "main" })
 	frame:SetPoint("TOPLEFT")
 	button:SetSize(frame:GetSize())
+	CastBars.Put(button, frame)
 end
 
 -- What is protected goes where it has to be; in a fight, when the fight ends.
@@ -77,7 +79,10 @@ local function settle()
 		button:SetPoint("TOPLEFT", UIParent, "CENTER", -math.min(LEFT, UIParent:GetWidth() / 2 - 8), TOP)
 		fill()
 	end
-	if button then button:SetShown(UnitFrames.on) end
+	if button then
+		button:SetShown(UnitFrames.on)
+		CastBars.Show(UnitFrames.on and look.casts == "on")
+	end
 end
 
 -- --- the window ----------------------------------------------------------------------------------------------------------------
@@ -108,6 +113,7 @@ local function own(parent, key, values)
 		function(value)
 			look[key] = value
 			fill()
+			if key == "casts" then CastBars.Show(value == "on") end
 		end)
 end
 
@@ -124,11 +130,12 @@ local function makeWindow()
 	local area = Widgets.ScrollArea(content, { children = {
 		Widgets.Layout(content, { variant = "flow", gap = "sm", width = PLACE.width - 60, children = {
 			own(content, "colours", { "relation", "class", "wounds" }), own(content, "number", { "both", "missing", "current", "none" }),
+			own(content, "casts", { "on", "off" }),
 			setting(content, "theme", themes, function(value) return L["THEME"] .. ": " .. names[value] end),
 			setting(content, "palette", Kit.ThemeData.palettes, function(value) return L["KIT_PALETTE"] .. ": " .. L["PALETTE_" .. value] end),
 			setting(content, "highContrast", { false, true }, function(value) return L["TOGGLE_highContrast"]:format(L[value and "ON" or "OFF"]) end),
 		} }),
-		Showcase.examples.UnitFrame(content) } })
+		Showcase.examples.UnitFrame(content), Showcase.examples.CastBar(content) } })
 	area:SetPoint("TOPLEFT")
 	area:SetPoint("BOTTOMRIGHT")
 end
@@ -193,7 +200,7 @@ function UnitFrames.Lines()
 	local missing, util = Client.Ask("UnitHealthMissing", MINE, true), _G.C_StringUtil
 	local near, looked = Client.Ask("UnitInRange", MINE)
 	local far, measured = Client.Ask("UnitDistanceSquared", MINE)
-	return {
+	local out = {
 		"own frame: " .. (button and "protected " .. tostring(Client.Protected(button)) or "not made") .. "; clicks: "
 			.. (#clicks > 0 and table.concat(clicks, "; ") or "none"),
 		"health on a curve: " .. curve(),
@@ -204,4 +211,6 @@ function UnitFrames.Lines()
 			.. "; seen: " .. kind((Client.Ask("UnitIsVisible", MINE))),
 		"actions the game blocked: " .. saw.blocked,
 	}
+	for _, one in ipairs(CastBars.Lines()) do out[#out + 1] = one end
+	return out
 end

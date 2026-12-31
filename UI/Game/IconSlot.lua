@@ -12,24 +12,10 @@ local _, ns = ...
 local Kit = ns.Kit
 local D, Client, Registry, States, Theme = Kit.ThemeData, Kit.Client, Kit.Registry, Kit.States, Kit.Theme
 
-local TRIM = 0.08   -- the border a picture of the game has in itself
-
-local MISSING = "Interface\\Icons\\INV_Misc_QuestionMark"   -- for a picture that was given and is not there
+local TRIM = Client.TRIM
 local SIGNS = { item = "diamond", ability = "swords", buff = "arrow_upward", debuff = "arrow_downward" }
 
 local function lineOf(self) return self.kit.variant.lineWidth or D.line.edge end
-
--- Puts the picture in, when the client takes it. Gives whether it did. For a file it does not have the client answers true and
--- holds nothing (G11); a file the game hides is not asked about.
-local function picture(texture, file)
-	if file == nil or not Client.IsSecret(file) and file == "" then return false end
-	local ok, done = pcall(texture.SetTexture, texture, file)
-	if not ok then return false end
-	if Client.IsSecret(file) then return true end
-	if not Client.IsSecret(done) and done == false then return false end
-	local held = texture:GetTexture()
-	return Client.IsSecret(held) or held ~= nil
-end
 
 -- The count at the corner, on its own ground; narrowed to the slot when it can be read and is longer.
 local function count(self, side)
@@ -55,9 +41,9 @@ local function layout(self)
 	local inner = side - 2 * line
 	States.Height(self, side)
 	local file = kit.options.texture
-	kit.shown = picture(kit.icon, file)
+	kit.shown = Client.Picture(kit.icon, file)
 	-- asked first whether it is hidden: a hidden file is not compared
-	if not kit.shown and not Client.IsSecret(file) and file ~= nil and file ~= "" then kit.shown = picture(kit.icon, MISSING) end
+	if not kit.shown and not Client.IsSecret(file) and file ~= nil and file ~= "" then kit.shown = Client.Picture(kit.icon, Client.MISSING) end
 	kit.icon:SetShown(kit.shown)
 	kit.icon:SetSize(inner, inner)
 	kit.sign:SetShown(not kit.shown)

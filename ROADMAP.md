@@ -31,16 +31,17 @@ each milestone.
 - **Approved by the owner on 2026-12-27:** the look, on a page with every component in every theme and state ([K2.2](docs/roadmap/K2-look.md)). Its data hold what was approved, with the colours of a player's bars. The page of the bars and their signs was approved the same day (K2.8).
 - **Compared:** the five copies of the interface the addons have today ([comparison](docs/comparison.md)).
 - **Decided:** [one look for the whole family](docs/adr/0002-one-look-for-the-whole-family.md), and [how a component is described](docs/adr/0003-how-a-component-is-described.md).
-  Of the owner's 955 names, [48 components](docs/catalogue.md) make the first version, and
-  the structure has a place for all of them: 137 components in 15 families.
+  Of the owner's 955 names, [49 components](docs/catalogue.md) make the first version, and
+  the structure has a place for all of them: 138 components in 15 families.
 - **Decided:** the rules of the look start from the interface Accord has today. The new mockups of Accord stay out.
 - **Decided:** [how the code is built](docs/adr/0006-how-the-code-is-built.md): layers, classes, patterns.
 - **Seen in the game on 2026-12-29, with one character:** the look on frames that are not of the kit, tried in the gallery on the frame of a unit, a bar and a skin ([K3.17](docs/roadmap/K3-widgets.md#k317--the-look-on-frames-that-are-not-of-the-kit)), before any addon.
 - **Written, not seen in the game:** a boss that can be fought is violet, and the part of a health a shield still absorbs is white, on every bar of the kit and with nothing read ([K3.18](docs/roadmap/K3-widgets.md#k318--the-violet-bar-of-a-boss-and-the-white-of-a-shield)).
 - **Written, not seen in the game:** the number of a level and the inside of its square say how far it is from yours, no more who it is ([K3.19](docs/roadmap/K3-widgets.md#k319--the-colours-of-a-level)).
 - **Written, not seen in the game:** the frame of a unit, the 48th component, for a member, for yourself and your target, and for a pet; and your own level is yellow on every bar ([K3.20](docs/roadmap/K3-widgets.md#k320--the-frame-of-a-unit)).
-- **In progress:** the frames of the units, for yourself, target, focus, party, raid and pets, as [the owner approved them](docs/roadmap/K3-widgets.md#the-frames-of-the-units-what-the-owner-approved): K3.21 to K3.23 are still to do, one after the other, in the gallery and in no addon.
-- **Next:** for the owner, in the game, about 61 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
+- **Written, not seen in the game:** the bar of the cast, the 49th component, under your frame, that of your target and of your focus, or alone: whether it can be interrupted, its name and the seconds left, also when the game hides them ([K3.21](docs/roadmap/K3-widgets.md#k321--the-bar-of-the-cast)).
+- **In progress:** the frames of the units, for yourself, target, focus, party, raid and pets, as [the owner approved them](docs/roadmap/K3-widgets.md#the-frames-of-the-units-what-the-owner-approved): K3.22 and K3.23 are still to do, one after the other, in the gallery and in no addon.
+- **Next:** for the owner, in the game, about 63 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
   which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
   steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.
 - **Everything else is proposed.** Order and content may change until a step starts. Most of the [65 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 52, nor the new 64 and 65). The owner has walked through the widgets there, on 2026-12-28 and 2026-12-29: what was not right is in [the corrections](docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again.
@@ -51,7 +52,7 @@ each milestone.
 |---|---|---|---|
 | **[K1 – Tools](docs/roadmap/K1-tools.md)** | entry point, mock client, checks, package, workflows | the gallery addon is tested, checked and packaged by the kit at a tag, as an addon would do it | `v0.1.0` |
 | **[K2 – Look](docs/roadmap/K2-look.md)** | rules of the look, **a page the owner approves**, themes, media, motion, Escape and keyboard | the gallery shows every theme and palette in the game, and every text can be read on every surface | `v0.2.0` |
-| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 48 components of the first version | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
+| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 49 components of the first version | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
 | **[K4 – The addons](docs/roadmap/K4-addons.md)** | the gate, then one addon after the other | no copy of the kit's files is left in the addons | `v1.0.0` |
 | **[K5 – More](docs/roadmap/K5-more.md)** | three extra themes, the next components | they enter as new files only | `v1.1.0` |
 

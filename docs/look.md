@@ -20,7 +20,7 @@ The look a player sees is **a theme × a palette × high contrast**. A component
 There are three themes, in this order: **Nebula** (dark, violet and orange, the default), **Aurora** (light, blue and teal), **Comet** (dark green, gold and mint). A theme is one table
 in `themes` with a value for every token. A fourth one is one more table, and nothing else changes. It cannot leave a token out, add one, or change a shared one.
 
-**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 137 components of the [catalogue](catalogue.md) find their colours here, and not only the 48 of the first version.
+**A token is named by its role, never by a component**: `accent-text` is for every link, whoever draws it. So the 138 components of the [catalogue](catalogue.md) find their colours here, and not only the 49 of the first version.
 
 ### The groups
 
@@ -70,7 +70,7 @@ The colours of the quality of an item, and those of the classes on a name, are t
 
 ### Contrast
 
-`contrast` in the data file is the list of what may lie on what: 422 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+`contrast` in the data file is the list of what may lie on what: 430 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
 
 | | At least | With high contrast |
 |---|---|---|
@@ -84,7 +84,7 @@ Limits to know when a component is made: under the pointer, `success`, `warning`
 
 - **Nothing with an edge in `outline` lies on `raised`** (it would be 2.8 in Nebula): a dialog is on `surface-3`.
 - The line under the chosen tab is `control-active` beside `secondary-container`: a pair of the list, as an edge (3).
-- **No text lies on the colour of a bar.** A number is beside the bar, or on a ground of its own in `surface-1`. One exception, in the drawing the owner approved: the words of [the frame of a unit](#the-frame-of-a-unit), white with a dark line around each letter, which is what they are read on.
+- **No text lies on the colour of a bar.** A number is beside the bar, or on a ground of its own in `surface-1`. Two exceptions, in the drawing the owner approved: the words of [the frame of a unit](#the-frame-of-a-unit) and of [the bar of the cast](#the-bar-of-the-cast), white with a dark line around each letter, which is what they are read on.
 - Every bar of a health, a resource, an experience or a shield is drawn on `vital-back` and on no other ground; in the frame of a unit the empty part is `health-trough`, so that it is told from the strips. Mana, rage, energy, experience and shield have the colours known from the game; a health says [whose it is](#the-bars-of-who-is-on-the-screen).
 - **A toast says how something went with its icon and its words**, the icon in `alert-accent`. `success`, `warning` and `danger` are not read on `alert-surface`: in Aurora they would be dark on dark.
 
@@ -700,6 +700,27 @@ The component [UnitFrame](components.md#unitframe): a member of a group, the lar
 - **The chosen one** has the line `control-active` around it, 2 pixels wide, as everything that is chosen.
 - **The two strips are dark and empty**: `Strip("harmful")` and `Strip("helpful")` give the place, and what goes in it comes with K3.22.
 - `ns.Kit.Units` asks the game who somebody is and gives it to the frame, the same in every addon. What the game hides goes to the client as it is.
+
+## The bar of the cast
+
+The component [CastBar](components.md#castbar): what somebody is casting, under the frame of yourself, your target and your focus, or alone. It is in the drawing the owner approved on 2026-12-29; why it is so is in [ADR 0004](adr/0004-the-rules-of-the-look.md#the-bar-of-a-cast). Nothing of it was seen in the game. The measures are *proposed*.
+
+From the left: the picture of the spell, the fill with the name in its middle and the seconds left at its end, and a square with a sign. Fill and square have the same colour:
+
+| It can be interrupted | Colour | Sign |
+|---|---|---|
+| yes | `plate-cast` | `front_hand` |
+| yes, but nothing of yours is ready | `plate-cast-cooling` | `timer` |
+| no | `plate-cast-locked` | `lock` |
+| the game does not say | `plate-cast-unknown` | `help` |
+| it is your own, or of who cannot be attacked | `plate-cast` | none, and no square |
+
+- **A cast grows, a channel goes down.** The client moves the fill and writes the time by itself.
+- **It is 18 high**, more with high contrast, on `vital-back` with a line `health-edge`. Without a width it is as wide as its anchors, else 190. Under a frame it is 2 points below, from side to side: for the larger frame, as wide as square and frame together.
+- **The words** are `unit-name`, the smaller ones under a height of 16. The name gives way to the time and the client cuts it. The time has a tenth under 10 seconds, "1.3", with a point in every language (*proposed*), and none over it.
+- **The sign** is an outline in `on-state`. The two that the game chooses between lie one on the other, and one is seen.
+- **When nobody casts, nothing is seen and the place stays**, so that what is under it does not move. When a cast ends, in any way, it goes away at once.
+- `ns.Kit.Casts` asks the game and follows a unit, the same in every addon. What the game hides goes to the client as it is.
 
 ## Room for what comes later
 

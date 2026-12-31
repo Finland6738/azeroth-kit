@@ -1,4 +1,4 @@
-"""The pieces of the page and the 48 components of the first version, each with its cases. Used by tools/look_page.py.
+"""The pieces of the page and the 49 components of the first version, each with its cases. Used by tools/look_page.py.
 
 A piece is a small function that gives HTML; the look is all in kit.css, with the variables made from UI/ThemeData.lua. A case is one drawing of a
 component: its variant, its state, and the words of docs/catalogue.md it shows (`shows`). Tests/test_look_page.py reads them from the page and
@@ -787,6 +787,25 @@ def slot_cases():
                   Case(slot("diamond", "item", count="1.000"), "item", long=True, note="numero lungo")]
 
 
+def cast_bar(name, look="", done=57, time="1.3", spell="school_fire"):
+    """The bar of a cast, as UI/Game/CastBar.lua draws it: `look` is the token of the colour, with its sign; without it, the player's own."""
+    sign = {"plate-cast": "front_hand", "plate-cast-cooling": "timer", "plate-cast-locked": "lock", "plate-cast-unknown": "help"}.get(look)
+    lane = el("lane", el("", tag="i", style=f"width:{done}%"), raw(name, "name"), raw(time, "time"), tag="span")
+    return el("castbar", el("spell", ic(spell), tag="span"), lane, el("sign", ic(sign), tag="span") if sign else "", style=f"--w:190;--h:18;--of:var(--c-{look or 'plate-cast'})")   # DEFAULT and HEIGHT in CastBar.lua
+
+
+def cast_cases():
+    both = ("cast and channel",)
+    answers = ("whether it can be interrupted",)
+    return [Case(cast_bar("Palla di fuoco"), note="il tuo: nessun segno"),
+            Case(cast_bar("Palla di fuoco", "plate-cast"), shows=answers, note="si può interrompere"),
+            Case(cast_bar("Palla di fuoco", "plate-cast-cooling"), shows=answers, note="si può, ma la tua interruzione non è pronta"),
+            Case(cast_bar("Palla di fuoco", "plate-cast-locked"), shows=answers, note="non si può"),
+            Case(cast_bar("Palla di fuoco", "plate-cast-unknown"), shows=answers, note="il gioco non lo dice"),
+            Case(cast_bar("Raggi mentali", "plate-cast", 43), shows=both, note="una canalizzazione: cala"),
+            Case(cast_bar(LONG, "plate-cast"), long=True, note="nome lungo: si taglia")]
+
+
 def unit_cases():
     return [Case(unit_frame("member", "Quercia", role="role-healer"), "member"),
             Case(unit_frame("main", "Tu", "health-self", 80, number="3.120 / 3.900"), "main"),
@@ -805,7 +824,7 @@ def keyboard_cases():
 
 
 def components(look):
-    """The 48 of the first version, in the order of the catalogue's families."""
+    """The 49 of the first version, in the order of the catalogue's families."""
     C = Component
     return [
         C("Text", "Base", "I testi, ognuno con il suo carattere e la sua misura.", SMALL, text_cases),
@@ -857,4 +876,5 @@ def components(look):
         C("StatusBar", "Game", "Salute, risorsa, esperienza.", SMALL, lambda: status_cases(look)),
         C("IconSlot", "Game", "L'icona di un oggetto o di un'abilità. Qui i disegni sono segnaposto: in gioco sono quelli del gioco.", SMALL, slot_cases),
         C("UnitFrame", "Game", "Il riquadro di qualcuno: del gruppo, tu e il tuo bersaglio, un animale. Le strisce nere aspettano gli effetti.", (), unit_cases),
+        C("CastBar", "Game", "Quello che qualcuno sta lanciando: il segno dice se si può interrompere.", (), cast_cases),
     ]

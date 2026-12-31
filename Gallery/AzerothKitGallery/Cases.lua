@@ -92,6 +92,11 @@ local function samples(component, name, spec, words)
 	if spec.kind == "number" then
 		return { NUMBERS[name] or spec.most and ((spec.least or 0) + spec.most) / 2 or (spec.least or 0) + 1 }
 	end
+	-- one of the client that counts nothing: a case looks the same at any moment. Those that move are in Showcase.lua
+	if spec.kind == "duration" then
+		local util = _G.C_DurationUtil
+		return { util and util.CreateDuration() }
+	end
 	if spec.kind == "children" or spec.kind == "list" then return { children } end
 	return { VALUES[spec.kind] }
 end
@@ -114,6 +119,8 @@ function Cases.Of(component, words)
 	-- what takes rows or choices shows some
 	if component.options.rows and component.options.choices then needed.choices = choices(words) end
 	if component.options.series then needed.series = series(words) end
+	-- a bar of a cast is empty when nobody casts
+	if component.options.casting then needed.casting, needed.value, needed.max = "cast", 1.7, 3 end
 	if component.options.columns then
 		needed.columns, needed.rows = columns(words), data(words)
 		needed.tree = component.options.tree and tree or nil

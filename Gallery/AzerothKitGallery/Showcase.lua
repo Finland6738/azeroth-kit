@@ -248,6 +248,43 @@ local function units(parent)
 end
 SHOWCASE.UnitFrame = units
 
+-- Made-up casts: the look of each answer, the player's own, a channel, hidden, one with no picture and a long name; two that the client moves, for a
+-- minute; and one under the larger frame of a unit.
+function SHOWCASE.CastBar(parent)
+	local titles, spells, things = list(L["DATA_CASTS"]), list(L["DATA_SPELLS"]), {}
+	local hide, util = _G.secretwrap or function(value) return value end, _G.C_DurationUtil
+	local function one(options)
+		options.casting = options.casting or "cast"
+		options.text = options.text or spells[1]
+		if not options.duration then options.value, options.max = options.value or 1.7, options.max or 3 end
+		return Widgets.CastBar(parent, options)
+	end
+	local function titled(made)
+		things[#things + 1] = column(parent, "xs", { Widgets.Text(parent, { variant = "caption", text = titles[#things + 1] }), made })
+	end
+	local function picture(name) return "Interface\\Icons\\" .. name end
+	local fire, holy = picture("Spell_Fire_FlameBolt"), picture("Spell_Holy_FlashHeal")
+	for _, look in ipairs({ { notInterruptible = false }, { notInterruptible = false, cooling = true }, { notInterruptible = true }, {}, { sign = false } }) do
+		look.texture = fire
+		titled(one(look))
+	end
+	titled(one({ casting = "channel", text = spells[2], texture = holy, notInterruptible = false }))
+	titled(one({ text = hide(spells[1]), texture = hide(fire), notInterruptible = hide(true) }))
+	titled(one({ text = hide(spells[2]), texture = hide(holy), notInterruptible = hide(false), cooling = true }))
+	titled(one({ text = spells[3], notInterruptible = false, value = 20, max = 62 }))
+	if util and util.CreateDuration then
+		for i, casting in ipairs({ "cast", "channel" }) do
+			local minute = util.CreateDuration()
+			minute:SetTimeFromStart(GetTime(), 60)
+			titled(one({ casting = casting, text = spells[i], texture = i == 1 and fire or holy, duration = minute, notInterruptible = false }))
+		end
+	end
+	titles[#things + 1] = titles[#titles]
+	titled(column(parent, 2, { Widgets.UnitFrame(parent, { variant = "main", power = "hostile", value = hide(5200), max = hide(9000), who = "elite", level = 63,
+		ownLevel = 60, text = list(L["FRAMES_NAMES"])[3] }), one({ width = 275, texture = fire, notInterruptible = false }) }))
+	return Widgets.Layout(parent, { variant = "flow", gap = "md", width = UNITS, children = things })
+end
+
 function SHOWCASE.IconSlot(parent)
 	local out = {}
 	for i, slot in ipairs({ { "item", "INV_Potion_54", 20 }, { "item" }, { "ability", "Spell_Holy_FlashHeal" },

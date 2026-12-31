@@ -1,6 +1,6 @@
 # The components and their options
 
-*State (2026-12-28): the names below were fixed in K3.1 for the components of the first version (48, with `ChipGroup` of K3.13 and `UnitFrame` of K3.20), and **the owner approved them on 2026-12-28**. Those of `UnitFrame` came with K3.20 and are *proposed*. The components under [What is built](#what-is-built) are
+*State (2026-12-28): the names below were fixed in K3.1 for the components of the first version (49, with `ChipGroup` of K3.13, `UnitFrame` of K3.20 and `CastBar` of K3.21), and **the owner approved them on 2026-12-28**. Those of `UnitFrame` and `CastBar` came with K3.20 and K3.21 and are *proposed*. The components under [What is built](#what-is-built) are
 in the code; of the others only the names are here. Nothing was seen in the game.*
 
 One thing has one name, the same in every component. What a component is, its variants and its sizes are in [the catalogue](catalogue.md); how it is described in
@@ -27,7 +27,7 @@ title:Release()                                       -- hidden, and used again 
 
 ## The options
 
-*Takes* is a kind of `UI/Options.lua`: `space` is a distance, a name such as `"sm"` or a number of points; `flag` is true or false; `call` is a function; `ids` is the `id` of a choice, or a list of them; `tip` is what a tooltip says: a text, or a list of lines, each a text or `{ text, token }`, with `title` when it has one. *Today* says how the same thing is called now: A Accord, T Threatwarden, U Unspoken,
+*Takes* is a kind of `UI/Options.lua`: `space` is a distance, a name such as `"sm"` or a number of points; `flag` is true or false; `call` is a function; `duration` is the object of the client that counts a time, of `UnitCastingDuration` or `C_DurationUtil.CreateDuration`; `ids` is the `id` of a choice, or a list of them; `tip` is what a tooltip says: a text, or a list of lines, each a text or `{ text, token }`, with `title` when it has one. *Today* says how the same thing is called now: A Accord, T Threatwarden, U Unspoken,
 P Prestige, F FDCP; "by place" is an argument without a name.
 
 ### How it looks
@@ -36,8 +36,8 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 |---|---|---|---|---|
 | `variant` | choice | which kind it is | all | A T P F `style`; U `kind`; `outlined`, `filled` (A U P), `secondary` (P), `flat` (U), `search` (A U); the tone of a badge, by place |
 | `size` | choice | `sm`, `md`, `lg`; without it the one of the addon's windows | all those with a size | A `dense`, `compact`, `size`; T `compact`, `small`, `large`; U `compact`, `size`; P `dense`, `size` |
-| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, Field, Form, Toolbar, UnitFrame | `width` in all; by place in Skeleton, Slider (U), Window (U) |
-| `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar, UnitFrame | `height` in all; T `h` |
+| `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, StatusBar, AppearanceForm, Field, Form, Toolbar, UnitFrame, CastBar | `width` in all; by place in Skeleton, Slider (U), Window (U) |
+| `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, StatusBar, UnitFrame, CastBar | `height` in all; T `h` |
 | `align` | choice | `start`, `center`, `end` across the line, and `stretch` in a Layout; for a text, where its letters are | Text, Layout, Table | `justify`, by place; `align` of a column (A U P F) |
 | `justify` | choice | `start`, `center`, `end`, `between`: where the room that is left goes | Layout | none |
 | `gap` | space | between two things | Layout, Toolbar | A P F `gap`; by place in `Flow` (A U) |
@@ -50,13 +50,13 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox, UnitFrame | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
+| `text` | text or tip | the main words: of a button, beside a box, over a field; of a Tooltip, all its lines | Text, Icon, Button, Badge, Chip, Checkbox, Switch, Message, Toast, Alert, EmptyState, Tooltip, Dialog, Drawer, Field, StatusBar, Sheet, CopyBox, UnitFrame, CastBar | A T U P F `text`; A P `label`; `SetLabel` (A T P F), `SetText` (U) |
 | `title` | text | the words over other words | Card, Accordion, Tooltip, Dialog, Drawer, EmptyState, TitleBar, Window, Alert | A T U P F `title` |
 | `note` | text | a second line, weaker | Card, TitleBar, Window, EmptyState | A T U P F `subtitle`; `note` of a choice (A T U); U `desc`, `sub` |
 | `hint` | text | the help under a field | Field | U `desc` |
 | `placeholder` | text | what an empty field shows | TextBox, TextArea, Select | A T P F `placeholder`; U `hint`; A `filterHint` |
 | `icon` | icon | the icon beside or over the words | Icon, Button, IconButton, Badge, Chip, Card, EmptyState, TitleBar, Window, TextBox | A U P `icon`; A U `emptyIcon` |
-| `texture` | text | a picture of the game | IconSlot, Card | by place |
+| `texture` | text | a picture of the game | IconSlot, Card, CastBar | by place |
 | `badge` | text | a word or a number after the words | Chip | the `badge` of a choice (A T U) |
 | `count` | number | how many | Badge, IconSlot | A F `count`; `SetBadge` (all), by place |
 | `prefix` | text | before what is written | TextBox | none |
@@ -70,11 +70,11 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 
 | Option | Takes | What it is | Components | Today |
 |---|---|---|---|---|
-| `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Nav, Progress, StatusBar, UnitFrame | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
+| `value` | text, number, flag or ids | what is chosen, written or measured now; where more than one can be chosen, a list of ids | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, CopyBox, List, Table, Nav, Progress, StatusBar, UnitFrame, CastBar | A T U P F `value`, `on`; A P `default`; F U `selected`; `Select`, `SetOn`, `SetFraction` |
 | `choices` | list | what can be chosen: `{ id, text, icon, note, disabled, badge, new }` | RadioGroup, ChipGroup, ButtonGroup, Tabs, Menu, Select, List, Nav | A T U P F `choices`; A U P `items`; by place in `Tabs`, `Segmented` |
 | `multiple` | flag | more than one can be chosen | Select, List, ButtonGroup, ChipGroup | none |
 | `min` | number | the least value | Range, TextBox, StatusBar, LineChart | A T P F `min`; U `least`, by place |
-| `max` | number | the greatest | Range, TextBox, Progress, StatusBar, LineChart, UnitFrame | A T P F `max`; U `most`, by place |
+| `max` | number | the greatest | Range, TextBox, Progress, StatusBar, LineChart, UnitFrame, CastBar | A T P F `max`; U `most`, by place |
 | `step` | number | from one value to the next | Range, TextBox | A T U P F `step` |
 | `stepButtons` | flag | a button for less and one for more | Range, TextBox | U `buttons` |
 | `maxLetters` | number | how long a text may be | TextBox, TextArea | A T P F `maxLetters`; U `letters` |
@@ -166,6 +166,11 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `inRange` | flag | near enough for a spell; false fades the frame, and it may be hidden | UnitFrame | none |
 | `away` | flag | farther than 100 yards: the sign of the role is only an outline | UnitFrame | none |
 | `dead` | flag | grey and faded, with the sign of the role as an outline | UnitFrame | none |
+| `casting` | choice | what is going on: `cast` grows, `channel` goes down; without it nothing is seen | CastBar | T `cast` |
+| `duration` | duration | the client's own object that counts the time of it; `value` of `max` seconds is a bar that stands still | CastBar | none |
+| `notInterruptible` | flag | it cannot be interrupted, as the game says it: it may be hidden, and nothing is "not known" | CastBar | T `lock` |
+| `cooling` | flag | it could be, but nothing of the player is ready to do it: the addon says it | CastBar | T `cooling` |
+| `sign` | flag | whether to say that at all: false for the player's own | CastBar | none |
 
 ### What it tells
 
@@ -258,6 +263,13 @@ them as any option it does not have; the step that brings them takes its line aw
 - **The scale of the AppearanceForm is applied when the slider is let go**, not while it is dragged: the window under the hand does not change size.
 - **An IconSlot has no cooldown** (no option says it). A buff and a debuff differ by the colour of the line, and by their sign only in an empty slot: a picture the client does not have is the question mark of the game.
 - **The word of a required field** is the text `KIT_REQUIRED` (approved by the owner, 2026-12-28), else an asterisk ([the texts the kit asks](look.md#the-texts-the-kit-asks)).
+
+**The bar of a cast (K3.21), proposed.**
+
+- **A CastBar has one method, `Under(frame)`**: it puts it under that frame, from side to side. It is no part of a UnitFrame: the addon makes both, and hides it to turn it off.
+- **`ns.Kit.Casts.Follow(bar, unit)`** shows what a unit casts from then on, `Casts.Leave(bar)` ends it. `Casts.Give(bar, unit)` asks once, for an addon that hears the events by itself. They never touch `cooling`.
+- **`notInterruptible`** has the word of the game, though it says a no: a value the game hides cannot be turned round, and `locked` is of a window.
+- **`text`, `texture`, `duration` and `notInterruptible` may be hidden**; `value` and `max` not: they are for made-up casts.
 
 **A menu has no separators**: the approved page has none, and [a title](#what-the-player-chooses-or-writes) parts its choices.
 
@@ -984,6 +996,25 @@ Family Game; variants `member`, `main`, `pet`; no state.
 | `text` | text | — |
 | `value` | number | — |
 | `who` | `player`, `pvp`, `rare`, `elite`, `boss` | — |
+| `width` | number from 1 | — |
+
+### CastBar
+
+Family Game; variants `plain`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `plain` | `plain` |
+| `casting` | `cast`, `channel` | — |
+| `cooling` | flag | `false` |
+| `duration` | duration | — |
+| `height` | number from 1 | — |
+| `max` | number from 0 | — |
+| `notInterruptible` | flag | — |
+| `sign` | flag | `true` |
+| `text` | text | — |
+| `texture` | text | — |
+| `value` | number from 0 | — |
 | `width` | number from 1 | — |
 
 ### Menu

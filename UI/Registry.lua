@@ -83,8 +83,8 @@ local function put(widget, name, value, changed, level)
 		end
 	end
 	local before = rawget(options, name)
-	-- a hidden value cannot be compared, and a list may have other things in it
-	if type(value) ~= "table" and not Client.IsSecret(value) and not Client.IsSecret(before) and before == value then return end
+	-- a hidden value cannot be compared, and a list, or a duration object of the client, may have other things in it
+	if type(value) ~= "table" and type(value) ~= "userdata" and not Client.IsSecret(value) and not Client.IsSecret(before) and before == value then return end
 	options[name] = value
 	changed[name] = true
 end

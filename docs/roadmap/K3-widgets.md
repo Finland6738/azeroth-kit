@@ -6,9 +6,9 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.20 are written too, and not seen in the game.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.21 are written too, and not seen in the game.*
 
-The 48 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
+The 49 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
 **Every component, in every step below, has tests for:** the mouse, the keyboard where it applies, the disabled state (nothing happens on a click), a long text, a
 change of theme while it is visible, a secret value where a text can come from the client, use again in a list, and no error when a fight starts.
@@ -282,6 +282,7 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
   - the priest light grey; the stops of the green to red scale; an enemy keeps its own colour in all three ways;
   - the ground of the square at 16 % and not 22 %; `health-self-back` inside your own square on the bars; the sign of a pet on a dark disc;
   - the text `KIT_DEAD`; the measures; the command `/kitg units`.
+- Landed on 2026-12-29 as `c25b735`; the whole suite: 2154 tests passed, 0 failed, 5 skipped.
 - For K3.22: the four kinds of harmful effects have a colour and no sign; the icons of the kit have none for poison.
 - Asked by the owner on 2026-12-29 and in no step yet: the heals that are coming, on the health, in its colour at 50 %. The client has `UnitGetIncomingHeals` and `UNIT_HEAL_PREDICTION`; read, not tried.
 
@@ -289,9 +290,17 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
 - Depends on: K3.20
 - Scope: the component `CastBar` (*name proposed*), under a `UnitFrame` or alone. Cast and channel, the four looks, the time left; the client moves the bar.
 - Proposed: Opus. Whether a cast can be interrupted, its name and its time may be hidden.
+- Not here: the effects, the heals that are coming, groups, moving, hiding the bar of the game, and any addon.
 - Done when:
-  - [ ] The common tests pass, with hidden values, a cast stopped, delayed and interrupted, and a unit that changes during a cast.
+  - [x] The common tests pass, with hidden values, a cast stopped, delayed and interrupted, and a unit that changes during a cast. On the mock client.
+  - [x] The gallery shows it (`/kitg units`): made-up casts in every look, your own under your frame, and your target's; a fourth step of part 8 of the walk, and the report.
   - [ ] The owner saw it in the game on their own character and on an enemy.
+- **Not seen in the game (2026-12-31), all of it.** First: whether an addon may hand the object that counts the time to a bar (V22), and whether the client writes the time that is left when it is hidden (V23). Where it does not, the bar has the name and the sign, and no fill or no time. Then whether a creature's cast has the right sign, and the order of the events at an end (V24).
+- Proposed, for the owner to confirm:
+  - the name `CastBar`, its options and its method `Under` ([components](../components.md#castbar)); it is the 49th component of the first version, and whether the release waits for it is still to be said;
+  - no sign for who cannot be attacked, not only for yourself; the bar goes away at once at the end, with no flash for "interrupted"; its place stays empty when nobody casts;
+  - the time as "1.3", with a point in Italian too, and whole from 10 seconds on; the measures; the text at 12 points, 11 in the drawing.
+- For K3.23: `Casts.Follow(bar, "focus")` hears another focus, and `"target"` another target; for a member of a group who changes, call it again.
 
 ### K3.22 — The effects on a unit
 - Depends on: K3.20

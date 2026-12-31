@@ -78,6 +78,7 @@ describe("an option", function()
 	before_boot(function() load() end)
 
 	it("takes what its kind says, and says what it wants", function()
+		Mock.Use("spells")
 		local function takes(spec, good, bad, words)
 			for _, value in ipairs(good) do isNil(Kit.Options.Wrong(spec, value), tostring(value)) end
 			for _, value in ipairs(bad) do contains(Kit.Options.Wrong(spec, value), words) end
@@ -93,6 +94,7 @@ describe("an option", function()
 		takes({ kind = "icon" }, { "info" }, { "no-icon" }, "an icon")
 		takes({ kind = "space" }, { "sm", 0, 7 }, { "huge", -1 }, "a space")
 		takes({ kind = "list" }, { {}, { 1 } }, { 1, UIParent }, "a list")
+		takes({ kind = "duration" }, { {}, C_DurationUtil.CreateDuration() }, { 1, "x", UIParent }, "a duration object of the client")
 		takes({ kind = "children" }, { {}, { UIParent, { UIParent, grow = true } } }, { UIParent, { 1 }, { {} } }, "a list of frames")
 		takes({ kind = "form" }, { Kit.Keys.Form(UIParent) }, { {}, UIParent }, "a form")
 	end)

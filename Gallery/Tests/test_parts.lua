@@ -128,7 +128,7 @@ local THERE = {
 	["frames unit"] = function() truthy(AzerothKitGalleryUnit:IsVisible()) end,
 	["frames boss"] = function() eq(#onScreen("StatusBar"), 11) end,
 	["frames bars"] = function() eq(#onScreen("StatusBar"), 20) end,   -- health and resource of five, health of ten
-	["units members"] = function() eq(#onScreen("UnitFrame"), 40) end,   -- the made-up ones and your own
+	["units members"] = function() eq(#onScreen("UnitFrame"), 41) end,   -- the made-up ones, that of a cast and your own
 	["units yours"] = function() truthy(AzerothKitGalleryOwn:IsVisible()) end,
 	["themes browse"] = function() truthy(ns.Components.window:IsShown()) end,
 }

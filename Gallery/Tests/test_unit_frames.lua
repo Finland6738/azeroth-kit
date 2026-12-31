@@ -9,7 +9,7 @@ local function game()
 	_G.GetBuildInfo = function() return "1.60.1", "71619", "Dec 1 2026", 16001 end
 	_G.GetRealmName = function() return "Wwwrealm Vvv" end
 	_G.GetGuildInfo = function() return "Uuuguild" end
-	Mock.Use("units", "group")
+	Mock.Use("units", "group", "spells")
 	Mock.KnowEvent("UNIT_POWER_UPDATE", "UNIT_MAXHEALTH", "UNIT_MAXPOWER", "UNIT_DISPLAYPOWER", "PLAYER_LEVEL_CHANGED", "PLAYER_TARGET_CHANGED")
 	target, health = nil, 3000
 	local function me()
@@ -92,6 +92,7 @@ describe("the frames of units", function()
 
 	it("stay inside the window, with the buttons over them", function()
 		command("units")
+		Mock.NextFrame()   -- the buttons go to a new line when their words were measured
 		local window = each("Window")[1]
 		local left, right = window:GetLeft(), window:GetRight()
 		local seen = 0
@@ -137,6 +138,49 @@ describe("the frames of units", function()
 		press("Colours: Standard")
 		press("High contrast: no")
 		eq(Kit.Settings.Get("highContrast"), true)
+		clean()
+	end)
+
+	it("have a bar for what you cast and one for what your target casts, which can be turned off in a fight", function()
+		command("units")
+		local own, other = unpack(each("CastBar", AzerothKitGalleryOwn))
+		near(own:GetWidth(), mine():GetWidth(), .01)
+		if own:GetTop() < other:GetTop() then own, other = other, own end
+		truthy(own:GetTop() < mine():GetBottom())
+		local start = GetTime() * 1000
+		local function cast(unit, fields)
+			fields.name, fields.icon, fields.start, fields.finish = "Xxxspell", 135812, start, start + 10000
+			Mock.Cast(unit, fields)
+			Mock.Fire(fields.channel and "UNIT_SPELLCAST_CHANNEL_START" or "UNIT_SPELLCAST_START", unit)
+			Mock.Advance(.1)
+		end
+		cast("player", {})
+		eq(own:Get("text"), "Xxxspell")
+		eq(own:Get("sign"), false)
+		isNil(other:Get("casting"))
+		Mock.Unit("target", { name = "Wolf", level = 60, classification = "normal", attackable = true, health = 1, healthMax = 1, absorb = 0 })
+		cast("target", { channel = true, secret = true, notInterruptible = true })
+		eq(plain(other:Get("text")), "Xxxspell")
+		eq(plain(other.kit.lock:GetAlpha()), 1)
+		Mock.Fire("UNIT_SPELLCAST_FAILED", "player")
+		Mock.EnterCombat()
+		press("Bar of the cast: yes")
+		falsy(own:IsVisible() or other:IsVisible())
+		press("Bar of the cast: no")
+		eq(own:Get("text"), "Xxxspell")
+		Mock.Cast("player")
+		Mock.Fire("UNIT_SPELLCAST_INTERRUPTED", "player")
+		Mock.Fire("UNIT_SPELLCAST_STOP", "player")
+		isNil(own:Get("casting"))
+		command("report")
+		local text = ns.Panel.Shown()
+		contains(text, "the calls that write a time are there")
+		contains(text, "your cast, cast: name readable, picture readable, cannot be interrupted readable, duration readable, its time readable, "
+			.. "the bar takes it, the time is written, readable")
+		contains(text, "the cast of your target, channel: name hidden, picture hidden, cannot be interrupted hidden, duration readable, its time hidden, "
+			.. "the bar takes it, the time is written, hidden, a colour and a sign by it")
+		contains(text, "your cast, the last events (+ something is still cast): START+ FAILED+ INTERRUPTED- STOP-")
+		falsy(text:find("Xxxspell", 1, true))
 		clean()
 	end)
 
