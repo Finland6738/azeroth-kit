@@ -158,7 +158,6 @@ class Prepare(Case):
 
     def test_the_whole_suite_is_the_choice_of_the_user(self):
         self.write(self.repo, {"Tests/test_x.py": "", "a.txt": "a\n"})
-        head = self.git(self.repo, "rev-parse", "HEAD")
         chosen = []
         patch = mock.patch.object(ship, "local_checks", lambda root, no_docs_needed, suite: chosen.append(suite))
         patch.start()
@@ -168,15 +167,19 @@ class Prepare(Case):
             return mock.patch("sys.stdin", mock.Mock(isatty=lambda: terminal)), mock.patch("builtins.input", side_effect=[answer])
 
         # nobody to ask: no terminal, no input at all, or the null device of Windows, which says it is a terminal
+        self.git(self.repo, "add", "-A")
+        self.commit(self.repo, {"b.txt": "b\n"})
         for stand in ((stdin(False, "y")), (mock.patch("sys.stdin", None), stdin(True, "y")[1]), (stdin(True, EOFError()))):
             with stand[0], stand[1]:
-                code, said = self.prepare("--commit", "K1: a")
-            self.assertEqual(code, 1, said)
-            self.assertIn("--suite or --no-suite", said)
-            self.assertEqual((self.git(self.repo, "rev-parse", "HEAD"), self.remote("step/k1-x"), self.calls), (head, None, []))
-        self.assertEqual(chosen, [])
-        self.assertEqual(self.prepare("--commit", "K1: a", "--no-suite")[0], 0)
-        self.assertEqual(self.prepare("--suite")[0], 0)
+                code, said = self.prepare()
+            self.assertEqual(code, 0, said)
+            self.assertIn("ask them (--suite runs it)", said.splitlines()[-1])
+        self.assertEqual(chosen, [False] * 3)
+        chosen.clear()
+        for option in ("--no-suite", "--suite"):
+            code, said = self.prepare(option)
+            self.assertEqual(code, 0, said)
+            self.assertNotIn("ask them", said)
         for answer in ("y", " YES ", "", "n", "what"):
             with stdin(True, answer)[0], stdin(True, answer)[1]:
                 self.assertEqual(self.prepare()[0], 0)

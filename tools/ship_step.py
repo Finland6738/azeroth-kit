@@ -11,7 +11,7 @@ main moves only by `git push origin <sha>:refs/heads/main`, a fast-forward.
      --commit "message"   first commits every pending change (git add -A) with this message
      --co-author "Name <email>"   the Co-Authored-By line, when no commit of the step has one
      --suite, --no-suite  the whole suite runs, or not: it is the user's choice. With neither it asks in a terminal, where Enter
-                          is no; where nobody can answer it stops before it changes anything, so that who runs it asks the user
+                          is no; where nobody can answer it ships without the suite, and its last line says to ask the user
      --no-docs-needed     the rule on documents does not apply (a refactor, tests only)
 2. python tools/kit.py ship-step --merge <sha>
    After the review: moves main to exactly that commit. It refuses a commit that is not the head of an open pull request,
@@ -125,7 +125,7 @@ def has_tests(root):
 
 
 def suite_wanted(root, options):
-    """Whether the whole suite runs. It is the user's choice, never taken for them: a session has no terminal, and must ask."""
+    """Whether the whole suite runs: only when the user says so. A session has no terminal: the step does not wait for an answer."""
     if options.suite is not None or not has_tests(root):
         return bool(options.suite)
     try:
@@ -133,8 +133,7 @@ def suite_wanted(root, options):
             return input("Run the whole suite of the tests? It can take many minutes. [y/N] ").strip().lower() in ("y", "yes")
     except EOFError:   # the null device of Windows says it is a terminal
         pass
-    stop("whether the whole suite of the tests runs is the user's choice: ask them, then ship again with --suite or --no-suite. "
-         "Nothing was changed")
+    return False
 
 
 def local_checks(root, no_docs_needed=False, suite=False):
@@ -219,6 +218,8 @@ def prepare(root, options):
     wait_for_checks(root, number, options.no_checks)
     print(f"pull request {number} is ready for review, commit {sha}\n"
           f"After the review: python tools/kit.py ship-step --merge {sha}")
+    if options.suite is None and not suite and has_tests(root):
+        print("The whole suite of the tests did not run: it is the user's choice, ask them (--suite runs it)")
 
 
 def main_worktree(root):
