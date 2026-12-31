@@ -20,16 +20,19 @@
 --                       is drawn in short dashes, so that it is not told by colour alone
 --       every           true: `tokenOf` colours a value alone too, and a series with no shape has circles on its points for it
 --       last            true: only the last point of each series has its shape, a circle without one: a small line
+--       areas, high     true: what a series fills is under all the lines (ChartAreas.lua); how high the plot is. A series may be one of
+--                       ChartStack.Series, that stands in a pile
 --   lines:Fade(at)                                    the opacity of each series: at(one)
 --   lines:Rest()                                      all of it away
 --   Kit.ChartLines.Mark(pool, i, plot, x, y, side, token, sublevel, shape, opacity, parent)
 --                                                     a mark of a series at (x, y) of the plot: round, or the shape of D.marks
 --
+-- What lies under the lines is drawn by ChartFill.lua, made when a series first fills something.
 -- A series says of itself `dash` ("dashes" or "dots"), `gaps` (the longest hole in x that is joined with dots) and `point` (its shape).
 local _, ns = ...
 local Kit = ns.Kit
 local D, Class, Theme = Kit.ThemeData, Kit.Class, Kit.Theme
-local Ground, Paths = Kit.ChartGround, Kit.ChartPaths
+local Ground, Paths, Areas = Kit.ChartGround, Kit.ChartPaths, Kit.ChartAreas
 local Data = Kit.ChartData
 local shown = Data.Shown
 
@@ -68,36 +71,6 @@ local function segment(self, pool, i, sublevel, thick, x1, y1, x2, y2, token, op
 	line:SetEndPoint("BOTTOMLEFT", plot, x2, y2)
 end
 
--- Of the points of one run, when there are more than room: the least and the greatest of each two points of the width.
-local function thinned(run)
-	local out, bucket, low, high = {}, nil, nil, nil
-	local function flush()
-		if not bucket then return end
-		if low == high then
-			out[#out + 1] = low
-		elseif low.n < high.n then
-			out[#out + 1], out[#out + 2] = low, high
-		else
-			out[#out + 1], out[#out + 2] = high, low
-		end
-	end
-	for i, one in ipairs(run) do
-		one.n = i
-		local at = math.floor(one.x / 2)
-		if at ~= bucket then
-			flush()
-			bucket, low, high = at, one, one
-		else
-			if one.y < low.y then low = one end
-			if one.y > high.y then high = one end
-		end
-	end
-	flush()
-	if out[1] ~= run[1] then table.insert(out, 1, run[1]) end
-	if out[#out] ~= run[#run] then out[#out + 1] = run[#run] end
-	return out
-end
-
 -- The runs of a series: lists of { x = along, y = across, value, at = its x } without a hole.
 local function runsOf(one, along, across)
 	local runs, run = {}, nil
@@ -107,7 +80,7 @@ local function runsOf(one, along, across)
 				run = {}
 				runs[#runs + 1] = run
 			end
-			run[#run + 1] = { x = along(p.x), y = across(p.y), value = p.y, at = p.x }
+			run[#run + 1] = { x = along(p.x), y = across(p.y), value = p.value or p.y, at = p.x, side = p.side, from = p.from and across(p.from) }
 		else
 			run = nil
 		end
@@ -128,17 +101,17 @@ local function lengthOf(path, place)
 end
 
 -- One piece of a line, in its colour; `faint` the opacity it has without a name pointed at.
-local function piece(self, count, x1, y1, x2, y2, one, token, faint)
+local function piece(self, count, x1, y1, x2, y2, one, token, faint, thick)
 	local n = count.lines + 1
 	count.lines = n
-	segment(self, self.lines, n, self.sublevel, D.line.chosen, x1, y1, x2, y2, token, faint)
+	segment(self, self.lines, n, self.sublevel, thick or D.line.chosen, x1, y1, x2, y2, token, faint)
 	self.lineOf[n], self.lineToken[n], self.lineFaint[n] = one, token, faint
 end
 
--- The line of one run of two points or more.
-local function drawRun(self, spec, count, one, run)
+-- The line of one run of two points or more, along its way.
+local function drawRun(self, spec, count, one, run, path)
 	local place = spec.place or same
-	local path = Paths.Way(run, spec.curve)
+	local thick = spec.areas and one.border and not one.pile and D.line.edge or nil   -- the two lines of a band are thin
 	local tokens, patterns, dashed = {}, {}, false
 	for k = 1, #run - 1 do
 		local token, pattern = one.token, one.dash and PATTERNS[one.dash]
@@ -151,7 +124,7 @@ local function drawRun(self, spec, count, one, run)
 	local factor = 1
 	if dashed then factor = Paths.Fit(lengthOf(path, place), PATTERNS.dots[1] + PATTERNS.dots[2]) end
 	local at, pattern, token = 0, nil, nil
-	local function emit(x1, y1, x2, y2) piece(self, count, x1, y1, x2, y2, one, token, 1) end
+	local function emit(x1, y1, x2, y2) piece(self, count, x1, y1, x2, y2, one, token, 1, thick) end
 	local x1, y1 = place(path[1].x, path[1].y)
 	for j = 2, #path do
 		local vertex = path[j]
@@ -190,21 +163,50 @@ local function putPoint(self, spec, one, point)
 	self.points:Put(one, x, y, Data.Token(spec.tokenOf, one.token, point.value, one.key, point.at))
 end
 
+-- The runs of a series that is drawn and the way of each that is a line; in a pile, also what each stands on.
+local function waysOf(spec, one)
+	local out = { runs = runsOf(one, spec.along, spec.across), paths = {}, bases = {} }
+	for r, run in ipairs(out.runs) do
+		if #run > spec.length then
+			run = Paths.Thinned(run)
+			out.runs[r] = run
+		end
+		if #run > 1 and one.pile then
+			out.paths[r], out.bases[r] = Kit.ChartStack.Way(one, run, spec)
+		elseif #run > 1 then
+			out.paths[r] = Paths.Way(run, spec.curve)
+		end
+	end
+	return out
+end
+
+-- What is filled goes on the same frame as the lines. A chart that fills nothing has no ChartFill.
+local function fillUnder(self, spec, drawn)
+	local any = false
+	for _, one in ipairs(spec.areas and spec.series or {}) do any = any or one.pile or one.band or one.area end
+	if any then
+		self.fill = self.fill or Kit.ChartFill.New(self.parent, self.plot)
+		Areas.Draw(self.fill, spec, drawn)
+	elseif self.fill then
+		self.fill:Rest()
+	end
+end
+
 function Lines:Draw(spec)
 	local plot, place = self.plot, spec.place or same
-	local count, ends, endOf = { lines = 0, halos = 0, dots = 0 }, {}, {}
+	local count, ends, endOf, drawn = { lines = 0, halos = 0, dots = 0 }, {}, {}, {}
+	for index, one in ipairs(spec.series) do
+		if not spec.skip(one, index) then drawn[index] = waysOf(spec, one) end
+	end
+	fillUnder(self, spec, drawn)
 	self.points:Begin()
 	for index, one in ipairs(spec.series) do
-		local runs = spec.skip(one, index) and {} or runsOf(one, spec.along, spec.across)
+		local runs = drawn[index] and drawn[index].runs or {}
 		local shaped = one.point ~= nil or spec.every and spec.tokenOf ~= nil
 		for r, run in ipairs(runs) do
-			if #run > spec.length then
-				run = thinned(run)
-				runs[r] = run
-			end
 			if r > 1 then join(self, spec, count, one, runs[r - 1], run) end
 			if #run > 1 then
-				drawRun(self, spec, count, one, run)
+				drawRun(self, spec, count, one, run, drawn[index].paths[r])
 			elseif not (shaped or spec.last and r == #runs) then
 				count.dots = count.dots + 1
 				local x, y = place(run[1].x, run[1].y)
@@ -240,6 +242,7 @@ function Lines:Fade(at)
 		if one then Theme.Tint(dot, self.dotToken[i], at(one)) end
 	end
 	self.points:Fade(at)
+	if self.fill then self.fill:Fade(at) end
 end
 
 function Lines:Rest()
@@ -247,4 +250,5 @@ function Lines:Rest()
 	Ground.Rest(self.halos, 1)
 	Ground.Rest(self.dots, 1)
 	self.points:Rest()
+	if self.fill then self.fill:Rest() end
 end

@@ -126,6 +126,7 @@ local THERE = {
 	end,
 	["typing chartcolumns"] = function() eq(#onScreen("BarChart"), 1) end,
 	["typing chartlines"] = function() eq(#onScreen("LineChart"), 5) end,   -- the three lines, and one small in each of four rows
+	["typing chartareas"] = function() eq(#onScreen("LineChart"), 2) end,
 	["things shapes"] = function() eq(#onScreen("Button") >= 1, true) end,
 	["things bars"] = function() eq(#onScreen("StatusBar"), 11) end,
 	["things icons"] = function() eq(#onScreen("IconSlot"), 9) end,

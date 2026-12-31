@@ -16,13 +16,23 @@
 --                           Longer, or without `gaps`, it stays empty
 --   point = "circle", "square", "diamond", "triangle" or "star"   a shape on its points, which tells it apart without colour: also in the
 --                           legend and in the tooltip. Where the points are close, only some have it
+--   area = "zero" (or true), "bottom" or "top"      what is between its line and zero, the lower or the upper edge of the plot is filled, in its
+--                           colour, under all the lines. Zero out of the scale is the edge nearest to it
+--   band = the `id`, else the name, else the place of another series   what is between the two lines is filled, where both have one, and
+--                           the two are thin. Each keeps its own x. With the other hidden there is no band
+--   fade = true             the area is strongest at its top and weaker downwards; to zero when `area` says nothing
 -- Of the chart:
+--   stacked                 each series stands on the one before it, and what each adds is filled: over zero upwards, under it downwards, as
+--                           in a stacked BarChart, with its scale, its holes and its total (ChartStack.lua). Then `area`, `band` and `fade`
+--                           of what is stacked are not heard. A series with `line = true` is a line over them; `group` names a pile
 --   curve                   "straight" (without it), "smooth", which never goes beyond the two values it joins, or "step", which holds a
 --                           value until the next one
 --   tokenOf(value, id, x)   the colour of a point by its value, as in a BarChart; with it, a series with no `point` has circles
 --   tokenBetween(value, id, x, to)   the colour of the part of a line from a value to the next: with a token that is not that of its
 --                           series the part is drawn in short dashes
 --   entry = "even" or "slowing"      at its first drawing that is seen, the lines draw themselves from the left (ChartEntry.lua)
+--
+-- Under a hole, joined or not, there is no area, nor under a value alone. An area follows the way of its line, never beyond it.
 --
 -- The variant `spark` is a small line with no axes, for a row (ChartSpark.lua).
 --
@@ -48,7 +58,7 @@ local D, Client, Registry, Settings, Theme = Kit.ThemeData, Kit.Client, Kit.Regi
 local Data, Ground, Scale = Kit.ChartData, Kit.ChartGround, Kit.ChartScale
 local Legend, ChartTip, Wait = Kit.ChartLegend, Kit.ChartTip, Kit.ChartWait
 local Lines, Points, Parts = Kit.ChartLines, Kit.ChartPoints, Kit.ChartParts
-local Entry, Spark = Kit.ChartEntry, Kit.ChartSpark
+local Entry, Spark, Piles, Stack = Kit.ChartEntry, Kit.ChartSpark, Kit.ChartPiles, Kit.ChartStack
 local shown = Data.Shown
 
 local DATE = 4.6                         -- a date of seven signs and the air beside it, in heights of its letters
@@ -88,12 +98,13 @@ local function point(self, index)
 		kit.guide:SetPoint("TOPLEFT", kit.plot, "TOPLEFT", x, 0)
 		kit.guide:Show()
 	end
-	local at = { x = column.x, text = titleOf(kit, column), values = {} }
+	local at = { x = column.x, text = titleOf(kit, column), values = {}, total = Piles.Total(kit.options, column, kit.lanes) }
 	local n, top = 0, 0
 	for i, one in ipairs(kit.series) do
-		local value = not kit.gone[i] and column.values[i]
+		local value, place = nil, nil
+		if not kit.gone[i] then value, place = Stack.At(kit, i, index) end
 		if value then
-			local y = g.y(value)
+			local y = g.y(place)
 			n = n + 1
 			pointed(kit, n, one, x, y, value, column.x)
 			top = math.max(top, y)
@@ -114,7 +125,7 @@ end
 -- Only the nearest point, and those at the same place; nothing when none is near.
 local function pointAt(self, x, y)
 	local kit = self.kit
-	local found = ChartTip.Near(kit.series, kit.gone, kit.geometry, x, y)
+	local found = ChartTip.Near(kit.drawn, kit.gone, kit.geometry, x, y)
 	local first = found[1]
 	if not first then return unpoint(self) end
 	local name = {}
@@ -127,8 +138,9 @@ local function pointAt(self, x, y)
 	local at = { x = first.point.x, text = titleOf(kit, column), values = {} }
 	for i, one in ipairs(found) do
 		local series = kit.series[one.series]
-		pointed(kit, i, series, one.x, one.y, one.point.y, one.point.x)
-		at.values[i] = Parts.Value(series, one.point.y)
+		local value = one.point.value or one.point.y
+		pointed(kit, i, series, one.x, one.y, value, one.point.x)
+		at.values[i] = Parts.Value(series, value)
 	end
 	Ground.Rest(kit.marks, #found + 1)
 	kit.tip:Say(kit.options, at, first.x, first.y)
@@ -166,7 +178,8 @@ local told = Parts.Told(fade)
 local function lines(self, along, across, length, last)
 	local kit, options = self.kit, self.kit.options
 	kit.live = kit.entry:Drawer(kit.drawer, options.entry)
-	return kit.live:Draw({ series = kit.series, skip = function(_, i) return kit.gone[i] end, along = along, across = across, length = length,
+	kit.drawn, kit.lanes = Stack.Series(kit, kit.gone)
+	return kit.live:Draw({ series = kit.drawn, areas = true, high = kit.geometry.tall, skip = function(_, i) return kit.gone[i] end, along = along, across = across, length = length,
 		curve = options.curve, tokenOf = options.tokenOf, tokenBetween = options.tokenBetween, every = true, last = last })
 end
 
@@ -193,8 +206,9 @@ local function full(self)
 	end
 	kit.wait:Hide()
 
-	local goals = Scale.Goals(options, "LineChart")
-	local whole = Data.Range(kit.series, goals)
+	local asked = Stack.Options(options)
+	local goals = Scale.Goals(asked, "LineChart")
+	local whole = Stack.Range(kit, kit.series, {}, goals)
 	if not whole then
 		nothing(self)
 		ground:Empty(options.empty, width)
@@ -203,7 +217,7 @@ local function full(self)
 	local visible, gone = Data.Visible(kit.series, options.off)
 	kit.gone = gone
 	-- the scale is that of what is drawn; with all of it hidden it stays that of the whole, and the chart says so
-	local range = Data.Range(visible, goals)
+	local range = Stack.Range(kit, visible, gone, goals)
 	local hidden = range == nil
 	range = range or whole
 
@@ -214,7 +228,7 @@ local function full(self)
 	local side, wide, tall, room = Parts.Measure(self, goals, width, height)
 	local g = ground:Lay({ width = width, height = height, names = kit.series, goals = goals, room = room,
 		left = { name = options.yText, grid = true, goals = true, short = options.scale == "names",
-			make = function(length, apart) return Scale.Values(options, range, length, apart) end },
+			make = function(length, apart) return Scale.Values(asked, range, length, apart) end },
 		bottom = { name = options.xText, words = timed or labelled, apart = timed and ground:High("number-small") * DATE or nil,
 			make = function(length, apart) return timed and Scale.Time(kit.columns, length, apart) or Scale.Along(kit.columns) end } })
 	kit.geometry = g
@@ -256,6 +270,7 @@ Registry.Add({
 	states = { "loading" },
 	options = Ground.Options(Legend.Options(ChartTip.Options(Wait.Options({
 		series = { kind = "list" },
+		stacked = { kind = "flag", usual = false },
 		curve = { kind = "choice", values = { "straight", "smooth", "step" }, usual = "straight" },
 		tokenOf = { kind = "call" },
 		tokenBetween = { kind = "call" },
@@ -282,7 +297,7 @@ Registry.Add({
 		kit.drawer = Lines.New(kit.plot)
 		kit.entry = Entry.New(self, draw)
 		kit.lines, kit.dots, kit.marks = kit.drawer.lines, kit.drawer.dots, {}
-		kit.series, kit.columns, kit.gone, kit.reach, kit.endOf = {}, {}, {}, {}, {}
+		kit.series, kit.columns, kit.gone, kit.reach, kit.endOf, kit.drawn, kit.lanes = {}, {}, {}, {}, {}, {}, {}
 	end,
 	fill = function(self, options, changed)
 		local kit = self.kit
@@ -315,6 +330,7 @@ Registry.Add({
 		kit.wait:Hide()
 		kit.ground:Clear()
 		Spark.Words(self, nil)
-		kit.series, kit.columns, kit.gone, kit.reach, kit.spark, kit.roomWidth, kit.roomHeight, kit.busy = {}, {}, {}, {}, nil, nil, nil, nil
+		kit.series, kit.columns, kit.gone, kit.reach, kit.drawn, kit.lanes = {}, {}, {}, {}, {}, {}
+		kit.spark, kit.roomWidth, kit.roomHeight, kit.busy = nil, nil, nil, nil
 	end,
 })

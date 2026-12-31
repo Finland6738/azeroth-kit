@@ -208,6 +208,33 @@ local function gained()
 		tokenOf = function(value) return value < 0 and "danger" or "success" end }
 end
 
+-- --- areas ------------------------------------------------------------------------------------------------------------------
+
+local GAINED = { 20, 45, -10, -30, 15, 60, 48 }
+local function gain(...) return { series = series({ "CHART_GAIN", GAINED, { area = ... } }), curve = "smooth" } end
+
+-- How many were online, between the fewest and the most of the day: the band is not filled down to zero.
+local function between()
+	return series({ "CHART_MOST", { 34, 36, 35, 40, 44, 43, 47 }, { id = "most", band = "least", token = "series-1" } },
+		{ "CHART_AVERAGE", { 28, 30, 29, 33, 36, 37, 39 }, { token = "series-4" } },
+		{ "CHART_LEAST", { 22, 25, 24, 27, 30, 31, 33 }, { id = "least", token = "series-1" } })
+end
+
+local function together()
+	return series({ "CHART_TANKS", { 4, 5, 5, 6, 6, 8, 8 } }, { "CHART_HEALERS", { 6, 6, 7, 8, 9, 12, 11 } },
+		{ "CHART_FIGHTERS", { 14, 16, 15, 20, 22, 32, 30 } })
+end
+
+local AREAS = {
+	{ { "area", "zero" }, function() return gain("zero") end },
+	{ { "area", "bottom" }, function() return gain("bottom") end },
+	{ { "area", "top" }, function() return gain("top") end },
+	{ { "band" }, function() return { series = between(), curve = "smooth" } end },
+	{ { "stacked" }, function() return { series = together(), stacked = true } end },
+	{ { "fade" }, function() return { series = line(DAMAGE, { fade = true }), curve = "smooth" } end },
+}
+for _, case in ipairs(AREAS) do CASES[#CASES + 1] = case end
+
 local BARS = {
 	{ { "variant", "columns" }, function() return { series = both() } end },
 	{ { "variant", "bars" }, ranking },
@@ -264,6 +291,17 @@ end
 
 -- And of the small lines: whether a press on one still chooses the row under it.
 Showcase.NamedSparks = sparks
+
+-- What only the game can say of the areas: whether their pieces touch without a hair or a double line between them. Steep, wide and half
+-- transparent, where it would be seen best; under it the one that fades.
+function Showcase.NamedAreas(parent)
+	return Widgets.LineChart(parent, { width = 460, height = 230, series = series({ "CHART_TANKS", { 10, 60, 15, 70, 20, 65, 30 } },
+		{ "CHART_HEALERS", { 40, 12, 55, 10, 50, 15, 45 } }), stacked = true, curve = "smooth" })
+end
+
+function Showcase.NamedFade(parent)
+	return Widgets.LineChart(parent, { width = 460, height = 190, series = line(SPIKY, { fade = true }), curve = "smooth", min = 0 })
+end
 
 -- What only the game can say of them: a text that goes up along the side, and a line made of dashes.
 function Showcase.NamedChart(parent)

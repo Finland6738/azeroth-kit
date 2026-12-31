@@ -45,5 +45,6 @@ ns.Kit.MediaData = {
 	rounds = { ring = "round_", ring2 = "round2_" },
 	heights = { 14, 16, 18, 20, 22, 24, 26, 28, 32, 40, 48 },
 	-- The other shapes, each one file, with its margin (0: it is not cut).
-	pieces = { circle = 0, shadow = 48, glow_s = 48, glow_l = 56, mark_diamond = 0, mark_triangle = 0, mark_star = 0 },
+	pieces = { circle = 0, shadow = 48, glow_s = 48, glow_l = 56, mark_diamond = 0, mark_triangle = 0, mark_star = 0,
+		fade = 0 },
 }

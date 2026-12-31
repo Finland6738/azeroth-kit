@@ -22,6 +22,7 @@ Besides them:
 
   circle    a filled circle of 64 px, for dots and handles too
   mark_N    the shapes of the points of a chart besides the circle and the square, 32 px: a diamond, a triangle and a star
+  fade      a square of 32 px, whole at its upper edge and nothing at its lower one, in even steps: an area of a chart that fades
   shadow    a blurred rounded rectangle of 128 px for the shadow under windows, cut in nine with a margin of 48
   glow_s    the same, tighter, for a glow (ADD blend), margin 48
   glow_l    the same, wider, margin 56
@@ -53,6 +54,7 @@ BEFORE = os.path.join("Gallery", "AzerothKitGallery")
 BLURRED = {"shadow": (128, 18, 40, 9, 48), "glow_s": (128, 14, 46, 5, 48), "glow_l": (128, 20, 34, 12, 56)}
 CIRCLE = 64
 MARK = 32
+FADE = 32
 
 
 def side_of(radius):
@@ -115,6 +117,16 @@ def polygon(points, side):
     return big.resize((side, side), Image.LANCZOS)
 
 
+def fade(side):
+    """From whole at the upper edge to nothing at the lower one: each row has the value of its middle."""
+    from PIL import Image
+
+    rows = bytearray()
+    for row in range(side):
+        rows += bytes([round(255 * (1 - (row + .5) / side))]) * side
+    return Image.frombytes("L", (side, side), bytes(rows))
+
+
 def blurred(side, radius, inset, blur):
     from PIL import ImageFilter
 
@@ -148,6 +160,7 @@ def shapes():
     yield "circle", circle(CIRCLE)
     for name, points in marks().items():
         yield name, polygon(points, MARK)
+    yield "fade", fade(FADE)
     for name, (side, radius, inset, blur, _) in BLURRED.items():
         yield name, blurred(side, radius, inset, blur)
 

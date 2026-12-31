@@ -5,7 +5,8 @@
 --
 -- The variants are `columns` and `bars`: bars that lie are the same drawing with the axes changed over, the first x at the top. The series and
 -- their points are those of a LineChart, and so are the names of what they share: the scale, the goals, the title, the legend, the tooltip and
--- the wait. A series with `line = true` is drawn as a line over the columns, with `dash`, `gaps` and `point` as in a LineChart. The x are places,
+-- the wait. A series with `line = true` is drawn as a line over the columns, with `dash`, `gaps` and `point` as in a LineChart;
+-- it fills nothing (`area`, `band` and `fade` are not heard), or it would lie on the columns. The x are places,
 -- each with as much room as the others, in their order; with `scale = "time"` each is where its moment is.
 --
 -- The series stand side by side, or with `stacked` one on the other: what is over zero goes up and what is under goes down, apart. `group`
@@ -148,13 +149,6 @@ local function titleOf(self, column)
 	return Parts.Title(self.kit.lying and ground.left or ground.bottom, column)
 end
 
--- The line under the values of one pile: only when all of it is known, there is more than one part, and the addon has the word.
-local function totalOf(kit, column)
-	if not (kit.stacked and #kit.lanes == 1) then return end
-	local pile, word = Piles.Pile(column, kit.lanes[1], true), Settings.Text("KIT_TOTAL")
-	if pile.whole and #pile > 1 and shown(word) then return word .. ": " .. Scale.Words(kit.options, pile.up + pile.down) end
-end
-
 local function point(self, index)
 	local kit = self.kit
 	local column, g = kit.columns[index], kit.geometry
@@ -165,7 +159,7 @@ local function point(self, index)
 	kit.lit:Hide()
 	cover(kit, kit.band, math.max(group.centre - kit.slot / 2, 0), math.min(group.centre + kit.slot / 2, length), 0,
 		kit.lying and g.wide or g.tall)
-	local at = { x = column.x, text = titleOf(self, column), values = {}, total = totalOf(kit, column) }
+	local at = { x = column.x, text = titleOf(self, column), values = {}, total = kit.stacked and Piles.Total(kit.options, column, kit.lanes) or nil }
 	local n, top = 0, 0
 	for i, one in ipairs(kit.series) do
 		local value = not kit.gone[i] and column.values[i]

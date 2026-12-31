@@ -363,7 +363,7 @@ number,name,section,when,family,component,as,note
 362,Frozen Column,Tables,later,Data,Table,behaviour,
 363,Sticky Header,Tables,first version,Data,Table,behaviour,
 364,Line Chart,Charts,first version,Charts,LineChart,type,
-365,Area Chart,Charts,later,Charts,LineChart,variant,
+365,Area Chart,Charts,first version,Charts,LineChart,variant,
 366,Bar Chart,Charts,first version,Charts,BarChart,type,
 367,Column Chart,Charts,first version,Charts,BarChart,variant,
 368,Stacked Bar Chart,Charts,first version,Charts,BarChart,variant,

@@ -5,6 +5,7 @@
 --   local path = Kit.ChartPaths.Way(run, curve)     the way through `run`, a list of { x, y } in the order of x: a list of { x, y, k }, where
 --                                                   the piece that ends at path[j] lies between run[k] and run[k + 1]. `curve`: "smooth" never
 --                                                   goes beyond the two values it joins, "step" holds a value until the next x, else straight
+--   local run = Kit.ChartPaths.Thinned(run)         fewer points for the same look: the least and the greatest of each two points of the width
 --   local factor = Kit.ChartPaths.Fit(length, period)      how much longer a pattern of `period` has to be, for a line `length` long
 --   local at = Kit.ChartPaths.Dash(x1, y1, x2, y2, on, off, at, emit)
 --                                                   the dashes of the piece from (x1, y1) to (x2, y2): emit(ax, ay, bx, by) for each. `at`: how
@@ -87,6 +88,36 @@ function Paths.Way(run, curve)
 			out[#out + 1] = { x = b.x, y = b.y, k = i }
 		end
 	end
+	return out
+end
+
+-- Of the points of one run, when there are more than room: the least and the greatest of each two points of the width.
+function Paths.Thinned(run)
+	local out, bucket, low, high = {}, nil, nil, nil
+	local function flush()
+		if not bucket then return end
+		if low == high then
+			out[#out + 1] = low
+		elseif low.n < high.n then
+			out[#out + 1], out[#out + 2] = low, high
+		else
+			out[#out + 1], out[#out + 2] = high, low
+		end
+	end
+	for i, one in ipairs(run) do
+		one.n = i
+		local at = math.floor(one.x / 2)
+		if at ~= bucket then
+			flush()
+			bucket, low, high = at, one, one
+		else
+			if one.y < low.y then low = one end
+			if one.y > high.y then high = one end
+		end
+	end
+	flush()
+	if out[1] ~= run[1] then table.insert(out, 1, run[1]) end
+	if out[#out] ~= run[#run] then out[#out + 1] = run[#run] end
 	return out
 end
 

@@ -26,6 +26,7 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 | `test_components.py` | [the page of the components](../docs/components.md) agrees with them and with the catalogue; a component made up in a family made up enters a copy of the kit with new files only | `python -X utf8 Tests/test_components.py` |
 | `test_base.lua`, `test_family_base.lua` | the base of the components, with some made up there; what each of the six of the family Base does by itself | `python -X utf8 tools/run_tests.py base.lua` |
 | `test_chart_ground.lua` | what the charts with axes stand on, without any chart: holes and hidden values, the scales with one value, equal, negative, huge and tiny ones, powers of ten, names, time over a change to summer time, the axes changed over, words with no room | `python -X utf8 tools/run_tests.py test_chart_ground` |
+| `test_areas.lua` | what a chart of lines fills: to zero, to an edge, between two lines, one on the other, fading; where they cross, holes, hidden values, curves and steps, how many pieces, the entry and the small line | `python -X utf8 tools/run_tests.py test_areas` |
 | `test_marks.lua` | the marks along a health: their scale, those of a StatusBar whose greatest health can be read or not, and the queue that makes them | `python -X utf8 tools/run_tests.py test_marks` |
 | `test_level_scale.lua` | the colours of a level beside the player's own: each limit on both sides, a level unknown, hidden or that is none | `python -X utf8 tools/run_tests.py test_level_scale` |
 | `test_unit_frame.lua` | the frame of a unit: its three variants, the ways to colour the health, hidden values, dead, far, the words, the strips, a frame used again | `python -X utf8 tools/run_tests.py test_unit_frame` |
@@ -45,3 +46,5 @@ answers are in [ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md#conse
 
 `measure_components.py` is not a test either: what 1,000 of each component cost, new and used again, on the mock client (`python -X utf8 Tests/measure_components.py`, some minutes; with `marks:` after it, only the marks along a health, half a minute, with `absorb:` only the white of a shield, and with `group:` a party and a raid on the screen, some seconds). Its answers are in
 [ADR 0006](../docs/adr/0006-how-the-code-is-built.md#what-k31-taught).
+
+`measure_lines.py` and `measure_areas.py` say what six series of a chart cost, as lines and as areas (some seconds each). Their answers are in [K3.27](../docs/roadmap/K3-widgets.md#k327--more-lines) and [K3.28](../docs/roadmap/K3-widgets.md#k328--areas).

@@ -41,7 +41,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm |
 | | `Data/` | Table |
-| | `Charts/` | LineChart, BarChart; under them what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua`; what lines and columns [share and are made of](#columns-and-bars): `ChartLines.lua`, `ChartParts.lua`, `ChartColumns.lua`, `ChartPiles.lua`, `ChartPlaces.lua` and `ChartNumbers.lua` |
+| | `Charts/` | LineChart, BarChart; under them what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua`; what lines and columns [share and are made of](#columns-and-bars): `ChartLines.lua`, `ChartParts.lua`, `ChartColumns.lua`, `ChartPiles.lua`, `ChartPlaces.lua` and `ChartNumbers.lua`; what is [filled under the lines](#areas): `ChartAreas.lua`, `ChartFill.lua` and `ChartStack.lua` |
 | | `Game/` | StatusBar, IconSlot, UnitFrame, CastBar; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health; and `Absorb.lua`, `ns.Kit.Absorb`: the white of a shield on any health bar of the client; `Incoming.lua`, `ns.Kit.Incoming`: the heals on their way, after it; `EffectStrips.lua`, what a UnitFrame has in its two strips; and `LevelScale.lua`, `ns.Kit.LevelScale`: which colours a level has beside the player's own; `WoundScale.lua`, `ns.Kit.WoundScale`: the colour of a health by how much is left, also hidden; `Units.lua`, `ns.Kit.Units`: who a unit is and what a UnitFrame is told of it; `Casts.lua`, `ns.Kit.Casts`: what a unit casts and a CastBar that follows it; `Effects.lua`, `ns.Kit.Effects`: the effects of a unit, and what surely lacks. These three are the only files of the family that ask the game who a unit is. Over them, the frames on the screen: `Movable.lua`, `ns.Kit.Movable`, a place the player moves; `UnitGroup.lua`, `ns.Kit.UnitGroup`, a group in lines of five; `UnitSet.lua`, `ns.Kit.UnitSet`, all of them in place of those of the game |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
@@ -193,7 +193,7 @@ kit.wait:Show(width, height, titles, options.progress)                   -- and 
 | `ChartParts.lua` | what a chart does with the parts above: the press on a name of the legend and the pointer on it, the room the legend takes and its place, the frame that takes the pointer, the nearest x, a value of the tooltip | LineChart, BarChart |
 | `ChartLines.lua` | the lines and the dots of the series, the runs thinned where there are more points than room, and a mark on a point | LineChart, BarChart |
 | `ChartColumns.lua` | the rectangles: round where it is asked, used again, faded, and grown at the entry | BarChart |
-| `ChartPiles.lua` | numbers only: who stands beside whom, how high each pile goes, what goes on the scale, what is drawn when some x are drawn as one | BarChart |
+| `ChartPiles.lua` | numbers only: who stands beside whom, how high each pile goes, what goes on the scale, what is drawn when some x are drawn as one | BarChart, `ChartStack` |
 | `ChartPlaces.lua` | where each x is, evenly or in time, which are drawn together, and a point of the drawing changed over for bars that lie | BarChart |
 | `ChartNumbers.lua` | the numbers at the ends | BarChart |
 
@@ -230,6 +230,28 @@ end
 ```
 
 `min` and `max` give the lines of all the rows one measure; without them each has its own.
+
+### Areas
+
+What a LineChart fills under its lines. How it looks is in [the look](../docs/look.md#areas).
+
+| Of | Option | For |
+|---|---|---|
+| a series | `area` (`zero` or true, `bottom`, `top`) | what is between the line and zero, or an edge of the plot |
+| a series | `band` (the `id` of another series, else its name, else its place) | what is between the two lines. One of the two says it |
+| a series | `fade` (true) | the area is weaker downwards; alone, it goes to zero |
+| the chart | `stacked`, with `group` and `line` of a series | each series on the one before it, with the scale, the holes and the total of a stacked BarChart |
+
+| Part | What it has | Who holds it |
+|---|---|---|
+| `ChartAreas.lua` | numbers only: what lies between two ways, cut where they cross, in as few pieces as the eye needs | `ChartLines` |
+| `ChartStack.lua` | numbers only: where each line of a pile is and what it stands on, on the piles of `ChartPiles` | LineChart, `ChartLines` |
+| `ChartFill.lua` | the pieces on the screen, each a picture with its corners moved. **Only this file knows how a piece is drawn** ([G16](../docs/client-facts.md)) | `ChartLines` |
+
+- **The entry** draws the area on its sheet, with the line. **`spark`** takes all of them. **A line over the columns** of a BarChart fills nothing: the words are not heard.
+- **A band between lines with different x** keeps the points of each, and goes as far as both do. With one of the two hidden there is none.
+- **In a pile an x where a series has no value is a hole for it**, also when it does not name that x. Between a value over zero and one under it the series goes straight from one side of the pile to the other: with a curve it can pass
+  there over another, or leave a thin part empty.
 
 ## Painting
 

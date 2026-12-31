@@ -145,7 +145,7 @@ and the edge of an error are added to any of them.
 The ground of `disabled` is for what is a box to press or to fill: a button, an icon button, a chip, a field, a slot of an icon, a switch. They take it also when they have none at rest, as a text button: what
 cannot be used is seen at once. A checkbox, a radio button, a row, a tab and a line of a menu only fade.
 
-Six veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %; in a chart, while the pointer is on a name of the legend the other series are at 20 %, and the name of a hidden series is at 55 %; the dots that join the two sides of a hole of a line are at 70 %.
+These veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %; in a chart, while the pointer is on a name of the legend the other series are at 20 %, and the name of a hidden series is at 55 %; the dots that join the two sides of a hole of a line are at 70 %; an area under a line is at 16 %, one of a pile at 45 %, and one that fades goes from 75 % to 5 %.
 
 ## Motion
 
@@ -690,7 +690,7 @@ It is so for everybody else, friends and players too (*proposed*). **Your own nu
 - **The name of an axis** in `body-small`, `text-2`: under the words of the axis at the bottom, in the middle of the plot; at the left it goes upwards.
 - **A goal** is a dashed line, 6 points and 4 of ground, of two real pixels in `text-2`, over the data. It is in no colour of a series: it is not one. Its name is at its end like that of a line, and its number is in the legend.
 - **Names at the end of the lines never lie on each other**: they are moved apart, the highest first.
-- **Fills that touch have 2 points of ground between them**, for the charts that have fills: two colours beside each other are never the only thing that parts them ([ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances)).
+- **Fills that touch have 2 points of ground between them**, for the charts that have fills: two colours beside each other are never the only thing that parts them ([ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances)). Between two stacked [areas](#areas) it is the line of the lower one that parts them.
 
 ## The legend, the tooltip and the wait of a chart
 
@@ -727,6 +727,18 @@ It is so for everybody else, friends and players too (*proposed*). **Your own nu
 - **The shapes of the points** are a circle (8), a square (8), a diamond (11), a triangle (10) and a star (12), each with 1 point of `surface-1` around it; they are at least 16 points apart along the line, and the last point always has one. A value alone shows its shape.
 - **In the legend** the shape of a series takes the place of its line. **In the tooltip** each line "name: value" has the shape of its series before it, or a short line for a series without one, or a square for a column.
 - **A small line** (`spark`) is 120 by 24 without a size: only the lines, from zero, and the last value of each with its mark. No title, no axis, no legend, no goal.
+
+## Areas
+
+*Proposed with K3.28; the drawing the owner approved on 2026-12-31 has the 4 cases so. Not seen in the game.*
+
+- **An area** is in the colour of its series at 16 %, **under every line** and over the lines of the ground, which are read through it. It ends exactly on its line, curved or in steps, and never goes over it.
+- **To zero**, what is over goes down to it and what is under goes up to it: two shapes, that meet where the line crosses. When zero is not on the scale it goes to the nearest edge. **To the bottom** or **to the top** it goes to that edge of the plot, whatever is zero. An area never changes the scale.
+- **A band** fills between two lines, not down to zero, and its two lines are 1 point thick. Where they cross it is two shapes. It goes as far as both lines do.
+- **Stacked**, each series stands on the one before it, at 45 %, and its line is its upper border. The scale and the total are those of stacked columns; what is under zero goes down, apart. No border crosses another because of a curve.
+- **One that fades** is at 75 % at its highest point and at 5 % at its lowest, the same at one height everywhere. With the effects off it is plain, at 16 %.
+- **Under a hole there is no area**, joined with dots or not, nor under a value alone. In a pile the others stand on what is left.
+- **The pointer on a name** of the legend leaves the areas of the other series at 20 % of what they are, with their lines. The colour never says it alone: the line, its name and its shape are there as without an area.
 
 ## The frame of a unit
 

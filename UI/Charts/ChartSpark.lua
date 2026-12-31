@@ -7,14 +7,14 @@
 --
 -- It is as wide as `width` says or its anchors, else 120, and as high as `height` or its anchors, else 24. The line goes from 0, or the
 -- least value when it is under, to the greatest, or 0; `min`, `max`, `atLeast` and `atMost` hold or widen it, so that the lines of many
--- rows can have one measure. The last value of each series has a mark, its shape or a circle. All its series are on one scale.
+-- rows can have one measure. What its series fill, and `stacked`, are as in a chart with axes. The last value of each series has a mark, its shape or a circle. All its series are on one scale.
 --
 -- Under the pointer it says what a chart says of the nearest x, and marks its points; a click goes on to what is under it, so that a row
 -- is still chosen. With `tip = "none"` it takes no pointer at all.
 local _, ns = ...
 local Kit = ns.Kit
 local Registry, Theme = Kit.Registry, Kit.Theme
-local Data, Ground, Scale, Parts = Kit.ChartData, Kit.ChartGround, Kit.ChartScale, Kit.ChartParts
+local Data, Ground, Scale, Parts, Stack = Kit.ChartData, Kit.ChartGround, Kit.ChartScale, Kit.ChartParts, Kit.ChartStack
 local number, shown = Data.Number, Data.Shown
 
 local Spark = {}
@@ -78,7 +78,7 @@ function Spark.Draw(self, lines)
 	local range, visible, gone
 	if not kit.flags.loading then
 		visible, gone = Data.Visible(kit.series, options.off)
-		range = Data.Range(visible)
+		range = Stack.Range(kit, visible, gone, {})
 	end
 	if not range then
 		kit.geometry = nil
@@ -101,7 +101,7 @@ function Spark.Draw(self, lines)
 	plot:SetPoint("TOPLEFT", self, "TOPLEFT", side, -up)
 	plot:SetSize(long, high)
 	plot:Show()
-	local bottom, top = ends(options, range)
+	local bottom, top = ends(Stack.Options(options), range)
 	local along = Scale.Along(kit.columns).Over(long)
 	local function across(value) return math.min(math.max((value - bottom) / (top - bottom), 0), 1) * high end
 	kit.geometry = { wide = long, tall = high, x = along, y = across }

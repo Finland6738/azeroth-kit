@@ -9,7 +9,7 @@ An addon asks for them through [UI/Media.lua](../UI/Media.lua), by name, never b
 |---|---|---|---|
 | `Fonts/` | Outfit (Regular, Medium, SemiBold), JetBrains Mono (Regular, Medium), Orbitron Bold, Atkinson Hyperlegible Next (Regular, Medium, SemiBold), Roboto Condensed (Regular, Medium) | 0.5 MB | 0.25 MB |
 | `Icons/` | the 281 icons, their filled forms, the twelve call signs and the shapes under seven signs, in two sheets | 10.5 MB | 0.45 MB |
-| `Shapes/` | the pieces cut in nine for each radius, the discs and their edges for what is round, the shadow and two glows, three shapes of the points of a chart | 0.5 MB | 0.05 MB |
+| `Shapes/` | the pieces cut in nine for each radius, the discs and their edges for what is round, the shadow and two glows, three shapes of the points of a chart, and what fades under a line | 0.5 MB | 0.05 MB |
 | `Alphabets/` | Noto Sans for Latin, Greek and Cyrillic, Korean, two Chinese and Japanese. **An addon may leave it out** | 9.1 MB | 5.0 MB |
 
 Each addon has its own copy: **20.6 MB** on disk and about 5.7 MB to download with the other alphabets, **11.5 MB** and about 0.73 MB without
@@ -85,6 +85,7 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
   12 and 16, 64 for 28) and is right on what is at least as large; and what is round, half its height, has a disc that shrinks with it (`disc_16`, `disc_32`, `circle`) and an edge for each
   height (`round_14` to `round_48`, 2 points wide in `round2_`), whose line is 1 point wide on that height. A new height of a round thing is one more number in `HEIGHTS` of the tool and in `heights` of the data.
 - **`mark_diamond`, `mark_triangle` and `mark_star`** (32 pixels, not cut) are the points of a line of a chart besides the circle and the square.
+- **`fade`** (32 pixels, not cut) is white and weaker towards its lower edge: the area of a chart that fades. Each corner of a piece shows the row of its own height.
 - The gallery has two shapes of its own, `before_fill.tga` and `before_ring.tga`: those of radius 16 as they were until 2026-12-29, drawn by the same tool, for a step that compares them.
 - Not seen in the game: the fonts, the icons and the shapes on the screen; the two families of K3.16, and the sheets twice as high.
 
@@ -139,6 +140,7 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 | `Shapes/circle.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `f9e70a65a4c2e623a7f3bd03c1caea1ed94b5c3dbb04c2151fe3f2f0b43b272e` |
 | `Shapes/disc_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `aa2e623b9fd474215241ae6f6c1de205215cb96a72a23a9af3ed494b0ca7a02d` |
 | `Shapes/disc_32.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `e023bd1d9e77d8905657d9cf57281cefde0bd72a3dedb9fb8743a8303dafe187` |
+| `Shapes/fade.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `c9f6ee7d15c81ff999eae7867de1d04e56e3b465af738371587b1641f01053b1` |
 | `Shapes/fill_12.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `a72fbe6e297af67654dec0a92fd82708a323079dc2ea3bc68fe9ff6c59f6c5a3` |
 | `Shapes/fill_16.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `e023bd1d9e77d8905657d9cf57281cefde0bd72a3dedb9fb8743a8303dafe187` |
 | `Shapes/fill_28.tga` | drawn by `tools/make_shapes.py` | Finland6738 | GPL-3.0 | `0c2a585872d1e532a745323b2d22965ae5dbd3ac2b7757ebb121bb48579f4e0d` |

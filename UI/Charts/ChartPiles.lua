@@ -9,12 +9,15 @@
 --   Kit.ChartPiles.Gathered(columns, group, lane, stacked, range)   the same for the x of `group` drawn as one: what goes furthest
 --   Kit.ChartPiles.Values(chart, gone, stacked, range, goals)    every value that is drawn or goes on the scale, { least, most, above }, or
 --                                                                nothing when the series have none. `chart`: { series, columns }
+--   Kit.ChartPiles.Total(options, column, lanes)   the line of the total for the tooltip: only with one pile of more than one part, all of it
+--                                                known, and when the addon has the word for it
 --   Kit.ChartPiles.Held(options, range)                          the options of the scale of the values: its held ends never leave zero out
 --
 -- What the game hides, and what is not a number, is a hole, left out by ChartData: a pile with one is not whole, and nothing says its total.
 local _, ns = ...
 local Kit = ns.Kit
-local Data = Kit.ChartData
+local Settings = Kit.Settings
+local Data, Scale = Kit.ChartData, Kit.ChartScale
 local number = Data.Number
 
 local Piles = {}
@@ -114,6 +117,12 @@ function Piles.Values(kit, gone, stacked, range, goals)
 	if not range then Data.Widen(out, 0) end
 	for _, goal in ipairs(goals) do Data.Widen(out, goal.value) end
 	return out
+end
+
+function Piles.Total(options, column, lanes)
+	if #lanes ~= 1 then return end
+	local pile, word = Piles.Pile(column, lanes[1], true), Settings.Text("KIT_TOTAL")
+	if pile.whole and #pile > 1 and Data.Shown(word) then return word .. ": " .. Scale.Words(options, pile.up + pile.down) end
 end
 
 -- The options of the scale of the values: the ends a chart of columns is held at never leave zero out.

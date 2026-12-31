@@ -1,7 +1,7 @@
 -- Part 11: textures, lines, masks and colours.
 --
--- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Facts G9, G11, G13 and V1
--- of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
+-- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Facts G9, G11, G13, G15, G16
+-- and V1 of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
 --
 -- Gives the tests:
 --   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture answers true and keeps nothing (G11),
@@ -118,6 +118,24 @@ ui.keep(base, "SetTextureSliceMargins", "sliceMargins", ui.check.numbers(4))
 ui.keep(base, "SetTextureSliceMode", "sliceMode", ui.check.number)
 -- The modes of a slice. Here for every client, so that a domain that fills `Enum` does not change what is found in it.
 Mock.Into("Enum", { UITextureSliceMode = Mock.Namespace("Enum.UITextureSliceMode", { Stretched = 0, Tiled = 1 }) })
+
+-- G15: 1 upper left, 2 lower left, 3 upper right, 4 lower right; how far each corner is from its place, y upwards.
+local function corner(value, name)
+	value = ui.number(value, name)
+	if value ~= 1 and value ~= 2 and value ~= 3 and value ~= 4 then error(name .. ": a corner is a number from 1 to 4 (G15)", 3) end
+	return value
+end
+function t.SetVertexOffset(self, index, x, y)
+	local look = ui.rec(self, "SetVertexOffset").look
+	index = corner(index, "SetVertexOffset")
+	look.corners = look.corners or {}
+	look.corners[index] = { ui.number(x, "SetVertexOffset"), ui.number(y, "SetVertexOffset") }
+end
+function t.GetVertexOffset(self, index)
+	local at = (ui.rec(self, "GetVertexOffset").look.corners or {})[corner(index, "GetVertexOffset")]
+	return at and at[1] or 0, at and at[2] or 0
+end
+function t.ClearVertexOffsets(self) ui.rec(self, "ClearVertexOffsets").look.corners = nil end
 
 function t.SetGradient(self, orientation, from, to)
 	local look = ui.rec(self, "SetGradient").look

@@ -273,6 +273,13 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 82. **A variant that has no axes does not call the ground** (`spark`): the ground is a part a chart holds, not a base it is made on.
 83. **The shape of a curve is numbers only** (`ChartPaths`): it never leaves the two values it joins because of its slopes, not because it is cut at the edge, and it is tested without a client.
 
+### What K3.28 taught
+
+84. **What the client may do badly is behind one file** (`ChartFill`). The numbers of an area know nothing of how it is painted, so if the game shows a line between two pieces, only that file changes.
+85. **Pieces that touch share an edge by construction**: both hang on the same corner of the plot and take the same numbers. Nothing is rounded, and nothing lies on the next one to hide a gap: half transparent, it would be seen as a darker line.
+86. **A border of a pile is a curve through its own sums**, not the sum of curves: it never leaves its values, and where it would go under the border before it, it follows that one. The line and what the next series stands on are one list of points.
+87. **A pile of lines asks `ChartPiles`, as columns do**: one answer for the scale, the sides of zero and the total. What a line needs beside it is in `ChartStack`.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

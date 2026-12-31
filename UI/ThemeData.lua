@@ -552,8 +552,10 @@ D.states = {
 -- `dead`: the whole frame of a unit that is out of range, or dead. `incoming`: the heals on their way, in the colour of the health. `gone`: the dark
 -- over the part of the time of an effect that has passed. `faint`: the other series of a chart while the pointer is over one name of its legend.
 -- `off`: the name of a series that the player hid, which is also struck through. `join`: the dots over a hole of a line, weaker than the line.
+-- `area`: what a line of a chart fills, `pile`: what each of some lines one on the other adds; `areaStart` and `areaEnd`: an area that fades, at its
+-- upper edge and at its lower one.
 D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24, square = .16, far = .45, dead = .50, incoming = .50, gone = .66,
-	faint = .20, off = .55, join = .70 }
+	faint = .20, off = .55, join = .70, area = .16, pile = .45, areaStart = .75, areaEnd = .05 }
 
 -- How strong the glow is behind a thing, and behind the letters of a title. Only with `effects` on; the one of the letters in dark themes only.
 -- 45 % is on the page the owner approved; 55 % is what the addons in use have today (docs/look.md), and was not on that page.

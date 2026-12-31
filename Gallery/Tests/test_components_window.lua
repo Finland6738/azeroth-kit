@@ -79,9 +79,9 @@ describe("the window of the components", function()
 		end
 	end)
 
-	-- nine of the ground (K3.24), nine of the legend, the tooltip and the wait (K3.25) and twelve of more lines (K3.27); the ten of the
-	-- columns and bars (K3.26)
-	for component, count in pairs({ LineChart = 30, BarChart = 10 }) do
+	-- nine of the ground (K3.24), nine of the legend, the tooltip and the wait (K3.25), twelve of more lines (K3.27) and six of
+	-- areas (K3.28); the ten of the columns and bars (K3.26)
+	for component, count in pairs({ LineChart = 36, BarChart = 10 }) do
 		it("shows the cases of a " .. component .. ", each drawn or waiting, in every theme", function()
 			command("components " .. component)
 			ns.Components.Finish()

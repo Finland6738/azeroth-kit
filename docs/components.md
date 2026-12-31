@@ -145,7 +145,7 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `makeRow` | call | makes what a row holds, once | List, Table | A U P F `rowSetup` |
 | `fillRow` | call | fills it with one of the data | List, Table | A U P F `rowUpdate` |
 | `empty` | text | what is said when there are no rows | List, Table, LineChart, BarChart | A P `emptyText`; A `empty` |
-| `series` | list | the series of a chart: `{ id, text, token, points }`; a line also `dash`, `gaps` and `point`; of a BarChart also `line` and `group` | LineChart, BarChart | A `points`, `alts` |
+| `series` | list | the series of a chart: `{ id, text, token, points }`; a line also `dash`, `gaps` and `point`; of a LineChart also `area`, `band` and `fade`; `line` and `group` in a BarChart and in what is `stacked` | LineChart, BarChart | A `points`, `alts` |
 | `atLeast` | number | the end its axis has at the least: a value under it still widens it | LineChart, BarChart | none |
 | `atMost` | number | the same, at the other end | LineChart, BarChart | none |
 | `scale` | choice | what the values, or the x, are when they are not plain numbers: `log`, `names`, `time` | LineChart, BarChart | none |
@@ -159,7 +159,7 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `tip` | choice | what the pointer reads: `all` the series at that x, only the nearest `point`, or `none` | LineChart, BarChart | none |
 | `tipText` | call | one more line in that, of the addon: `(at)` | LineChart, BarChart | none |
 | `progress` | number | how far the gathering of the data is, from 0 to 1, while `loading` | LineChart, BarChart | none |
-| `stacked` | flag | the series one on the other: over zero they go up, under zero down | BarChart | none |
+| `stacked` | flag | the series one on the other: over zero they go up, under zero down | LineChart, BarChart | none |
 | `range` | flag | each point goes from a value to another, `{ from, to }`, and the scale need not hold zero | BarChart | none |
 | `values` | flag | at the end of each column its number, of each pile its total | BarChart | none |
 | `tokenOf` | call | the colour of a column by its value: `(value, id, x, to)` gives a token; of a point of a line, `(value, id, x)` | LineChart, BarChart | none |
@@ -271,6 +271,7 @@ them as any option it does not have; the step that brings them takes its line aw
 - **A CopyBox asks two more texts** (approved by the owner, 2026-12-28): `KIT_COPY` for the tooltip of its button and `KIT_COPY_ALL` for the button of many lines.
 - **A point of a LineChart** is a number, or `{ x, y, text }`, `text` the words under the axis; `false` is a hole. There is no option for the words under the axis.
 - **A BarChart takes the same series and points** (K3.26, *proposed*). With `range` a point is `{ from, to, x, text }`. Two words of a series are its own: **`line = true`** draws it as a line over the columns, and **`group`** names its pile, so that with `stacked` there are piles side by side.
+- **What is filled under a line is a word of its series** (K3.28, *proposed*): `area` (`zero`, `bottom` or `top`), `band` (the `id`, the name or the place of the series it goes to) and `fade` (true). **`stacked` is of the chart**: it says how the series stand to each other. Then `area`, `band` and `fade` of what is stacked are not heard, and a series with `line = true` is a line over the piles. A line over the columns of a BarChart fills nothing.
 
 **More lines (K3.27), proposed.** How they look is in [the rules](look.md#more-lines).
 
@@ -617,6 +618,7 @@ Family Charts; variants `one-or-more-lines`, `spark`; sizes `md`; states `loadin
 | `progress` | number from 0 to 1 | — |
 | `scale` | `log`, `names`, `time` | — |
 | `series` | list | — |
+| `stacked` | flag | `false` |
 | `step` | number from 0 | — |
 | `text` | text | — |
 | `tip` | `all`, `point`, `none` | `all` |

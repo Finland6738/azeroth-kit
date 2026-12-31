@@ -91,10 +91,34 @@ local function lineOf(one)
 	return dash, gaps, point
 end
 
--- The option `series` of the component `name`: { key, text, token, points, line, group, dash, gaps, point } for each, its colour chosen by its place when it says
--- none; and the columns, every x there is, in order: { x, text, values, ends }, where values[i] is that of the series i. A series with
--- `line = true` is drawn as a line by a chart of columns, `group` names its pile. With `range` the points of the others go from a value to
--- another: values[i] is the first and ends[i] the second.
+-- What a chart of lines fills for the series: `area`, from its line to "zero" (or true), to the "bottom" or to the "top" of the plot; `band`, to
+-- the line of another series, by what that one is called; `fade`, weaker downwards, to zero when nothing else is said.
+local EDGES = { zero = true, bottom = true, top = true }
+local function areaOf(one)
+	local area, band, fade = one.area, one.band, one.fade
+	if Client.IsSecret(area) then area = nil end
+	if area == true then area = "zero" elseif type(area) ~= "string" or not EDGES[area] then area = nil end
+	if Client.IsSecret(band) or type(band) ~= "string" and type(band) ~= "number" then band = nil end
+	fade = not Client.IsSecret(fade) and fade == true or nil
+	return area or fade and "zero" or nil, band, fade
+end
+
+-- `band` is the place of the other series from now on, and both lines are the `border` of a band. One that names nobody, or itself, is none.
+local function bandsOf(series)
+	local places = {}
+	for i, one in ipairs(series) do places[one.key] = i end
+	for i, one in ipairs(series) do
+		local other = one.band ~= nil and places[one.band] or nil
+		if other == i then other = nil end
+		one.band = other
+		if other then one.border, series[other].border = true, true end
+	end
+end
+
+-- The option `series` of the component `name`: { key, text, token, points, line, group, dash, gaps, point, area, band, fade, border } for each, its
+-- colour chosen by its place when it says none; and the columns, every x there is, in order: { x, text, values, ends }, where values[i] is that
+-- of the series i. A series with `line = true` is drawn as a line by a chart of columns, `group` names its pile. With `range` the points of the
+-- others go from a value to another: values[i] is the first and ends[i] the second.
 function Data.Series(list, name, range)
 	local series, columns, byX, used = {}, {}, {}, {}
 	for i, one in ipairs(list or {}) do
@@ -105,8 +129,9 @@ function Data.Series(list, name, range)
 			local points = pointsOf(one.points, range and not line)
 			local index = #series + 1
 			local dash, gaps, point = lineOf(one)
+			local area, band, fade = areaOf(one)
 			series[index] = { key = keyOf(one, index, used), text = one.text, token = token, points = points, line = line, group = groupOf(one),
-				dash = dash, gaps = gaps, point = point }
+				dash = dash, gaps = gaps, point = point, area = area, band = band, fade = fade }
 			for _, point in ipairs(points) do
 				local column = byX[point.x]
 				if not column then
@@ -122,6 +147,7 @@ function Data.Series(list, name, range)
 		end
 	end
 	table.sort(columns, function(a, b) return a.x < b.x end)
+	bandsOf(series)
 	return series, columns
 end
 

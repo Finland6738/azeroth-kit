@@ -11,13 +11,16 @@
 	<Script file="ChartTip.lua"/>
 	<Script file="ChartWait.lua"/>
 	<Script file="ChartPaths.lua"/>
+	<Script file="ChartAreas.lua"/>
+	<Script file="ChartFill.lua"/>
 	<Script file="ChartLines.lua"/>
 	<Script file="ChartPoints.lua"/>
 	<Script file="ChartParts.lua"/>
+	<Script file="ChartPiles.lua"/>
+	<Script file="ChartStack.lua"/>
 	<Script file="ChartEntry.lua"/>
 	<Script file="ChartSpark.lua"/>
 	<Script file="ChartColumns.lua"/>
-	<Script file="ChartPiles.lua"/>
 	<Script file="ChartPlaces.lua"/>
 	<Script file="ChartNumbers.lua"/>
 	<!-- components -->

@@ -6,7 +6,7 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.25 are written too, and not seen in the game.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.28 are written too, and not seen in the game.*
 
 The 50 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -448,6 +448,7 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 
 ### K3.27 — More lines
 - Depends on: K3.25. Not together with K3.26
+- Landed on 2026-12-31 as `23a57a9`, without the whole suite.
 - Scope: the 12 cases of the table in `LineChart`: `curve` (`straight`, `smooth`, `step`), `dash`, `gaps`, `point`, `tokenOf`, the variant `spark`, and the entry from the left. A curve is many short straight lines, as few as the eye needs.
 - Proposed: Sonnet, high effort. The arithmetic is known, and the drawing says how each looks.
 - Done when:
@@ -473,11 +474,40 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 ### K3.28 — Areas
 - Depends on: K3.27
 - Scope: the 4 cases of the table in `LineChart`: `area` (`zero`, `bottom`, `top`), `band`, `stacked`, `fade`.
-- First: a line of the check in the game, whether a picture with moved corners has no gap and no double edge beside the next one, also when it is half transparent.
+- First: a line of the check in the game, whether a picture with moved corners has no gap and no double edge beside the next one, also when it is half transparent. **Not asked yet**: the call is read in the documentation of the client ([G15](../client-facts.md)), the edges are G16, *guessed*, and the way of drawing is behind one file.
 - Proposed: Opus, medium effort. A fill made of many pieces with moved corners is new to the kit, and where a line crosses zero it is two shapes.
 - Done when:
-  - [ ] The common tests pass, with a line that crosses zero, a hole, and two lines of a band that cross.
-  - [ ] The gallery shows the 4 cases, and the owner saw them in the game.
+  - [ ] The common tests pass, with a line that crosses zero, a hole, and two lines of a band that cross. The three cases are tested in `Tests/test_areas.lua`; the common tests were **not run**.
+  - [x] The cost of six areas of 400 points beside their lines is measured (below).
+  - [ ] The gallery shows the 4 cases, and the owner saw them in the game. They are written, six charts with the three ends of an area; the tests of the gallery were not run.
+- **What is where** ([how it is made](../../UI/README.md#areas), [why](../adr/0006-how-the-code-is-built.md#what-k328-taught), [how it looks](../look.md#areas)): `ChartAreas`, `ChartStack` and `ChartFill` in the family Charts, and the picture `Shapes/fade.tga`. `area`, `band` and `fade` are of a series, `stacked` of the chart, as in the drawing. Without them `LineChart` and `BarChart` look and answer as before: their tests are unchanged and pass.
+- **The cost**, `python -X utf8 Tests/measure_areas.py`, on the mock client, the least of three runs, in a chart 600 by 220. An area has at most one piece for each point of its width.
+
+  | Six series | Lines | Pieces | Made, ms | New data, ms |
+  |---|---|---|---|---|
+  | 400 points, lines alone | 2,394 | 0 | 94 | 59 |
+  | with areas | 2,394 | 2,394 | 207 | 136 |
+  | with areas that fade | 2,394 | 2,394 | 207 | 142 |
+  | stacked | 2,394 | 2,394 | 252 | 156 |
+  | 40 points, lines alone | 234 | 0 | 11 | 6 |
+  | with areas | 234 | 234 | 20 | 13 |
+  | with areas that fade | 234 | 234 | 24 | 15 |
+  | stacked | 234 | 234 | 29 | 19 |
+
+  So an area costs a little more than its line. The time of the game is not measured.
+- **Not seen in the game (2026-12-31), all of it.** Only the game can say whether a hair or a double line is seen between two pieces, and whether the colour that fades has no steps: the step `chartareas` of part 4 of the walk.
+- Proposed, for the owner to confirm:
+  - the names **`area`** (`zero`, `bottom`, `top`), **`band`** and **`fade`** of a series, and **`stacked`** of the chart, as in a BarChart;
+  - 16 % for an area, 45 % for a pile, from 75 % to 5 % for one that fades, and lines of 1 point at the sides of a band;
+  - one that fades is weaker downwards also under zero, and is plain with the effects off;
+  - between two parts of a pile there is the line of the lower one, not the 2 points of ground that columns have;
+  - an area never changes the scale: with zero out of it, it goes to the nearest edge;
+  - in a pile an x without a value is a hole for that series and the others stand on what is left, as in columns;
+  - a line over the columns fills nothing; `spark` takes all of them.
+- Known: in a **curved** pile, where a series goes from over zero to under it, it passes from one side of the pile to the other straight, and there it can cross another or leave a thin part empty. Straight lines and series that keep their side do not have it.
+- For the steps after:
+  - **K3.29**: `Mock.Look(texture).corners` holds what `SetVertexOffset` moved. If a slice has to be made of triangles, a picture with two corners in one place is one; `ChartFill.Put` has upright sides only, so a slice needs a file of its own. The answer to G16 holds for it too.
+  - **K3.30**: a point is always over the areas, on the layer of `ChartPoints`. The cells of a heatmap have upright sides and need no moved corner.
 
 ### K3.29 — Round charts
 - Depends on: K3.28
