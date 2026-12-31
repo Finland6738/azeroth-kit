@@ -6,6 +6,8 @@ local Showcase, L = ns.Showcase, ns.L
 
 local WIDE, TALL = 360, 200
 local DAMAGE = { 620, 710, 680, 790, 840, 910, 880 }
+local AVERAGE = { 540, 600, 560, 650, 690, 760, 720 }
+local BEST = { 700, 780, 760, 860, 930, 1010, 980 }
 
 local function list(text)
 	local out = {}
@@ -21,6 +23,27 @@ local function points(values, words)
 end
 
 local function week() return { { text = L["CHART_YOU"], points = points(DAMAGE, list(L["DATA_DAYS"])) } } end
+
+-- Three lines of a week, for what a legend and a tooltip do with more than one.
+local function three()
+	local days = list(L["DATA_DAYS"])
+	return { { id = "you", text = L["CHART_YOU"], points = points(DAMAGE, days) },
+		{ id = "average", text = L["CHART_AVERAGE"], points = points(AVERAGE, days) },
+		{ id = "best", text = L["CHART_BEST"], points = points(BEST, days) } }
+end
+
+-- What was gathered each day, of two kinds, and the line of the addon under them in the tooltip.
+local function gold()
+	local days = list(L["DATA_DAYS"])
+	return { { text = L["CHART_QUESTS"], points = points({ 12, 18, 9, 22, 14, 30, 26 }, days) },
+		{ text = L["CHART_KILLS"], points = points({ 8, 10, 12, 9, 16, 21, 18 }, days) } }
+end
+
+local function total(at)
+	local sum = 0
+	for _, one in ipairs(at.values) do sum = sum + one.value end
+	return L["CHART_TOTAL"]:format(sum)
+end
 
 -- How many are online on each day of a month: four days without a number, and one that is not there at all.
 local function month()
@@ -51,6 +74,15 @@ local CASES = {
 	{ { "text" }, function() return { series = week(), text = L["CHART_TITLE"] } end },
 	{ { "text", "note" }, function() return { series = week(), text = L["CHART_TITLE"], note = L["CHART_NOTE"] } end },
 	{ { "lines" }, function() return { series = week(), lines = { { value = 750, text = L["CHART_GOAL"] } } } end },
+	{ { "legend", "top" }, function() return { series = three(), legend = "top" } end },
+	{ { "legend", "left" }, function() return { series = three(), legend = "left" } end },
+	{ { "legend", "right" }, function() return { series = three(), legend = "right" } end },
+	{ { "toggle" }, function() return { series = three(), toggle = true, off = "average" } end },
+	{ { "legendValues" }, function() return { series = three(), legendValues = true } end },
+	{ { "tip", "point" }, function() return { series = three(), tip = "point" } end },
+	{ { "tipText" }, function() return { series = gold(), tipText = total } end },
+	{ { "loading" }, function() return { series = {}, loading = true } end },
+	{ { "loading", "progress" }, function() return { series = {}, loading = true, progress = 0.62 } end },
 }
 
 local more = {}

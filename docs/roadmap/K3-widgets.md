@@ -6,7 +6,7 @@
 
 *State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.24 are written too, and not seen in the game.*
+boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.25 are written too, and not seen in the game.*
 
 The 49 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -385,6 +385,7 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
   - [ ] The owner saw them in the game.
 - **The colours of the series beside each other**, measured again with the measure of the kit: 16.9 at the least for normal eyes, where 10 is asked, and 7.3 for the eyes a palette is made for, where 7 is asked; violet and pink are 20.7 apart. No colour changes ([ADR 0004](../adr/0004-the-rules-of-the-look.md#the-least-distances)). Fills that touch will also have 2 points of ground between them.
 - **The part** is `ChartData`, `ChartTime`, `ChartScale` and `ChartGround` in the family Charts ([why](../adr/0006-how-the-code-is-built.md#what-k324-taught), [how a chart stands on it](../../UI/README.md#a-chart-with-axes)). A small chart takes 0.94 ms where it took 0.91, a large one the same.
+- **Landed on 2026-12-31** as `a4e54f9`, with 2339 tests passed, 0 failed, 5 skipped.
 - **Not seen in the game (2026-12-31), all of it.** Only the game can say whether a text that goes upwards is sharp and in its place (X11) and whether the dashes are even: the step `chartnames` of part 4 of the walk. Whether `date` and `time` of the client answer there as in Lua for every zone was not tried either.
 - Proposed, for the owner to confirm:
   - **`note` in place of `detail`** for the second line of the title, as in a Card and a Window. The other eight names are those above;
@@ -403,8 +404,21 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 - Scope: the 6 cases of the table, for every chart: `legend` (`bottom`, `top`, `left`, `right`, `none`), `legendValues`, `toggle`, `tip` (`all`, `point`), `tipText`, `loading`. Waiting is made with `Progress` or `Placeholder`, which the kit has.
 - Proposed: Sonnet, high effort. The pieces are there; the cases are many and clear.
 - Done when:
-  - [ ] The common tests pass; a series that is hidden leaves the scale right and the other colours as they were; the keyboard reaches the names of the legend.
+  - [x] The common tests pass; a series that is hidden leaves the scale right and the other colours as they were; the keyboard reaches the names of the legend.
   - [ ] The owner saw them in the game.
+- **The parts** are `ChartLegend`, `ChartTip` and `ChartWait` in the family Charts ([why](../adr/0006-how-the-code-is-built.md#what-k325-taught), [how a chart holds them](../../UI/README.md#the-legend-the-tooltip-and-the-wait)). The Progress has a list of its own now, `UI/Feedback/Progress.xml`, which an addon with a chart names before `Charts.xml`.
+- The gallery shows the 6 cases in 9 charts, `/kitg components LineChart`. In part 4 of the walk the step `chartlarge` asks to press a name too.
+- **Not seen in the game (2026-12-31), all of it.**
+- Proposed, for the owner to confirm:
+  - the names of the options are those above, and with them **`off`** (the hidden series), **`onChange`**, **`form`**, **`progress`** and the **`id`** of a series;
+  - **a goal of `lines` cannot be hidden**, and stays on the scale;
+  - `legendValues` writes the last value of a line; when all are hidden the scale stays that of all;
+  - a legend at a side is at most a third of the chart, and goes under it when its column is too high; over the chart it is under the title;
+  - a point of `tip = "point"` is found within 12; the two texts `KIT_ALL_HIDDEN` and `KIT_LOADING`; the veils of 20 % and 55 %.
+- For the steps after:
+  - **K3.26**: `mark = "square"` in the items of the legend; whether a hidden column leaves its place to the others is for that step to choose; `ChartTip.Near` is for points, so a column says itself which one is under the pointer.
+  - **K3.29**: the three parts need no ground; the legend takes its side with what `Measure` answers, and `ground:Titles` is not there, so the chart writes its own title.
+  - **K3.30**: the scale of colour of the heatmap is not a legend of series: it is its own.
 
 ### K3.26 — Columns and bars
 - Depends on: K3.25

@@ -36,11 +36,11 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | 4, components | `Base/` | Text, Icon, Divider, Layout, Placeholder, Spinner, ScrollArea. One folder for each family, with its list, `<Family>/<Family>.xml` |
 | | `Actions/` | Button, IconButton, ButtonGroup, Toolbar |
 | | `Choices/` | Checkbox, RadioGroup, ChipGroup, Switch, Range, Select; the Range is a part with a list of its own, `Range.xml` |
-| | `Feedback/` | Badge, Chip, Progress, Tooltip, Message, Toast, Alert, EmptyState; the Chip with its Badge is a part with a list of its own, `Chip.xml`; under them `Passing.lua`, what goes away by itself |
+| | `Feedback/` | Badge, Chip, Progress, Tooltip, Message, Toast, Alert, EmptyState; the Chip with its Badge is a part with a list of its own, `Chip.xml`, and so is the Progress, `Progress.xml`; under them `Passing.lua`, what goes away by itself |
 | | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm |
 | | `Data/` | Table |
-| | `Charts/` | LineChart; under it what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua` |
+| | `Charts/` | LineChart; under it what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; and what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua` |
 | | `Game/` | StatusBar, IconSlot, UnitFrame, CastBar; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health; and `Absorb.lua`, `ns.Kit.Absorb`: the white of a shield on any health bar of the client; `Incoming.lua`, `ns.Kit.Incoming`: the heals on their way, after it; `EffectStrips.lua`, what a UnitFrame has in its two strips; and `LevelScale.lua`, `ns.Kit.LevelScale`: which colours a level has beside the player's own; `WoundScale.lua`, `ns.Kit.WoundScale`: the colour of a health by how much is left, also hidden; `Units.lua`, `ns.Kit.Units`: who a unit is and what a UnitFrame is told of it; `Casts.lua`, `ns.Kit.Casts`: what a unit casts and a CastBar that follows it; `Effects.lua`, `ns.Kit.Effects`: the effects of a unit, and what surely lacks. These three are the only files of the family that ask the game who a unit is. Over them, the frames on the screen: `Movable.lua`, `ns.Kit.Movable`, a place the player moves; `UnitGroup.lua`, `ns.Kit.UnitGroup`, a group in lines of five; `UnitSet.lua`, `ns.Kit.UnitSet`, all of them in place of those of the game |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
@@ -53,6 +53,7 @@ The `.toc` names each family the addon uses **and those they need, each once and
 Libs\AzerothKit\Kit.xml
 Libs\AzerothKit\UI\Base\Base.xml
 Libs\AzerothKit\UI\Actions\Actions.xml
+Libs\AzerothKit\UI\Feedback\Progress.xml
 Libs\AzerothKit\UI\Charts\Charts.xml
 Libs\AzerothKit\UI\Choices\Range.xml
 Libs\AzerothKit\UI\Inputs\Inputs.xml
@@ -66,7 +67,7 @@ Libs\AzerothKit\UI\Navigation\Navigation.xml
 Libs\AzerothKit\UI\Windows\Windows.xml
 ```
 
-An addon that uses only some takes away the others: `python tools/kit.py check-addon` names each line that is missing, in the order to write them, and each that is in the wrong place. `Range.xml` and `Chip.xml` are parts of a family that
+An addon that uses only some takes away the others: `python tools/kit.py check-addon` names each line that is missing, in the order to write them, and each that is in the wrong place. `Range.xml`, `Chip.xml` and `Progress.xml` are parts of a family that
 another family needs without the rest. In a test, `Mock.LoadFamily(path, name, ns)` loads a family after those it needs.
 
 ## A component
@@ -143,12 +144,44 @@ ground:Names(ends)                                                        -- alw
 | columns, rows of a heatmap | a scale of your own for that side: `{ ticks = { { x, text } }, Over = function(length) return function(x) ... end end }` |
 | stacked, from a value to another, a band | widen the range with what is really drawn, `Data.Widen(range, total)`, before `Scale.Values` |
 | values on both axes, as points have | `Scale.Values` on both, each with a range of its own; the options are those of one axis, so give the other a table of its own |
-| a legend at the bottom | say its height in `room.bottom`. At the top or at a side the ground has no room for it yet: K3.25 adds it there, beside `bottom` |
+| a legend | measure it first (below), and say what it takes, with 8 points of air, in `room.bottom` or `top` (its height), `left` or `right` (its width) |
+| a title, when there is no ground | `ground:Titles(width)` writes it and says how high it is |
+| words in place of the data | `ground:Empty(words, width)` with no drawing at all; `ground:Say(words)` over the plot, when there is one |
+| the names at the end of the lines | `ground.ends[i]` is that of `ends[i]` of `ground:Names` |
 | pieces used again | `Ground.Take(pool, i, make)` and `Ground.Rest(pool, from)`; a text with `ground:Text` |
 | a size that changes | in `OnSizeChanged`, draw again only `if ground:Resized()` |
 | release | `ground:Clear()` in `clear` |
 
 Two fills that touch have 2 points of ground between them. `Client.Date` and `Client.Moment` are the calendar of the player's computer.
+
+### The legend, the tooltip and the wait
+
+Three parts a chart holds, with axes or not. A chart takes their options and calls them; it has nothing else to do for them.
+
+```lua
+options = Ground.Options(Legend.Options(ChartTip.Options(Wait.Options({ series = { kind = "list" } }))))
+states = { "loading" }
+
+kit.legendPart = Kit.ChartLegend.New(self, told)     -- told.pick(owner, key), told.over(owner, key or nil)
+kit.tip = Kit.ChartTip.New(plot, hover)              -- in `build`, after the scripts of `hover`
+kit.wait = Kit.ChartWait.New(self)
+
+local visible, gone = Data.Visible(series, options.off)                  -- each drawing: the range is of `visible`, the colours of `series`
+local side, wide, tall = kit.legendPart:Measure(items, options.legend, width, height, options.toggle)
+kit.legendPart:Place(x, y)                                               -- after the plot is laid
+kit.legendPart:Keys(options.form, options.toggle and tall > 0)
+kit.tip:Say(options, { x = at, text = words, values = { { id, text, value } } }, px, py)    -- px, py from the lower left of the plot
+kit.wait:Show(width, height, titles, options.progress)                   -- and `Hide` when the data are drawn
+```
+
+| For | Do |
+|---|---|
+| a part, a column | `mark = "square"` in the item of the legend |
+| what cannot be hidden | `fixed = true` in its item |
+| the number beside a name | `said`, a text already written; `Data.Last(series[i])` is the last value of a line |
+| the nearest point | `Kit.ChartTip.Near(series, gone, ground.geometry, x, y)`; a shape of its own says for itself which part is under the pointer |
+| the player's press on a name | toggle the key in a copy of `off`, `self:Set("off", copy)`, then `onChange` |
+| fainter series | `D.veils.faint` on all but the one of `told.over` |
 
 ## Painting
 

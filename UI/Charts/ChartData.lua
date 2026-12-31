@@ -48,17 +48,27 @@ local function pointsOf(list)
 	return out
 end
 
--- The option `series` of the component `name`: { text, token, points } for each, its colour chosen by its place when it says none; and the
+-- What a series is called by, for the addon and for the choice of the player: its `id`, else its name, else its place. A name the game hides,
+-- or one of another series, is not one: then it is the place.
+local function keyOf(one, place, used)
+	local key = one.id
+	if Client.IsSecret(key) or type(key) ~= "string" and type(key) ~= "number" then key = one.text end
+	if Client.IsSecret(key) or type(key) ~= "string" and type(key) ~= "number" or used[key] then key = place end
+	used[key] = true
+	return key
+end
+
+-- The option `series` of the component `name`: { key, text, token, points } for each, its colour chosen by its place when it says none; and the
 -- columns, every x there is, in order: { x, text, values }, where values[i] is that of the series i.
 function Data.Series(list, name)
-	local series, columns, byX = {}, {}, {}
+	local series, columns, byX, used = {}, {}, {}, {}
 	for i, one in ipairs(list or {}) do
 		if isTable(one) then
 			local token = one.token
 			if token == nil or Options.Wrong({ kind = "token" }, token) then token = "series-" .. (#series % SERIES + 1) end
 			local points = pointsOf(one.points)
 			local index = #series + 1
-			series[index] = { text = one.text, token = token, points = points }
+			series[index] = { key = keyOf(one, index, used), text = one.text, token = token, points = points }
 			for _, point in ipairs(points) do
 				local column = byX[point.x]
 				if not column then
@@ -75,6 +85,30 @@ function Data.Series(list, name)
 	end
 	table.sort(columns, function(a, b) return a.x < b.x end)
 	return series, columns
+end
+
+-- The series that are drawn, those `off` does not name (a key, or a list of them: the choice of the player); and off[i], true for the series i
+-- that is not. What is not drawn keeps its place, and so its colour.
+function Data.Visible(series, off)
+	local named = {}
+	if isTable(off) then
+		for _, key in ipairs(off) do named[key] = true end
+	elseif off ~= nil and not Client.IsSecret(off) then
+		named[off] = true
+	end
+	local visible, gone = {}, {}
+	for i, one in ipairs(series) do
+		if named[one.key] then gone[i] = true else visible[#visible + 1] = one end
+	end
+	return visible, gone
+end
+
+-- The last value of a series, for the legend: a hole is passed over. Nothing when it has none.
+function Data.Last(one)
+	for i = #one.points, 1, -1 do
+		local y = one.points[i].y
+		if y then return y end
+	end
 end
 
 -- The option `lines` of the component `name`: the goals, { value, text } for each. One whose value is hidden or is no number has no place.

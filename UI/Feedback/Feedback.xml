@@ -1,11 +1,11 @@
 <!-- The family Feedback: what tells the player how things are. A Toast, an Alert and an EmptyState hold buttons of the family Actions, and an
-     EmptyState that waits a Spinner of the family Base. The Chip and the Badge are a part with a list of its own, Chip.xml. -->
+     EmptyState that waits a Spinner of the family Base. The Chip and the Badge are a part with a list of its own, Chip.xml, and so is the Progress,
+     Progress.xml: Charts needs it, for a chart that waits. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<!-- needs: Base, Actions, Feedback/Chip -->
+	<!-- needs: Base, Actions, Feedback/Chip, Feedback/Progress -->
 	<!-- base -->
 	<Script file="Passing.lua"/>
 	<!-- components -->
-	<Script file="Progress.lua"/>
 	<Script file="Tooltip.lua"/>
 	<Script file="Message.lua"/>
 	<Script file="Toast.lua"/>

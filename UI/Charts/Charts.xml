@@ -1,10 +1,15 @@
-<!-- The family Charts: numbers as drawings. It needs no other family. -->
+<!-- The family Charts: numbers as drawings. A chart that waits for its data holds a Placeholder of the family Base, or a Progress, which is a
+     part of Feedback with a list of its own. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- needs: Base, Feedback/Progress -->
 	<!-- base -->
 	<Script file="ChartData.lua"/>
 	<Script file="ChartTime.lua"/>
 	<Script file="ChartScale.lua"/>
 	<Script file="ChartGround.lua"/>
+	<Script file="ChartLegend.lua"/>
+	<Script file="ChartTip.lua"/>
+	<Script file="ChartWait.lua"/>
 	<!-- components -->
 	<Script file="LineChart.lua"/>
 </Ui>

@@ -6,7 +6,7 @@ One file for each milestone. A step is one session, one branch and one pull requ
 |---|---|---|---|---|
 | **K1** | [K1-tools.md](K1-tools.md) | tools and mock client | 9 + R | K1.1 to K1.7 done, K1.8 waits for the last answers of the game |
 | **K2** | [K2-look.md](K2-look.md) | rules of the look, page to approve, themes, media, motion, keys, bars | 8 + R | K2.1 to K2.6 done, K2.7 and K2.8 wait for the last answers of the game |
-| **K3** | [K3-widgets.md](K3-widgets.md) | the 49 components of the first version | 30 + R | K3.1 to K3.24 written, K3.25 to K3.30 to do; the owner's check in the game and the release wait |
+| **K3** | [K3-widgets.md](K3-widgets.md) | the 49 components of the first version | 30 + R | K3.1 to K3.25 written, K3.26 to K3.30 to do; the owner's check in the game and the release wait |
 | **K4** | [K4-addons.md](K4-addons.md) | the gate, then the addons | 7 + R | after K3 |
 | **K5** | [K5-more.md](K5-more.md) | three extra themes and the next components | 3 + R | for the future |
 

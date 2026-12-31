@@ -9,12 +9,16 @@
 --   local g = ground:Lay(spec)                     lays all of it, and gives { wide, tall, x(value), y(value) }: a point of the plot from its lower
 --                                                  left corner. It is ground.geometry too
 --   ground:Names(ends)                             the words at the right of the plot, { y, text, token } for each, apart from each other; those of
---                                                  the goals are put among them. Always after Lay, with an empty list when the chart has none
+--                                                  the goals are put among them. Always after Lay, with an empty list when the chart has none.
+--                                                  ground.ends[i] is then the text of ends[i]
+--   ground:Titles(width)                           how high the title and its second line are, in a chart this wide: what is under them begins there
+--   ground:Say(words)                              after Lay: these words over the middle of the plot, when there is nothing in it to draw
 --   ground:Empty(words)                            instead of Lay when there is nothing to draw: the title and these words
 --   ground:Clear()                                 all of it away
 --
--- `spec`: width and height (of Room); left and bottom, an axis for each; names, the { text, token } that Names will write; room = { bottom }, what the
--- chart keeps for itself under the axes (a legend); goals (ChartScale.Goals). An axis is
+-- `spec`: width and height (of Room); left and bottom, an axis for each; names, the { text, token } that Names will write; goals
+-- (ChartScale.Goals); room = { top, bottom, left, right }, what the chart keeps for itself around the drawing (a legend): `top` under the title,
+-- `bottom` under the axes. ground.above is then how far the plot is from the top. An axis is
 --   make(length, apart)   gives its scale on that length (ChartScale.lua), `apart` the least that is good between two words
 --   grid                  a line of the grid at each word: only for the scale of the values
 --   goals                 the goals are on it: across the plot from here
@@ -129,12 +133,12 @@ end
 
 function Ground.New(owner)
 	local self = Class.Object(Ground, { owner = owner, plot = CreateFrame("Frame", nil, owner), grid = {}, dashes = {},
-		leftWords = {}, bottomWords = {}, leftName = {}, bottomName = {}, names = {}, titles = {}, goals = {}, heights = {}, upright = 0 })
+		leftWords = {}, bottomWords = {}, leftName = {}, bottomName = {}, names = {}, ends = {}, titles = {}, goals = {}, heights = {}, upright = 0 })
 	self.probe = owner:CreateFontString(nil, "ARTWORK")
 	self.probe:Hide()
 	self.empty = owner:CreateFontString(nil, "ARTWORK")
 	Theme.Font(self.empty, "body-small")   -- a text with no font takes no words, not even none
-	self.empty:SetPoint("CENTER")
+	self.empty:SetPoint("CENTER", owner, "CENTER")
 	self.empty:SetWordWrap(true)
 	self.empty:SetJustifyH("CENTER")
 	return self
@@ -177,6 +181,8 @@ local function head(self, width, left)
 	if left then rest(self.titles, n + 1) end
 	return top
 end
+
+function Ground:Titles(width) return head(self, width) end
 
 -- The words at the left of the plot, not placed yet. Gives how wide the widest is.
 local function measure(self, axis, scale, width)
@@ -276,24 +282,26 @@ function Ground:Lay(spec)
 	local left, bottom, goals = spec.left, spec.bottom, spec.goals or {}
 	local small = self:High("number-small")
 	local named = self:High("body-small") + XS
+	local room = spec.room or {}
+	local atLeft, atRight, atTop = room.left or 0, room.right or 0, room.top or 0
 	self.empty:Hide()
 	self.goals = goals
 
 	-- up and down first: how many words the left has depends on it, and how wide the plot is on them
 	local titles = head(self, width)
-	local above, under = titles + math.ceil(small / 2), 0
+	local above, under = titles + atTop + math.ceil(small / 2), 0
 	if bottom.words then under = small + XS end
 	local belowWords = under + XS
 	if shown(bottom.name) then under = under + named end
-	under = under + (spec.room and spec.room.bottom or 0)
-	if bottom.goals and goals[1] then above = math.max(above, titles + self:High("label-small") + XS) end
+	under = under + (room.bottom or 0)
+	if bottom.goals and goals[1] then above = math.max(above, titles + atTop + self:High("label-small") + XS) end
 	local tall = math.max(height - above - under, 1)
 	local leftScale = left.make(tall, small + AIR)
 
 	local beside = shown(left.name) and named or 0
 	local widest = left.words == false and 0 or measure(self, left, leftScale, width)
 	rest(self.leftWords, left.words == false and 1 or #leftScale.ticks + 1)
-	local start = beside + widest + SM
+	local start = atLeft + beside + widest + SM
 	local right = XS
 	local function name(words, token)
 		local label = self:Text(self.names, 1, "label-small", token, words)
@@ -303,11 +311,12 @@ function Ground:Lay(spec)
 		if shown(one.text) then name(one.text, one.token) end
 	end
 	for _, goal in ipairs(left.goals and goals or {}) do name(goal.name, "text-2") end
+	right = right + atRight
 	local wide = math.max(width - start - right, 1)
 	local bottomScale = bottom.make(wide, bottom.apart or LABELS)
 
 	local g = { wide = wide, tall = tall, x = bottomScale.Over(wide), y = leftScale.Over(tall) }
-	self.geometry, self.left, self.bottom = g, leftScale, bottomScale
+	self.geometry, self.left, self.bottom, self.above = g, leftScale, bottomScale, above
 	plot:ClearAllPoints()
 	plot:SetPoint("TOPLEFT", owner, "TOPLEFT", start, -above)
 	plot:SetSize(wide, tall)
@@ -324,7 +333,7 @@ function Ground:Lay(spec)
 	local side = nameOf(self, self.leftName, left.name, tall)
 	if side then
 		side:SetRotation(math.pi / 2)   -- it goes up; its place is that of its middle, whichever way it is turned
-		side:SetPoint("CENTER", owner, "TOPLEFT", self:High("body-small") / 2, -above - tall / 2)
+		side:SetPoint("CENTER", owner, "TOPLEFT", atLeft + self:High("body-small") / 2, -above - tall / 2)
 	end
 	drawGoals(self, g, bottom.goals and g.x or g.y, bottom.goals and true or false)
 	return g
@@ -334,7 +343,8 @@ function Ground:Names(ends)
 	local first = self.upright   -- after those that are over the plot
 	local g, high = self.geometry, self:High("label-small")
 	local all = {}
-	for i, one in ipairs(ends) do all[i] = { y = one.y, text = one.text, token = one.token, n = i } end
+	for i, one in ipairs(ends) do all[i] = { y = one.y, text = one.text, token = one.token, n = i, ofEnds = i } end
+	for i = #self.ends, 1, -1 do self.ends[i] = nil end
 	for _, goal in ipairs(first == 0 and self.goals or {}) do
 		all[#all + 1] = { y = goal.at, text = goal.name, token = "text-2", n = #all + 1 }
 	end
@@ -353,25 +363,35 @@ function Ground:Names(ends)
 		local label = self:Text(self.names, first + i, "label-small", one.token, one.text)
 		label:SetWidth(math.max(math.min(widthOf(label, one.text, NAMES), NAMES), 1))
 		label:SetPoint("LEFT", self.plot, "BOTTOMLEFT", g.wide + XS, one.y)
+		if one.ofEnds then self.ends[one.ofEnds] = label end
 	end
 	rest(self.names, first + #all + 1)
 end
 
 local function bare(self)
 	for _, pool in ipairs({ self.grid, self.dashes, self.leftWords, self.bottomWords, self.names, self.leftName, self.bottomName }) do rest(pool, 1) end
-	self.goals, self.geometry, self.upright = {}, nil, 0
+	self.goals, self.geometry, self.upright, self.ends = {}, nil, 0, {}
 	self.plot:Hide()
 end
 
-function Ground:Empty(words, width)
-	bare(self)
-	head(self, width, 0)
+-- The words that say why there is nothing, `wide` across, in the middle of `over`.
+local function say(self, words, wide, over)
 	local empty = self.empty
 	empty:SetShown(shown(words))
 	Theme.Font(empty, "body-small", self.owner.kit.options.size)
 	Theme.Text(empty, "text-3")
-	empty:SetWidth(width)
+	empty:SetWidth(wide)
 	Theme.SetText(empty, words)
+	empty:ClearAllPoints()
+	empty:SetPoint("CENTER", over, "CENTER")
+end
+
+function Ground:Say(words) say(self, words, self.geometry.wide, self.plot) end
+
+function Ground:Empty(words, width)
+	bare(self)
+	head(self, width, 0)
+	say(self, words, width, self.owner)
 end
 
 function Ground:Clear()
@@ -379,4 +399,6 @@ function Ground:Clear()
 	rest(self.titles, 1)
 	self.empty:Hide()
 	Theme.SetText(self.empty, nil)
+	self.empty:ClearAllPoints()
+	self.empty:SetPoint("CENTER", self.owner, "CENTER")
 end

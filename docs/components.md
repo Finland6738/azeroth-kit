@@ -107,7 +107,7 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 |---|---|---|---|---|
 | `chosen` | flag | the addon says it is the chosen one | Button, IconButton, Chip, Card, UnitFrame | A P `isSelected`; U F `selected`; T `state` |
 | `disabled` | flag | it answers to nothing | all those that are pressed or written in | `SetEnabled` (all), the other way round; F `enabled` |
-| `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState | none |
+| `loading` | flag | it waits, and answers to nothing | Button, Table, List, EmptyState, LineChart | none |
 | `error` | error | something is wrong; the words that say what, where there is a place for them | Checkbox, RadioGroup, ChipGroup, Chip, Select, TextBox, TextArea, Field | none |
 | `readonly` | flag | it can be read and copied, not changed | TextBox, TextArea | T U `readOnly` |
 | `indeterminate` | flag | some yes and some no | Checkbox | none |
@@ -145,13 +145,20 @@ a Select, a RadioGroup, ButtonGroup, Tabs, a List and the others pass over the w
 | `makeRow` | call | makes what a row holds, once | List, Table | A U P F `rowSetup` |
 | `fillRow` | call | fills it with one of the data | List, Table | A U P F `rowUpdate` |
 | `empty` | text | what is said when there are no rows | List, Table, LineChart | A P `emptyText`; A `empty` |
-| `series` | list | the lines of a chart: `{ text, token, points }` | LineChart | A `points`, `alts` |
+| `series` | list | the lines of a chart: `{ id, text, token, points }` | LineChart | A `points`, `alts` |
 | `atLeast` | number | the end its axis has at the least: a value under it still widens it | LineChart | none |
 | `atMost` | number | the same, at the other end | LineChart | none |
 | `scale` | choice | what the values, or the x, are when they are not plain numbers: `log`, `names`, `time` | LineChart | none |
 | `xText` | text | the name of the axis under the chart | LineChart | none |
 | `yText` | text | the name of the axis at its left | LineChart | none (the `yText` of A is `format` here) |
 | `lines` | list | the goals: `{ value, text }`, a dashed line for each | LineChart | none |
+| `legend` | choice | where the names of the series are: `bottom`, `top`, `left`, `right`, `none` | LineChart | none |
+| `legendValues` | flag | beside each name its last value | LineChart | none |
+| `toggle` | flag | the player hides a series with a press on its name, and brings it back | LineChart | none |
+| `off` | ids | the series that are hidden, by `id`, else name, else place | LineChart | none |
+| `tip` | choice | what the pointer reads: `all` the series at that x, or only the nearest `point` | LineChart | none |
+| `tipText` | call | one more line in that, of the addon: `(at)` | LineChart | none |
+| `progress` | number | how far the gathering of the data is, from 0 to 1, while `loading` | LineChart | none |
 | `power` | choice | whose bar it is, and of what: the colours follow | StatusBar, UnitFrame | T `fill`, `state` |
 | `marks` | flag | the marks along the health, and what the smallest one is worth | StatusBar, UnitFrame | none |
 | `large` | flag | a hidden health may be over 100,000, as that of an elite or a boss | StatusBar, UnitFrame | none |
@@ -191,7 +198,7 @@ The first thing they receive is the component, then what is new.
 | Option | Takes | When | Components | Today |
 |---|---|---|---|---|
 | `onClick` | call | it was pressed, with the mouse or a key: `(widget, button)` | Button, IconButton, Chip, Card, IconSlot | A T U P F `onClick`; A P `press` |
-| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, List, Table, Nav | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
+| `onChange` | call | the player chose or wrote another value: `(widget, value)`. Never after a `Set` | Checkbox, RadioGroup, ChipGroup, Switch, ButtonGroup, Range, Tabs, Select, TextBox, TextArea, List, Table, Nav, LineChart | A T U P F `onChange`, `onSelect` (or by place); A `onToggle` |
 | `onCommit` | call | the player ended: let go of the slider, pressed Enter | Range, TextBox | A T U P `onEnter`; T `commit` |
 | `onOpen` | call | it was opened | Accordion, Select | none |
 | `onClose` | call | it was closed | Accordion, Dialog, Drawer, Select, Menu, Window, Toast, Alert, Chip | A T U P F `onClose`; U `onHide` |
@@ -318,6 +325,20 @@ them as any option it does not have; the step that brings them takes its line aw
   - `time`: `x` is a moment, in seconds since 1970, as `time()` and `GetServerTime()` give it. Round moments of the player's computer are written, from the second to the year, in the words of [`KIT_TIME_…`](look.md#the-texts-the-kit-asks), and not the `text` of the points. Two points are as far as they really are: a missing day leaves its room, and a day of 23 or 25 hours is a hair narrower or wider, with its word still at midnight.
 - **`lines`**: a goal is on the axis, so it widens it, unless `min` or `max` holds it out: then it is not drawn. Its name is at the end of the line, its number after its name in the legend. It is in no tooltip.
 - **Words that do not fit**: a number at the left is never cut; a name there is cut at a third of the chart. Under the chart some are left out, never the last. The title and the names of the axes are cut where the chart ends.
+
+**The legend and the tooltip of a chart (K3.25), proposed.** The same in every chart, because they belong to [the parts it holds](../UI/README.md#a-chart-with-axes). How they look is in [the rules](look.md#the-legend-the-tooltip-and-the-wait-of-a-chart).
+
+- **Without any of these options a chart is as it was**: the names under it, and in the tooltip every series at that x.
+- **A name is pressed only with `toggle`.** The one that is hidden is struck through and weaker, and keeps its colour, as every other does. The scale is made again from what is drawn; the x stay those of all the series. The pointer on a name, or the keyboard, leaves the other lines faint. All hidden, the chart says `KIT_ALL_HIDDEN` over the scale of all.
+- **What is hidden is remembered by `id`**, else by the name, else by the place (a name the game hides cannot be compared, and a name that comes twice is the second's place). So new data keep the choice, also when a series is missing for a while.
+- **`onChange(chart, off)`** tells the list of what the player hid, after each press. Never after a `Set`. Save it and give it back with `off`.
+- **A goal of `lines` cannot be hidden**: it is no series, it is where the series are measured against, so it stays on the scale.
+- **With the keyboard** the names are one stop of Tab of `form`: the arrows move along them and Space presses one.
+- **`legendValues`** writes the last value that is there, with `format`; a hole is passed over and a value the game hides is one. A number is never cut: without room it is left out.
+- **At a side** the names are one column of at most a third of the chart, cut where they are longer. A column higher than the chart goes under it instead.
+- **`tip = "point"`** says the point within 12 of the pointer, with those at the very same place; far from all, nothing. There is no line down the chart.
+- **`tipText(at)`** receives `{ x, text, values = { { id, text, value }, ... } }` of what is said, without the holes and the hidden series, and gives a text (with new lines for more), `{ text, token }`, or nothing. An error in it goes to the game, and the chart says the rest.
+- **`loading`** puts `KIT_LOADING` and a bar in place of the drawing, the title stays: a Progress when `progress` says how far, else a Placeholder.
 
 **The effects on a unit and the heals on their way (K3.22), proposed.** Their look is in [the rules](look.md#the-frame-of-a-unit).
 
@@ -536,9 +557,23 @@ Family Actions; variants `plain`; no state.
 | `gap` | space | `sm` |
 | `width` | number from 0 | — |
 
+### Progress
+
+Family Feedback; variants `accent`, `success`, `warning`, `danger`; sizes `sm`, `md`; no state.
+
+| Option | Takes | Usual |
+|---|---|---|
+| `variant` | `accent`, `success`, `warning`, `danger` | `accent` |
+| `size` | `sm`, `md` | `md` |
+| `format` | call | — |
+| `max` | number from 0 | `100` |
+| `token` | token | — |
+| `value` | number | `0` |
+| `width` | number from 0 | — |
+
 ### LineChart
 
-Family Charts; variants `one-or-more-lines`; sizes `md`; no state.
+Family Charts; variants `one-or-more-lines`; sizes `md`; states `loading`.
 
 | Option | Takes | Usual |
 |---|---|---|
@@ -547,16 +582,26 @@ Family Charts; variants `one-or-more-lines`; sizes `md`; no state.
 | `atLeast` | number | — |
 | `atMost` | number | — |
 | `empty` | text | — |
+| `form` | form | — |
 | `format` | call | — |
 | `height` | number from 0 | — |
+| `legend` | `bottom`, `top`, `left`, `right`, `none` | `bottom` |
+| `legendValues` | flag | `false` |
 | `lines` | list | — |
+| `loading` | flag | `false` |
 | `max` | number | — |
 | `min` | number | — |
 | `note` | text | — |
+| `off` | ids | — |
+| `onChange` | call | — |
+| `progress` | number from 0 to 1 | — |
 | `scale` | `log`, `names`, `time` | — |
 | `series` | list | — |
 | `step` | number from 0 | — |
 | `text` | text | — |
+| `tip` | `all`, `point` | `all` |
+| `tipText` | call | — |
+| `toggle` | flag | `false` |
 | `width` | number from 0 | — |
 | `xText` | text | — |
 | `yText` | text | — |
@@ -907,20 +952,6 @@ Family Data; variants `plain`, `tree`; sizes `sm`, `md`; states `disabled`, `loa
 | `tree` | call | — |
 | `value` | ids | — |
 | `visibleRows` | number from 1 | — |
-| `width` | number from 0 | — |
-
-### Progress
-
-Family Feedback; variants `accent`, `success`, `warning`, `danger`; sizes `sm`, `md`; no state.
-
-| Option | Takes | Usual |
-|---|---|---|
-| `variant` | `accent`, `success`, `warning`, `danger` | `accent` |
-| `size` | `sm`, `md` | `md` |
-| `format` | call | — |
-| `max` | number from 0 | `100` |
-| `token` | token | — |
-| `value` | number | `0` |
 | `width` | number from 0 | — |
 
 ### Tooltip

@@ -79,10 +79,10 @@ describe("the window of the components", function()
 		end
 	end)
 
-	it("shows the nine cases of a chart, each drawn, in every theme", function()
+	it("shows the cases of a chart, each drawn or waiting, in every theme", function()
 		command("components LineChart")
 		ns.Components.Finish()
-		eq(#ns.Showcase.more.LineChart, 9)
+		eq(#ns.Showcase.more.LineChart, 18)   -- nine of the ground (K3.24), nine of the legend, the tooltip and the wait (K3.25)
 		local page = ns.Components.page
 		for _, theme in ipairs(Kit.ThemeData.themes) do
 			Kit.Settings.Set("theme", theme.id)
@@ -91,10 +91,14 @@ describe("the window of the components", function()
 				if entry[1]:find("^LineChart %a") and entry == ns.Showcase.more.LineChart[cases + 1] then
 					cases = cases + 1
 					local chart = found(page.made[i], "LineChart", nil, true)[1] or page.made[i]
-					truthy(chart.kit.geometry, entry[1] .. " in " .. theme.id)
+					if chart.kit.options.loading then
+						truthy(chart.kit.wait.bar or chart.kit.wait.skeleton, entry[1] .. " in " .. theme.id)
+					else
+						truthy(chart.kit.geometry, entry[1] .. " in " .. theme.id)
+					end
 				end
 			end
-			eq(cases, 9, theme.id)
+			eq(cases, 18, theme.id)
 		end
 		clean()
 	end)

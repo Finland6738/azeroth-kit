@@ -80,6 +80,8 @@ local function samples(component, name, spec, words)
 	if name == "choices" then return { choices(words), full(words) } end
 	if name == "series" then return { series(words), {} } end
 	if name == "lines" then return { { { value = 40, text = words.text }, { value = 12.5 } } } end
+	-- the second line of a chart, hidden
+	if name == "off" then return { { words.text .. " 2" } } end
 	if component.options.columns then
 		if name == "columns" then return { columns(words) } end
 		if name == "rows" then return { data(words) } end

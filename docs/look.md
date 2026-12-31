@@ -145,7 +145,7 @@ and the edge of an error are added to any of them.
 The ground of `disabled` is for what is a box to press or to fill: a button, an icon button, a chip, a field, a slot of an icon, a switch. They take it also when they have none at rest, as a text button: what
 cannot be used is seen at once. A checkbox, a radio button, a row, a tab and a line of a menu only fade.
 
-Three veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %.
+Five veils are not states: the ground of a badge is its own colour at 16 % on a solid `surface-1`; the chosen line of a menu has `control-active` at 24 %; a text selected in a field has it at 40 %; in a chart, while the pointer is on a name of the legend the other series are at 20 %, and the name of a hidden series is at 55 %.
 
 ## Motion
 
@@ -690,6 +690,17 @@ It is so for everybody else, friends and players too (*proposed*). **Your own nu
 - **Names at the end of the lines never lie on each other**: they are moved apart, the highest first.
 - **Fills that touch have 2 points of ground between them**, for the charts that have fills: two colours beside each other are never the only thing that parts them ([ADR 0004](adr/0004-the-rules-of-the-look.md#the-least-distances)).
 
+## The legend, the tooltip and the wait of a chart
+
+*Proposed with K3.25; the drawing the owner approved on 2026-12-31 has the cases so. Not seen in the game.*
+
+- **A name of the legend** is the mark of its series (a line of 16 points, or a square for a part and a column), 4 points, the name in `body-small`, `text-2`, and with `legendValues` 4 points and its number in `number-small`, `text-1`. Names are 8 points apart; rows 4.
+- **Under or over** the chart they go on as many rows as they take; over it, under the title. **At a side** they are one column in the middle of the height of the plot, at most a third of the chart wide.
+- **A name that can be pressed** has the layer of the pointer and the ring of the focus of a row, 2 points around it. Hidden, it has a line of one real pixel through it and everything at 55 %: the colour never says it alone.
+- **The pointer on a name** leaves the lines, the points and the names at their end of the other series at 20 %. No fade: at once.
+- **The tooltip** is the one of the kit, beside the pointer: the words of that x as its title, a line "name: value" for each series, then that of the addon. With the whole x there is a line of one pixel down the chart and a point of 8 on each series; with `tip = "point"` only the point.
+- **Waiting**: `KIT_LOADING` in `body-small`, `text-2`, and 8 points under it a bar 220 wide (less in a narrower chart), in the middle of the chart under the title.
+
 ## The frame of a unit
 
 The component [UnitFrame](components.md#unitframe): a member of a group, the larger one of yourself, your target and your focus, the small one of a pet. The owner approved its drawing on 2026-12-29
@@ -867,6 +878,8 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_TIME_HOUR` | a chart with `scale = "time"`: how an hour is written, as a pattern of `date` (*proposed*) | %H:%M | `%H:%M` |
 | `KIT_TIME_DAY` | the same, for a day (*proposed*) | %m/%d | `%m-%d` |
 | `KIT_TIME_MONTH` | the same, for a month (*proposed*) | %m/%Y | `%Y-%m` |
+| `KIT_ALL_HIDDEN` | a chart whose series the player has all hidden (*proposed*) | Everything is hidden | nothing |
+| `KIT_LOADING` | a chart that waits for its data (*proposed*) | Loading… | only the bar |
 | `KIT_THEME` | the page of the look: the label of the themes | Theme | no label |
 | `KIT_PALETTE` | the page of the look: the label of the palettes | Colours | no label |
 | `KIT_PALETTE_NOTE` | under that label | For those who see some colours badly | no note |

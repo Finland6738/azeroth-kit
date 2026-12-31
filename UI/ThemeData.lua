@@ -550,8 +550,10 @@ D.states = {
 
 -- Opacities that are not a state. `handle`: the halo of a range. `square`: the colour of who it is over the dark ground of its square. `far` and
 -- `dead`: the whole frame of a unit that is out of range, or dead. `incoming`: the heals on their way, in the colour of the health. `gone`: the dark
--- over the part of the time of an effect that has passed.
-D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24, square = .16, far = .45, dead = .50, incoming = .50, gone = .66 }
+-- over the part of the time of an effect that has passed. `faint`: the other series of a chart while the pointer is over one name of its legend.
+-- `off`: the name of a series that the player hid, which is also struck through.
+D.veils = { badge = .16, menuChosen = .24, textSelected = .40, handle = .24, square = .16, far = .45, dead = .50, incoming = .50, gone = .66,
+	faint = .20, off = .55 }
 
 -- How strong the glow is behind a thing, and behind the letters of a title. Only with `effects` on; the one of the letters in dark themes only.
 -- 45 % is on the page the owner approved; 55 % is what the addons in use have today (docs/look.md), and was not on that page.

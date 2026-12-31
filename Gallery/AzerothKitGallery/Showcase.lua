@@ -93,7 +93,7 @@ function SHOWCASE.LineChart(parent)
 	local days, gathered, used = list(L["DATA_DAYS"]), {}, {}
 	for i, value in ipairs({ 24, 36, 31, 52, 60, 78, 66 }) do gathered[i] = { y = value, text = days[i] } end
 	for i, value in ipairs({ 18, 22, 40, 34, false, 55, 48 }) do used[i] = value end
-	return Widgets.LineChart(parent, { width = 460, height = 220, series = { { text = L["DATA_GATHERED"], points = gathered },
+	return Widgets.LineChart(parent, { width = 460, height = 220, toggle = true, series = { { text = L["DATA_GATHERED"], points = gathered },
 		{ text = L["DATA_USED"], points = used } } })
 end
 

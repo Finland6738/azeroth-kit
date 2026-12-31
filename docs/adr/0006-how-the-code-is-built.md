@@ -253,6 +253,12 @@ Lua 5.1 has no classes, and what is on the screen is a frame made by the client:
 
     A small chart is 3 % slower, 0.03 ms, and has 2.7 KB more: the lists of what a chart may now have, looked at each time. The theme is asked less than before, because the height of the letters is kept for one drawing. That it draws as before was tried with 120 charts made at random, the old one beside the new one: every region in the same place, with the same look and words, also after a change of theme, of size and of data, and in the tooltip.
 
+### What K3.25 taught
+
+73. **The legend, the tooltip and the wait are parts a chart holds**, as the ground is, and none of them knows a kind of chart: a chart gives each what it needs (a list of items, what is under the pointer, a place). So a round chart, which has no axes, takes the same three.
+74. **Hiding a series takes it out of what is drawn, not out of the list.** The colours go by the place in the whole list and so do the rooms of the names at the end, only the scale is that of what is drawn. What is hidden is a list of keys (`id`, else name, else place) and not of places, so that new data keep the player's choice.
+75. **A legend is one stop of Tab, not one for each name**: the arrows move inside, as in a ButtonGroup. A chart with ten series would otherwise stand between two controls.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.
