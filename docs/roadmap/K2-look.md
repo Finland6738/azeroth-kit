@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every common theme and palette in the game, and a test computes that every text can be read on every surface.
 
-*State (2026-12-27): K2.1, K2.3 to K2.6 and K2.8 done; nothing of them was seen in the game. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. The colours of a player's bars are decided too: those known from the game, the same in every theme; the one of health says whose it is, on a page the owner approved with K2.8 ([decision](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars)).*
+*State (2026-12-31): K2.1, K2.3 to K2.6 and K2.8 done. Seen in the game: the fonts and the bars over the real units on 2026-12-27, the walk through the look on 2026-12-28 (19 of 19). What is still to be seen is in K2.7. K2.2 done: the owner approved the page, and the accepted corrections of Aurora are in the data. The colours of a player's bars are decided too: those known from the game, the same in every theme; the one of health says whose it is, on a page the owner approved with K2.8 ([decision](../adr/0004-the-rules-of-the-look.md#the-colours-of-a-players-bars)).*
 
 ### K2.1 — The rules of the look
 - Depends on: K1.1, the [comparison](../comparison.md). It starts from the interface Accord has today; the new mockups of Accord stay out (the owner, 2026-12-27)
@@ -94,8 +94,8 @@
   - [ ] The owner ran it in the game, in less than ten minutes, with one character: every theme and palette, a change of scale, Escape, and a fight with a
     window open.
   - [ ] What differs from the approved page is corrected or accepted.
-- Written and tried on the mock client: [the pages and the walk](../../Gallery/README.md#the-look) are in the gallery. Seen in the game on 2026-12-27: the fonts of the kit and the bars over the real units. Not yet: the walk, a change of
-  scale, Escape and a fight with a window open.
+- Written and tried on the mock client: [the pages and the walk](../../Gallery/README.md#the-look) are in the gallery. Seen in the game on 2026-12-27: the fonts of the kit and the bars over the real units; on 2026-12-28 the walk, 19 of 19, with `kit-e397e21`. The boxes stay open until
+  the owner says that a change of scale, Escape and a fight with a window open are right too.
 
 ### K2.8 — The bars of who is on the screen, and their signs
 - Depends on: K2.3. It comes before StatusBar (K3.9); where it stands among the other steps of K2 is free

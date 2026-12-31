@@ -3,7 +3,7 @@
 The short version, and the rules of every step. **The steps of each milestone are in [docs/roadmap/](docs/roadmap/README.md)**, one file for
 each milestone.
 
-## Where things stand (2026-12-28)
+## Where things stand (2026-12-31)
 
 - **Built:** the foundations (K1.1): rules, folders, documentation check, and
   [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md); [the entry point of the tools](tools/README.md) (K1.2);
@@ -11,18 +11,18 @@ each milestone.
   [the domains of the mock client](Mock/README.md#domains) a test takes when it needs them, with [what Accord's tests say of them](docs/mock-on-accord.md) (K1.9, not seen in the game);
   [fonts, icons and shapes](Media/README.md) (K2.4); [the theme engine](UI/README.md) and the ground under it (K2.3), with motion (K2.5) and Escape and the keyboard (K2.6); the simple tools (K1.5) and the larger checks, with a first package made by the packager (K1.6); the reusable workflows, tried without publishing (K1.7);
   the data, the signs and the page of [the bars of who is on the screen](docs/look.md#the-bars-of-who-is-on-the-screen) (K2.8);
-  [the gallery](Gallery/README.md) as an addon that uses the kit, with the checks for the game in it (K1.8, run in the game) and the pages of the look with a walk through them (K2.7, run in the game for the fonts and for the bars over the real units, not for the walk);
-  [the base of the components](UI/README.md#a-component) and the first six (K3.1, not seen in the game; [the names of the options](docs/components.md) are approved);
-  buttons, badges and cards (K3.2, not seen in the game);
-  checkboxes, radio buttons, switches, segmented buttons and sliders (K3.3, not seen in the game);
-  text boxes, text areas, scroll areas and lists (K3.5, not seen in the game);
-  tabs, menus and selects (K3.4, not seen in the game);
-  tooltips, dialogs, side panels, messages, toasts, notices and empty states (K3.6, not seen in the game);
-  windows with their title bar, and the pages at their side (K3.7, not seen in the game);
-  tables, sheets of text, copy boxes and line charts (K3.8, not seen in the game);
-  form fields, forms, toolbars, the page of the look, status bars and icon slots (K3.9, not seen in the game): the last of the first 46;
-  [the complete gallery](Gallery/README.md#the-check-of-the-components-in-order) (K3.10, not seen in the game): the window of the components, a walk
-  through them in six parts and one report. Its two boxes stay open until the owner ran the list;
+  [the gallery](Gallery/README.md) as an addon that uses the kit, with the checks for the game in it (K1.8, run in the game) and the pages of the look with a walk through them (K2.7, run in the game: the fonts, the bars over the real units and the walk);
+  [the base of the components](UI/README.md#a-component) and the first six (K3.1; [the names of the options](docs/components.md) are approved);
+  buttons, badges and cards (K3.2);
+  checkboxes, radio buttons, switches, segmented buttons and sliders (K3.3);
+  text boxes, text areas, scroll areas and lists (K3.5);
+  tabs, menus and selects (K3.4);
+  tooltips, dialogs, side panels, messages, toasts, notices and empty states (K3.6);
+  windows with their title bar, and the pages at their side (K3.7);
+  tables, sheets of text, copy boxes and line charts (K3.8);
+  form fields, forms, toolbars, the page of the look, status bars and icon slots (K3.9): the last of the first 46;
+  [the complete gallery](Gallery/README.md#the-check-of-the-components-in-order) (K3.10): the window of the components, a walk
+  through them in parts and one report. The owner walked through the components of K3.1 to K3.9 with it on 2026-12-28 and 2026-12-29; its two boxes stay open until what was not right is looked at again;
   titles in menus and pages, and the other answers of the owner (K3.11, not seen in the game); the names of Bootstrap (K3.12, not seen in the game);
   [the page to choose more icons and fonts](docs/media-choices.html) and the owner's choice (K3.15);
   the icons and fonts the owner chose, with a font that is easier to read (K3.16, not seen in the game);

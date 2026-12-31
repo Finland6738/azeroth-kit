@@ -4,9 +4,9 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-28): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.9 are written, not seen in the game; K3.11 to K3.16 are written too (K3.15 is a page and the owner's choice). K3.5 came before K3.4: a long menu scrolls, and a Select has a
-field to search. K3.10 is written too: the gallery and [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order). Its two
-boxes stay open until the owner ran the list in the game: nothing of it was seen there. K3.17 to K3.28 are written too, and not seen in the game.*
+*State (2026-12-31): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.30 are written (K3.15 is a page and the owner's choice). The owner walked through the components of K3.1 to K3.9 in the game on 2026-12-28 and 2026-12-29: what was not right is in [the corrections](#corrections-from-the-check-in-the-game), some still to be looked at again. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+field to search. The two boxes of K3.10, with [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order), stay
+open until that is done. K3.17 was seen in the game on 2026-12-29; K3.18 to K3.30 were not.*
 
 The 55 components and their variants, states and sizes are in [the catalogue](../catalogue.md).
 
@@ -555,6 +555,7 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
   - [ ] The common tests pass, with points one over the other, and a point that is found under the pointer from 12 away. These two cases are tested in `Tests/test_scatter_plot.lua`, with the rest in it and in `Tests/test_heatmap.lua`; the common tests were **not run**.
   - [x] The cost of 400 points, of 60 bubbles and of a heatmap of 24 by 7 is measured (below).
   - [ ] The gallery shows the 5 cases, and the owner saw them in the game. They are written; the tests of the gallery were not run.
+- Landed on 2026-12-31 as `c5ce1c0`, without the whole suite.
 - **What is where** ([how it is made](../../UI/README.md#points-bubbles-and-the-heatmap), [how it looks](../look.md#points-bubbles-and-the-heatmap)): `ChartScatter`, `ChartBubbles` and `ChartZones` under `ScatterPlot`; `ChartCells` and `ChartRamp` under `Heatmap`; both on the ground with axes. `Data.Series` takes a reader of points, and a value of the tooltip can come written. The charts that were there look and answer as before: their tests are unchanged and pass.
 - **The cost**, `python -X utf8 Tests/measure_points.py`, on the mock client, the least of five runs, in a chart 360 by 220:
 

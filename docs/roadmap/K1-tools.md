@@ -6,7 +6,7 @@
 No addon is touched.
 
 *State (2026-12-27): K1.1 to K1.7 done (nothing of K1.3 and K1.4 was tried in the game; the tools of K1.5 were tried only on temporary folders; the package of K1.6 was made with local copies in place of GitHub and not loaded in the game; the workflows of K1.7 published nothing). K1.8 is
-built and was run once in the game: most answers are in, some lines are still to ask and the fonts of the kit did not load. The rest is proposed.*
+built and was run once in the game: most answers are in, three lines are still to ask (52, 64 and 65). The fonts of the kit did not load in that run, and were seen later the same day (K2.7). K1.9 is written.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -89,7 +89,7 @@ built and was run once in the game: most answers are in, some lines are still to
   - [x] The package loads in the game without an error. The gallery, installed with `--install`, 2026-12-27: no error while loading. The fonts of the
     kit answered that they do not load: the cause is not known yet.
   - [ ] The answers of the game are in [client-facts.md](../client-facts.md), and what differs from the mock client is corrected or listed. Most are;
-    lines 51 and 52 are still to ask.
+    lines 52, 64 and 65 are still to ask.
 
 ### K1.9 — The mock client: the domains
 - Depends on: K1.3. Not needed by K2 and K3; it is finished before the gate.

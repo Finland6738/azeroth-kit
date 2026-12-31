@@ -5,7 +5,7 @@
 
 **Exit criterion:** an extra theme and a component of the *later* list are in the game, and no file of the engine or of another component changed for them.
 
-*State (2026-12-27): ideas of the owner for the future. Nothing starts before K4 is done.*
+*State (2026-12-31): ideas of the owner for the future. Nothing starts before K4.R, the release with the first three addons. The charts the owner asked for on 2026-12-31 were taken forward and are in [K3.24 to K3.30](K3-widgets.md#the-charts-what-the-owner-approved).*
 
 ### K5.1 — Two extra themes: Polestar and OneForAll
 - Depends on: K4.R
