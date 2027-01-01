@@ -582,6 +582,7 @@ of points, a stacked radar, a point that beats without end, a round shade. For w
 ### Corrections from the check in the game
 Each in a step of its own, before the release.
 
+- [ ] The cells of the heatmap were rectangles, as wide and as high as the room left them: the owner asked for squares (2027-01-01). Each cell is now a square, as large as the room takes, and the grid is in the middle of the room with its words beside it; cells drawn as one are a square too. The scale of the colour is as it was. Tested on the mock client. To be tried in the game: part 4, the step of the bubbles and the heatmap.
 - [x] The client loaded the lists of the families more than once and showed an error (2026-12-28): each list is named once, by the addon ([ADR 0003](../adr/0003-how-a-component-is-described.md), point 14). Tested on the mock client.
 - [x] The gallery starts in the game without `Duplicate File Load Detected`, and `FrameXML.log` has no such line of the kit: no error at the start and no new line in the file (2026-12-28).
 - [x] Line 51 raised in a fight and the error window of the client appeared (2026-12-28): it asks for the auras with `pcall`, and the runner keeps the errors of what runs after a time. Its answer in the game is still to be read.

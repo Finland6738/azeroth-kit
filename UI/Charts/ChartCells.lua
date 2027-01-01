@@ -7,6 +7,9 @@
 --                                                             greatest, or the least when it is under zero
 --   local strength = Kit.ChartCells.Strength(value, low, high)     from 0 to 1
 --   local step = Kit.ChartCells.Step(n, room)                 how many of the n go in one cell when they have `room` points
+--   local w, t, side, across, down = Kit.ChartCells.Fit(n, rows, wide, tall)   the largest square cells of a grid of `n` columns and `rows` rows
+--                                                             in that room: how wide and how high the grid is, the side of a cell, and how
+--                                                             many columns and rows go in one
 --   local grid = Kit.ChartCells.Grid(columns, rows, across, down)  the cells that are drawn, by rows from the top: { c, r, wide, tall, value,
 --                                                             column, row }, each made of `across` x and `down` rows. Its value is the one
 --                                                             furthest from zero of those it holds, `column` and `row` say which it was
@@ -49,9 +52,17 @@ function Cells.Step(n, room)
 	return math.max(math.ceil(n * LEAST / math.max(room, 1)), 1)
 end
 
+-- A cell that holds fewer than the others, at the end of a row or of the grid, has its square too.
+function Cells.Fit(n, rows, wide, tall)
+	local across, down = Cells.Step(n, wide), Cells.Step(rows, tall)
+	local line, high = math.ceil(n / across), math.ceil(rows / down)
+	local side = math.min(wide / line, tall / high)
+	return line * side, high * side, side, across, down
+end
+
 function Cells.Grid(columns, rows, across, down)
 	local n = #columns
-	local grid = { columns = n, rows = rows, across = across, down = down, line = math.ceil(n / across) }
+	local grid = { columns = n, rows = rows, across = across, down = down, line = math.ceil(n / across), high = math.ceil(rows / down) }
 	for r = 1, rows, down do
 		for c = 1, n, across do
 			local cell = { c = c, r = r, wide = math.min(across, n - c + 1), tall = math.min(down, rows - r + 1), column = c, row = r }
@@ -72,8 +83,8 @@ end
 
 function Cells.At(grid, x, y, wide, tall)
 	if x < 0 or y < 0 or x > wide or y > tall or grid.columns == 0 or grid.rows == 0 then return end
-	local c = math.min(math.floor(x / wide * grid.columns), grid.columns - 1)
-	local r = math.min(math.floor((tall - y) / tall * grid.rows), grid.rows - 1)
-	local i = math.floor(r / grid.down) * grid.line + math.floor(c / grid.across) + 1
+	local c = math.min(math.floor(x / wide * grid.line), grid.line - 1)
+	local r = math.min(math.floor((tall - y) / tall * grid.high), grid.high - 1)
+	local i = r * grid.line + c + 1
 	return grid[i], i
 end

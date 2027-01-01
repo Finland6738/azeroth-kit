@@ -395,6 +395,7 @@ them as any option it does not have; the step that brings them takes its line aw
 - **`tokenOf(y, id, x, size, point)`** has the words of the other charts, in its own order: `id` is that of the series, `point` that of the point.
 - **Under the pointer**: the nearest point within 12, or the smallest bubble it is over. All those at the same place are said, ten of them by name, then `+3`.
 - **A ScatterPlot has no `legendValues`**: a set of points has no last value. It has no entry.
+- **The cells of a `Heatmap` are squares**, so its grid can be narrower or lower than its room: it is then in the middle of it, and the title stays where it was.
 - **A series of a `Heatmap` is a row**, the first at the top; `x` of its points says the column, without it their place. The words under a column are the `text` of its points.
 - **The colour goes from zero to the greatest value**, or from the least when it is under zero: there are no two colours for under and over zero. `min` and `max` hold the ends.
 - **A cell without a value has a short line and no colour**, and the tooltip says an en dash. There are no numbers in the cells, and no entry.

@@ -48,7 +48,7 @@ end
 -- The middle of the cell of that column and row of the grid as it is drawn, from the lower left corner of the plot.
 local function middle(one, c, r)
 	local g, grid = one.kit.geometry, one.kit.cells
-	return (c - .5) * g.wide / grid.columns, g.tall - (r - .5) * g.tall / grid.rows
+	return (c - .5) * g.wide / grid.line, g.tall - (r - .5) * g.tall / grid.high
 end
 
 local function hover(one, x, y)
@@ -223,6 +223,58 @@ describe("a heatmap", function()
 		deepEq(Mock.errors, {})
 	end)
 
+	it("has square cells, all of one side, in any room, also when cells are drawn as one", function()
+		local cases = { { series = week() }, { series = week(), width = 120, height = 400 }, { series = week(), width = 900, height = 100 },
+			{ series = week(), legend = "left", xText = "Hour", yText = "Day", text = "Title" }, { series = week(), legend = "right" },
+			{ series = rows(1, 5) }, { series = rows(5, 1) }, { series = rows(7, 24), width = 460 }, { series = rows(7, 24), width = 40, height = 30 },
+			{ series = rows(2, 500), width = 200, height = 120 }, { series = rows(500, 3) }, { series = rows(301, 500), width = 200, height = 120 } }
+		for n, options in ipairs(cases) do
+			local one = chart(options)
+			local g, grid, plot = one.kit.geometry, one.kit.cells, one.kit.plot
+			local side = g.wide / grid.line
+			near(g.tall, grid.high * side, 1e-6, "case " .. n)
+			local size
+			for _, texture in ipairs(shownOf(one.kit.backs)) do
+				size = size or texture:GetWidth()
+				near(texture:GetWidth(), size, 1e-6, "case " .. n)
+				near(texture:GetHeight(), size, 1e-6, "case " .. n)
+				truthy(texture:GetLeft() >= plot:GetLeft() - .01 and texture:GetRight() <= plot:GetRight() + .01, "in the plot, across: " .. n)
+				truthy(texture:GetBottom() >= plot:GetBottom() - .01 and texture:GetTop() <= plot:GetTop() + .01, "in the plot, down: " .. n)
+			end
+			truthy(size and size <= side, "case " .. n)
+			truthy(plot:GetLeft() >= one:GetLeft() and plot:GetRight() <= one:GetRight() + .01, "in the chart: " .. n)
+			one:Release()
+		end
+		deepEq(Mock.errors, {})
+	end)
+
+	it("has its words beside the squares and is in the middle of the room", function()
+		local one = chart({ series = week(), width = 600, height = 200, legend = "none", text = "Title", xText = "a long name of the hours", yText = "Day" })
+		local g, plot, ground = one.kit.geometry, one.kit.plot, one.kit.ground
+		for c = 1, 3 do
+			local back, word = one.kit.backs[c], one.kit.xLabels[4 - c]
+			near((word:GetLeft() + word:GetRight()) / 2, (back:GetLeft() + back:GetRight()) / 2, 1.01, "column " .. c)
+		end
+		for r = 1, 2 do
+			local back, word = one.kit.backs[3 * r - 2], one.kit.yLabels[r]
+			near((word:GetTop() + word:GetBottom()) / 2, (back:GetTop() + back:GetBottom()) / 2, .01, "row " .. r)
+			truthy(word:GetRight() <= back:GetLeft() and back:GetLeft() - word:GetRight() < 10, "beside the grid")
+		end
+		truthy(plot:GetLeft() - one:GetLeft() > 100 and one:GetRight() - plot:GetRight() > 100)
+		truthy(ground.titles[1]:GetLeft() < plot:GetLeft() - 50, "the title stays")
+		truthy(ground.bottomName[1]:GetWidth() >= ground.bottomName[1]:GetStringWidth() - .01, "not cut at the grid")
+		truthy(ground.leftName[1]:GetLeft() > one:GetLeft() + 50, "the name goes with its words")
+		deepEq(Mock.errors, {})
+		one:Release()
+		local grouped = chart({ series = rows(300, 500), width = 300, height = 200 })
+		local grid, side = grouped.kit.cells, grouped.kit.geometry.wide / grouped.kit.cells.line
+		local word = grouped.kit.xLabels[1]
+		near((word:GetLeft() + word:GetRight()) / 2, grouped.kit.plot:GetLeft() + 499.5 * side / grid.across, word:GetWidth() / 2 + .01)
+		local first = grouped.kit.yLabels[1]
+		near(grouped.kit.plot:GetTop() - (first:GetTop() + first:GetBottom()) / 2, .5 * side / grid.down, .01)
+		deepEq(Mock.errors, {})
+	end)
+
 	it("is drawn in a very small room", function()
 		local one = chart({ series = rows(7, 24), width = 40, height = 30 })
 		truthy(one.kit.geometry)
@@ -375,6 +427,13 @@ describe("the numbers of a heatmap", function()
 		eq(Kit.ChartCells.At(grid, 301, 0, 300, 100), nil)
 		eq(Kit.ChartCells.At(grid, -1, 0, 300, 100), nil)
 		eq(Kit.ChartCells.At(grid, 10, 101, 300, 100), nil)
+	end)
+
+	it("fit square cells in a room", function()
+		local F = Kit.ChartCells.Fit
+		deepEq({ F(24, 7, 480, 210) }, { 480, 140, 20, 1, 1 })
+		deepEq({ F(3, 2, 300, 100) }, { 150, 100, 50, 1, 1 })
+		deepEq({ F(48, 2, 72, 100) }, { 72, 6, 3, 2, 1 })
 	end)
 
 	it("draw as one what has less than three points of room", function()

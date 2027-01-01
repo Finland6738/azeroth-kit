@@ -4,7 +4,7 @@
 --   Kit.Widgets.Heatmap(parent, { series = { { text = L["Mon"], points = { { x = 1, y = 12, text = "00" }, { x = 2, y = 30 } } } } })
 --
 -- A series is a row, the first at the top; its points are the cells, at their `x`, which without it is their place. The words under a column are
--- the `text` of its points. A cell with no value, or with one the game hides, is not coloured: it has a short line in its middle, so that it is
+-- the `text` of its points. Every cell is a square, as large as the room takes, and the grid is in the middle of it. A cell with no value, or with one the game hides, is not coloured: it has a short line in its middle, so that it is
 -- not the colour alone that tells it from zero. One colour goes from faint to full, between `min` and `max`: without them from zero, or from the
 -- least value when it is under zero, to the greatest; a value out of them has the colour of the end. `token` says the colour.
 -- The legend is the scale of the colour, with its least and greatest written by `format`. There are no numbers in the cells. When there is less
@@ -40,12 +40,10 @@ end
 -- Where a cell is drawn, from the lower left corner of the plot: its left, its bottom, how wide and how high, the room around it left out.
 local function place(kit, cell)
 	local g, grid = kit.geometry, kit.cells
-	local across, down = g.wide / grid.columns, g.tall / grid.rows
-	local wide, tall = cell.wide * across, cell.tall * down
-	local beside = wide >= 6 and 2 or wide >= 3 and 1 or 0
-	local between = tall >= 6 and 2 or tall >= 3 and 1 or 0
-	return (cell.c - 1) * across + beside / 2, g.tall - (cell.r - 1) * down - tall + between / 2,
-		math.max(wide - beside, 1), math.max(tall - between, 1)
+	local side = g.wide / grid.line
+	local gap = side >= 6 and 2 or side >= 3 and 1 or 0
+	local size = math.max(side - gap, 1)
+	return (cell.c - 1) / grid.across * side + gap / 2, g.tall - ((cell.r - 1) / grid.down + 1) * side + gap / 2, size, size
 end
 
 local function point(self, cell, i)
@@ -78,6 +76,19 @@ local function follow(hover)
 end
 
 -- --- the drawing ------------------------------------------------------------------------------------------------------------
+
+-- The places of the words of one side, under the squares: `length` is that of all the rows or columns at the side they have. A grid with a last
+-- cell that holds fewer is longer than that, and for the rows, which begin at the top, the difference is under them.
+local function under(axis, list, lying, length, apart)
+	local scale = Places.Even(axis, list, lying, length, apart)
+	local over = scale.Over
+	scale.Over = function(points)
+		local at = over(length)
+		if not lying then return at end
+		return function(x) return at(x) + points - length end
+	end
+	return scale
+end
 
 local function nothing(self)
 	local kit = self.kit
@@ -152,10 +163,10 @@ local function draw(self)
 	kit.low, kit.high = Cells.Ends(least, most, number(options.min), number(options.max))
 
 	local titles = ground:Titles(width)
-	local side, rampWide, rampTall = kit.ramp:Measure(Scale.Words(options, kit.low), Scale.Words(options, kit.high), options.legend,
+	local legend, rampWide, rampTall = kit.ramp:Measure(Scale.Words(options, kit.low), Scale.Words(options, kit.high), options.legend,
 		width, height - titles)
 	local room = {}
-	if rampTall > 0 then room[side] = ((side == "left" or side == "right") and rampWide or rampTall) + SM end
+	if rampTall > 0 then room[legend] = ((legend == "left" or legend == "right") and rampWide or rampTall) + SM end
 
 	local rows, named, worded = {}, false, false
 	for i, one in ipairs(series) do
@@ -163,22 +174,31 @@ local function draw(self)
 		named = named or shown(one.text)
 	end
 	for _, column in ipairs(columns) do worded = worded or shown(column.text) end
+	local side, across, down
+	local function fit(wide, tall)
+		local w, t
+		w, t, side, across, down = Cells.Fit(#columns, #series, wide, tall)
+		return w, t
+	end
 	local left = { name = options.yText, short = true, words = named }
-	left.make = function(length, apart) return Places.Even(left, rows, true, length, apart) end
+	left.make = function(length, apart)
+		if not side then return Places.Even(left, rows, true, length, apart) end
+		return under(left, rows, true, #rows * side / down, apart)
+	end
 	local bottom = { name = options.xText, words = worded }
-	bottom.make = function(length, apart) return Places.Even(bottom, columns, false, length, apart) end
-	local g = ground:Lay({ width = width, height = height, names = {}, room = room, left = left, bottom = bottom })
+	bottom.make = function(_, apart) return under(bottom, columns, false, #columns * side / across, apart) end
+	local g = ground:Lay({ width = width, height = height, names = {}, room = room, left = left, bottom = bottom, fit = fit })
 	kit.geometry = g
 
-	kit.cells = Cells.Grid(columns, #series, Cells.Step(#columns, g.wide), Cells.Step(#series, g.tall))
+	kit.cells = Cells.Grid(columns, #series, across, down)
 	drawCells(self)
 	kit.hover:SetShown(options.tip ~= "none")
 	if rampTall > 0 then
 		local x, y = width - rampWide, height - rampTall
-		if side == "top" then
+		if legend == "top" then
 			y = titles
-		elseif side == "left" or side == "right" then
-			x = side == "right" and x or 0
+		elseif legend == "left" or legend == "right" then
+			x = legend == "right" and x or 0
 			y = math.max(titles, math.min(ground.above + (g.tall - rampTall) / 2, height - rampTall))
 		end
 		kit.ramp:Place(math.max(x, 0), math.max(y, 0), options.token)

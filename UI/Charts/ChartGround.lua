@@ -19,7 +19,9 @@
 --
 -- `spec`: width and height (of Room); left and bottom, an axis for each; names, the { text, token } that Names will write; goals
 -- (ChartScale.Goals); room = { top, bottom, left, right }, what the chart keeps for itself around the drawing (a legend): `top` under the title,
--- `bottom` under the axes. ground.above is then how far the plot is from the top. An axis is
+-- `bottom` under the axes. ground.above is then how far the plot is from the top. With `fit(wide, tall)` the chart takes less than the room of
+-- the drawing: it gives how wide and how high the plot is, never more, and the plot is in the middle of the room with its words and names beside
+-- it; the title stays. The make of the axes is called after it, and that of the left one also before, to measure its words. An axis is
 --   make(length, apart)   gives its scale on that length (ChartScale.lua), `apart` the least that is good between two words
 --   grid                  a line of the grid at each word: only for the scale of the values
 --   goals                 the goals are on it: across the plot from here
@@ -200,6 +202,17 @@ function Ground:Lay(spec)
 	for _, goal in ipairs(left.goals and goals or {}) do name(goal.name, "text-2") end
 	right = right + atRight
 	local wide = math.max(width - start - right, 1)
+	local titleAt, wideRoom, tallRoom = start, wide, tall
+	if spec.fit then
+		wide, tall = spec.fit(wide, tall)
+		leftScale = left.make(tall, small + AIR)
+		if left.words ~= false then
+			measure(self, left, leftScale, width)
+			rest(self.leftWords, #leftScale.ticks + 1)
+		end
+		local aside = math.floor((wideRoom - wide) / 2)
+		start, atLeft, above = start + aside, atLeft + aside, above + math.floor((tallRoom - tall) / 2)
+	end
 	local bottomScale = bottom.make(wide, bottom.apart or LABELS)
 
 	local g = { wide = wide, tall = tall, x = bottomScale.Over(wide), y = leftScale.Over(tall) }
@@ -209,15 +222,15 @@ function Ground:Lay(spec)
 	plot:SetSize(wide, tall)
 	plot:Show()
 
-	self:Head(width, start)
+	self:Head(width, titleAt)
 	rest(self.grid, drawGrid(self, drawGrid(self, 0, left, leftScale, g.y, false), bottom, bottomScale, g.x, true) + 1)
 	if left.words ~= false then
 		for i, tick in ipairs(leftScale.ticks) do self.leftWords[i]:SetPoint("RIGHT", plot, "BOTTOMLEFT", -XS, g.y(tick.x)) end
 	end
 	writeBottom(self, bottom, bottomScale, g.x, wide)
-	local foot = nameOf(self, self.bottomName, bottom.name, wide)
+	local foot = nameOf(self, self.bottomName, bottom.name, wideRoom)
 	if foot then foot:SetPoint("TOP", plot, "BOTTOM", 0, -belowWords) end
-	local side = nameOf(self, self.leftName, left.name, tall)
+	local side = nameOf(self, self.leftName, left.name, tallRoom)
 	if side then
 		side:SetRotation(math.pi / 2)   -- it goes up; its place is that of its middle, whichever way it is turned
 		side:SetPoint("CENTER", owner, "TOPLEFT", atLeft + self:High("body-small") / 2, -above - tall / 2)

@@ -147,6 +147,7 @@ ground:Names(ends)                                                        -- alw
 | columns, rows of a heatmap | a scale of your own for that side: `{ ticks = { { x, text } }, Over = function(length) return function(x) ... end end }` |
 | stacked, from a value to another, a band | widen the range with what is really drawn, `Data.Widen(range, total)`, before `Scale.Values` |
 | values on both axes, as points have | `Scale.Values` on both, each with a range of its own; the options are those of one axis, so give the other a table of its own |
+| a plot of another shape than its room, as a grid of squares | `fit = function(wide, tall)` gives the two it takes, never more; the plot is in the middle of the room |
 | a legend | measure it first (below), and say what it takes, with 8 points of air, in `room.bottom` or `top` (its height), `left` or `right` (its width) |
 | a title, when there is no ground | `ground:Titles(width)` writes it and says how high it is |
 | words in place of the data | `ground:Empty(words, width)` with no drawing at all; `ground:Say(words)` over the plot, when there is one |
@@ -282,7 +283,7 @@ DonutChart, RadarChart and, in the family Feedback, ProgressRing. How they look 
 | `ChartScatter.lua` | numbers only: the points that can be drawn, the radius of a bubble, which lie under which, the point under the pointer, the four zones | ScatterPlot |
 | `ChartBubbles.lua` | the discs, their rings, the shape in their middle, the one that is pointed at | ScatterPlot |
 | `ChartZones.lua` | the four parts of the plot with their names | ScatterPlot |
-| `ChartCells.lua` | numbers only: the ends of the colour, how strong a value is, which cells are drawn as one, the cell under a point | Heatmap |
+| `ChartCells.lua` | numbers only: the ends of the colour, how strong a value is, which cells are drawn as one, the side of their squares, the cell under a point | Heatmap |
 | `ChartRamp.lua` | how a cell is painted, and the scale of the colour where another chart has its legend | Heatmap |
 
 - **A scale of your own for a side** is what the grid does: `Kit.ChartPlaces.Even` puts rows and columns, and passes over names in even steps.
