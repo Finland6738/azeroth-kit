@@ -643,5 +643,5 @@ Each in a step of its own, before the release.
   together in [what was not seen in the game](../not-seen-in-the-game.md).
 - Done when:
   - [x] The owner said yes.
-  - [ ] The whole suite passes on the commit of the tag, as the owner chose.
-  - [ ] The gallery is fetched, tested and packaged with the tag in place of the local folder.
+  - [x] The whole suite passes on the commit of the tag, as the owner chose: 2,769 passed, 0 failed, 5 skipped (2027-01-01).
+  - [x] The gallery is fetched from GitHub, tested and packaged with the tag in place of the local folder: 162 tests, the first real download of the kit (2027-01-01).
