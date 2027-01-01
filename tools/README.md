@@ -202,7 +202,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: Finland6738/azeroth-kit/.github/workflows/docs.yml@v0.1.0
+    uses: Finland6738/azeroth-kit/.github/workflows/docs.yml@v1.0.0
 ```
 
 ```yaml
@@ -218,7 +218,7 @@ jobs:
   wiki:
     permissions:
       contents: write
-    uses: Finland6738/azeroth-kit/.github/workflows/wiki.yml@v0.1.0
+    uses: Finland6738/azeroth-kit/.github/workflows/wiki.yml@v1.0.0
 ```
 
 ```yaml
@@ -238,7 +238,7 @@ jobs:
   release:
     permissions:
       contents: write
-    uses: Finland6738/azeroth-kit/.github/workflows/release.yml@v0.1.0
+    uses: Finland6738/azeroth-kit/.github/workflows/release.yml@v1.0.0
     with:
       draft-tag: ${{ inputs.draft_tag }}
     secrets:
@@ -260,7 +260,7 @@ Python 3.11 or later and no package. It works in the folder above its own, whate
 |---|---|
 | `fetch` | the kit and the libraries of `.pkgmeta` at their tags, `path:` included; what is already at its tag stays |
 | `fetch --force` | everything again, and a copy changed by hand is put back |
-| `raise v0.2.0` | the new tag of the kit in `.pkgmeta` and in the workflows, the new copy, the new `tools/kit.py` |
+| `raise v1.0.1` | the new tag of the kit in `.pkgmeta` and in the workflows, the new copy, the new `tools/kit.py` |
 | `use <folder>` | a local folder of the kit in place of the tag; `fetch` and every passed command copy it again |
 | `use --off` | back to the tag |
 | `check` | every place names the same tag, the copy is untouched, `tools/kit.py` is the one of the kit, `kit.toml` is good, `use` is off |

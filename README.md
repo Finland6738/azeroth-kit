@@ -2,18 +2,18 @@
 
 ![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)
 ![Lua 5.1](https://img.shields.io/badge/Lua-5.1-000080)
-![State: in preparation](https://img.shields.io/badge/state-in%20preparation-orange)
+![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-brightgreen)
 
 **The common base of the interface and of the development tools of one author's World of Warcraft addons:** Azeroth Accord,
 Azeroth Threatwarden, Azeroth Unspoken, Azeroth Prestige and Finland Dragon Credit Points, on the client WoW
 Forever.
 
 > [!IMPORTANT]
-> **Nothing can be used yet.** The repository holds its rules, its decisions, the [roadmap](ROADMAP.md), the
-> [comparison](docs/comparison.md) of the copies the addons have today, and the documentation check. There is no release, and no
-> addon uses the kit.
+> **The first version is `v1.0.0`.** It is proved by its tests on a mock client and only in part in the game:
+> [what was not seen there](docs/not-seen-in-the-game.md). No addon uses the kit yet; they take it one after the other
+> ([K4](docs/roadmap/K4-addons.md)).
 
-## What it will hold
+## What it holds
 
 | Part | Content |
 |---|---|
@@ -37,7 +37,7 @@ The addons are one ecosystem: the same themes, palettes, fonts, icons and compon
 |---|---|---|
 | [`UI/`](UI/README.md) | theme, motion, keyboard and widgets, in Lua | yes |
 | [`Media/`](Media/README.md) | fonts, icons and shapes, with their licences | yes |
-| [`Gallery/`](Gallery/README.md) | a small addon that loads the kit: the checks in the game today, every widget in every theme and state later | no |
+| [`Gallery/`](Gallery/README.md) | a small addon that loads the kit: the checks in the game, and every widget in every theme and state | no |
 | [`Mock/`](Mock/README.md) | the mock client the tests run on | no |
 | [`tools/`](tools/README.md) | checks, package, release | no |
 | [`Tests/`](Tests/README.md) | the tests of the kit itself | no |

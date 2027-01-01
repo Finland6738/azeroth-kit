@@ -4,7 +4,7 @@
 
 **Exit criterion:** no copy of the files of the kit is left in the addons.
 
-*State (2026-12-27): not started. **Nothing here begins before K4.1.***
+*State (2027-01-01): the owner opened it with `v1.0.0`. No addon is changed yet.*
 
 ## Order
 
@@ -19,8 +19,15 @@ follows (the owner's decision, 2027-01-01); so Unspoken is the third.
 | 4 | **Finland Dragon Credit Points** | tools, look, widgets | the oldest copy |
 | 4 | **Prestige** | tools, look, widgets | its own theme gives way to the common one; it opened with that, now with Nebula |
 
-The first addon is the pilot: the next one starts when its release has been in the players' hands without a
-defect of the kit.
+**Two rounds** (the owner's decision, 2027-01-01):
+
+1. **The kit enters every addon**, in this order: its entry in `.pkgmeta` at the tag, `tools/kit.py`, `kit.toml`, and the check that the copy is the right one. The look and what the addon
+   does stay as they are.
+2. **Then, for each addon, what to make again with the kit** where it is needed or was never done: its tools, its look, its widgets. The steps are written when the first round is done.
+
+In the first round the game does not load the kit yet (*proposed*): loaded and not used it would only weigh. Once loaded, its core takes about 1.2 MB, and about 4 MB with every component
+(measured on the mock client, 2027-01-01); an addon names only the families it uses. **Threatwarden has about 4 KB left** under the limit of its own test (5,221 of 5,225): room has to be made there first, by
+taking away its copies and by loading the reports, the replay and the charts only when they are opened. The owner decides it.
 
 The modules of `azeroth-lib` have a gate of their own, in that repository. An addon that takes both takes them in separate pull requests.
 
@@ -37,11 +44,10 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 - Depends on: K1.9, K3.R
 - Scope: is the kit ready for addons that people use?
 - Done when:
-  - [ ] Every test passes, and no known defect is open without a line that says what it can cause.
-  - [ ] Every check of the gallery passed in the game with the version to be used.
-  - [ ] The gallery stayed on during normal play, a fight included, with no error in its report.
-  - [ ] What is **not** proved is listed in plain words.
-  - [ ] The owner said yes. The first addon is chosen: Threatwarden.
+  - [ ] Every test passes on the commit of the tag.
+  - [x] No known defect is open without a line that says what it can cause, and what is **not** proved is listed in plain words: [the page](../not-seen-in-the-game.md).
+  - [x] The owner said yes, for every addon (2027-01-01). The first is Threatwarden.
+- Left out by the owner on 2027-01-01: every check of the gallery passed in the game with the version to be used, and the gallery left on during normal play. So the first addon is also the first long proof in the game.
 
 ### K4.2 — Accord
 - Depends on: K4.3. The steps keep their numbers; the order is that of the table
@@ -76,9 +82,9 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 - Done when:
   - [ ] No copy is left.
 
-### K4.R — `v1.0.0`
+### K4.R — The addons have the kit
 - Depends on: K4.2 to K4.4
-- Scope: the names are kept from here on. After the owner's yes.
+- Scope: it was the release `v1.0.0`, which the owner brought forward to the end of K3 (2027-01-01).
 - Done when:
-  - [ ] Three released addons use the kit, and the owner said yes.
-  - [ ] Each addon that uses the kit names this tag on its `main`.
+  - [ ] Three released addons use the kit.
+  - [ ] Each addon that uses the kit names its last tag on its `main`.

@@ -52,24 +52,24 @@ each milestone.
 - **Written, not seen in the game:** how many times an effect on a unit is there, and the player's choice between the signs of what harms and the pictures of the spells ([K3.31](docs/roadmap/K3-widgets.md#k331--stacks-on-the-effects-and-the-pictures-of-what-harms)).
 - **Written, not seen in the game:** the fifth badge of a state, `ward`, a tank holds the enemy, from Threatwarden ([K3.32](docs/roadmap/K3-widgets.md#k332--the-fifth-badge-of-a-state)).
 - **Written, not seen in the game:** a text at a size in points that the player chooses, also in a button, a badge, a select and a box to write in, asked by Unspoken ([K3.33](docs/roadmap/K3-widgets.md#k333--a-text-at-a-size-of-its-own)).
-- **Next:** for the owner, in the game, about 65 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
-  which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
-  steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.
+- **Released:** `v1.0.0`, the first tag, with the milestones K1 to K3 in it (the owner's decision, 2027-01-01: one release in place of `v0.1.0`, `v0.2.0` and `v0.3.0`, and no more checks in the game before it).
+  [What was not seen in the game](docs/not-seen-in-the-game.md) is written, and is corrected when somebody finds it wrong.
+- **Next:** the kit enters the addons, Threatwarden first ([K4](docs/roadmap/K4-addons.md)); then, for each of them, what to make again with its pieces.
 - **Everything else is proposed.** Order and content may change until a step starts. Most of the [65 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 52, nor the new 64 and 65). The owner has walked through the widgets there, on 2026-12-28 and 2026-12-29: what was not right is in [the corrections](docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again.
 
 ## Milestones
 
 | Milestone | Content | Exit criterion | Release |
 |---|---|---|---|
-| **[K1 – Tools](docs/roadmap/K1-tools.md)** | entry point, mock client, checks, package, workflows | the gallery addon is tested, checked and packaged by the kit at a tag, as an addon would do it | `v0.1.0` |
-| **[K2 – Look](docs/roadmap/K2-look.md)** | rules of the look, **a page the owner approves**, themes, media, motion, Escape and keyboard | the gallery shows every theme and palette in the game, and every text can be read on every surface | `v0.2.0` |
-| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 55 components of the first version | the gallery shows every widget in every theme and state in the game, and the owner approves it | `v0.3.0` |
-| **[K4 – The addons](docs/roadmap/K4-addons.md)** | the gate, then one addon after the other | no copy of the kit's files is left in the addons | `v1.0.0` |
-| **[K5 – More](docs/roadmap/K5-more.md)** | three extra themes, the next components | they enter as new files only | `v1.1.0` |
+| **[K1 – Tools](docs/roadmap/K1-tools.md)** | entry point, mock client, checks, package, workflows | the gallery addon is tested, checked and packaged by the kit at a tag, as an addon would do it | `v1.0.0` |
+| **[K2 – Look](docs/roadmap/K2-look.md)** | rules of the look, **a page the owner approves**, themes, media, motion, Escape and keyboard | the gallery shows every theme and palette in the game, and every text can be read on every surface | `v1.0.0` |
+| **[K3 – Widgets](docs/roadmap/K3-widgets.md)** | the 55 components of the first version | the gallery shows every widget in every theme and state, and the owner approves it | `v1.0.0` |
+| **[K4 – The addons](docs/roadmap/K4-addons.md)** | the gate, then one addon after the other | no copy of the kit's files is left in the addons | those the work asks for |
+| **[K5 – More](docs/roadmap/K5-more.md)** | three extra themes, the next components | they enter as new files only | a new middle number |
 
 ## Rules for every step
 
-1. **No addon is changed before the gate K4.1**: the kit is complete, checked in the game and approved by the owner. The proof before that is the
+1. **No addon is changed before the gate K4.1**: the kit is complete, released and approved by the owner. The proof before that is the
    gallery addon of this repository.
 2. One step is one new session, one branch and one pull request. Two steps that write the same files never run together.
 3. **No widget is written before the owner approved the page of K2.2.**

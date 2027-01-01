@@ -1,8 +1,8 @@
 # 0001. How the kit reaches an addon
 
-- Status: Accepted (the mechanism is not built yet: milestone K1 builds and proves it)
+- Status: Accepted (built by milestone K1; proved with the gallery and on an example addon)
 - Amended by [ADR 0002](0002-one-look-for-the-whole-family.md): an addon no longer brings a theme or colours of its own
-- Points 13 to 15 added on 2027-01-01, a decision of the owner: a release goes into the addons every time
+- Points 13 to 15 added on 2027-01-01, a decision of the owner: a release goes into the addons every time. Point 12 changed the same day: the first tag is `v1.0.0`
 - Date: 2026-12-27
 
 ## Context
@@ -24,7 +24,7 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
    externals:
      <AddonFolder>/Libs/AzerothKit:
        url: https://github.com/Finland6738/azeroth-kit
-       tag: v0.3.0
+       tag: v1.0.0
    ```
 
 2. The copy is fetched, never committed and never edited. A correction is made in the kit. A release is always built from a clean fetch, so a
@@ -80,8 +80,8 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
 
 ### Versions of the kit
 
-12. A tag `vX.Y.Z` is published only with the owner's yes, and never moved. Milestone N is `v0.N.0`; corrections raise the last number. Before
-    `v1.0.0` a new middle number can ask something of the addon, and the changelog says what. A last number never does.
+12. A tag `vX.Y.Z` is published only with the owner's yes, and never moved. The first is `v1.0.0`, for the milestones K1 to K3 together. After it (*proposed*): a correction raises the last number and never asks
+    anything of an addon; something new raises the middle one, and the names there are stay; a name that changes or goes away raises the first one, and the changelog says what the addon must do.
 
 ### After each release
 

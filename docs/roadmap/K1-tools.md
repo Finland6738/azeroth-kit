@@ -117,6 +117,6 @@ built and was run once in the game: most answers are in, three lines are still t
 
 ### K1.R — First release of the kit
 - Depends on: K1.8
-- Scope: `v0.1.0`, after the owner's yes.
+- Not a release of its own: the owner chose one for K1 to K3, `v1.0.0` (2027-01-01). Its conditions are in [K3.R](K3-widgets.md#k3r--release).
 - Done when:
-  - [ ] The owner said yes, and the gallery works with the tag in place of the local folder.
+  - [x] The owner chose the release it goes out with.

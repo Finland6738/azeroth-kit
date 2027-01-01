@@ -17,8 +17,8 @@ It is built and installed on the owner's computer only, **never published**. One
 `.pkgmeta` takes the kit and, as a second library, the fonts of the other alphabets (`Media/Alphabets`): the gallery shows a line in each.
 
 The tools want the root of a repository, and the gallery is a folder of the kit's. So the kit makes it a repository of its own, in an empty folder:
-`tools/gallery_addon.py` copies it there with the licence, makes one commit and puts the local kit in place of the tag (`kit.py use`), because no tag
-exists yet. Nothing is downloaded and nothing is published.
+`tools/gallery_addon.py` copies it there with the licence, makes one commit and puts the local kit in place of the tag (`kit.py use`), so that it shows
+the kit as it is now. Nothing is downloaded and nothing is published.
 
 ## From an empty folder, three commands
 

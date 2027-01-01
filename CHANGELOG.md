@@ -1,8 +1,29 @@
 # Changelog
 
-Each version will have a part **What an addon must do**: the steps for an addon that raises its tag to it.
+Each version has a part **What an addon must do**: the steps for an addon that raises its tag to it.
 
 ## Unreleased
+
+Nothing yet.
+
+## v1.0.0 — 2027-01-01
+
+The first version. No addon uses the kit yet.
+
+- **Look:** three themes (Nebula, Aurora, Comet), three palettes and a high contrast, fonts, 282 icons, shapes, motion, Escape and the keyboard, as data that is measured by tests.
+- **Widgets:** 55 components in eleven families, from the button to the window, the table and the charts, with the bars and the frames of the units. An addon loads only the families it uses.
+- **Tools:** the mock client and the runner of the tests, the checks of an addon, its package, and the workflows of its documents, wiki and release, all reached through `tools/kit.py`.
+- **Gallery:** an addon that shows all of it in the game. It is not published.
+
+**Proved by the tests on the mock client, and only in part in the game:** [what was not seen there, and the defects that are known](docs/not-seen-in-the-game.md).
+
+### What an addon must do
+
+It is the first tag, so there is nothing to raise. To take the kit: [how it reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md), and [the entry point](tools/README.md#kitpy-the-entry-point-of-an-addon).
+
+### How it was made, step by step
+
+The last steps are first. "Not seen in the game" was true when a line was written.
 
 - **Written, not seen in the game:** a text at a size in points that the player chooses: a number as the third value of `Theme.Font`, and the option `fontSize` of `Text`, `Button`, `Badge`, `Select`, `TextBox` and `TextArea`, from 12 to 34, the control higher with it; without it nothing changes ([K3.33](docs/roadmap/K3-widgets.md#k333--a-text-at-a-size-of-its-own)).
 - The mock client has the names that two or more of Threatwarden, Accord and Unspoken use in their code: the [domains](Mock/README.md#domains) `client`,
@@ -18,7 +39,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - The common tests allow the ring of a bubble of `ScatterPlot`, as wide as its data says, the nearest drawing of a round thing: one of them failed on it. The chart draws as before: at every size the ring is a
   circle, its line 1.4 to 2.25 points instead of 2. A new test of the chart proves it on the mock client. **Not seen in the game.**
 - Repository: licence (GPL-3.0), rules for the work, folders, documentation check with its tests, and the decision on how the kit reaches an
-  addon ([ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md)). Nothing an addon can use yet.
+  addon ([ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md)).
 - Roadmap in four milestones, K1 to K4: the kit is completed and proved with its own gallery addon before any addon changes.
 - Every release of the kit goes into every addon that already uses it ([ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md), points 13 to 15).
 - Comparison of the five copies of the interface the addons have today: where each piece starts from, what to correct, what stays different.

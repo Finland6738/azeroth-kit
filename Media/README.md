@@ -26,7 +26,7 @@ the same tag, and gives its place in `ns.KitSettings.alphabets`:
 externals:
   <AddonFolder>/Libs/AzerothKitAlphabets:
     url: https://github.com/Finland6738/azeroth-kit
-    tag: v0.3.0
+    tag: v1.0.0
     path: Media/Alphabets
 ```
 

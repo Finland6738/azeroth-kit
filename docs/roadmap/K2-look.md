@@ -200,6 +200,6 @@
 
 ### K2.R — Release
 - Depends on: K2.7, K2.8
-- Scope: `v0.2.0`, after the owner's yes.
+- Not a release of its own: the owner chose one for K1 to K3, `v1.0.0` (2027-01-01). Its conditions are in [K3.R](K3-widgets.md#k3r--release).
 - Done when:
-  - [ ] The owner said yes, and the gallery works with the tag.
+  - [x] The owner chose the release it goes out with.

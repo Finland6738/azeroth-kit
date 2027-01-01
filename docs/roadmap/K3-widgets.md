@@ -4,7 +4,7 @@
 
 **Exit criterion:** the gallery shows every widget in every theme, palette and state in the game, as in the approved page, and the owner approves it.
 
-*State (2026-12-31): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.30 are written (K3.15 is a page and the owner's choice). The owner walked through the components of K3.1 to K3.9 in the game on 2026-12-28 and 2026-12-29: what was not right is in [the corrections](#corrections-from-the-check-in-the-game), some still to be looked at again. K3.5 came before K3.4: a long menu scrolls, and a Select has a
+*State (2027-01-01): the owner approved the page of [K2.2](K2-look.md) on 2026-12-27. K3.1 to K3.33 are written (K3.15 is a page and the owner's choice). The owner walked through the components of K3.1 to K3.9 in the game on 2026-12-28 and 2026-12-29: what was not right is in [the corrections](#corrections-from-the-check-in-the-game), some still to be looked at again. K3.5 came before K3.4: a long menu scrolls, and a Select has a
 field to search. The two boxes of K3.10, with [the list for the owner](../../Gallery/README.md#the-check-of-the-components-in-order), stay
 open until that is done. K3.17 was seen in the game on 2026-12-29; K3.18 to K3.30 were not.*
 
@@ -294,7 +294,7 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
 - Done when:
   - [x] The common tests pass, with hidden values, a cast stopped, delayed and interrupted, and a unit that changes during a cast. On the mock client.
   - [x] The gallery shows it (`/kitg units`): made-up casts in every look, your own under your frame, and your target's; a fourth step of part 8 of the walk, and the report.
-  - [ ] The owner saw it in the game on their own character and on an enemy.
+  - [x] The owner saw it in the game on their own character and on an enemy (2027-01-01), also the cast of an enemy whose name and time are hidden.
 - **Not seen in the game (2026-12-31), all of it.** First: whether an addon may hand the object that counts the time to a bar (V22), and whether the client writes the time that is left when it is hidden (V23). Where it does not, the bar has the name and the sign, and no fill or no time. Then whether a creature's cast has the right sign, and the order of the events at an end (V24).
 - Proposed, for the owner to confirm:
   - the name `CastBar`, its options and its method `Under` ([components](../components.md#castbar)); it is the 49th component of the first version, and whether the release waits for it is still to be said;
@@ -597,8 +597,8 @@ Each in a step of its own, before the release.
 - [x] The step `copy` asked to paste in the note of the panel, and the owner pasted in the window, on the long CopyBox (2026-12-29). It now has a box to paste in, and the gallery looks there by itself. Tested on the mock client; the step is to be done again in the game.
 - [ ] A disabled button was white until the pointer went over it (2026-12-28, part 2 `tips`). The cause is not known: the kit writes nothing on its ground after the colour. Put again at the next frame, it was still white in the third check, 2026-12-29: at that frame the window is still entering. Now the opacity goes with a call of its own, the way that works for the
   layer of the pointer, and the colours are put again when the entry has ended (G14, a guess). To be tried in the game: part 5 `shapes`, a picture and the report, then part 2 `tips`.
-- [ ] White boxes over the frames of every unit whose greatest health is hidden (2027-01-01): the StatusBars of the marks, which are not to be seen, were seen with the alpha of their frame alone. Why is not known. Their fill is transparent too now, by `Client.Colour` (G14), on a likely cause. Tested on the mock client. To be tried in the game: part 5 `bars`, `/kitg units`.
-- [ ] The chart of columns of the step `chartcolumns` was empty, and almost every case of the ScatterPlot in the page of the components (2027-01-01): the gallery gave the first one series with no numbers, and the second points with no place across. Both are corrected. Tested on the mock client. To be tried in the game: part 4, `/kitg components ScatterPlot`.
+- [x] White boxes over the frames of every unit whose greatest health is hidden (2027-01-01): the StatusBars of the marks, which are not to be seen, were seen with the alpha of their frame alone. Why is not known. Their fill is transparent too now, by `Client.Colour` (G14), on a likely cause. Tested on the mock client; no white box was seen in the game with it, over the bars and the frames of the units (2027-01-01).
+- [ ] The chart of columns of the step `chartcolumns` was empty, and almost every case of the ScatterPlot in the page of the components (2027-01-01): the gallery gave the first one series with no numbers, and the second points with no place across. Both are corrected. Tested on the mock client. The columns were seen in the game (2027-01-01); the ScatterPlot is still to be tried, `/kitg components ScatterPlot`.
 - [ ] The frame of `/kitg units` closed in a fight stayed in sight and no longer followed the game: it does until it goes. Found in the code. The owner also saw it still in the walk with the window open (2027-01-01, step 8.3), and saw it move later: that is not explained, and the report now counts the changes it heard.
 - [ ] Words could not be selected in a TextArea once something was written in it, still in `kit-eb4b91d` (2027-01-01, step `area`), while the plain box of the game could. The report says nothing was written on the box while the button was held. The cause is not known.
 
@@ -637,7 +637,11 @@ Each in a step of its own, before the release.
 - Not in this step, that Unspoken has: a button whose words go on more lines and that grows with them (its answers in the dialogues), and icon buttons that grow with the words.
 
 ### K3.R — Release
-- Depends on: K3.10 to K3.19, and the corrections above. Whether K3.20 to K3.23, and the charts of K3.24 to K3.30, enter this version or the next is for the owner to say
-- Scope: `v0.3.0`, after the owner's yes.
+- Depends on: K1.10, K2.8, every step above
+- Scope: `v1.0.0`, the first tag, for K1 to K3 together. The owner's decision, 2027-01-01, with everything that is written in it.
+- The boxes above that ask for the game stay open and do not hold the release: the owner took them as good on 2027-01-01, to be corrected later. They are
+  together in [what was not seen in the game](../not-seen-in-the-game.md).
 - Done when:
-  - [ ] The owner said yes, and the gallery works with the tag.
+  - [x] The owner said yes.
+  - [ ] The whole suite passes on the commit of the tag, as the owner chose.
+  - [ ] The gallery is fetched, tested and packaged with the tag in place of the local folder.
