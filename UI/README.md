@@ -14,7 +14,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Client.lua` | `ns.Kit.Client`: what differs between versions or may be missing in the game: events, safe calls, real pixels, fonts that load |
 | | `ClientAuras.lua` | more of `ns.Kit.Client`: the effects on a unit, read when they can be, and the rows that the client draws by itself |
 | | `ClientSecure.lua` | more of `ns.Kit.Client`: what the client moves by itself in a fight: the button of a unit, the lines of a group, and hiding the frames of the game |
-| | `Settings.lua` | `ns.Kit.Settings`: `ns.KitSettings` checked, and the choices of the player with their first values |
+| | `Settings.lua` | `ns.Kit.Settings`: `ns.KitSettings` checked (with [the limits of the scale](../docs/look.md#the-scale-an-addon-asks) the addon asks), and the choices of the player with their first values |
 | 2, services | `Media.lua` | `ns.Kit.Media`: sets a font, gives an icon or a shape, from `ns.KitSettings.path` |
 | | `Painter.lua` | `ns.Kit.Painter`: remembers how each object was painted, without keeping it alive |
 | | `Theme.lua`, `ThemeShape.lua`, `ThemeText.lua` | `ns.Kit.Theme`, the theme engine: colours; corners, edges, glow and lines; texts |

@@ -52,7 +52,8 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
    |---|---|
    | name and prefix | title of a window, names of the frames |
    | folder of the kit | path of fonts, icons and shapes |
-   | how to read, write and follow a setting | theme, colours for colour blindness, effects, animations, font, size, places of the windows |
+   | how to read, write and follow a setting | theme, colour of what is on, colours for colour blindness, effects, animations, font, size, places of the windows |
+   | other limits for the size of its windows, optional | its players keep the sizes they have today (added with K3.34) |
    | how to get a text | the kit has a list of keys with their English text; the addon translates them in its own language tables, and a missing one is shown in English |
    | ~~its own theme and colours~~ | replaced by ADR 0002: themes and colours are the same in every addon |
    | style | compact for a window over the game, full for the others |

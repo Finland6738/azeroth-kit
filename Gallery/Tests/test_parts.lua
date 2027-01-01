@@ -99,6 +99,8 @@ local function heard(key) return panel().heard:GetText():find(ns.L[key], 1, true
 local THERE = {
 	["windows move"] = function() eq(#onScreen("Window"), 1) eq(#onScreen("Nav"), 1) end,
 	["windows two"] = function() eq(#onScreen("Window"), 2) end,
+	["windows half"] = function() near(onScreen("Window")[1]:GetScale(), 0.5) end,
+	["windows double"] = function() near(onScreen("Window")[1]:GetScale(), 2) end,
 	["over menu"] = function() eq(#onScreen("Select"), 2) eq(#onScreen("Menu"), 1) end,
 	["over dialog"] = function() eq(#onScreen("Dialog"), 1) end,
 	["over question"] = function() eq(#onScreen("Dialog"), 1) end,
@@ -137,6 +139,8 @@ local THERE = {
 	["things icons"] = function() eq(#onScreen("IconSlot"), 9) end,
 	["things appearance"] = function() eq(#onScreen("AppearanceForm"), 1) end,
 	["things form"] = function() eq(#onScreen("Form"), 1) end,
+	["things onteal"] = function() eq(#onScreen("Switch"), 1) eq(#onScreen("Tabs"), 1) eq(#onScreen("Spinner"), 1) end,
+	["things ontheme"] = function() eq(#onScreen("Switch"), 1) eq(#onScreen("Tabs"), 1) eq(#onScreen("Spinner"), 1) end,
 	["themes nebula"] = function() eq(#onScreen("LineChart"), 1) eq(#onScreen("Table"), 1) end,
 	["frames unit"] = function() truthy(AzerothKitGalleryUnit:IsVisible()) end,
 	["frames boss"] = function() eq(#onScreen("StatusBar"), 11) end,
@@ -155,6 +159,7 @@ describe("the walk through the components", function()
 		Kit.Settings.Set("textSize", 115)
 		Kit.Settings.Set("scale", 90)
 		Kit.Settings.Set("font", "game")
+		Kit.Settings.Set("activeColour", "theme")
 		local seen = 0
 		for p, part in ipairs(ns.Stops) do
 			truthy(part.minutes > 0 and part.minutes <= 8, part.id)
@@ -175,6 +180,7 @@ describe("the walk through the components", function()
 				eq(setting("font"), stop.font or "kit", id)
 				eq(setting("animations"), stop.animations ~= false, id)
 				eq(setting("effects"), stop.effects ~= false, id)
+				eq(setting("activeColour"), stop.activeColour or "teal", id)
 				truthy(#onScreen("Window") >= 1, id .. ": nothing to look at")
 				if THERE[id] then THERE[id]() end
 				clean()
@@ -187,6 +193,7 @@ describe("the walk through the components", function()
 			eq(setting("textSize"), 115, part.id)
 			eq(setting("scale"), 90, part.id)
 			eq(setting("font"), "game", part.id)
+			eq(setting("activeColour"), "theme", part.id)
 			eq(AzerothKitGalleryDB.kept, nil, part.id)
 			eq(ns.Tour.Done(part), #part.stops, part.id)
 		end
@@ -196,7 +203,7 @@ describe("the walk through the components", function()
 		eq(#onScreen("Dialog"), 0, "dialogs")
 		eq(#onScreen("Table"), 0, "tables")
 		local text = ns.Panel.Shown()
-		contains(text, "part 1, windows: 6 as it should, 0 not, 0 skipped, 0 not seen")
+		contains(text, "part 1, windows: 8 as it should, 0 not, 0 skipped, 0 not seen")
 		contains(text, "1.1 move: as it should be (")
 		truthy(#text <= 30000)
 		noNames(text)
@@ -246,7 +253,7 @@ describe("the walk through the components", function()
 
 	it("lists the parts, and says it when there is no part of a number", function()
 		command("part")
-		contains(said(), "Windows: 0 of 6 steps done")
+		contains(said(), "Windows: 0 of 8 steps done")
 		command("part 9")
 		contains(said(), "no part of this number (1 to 8)")
 		command("walk components 2")

@@ -6,15 +6,23 @@ Each version has a part **What an addon must do**: the steps for an addon that r
 
 The kit is in the five addons at `v1.0.0`, not loaded by the game yet, and what they ask of it is written ([K4](docs/roadmap/K4-addons.md#the-first-round-is-done)).
 
+- **The colour of what is on** (K3.34) is a choice of the player, `activeColour`: teal, as before and still the first value, or the colour of the theme. Every component follows it at once, and `AppearanceForm` has the row. Its colours are measured ([ADR 0004](docs/adr/0004-the-rules-of-the-look.md#the-colour-of-what-is-on)); one pair is an exception: with the theme's colour, in Aurora with the red-green palette, what is on and `success` are 1.7 apart.
+- **The size of the windows** (K3.34): an addon may ask other limits than 80 to 150 % by 10, with `scale = { least, most, step }` in `ns.KitSettings`, within 50 and 200 ([how](docs/look.md#the-scale-an-addon-asks)). From 80 % up nothing changes; under 80 % a text shrinks with its window (*proposed*).
 - **Mock client, the controls Threatwarden's tests ask** ([K1.11](docs/roadmap/K1-tools.md#k111--the-controls-threatwardens-tests-ask)): `Mock.StepClock` moves the clock and runs no timer,
   `Mock.Listeners` says who listens to an event, `Mock.FinishAnimations` ends the running animations at once, and `Mock.AddMethod` adds to every widget of a type a method the client has
   and the mock client does not. The getters `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`, `GetMinMaxValues` and `GetTextureSliceMargins`: where nobody knows what the client answers,
   they refuse ([facts W21, W22, G18, I25, I26](docs/client-facts.md)). Nothing of it was tried in the game.
 - `EnableMouse` of the mock client now gives back the clicks taken away by `SetMouseClickEnabled(false)`, as the wiki says it does.
 
+Nothing of K3.34 was seen in the game.
+
 ### What an addon must do
 
-Nothing. A test of an addon that counted on clicks staying off after `EnableMouse` has to turn them off again.
+- **Every addon:** give the words of four new keys in its languages, `KIT_ACTIVE_COLOUR`, `KIT_ACTIVE_COLOUR_NOTE`, `KIT_ACTIVE_COLOUR_TEAL` and `KIT_ACTIVE_COLOUR_THEME` ([their English](docs/look.md#the-texts-the-kit-asks)); a missing one is shown in English. Its `get` and `set` must keep `activeColour`, as every other choice.
+- **An addon that had its own choice between the theme's colour and teal** gives it under `activeColour` with the values `theme` and `teal`. Where its first value was the theme's, its `get` answers `theme` while nothing is saved. Tabs and marks are then teal too with `teal`.
+- **An addon whose players have other sizes** of the windows asks its limits with `scale`, and converts its saved value before it gives it: a whole percent (1.25 is 125), on the nearest step, inside the limits. A value that is not on a step, or outside, counts as 100 %.
+- An addon that asks no limits changes nothing for the scale.
+- **Tests on the mock client:** one that counted on clicks staying off after `EnableMouse` has to turn them off again (K1.11).
 
 ## v1.0.0 — 2027-01-01
 

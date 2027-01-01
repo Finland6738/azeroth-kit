@@ -45,18 +45,18 @@ a copy of this folder.
 ## The check of the components, in order
 
 The owner has walked through the components in the game, on 2026-12-28 and 2026-12-29: what was not right is in
-[the corrections](../docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again. This is the whole list, in the order to do it in: about 65 minutes, with one character, in
+[the corrections](../docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again. This is the whole list, in the order to do it in: about 70 minutes, with one character, in
 pieces on as many days as wanted. The report keeps what was answered, also after a `/reload` and on another day, as long as the gallery is not
 installed again from another commit (the answers of the walk through the components stay even then).
 
 | | Command | What it is | About |
 |---|---|---|---|
 | 1 | `/kitg auto` | the lines that need nobody, with lines 54 to 63 and 66 to 68, then the measures. Do not touch anything meanwhile | 1 minute |
-| 2 | `/kitg part 1` | windows: drag, pull, 80, 100 and 150 %, the place after `/reload`, the scale of the game, two windows (6 steps) | 5 minutes |
+| 2 | `/kitg part 1` | windows: drag, pull, 80, 100 and 150 %, the place after `/reload`, the scale of the game, two windows, then 50 and 200 % (8 steps) | 7 minutes |
 | 3 | `/kitg part 2` | over the page: menus, lists, dialogs, veil, side panel, toasts, tooltips, Escape, Enter, Tab (8 steps) | 6 minutes |
 | 4 | `/kitg part 3` | a fight with a weak creature: a window, a menu, a dialog, a form with a protected button (2 steps) | 4 minutes |
 | 5 | `/kitg part 4` | writing and data: the keyboard, Ctrl+C, the wheel, a table of 1,000 rows, the lines of a chart and the names of its axes, the entry of the lines, the colour under them, a ring and a pie, bubbles and a heatmap, sliders and choices (14 steps) | 7 minutes |
-| 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form (5 steps); the first, `shapes`, wants a picture | 5 minutes |
+| 6 | `/kitg part 5` | bars with your health, icons and one the game does not have, the page of the look, a form, and what is on in teal and in the colour of the theme (7 steps); the first, `shapes`, wants a picture | 6 minutes |
 | 7 | `/kitg part 6` | a dense page in each theme and palette, high contrast, the game's font, the readable and the narrow one, and a look through every page (10 steps) | 7 minutes |
 | 8 | `/kitg part 7` | [frames that are not of the kit](#frames-that-are-not-of-the-kit): your own frame, plain bars, the zone name over the minimap, all three in a fight with a weak creature, and [the violet of a boss and the white of a shield](#a-boss-and-a-shield) (5 steps); the third, `bars`, wants a picture | 5 minutes |
 | 9 | `/kitg part 8` | [the frames of units](#the-frames-of-units): made-up ones in every state, your own that you click, the colour of your health as you lose it, in a fight with a weak creature, the bar of a cast, an effect of yours put, ended and put again, and [the frames on the screen](#the-frames-on-the-screen) moved, locked and there again after a `/reload` (6 steps) | 8 minutes |
@@ -67,7 +67,7 @@ installed again from another commit (the answers of the walk through the compone
 
 The parts can be done in any order; this one puts first what the rest stands on. `/kitg part` alone lists them, with what is done. A part
 started again goes on at its first step with no answer. **Stop** puts everything back; so does the end of a part, and a `/reload` in the middle:
-theme, palette, contrast, text, font, animations, glows and scale return to what they were.
+theme, palette, contrast, text, font, animations, glows, scale and the colour of what is on return to what they were.
 
 Each step opens by itself what is to be looked at, at the right theme and scale, says what to do and what should be seen, and takes **as it should
 be**, **not as it should be** or **skip**, with a note. `/kitg walk components` is the same as `/kitg part`.
@@ -131,7 +131,7 @@ expected) and says so.
 
 `/kitg components` opens a window made with the kit (`Window`, `List`, `ScrollArea`): the components at the left, and at the right the page of the
 one chosen, with every variant, size and state, each option, taken from its description, and examples with data for some. It follows the scale.
-**Appearance** opens a second window with the `AppearanceForm`, where theme, palette, contrast, text, font, animations and scale are changed while the
+**Appearance** opens a second window with the `AppearanceForm`, where theme, the colour of what is on, palette, contrast, text, font, animations and scale (from 50 to 200 %, the limits the gallery asks) are changed while the
 page is seen. A large page is made a few cells at a frame. A component that raises an error is shown with its name, the others still work, and the
 report has the error. A menu or a list that opens over the page has a button for it.
 

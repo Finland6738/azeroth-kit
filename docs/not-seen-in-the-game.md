@@ -23,6 +23,7 @@ Each is in [the corrections](roadmap/K3-widgets.md#corrections-from-the-check-in
 | The frames of a party, a raid and the pets with real players ([K3.20, K3.23](roadmap/K3-widgets.md)) | `/kitg units` |
 | The effects on a unit, how many times they are there, the pictures of the spells ([K3.22, K3.31](roadmap/K3-widgets.md)) | `/kitg units` |
 | The charts, but for the columns, seen on 2027-01-01 ([K3.24 to K3.30](roadmap/K3-widgets.md)) | `/kitg part 4`, `/kitg components` |
+| The [colour of what is on](look.md#the-colour-of-what-is-on) and the windows [at 50 and 200 %](look.md#the-scale-an-addon-asks) ([K3.34](roadmap/K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on)) | `/kitg part 5`, `/kitg part 1` |
 | The fifth badge of a state ([K3.32](roadmap/K3-widgets.md)) and a text at a size of its own ([K3.33](roadmap/K3-widgets.md)) | `/kitg look bars`, `/kitg components` |
 | Lines 52, 64, 65 and 66 to 69 of [the checks for the game](client-facts.md#checks-for-the-game) | `/kitg auto`, `/kitg eye` |
 | The kit inside an addon that people use, for hours, in raids | the first addon, [K4.3](roadmap/K4-addons.md) |

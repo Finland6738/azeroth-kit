@@ -35,5 +35,7 @@ ns.KitSettings = {
 		data.look[key] = value
 	end,
 	watch = function() end,
+	-- wider limits of the size of the windows than the kit's own, as an addon may ask
+	scale = { least = 50, most = 200, step = 5 },
 	text = function(key) return ns.L[key] end,
 }

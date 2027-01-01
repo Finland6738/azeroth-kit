@@ -645,11 +645,14 @@ Each in a step of its own, before the release.
     the theme that takes its place is measured with the same rules as the teal; a pair that cannot pass is an exception with its name, its number and its reason, as in ADR 0032 of Threatwarden.
 - Proposed: Sonnet, high effort. Few lines in the engine, many pairs to measure.
 - Done when:
-  - [ ] An addon that asks nothing is as before, value by value.
-  - [ ] On the mock client, windows, tables and forms at 50, 75 and 200 %, in compact and in full style, have no text out of its place.
-  - [ ] In three themes, three palettes and high contrast, both choices pass the checks, or the exception is named in [ADR 0004](../adr/0004-the-rules-of-the-look.md).
-  - [ ] The gallery shows both.
+  - [x] An addon that asks nothing is as before, value by value.
+  - [x] On the mock client, windows, tables and forms at 50, 75 and 200 %, in compact and in full style, have no text out of its place.
+  - [x] In three themes, three palettes and high contrast, both choices pass the checks, or the exception is named in [ADR 0004](../adr/0004-the-rules-of-the-look.md).
+  - [x] The gallery shows both.
   - [ ] The owner saw it in the game.
+- **Done (2027-01-01):** [the colour of what is on](../adr/0004-the-rules-of-the-look.md#the-colour-of-what-is-on) and [the scale](../adr/0004-the-rules-of-the-look.md#the-scale-of-the-windows), with one exception: Aurora, red-green, the theme's colour and `success`, 1.7.
+- **Proposed:** the names `activeColour`, `theme` and `teal`, and `scale = { least, most, step }` in `ns.KitSettings`; `accent` as the theme's colour; limits within 50 and 200 %; under 80 % a text shrinks with its window; the words of the four new keys.
+- **Not seen in the game (2027-01-01), all of it:** how a text reads at 50 %, how the windows are at 200 %, and the theme's colour on what is on.
 
 ### K3.35 — The font follows the letters of a name
 - Depends on: K3.34, because it writes the same files. Asked by Threatwarden and Accord

@@ -133,10 +133,18 @@ def hex_of(value):
     return value if isinstance(value, str) else value[0]
 
 
-def colour_of(look, theme, palette, token, high=False):
-    """The colour a token has, as the head of the data file says."""
+def actives(look, tokens=None):
+    """The values of the player's colour of what is on; only the first for a rule whose `tokens` none of them changes."""
+    values = look["choices"]["activeColour"]["values"]
+    swapped = {t for swap in look["activeColours"].values() for t in swap}
+    return values if tokens is None or swapped & set(tokens) else values[:1]
+
+
+def colour_of(look, theme, palette, token, high=False, active=None):
+    """The colour a token has, as the head of the data file says. `active`: the player's colour of what is on."""
     if high:
         token = look["highContrast"].get(token, token)
+    token = look["activeColours"].get(active, {}).get(token, token)
     for where in (theme, look["shared"]):
         for colours in (where["palettes"].get(palette, {}), where["colours"]):
             if token in colours:
@@ -238,10 +246,10 @@ def wrong_component(look, described):
     return found
 
 
-def contrasts(look, theme, palette, high):
+def contrasts(look, theme, palette, high, active=None):
     """(rule, text, surface, contrast, least) of every permitted pair."""
     def value(token):
-        return rgb(colour_of(look, theme, palette, token, high))
+        return rgb(colour_of(look, theme, palette, token, high, active))
     for rule in look["contrast"]:
         least = rule.get("high", rule["least"]) if high else rule["least"]
         for text in rule["text"]:
@@ -254,11 +262,12 @@ def contrasts(look, theme, palette, high):
                 yield rule, text, surface, contrast(top, under), least
 
 
-def least_of(rule, theme, palette):
-    return rule.get("except", {}).get(theme["id"], {}).get(palette, rule["least"])
+def least_of(rule, theme, palette, active=None):
+    own = rule.get("exceptOn", {}).get(active, {}).get(theme["id"], {}).get(palette)
+    return own if own is not None else rule.get("except", {}).get(theme["id"], {}).get(palette, rule["least"])
 
 
-def closest(look, theme, palette, rule):
+def closest(look, theme, palette, rule, active=None):
     """(distance, token, token, eyes) of the closest pair of a rule."""
     tokens = rule["tokens"]
     if "from" in rule:
@@ -266,14 +275,22 @@ def closest(look, theme, palette, rule):
     else:
         pairs = [(a, b) for i, a in enumerate(tokens) for b in tokens[i + 1:]]
     eyes = (None,) if rule.get("normal") else EYES[palette]
-    return min(((distance(colour_of(look, theme, palette, a), colour_of(look, theme, palette, b), e), a, b, e)
+    return min(((distance(colour_of(look, theme, palette, a, active=active), colour_of(look, theme, palette, b, active=active), e), a, b, e)
                 for a, b in pairs for e in eyes), key=lambda m: m[0])
 
 
 def unreadable(look, themes=None):
-    return [f"{t['id']}, {p}{', high contrast' if high else ''}: {text} on {on} {c:.2f}, under {least}"
-            for t in themes or look["themes"] for p in look["palettes"] for high in (False, True)
-            for _, text, on, c, least in contrasts(look, t, p, high) if c < least]
+    found = []
+    for t in themes or look["themes"]:
+        for p in look["palettes"]:
+            for high in (False, True):
+                for n, active in enumerate(actives(look)):
+                    for rule, text, on, c, least in contrasts(look, t, p, high, active):
+                        # the other colour of what is on only changes the pairs that have it
+                        if c < least and (n == 0 or len(actives(look, [text, on, rule.get("veil")])) > 1):
+                            who = f"{t['id']}, {p}{', high contrast' if high else ''}{f', on in {active}' if n else ''}"
+                            found.append(f"{who}: {text} on {on} {c:.2f}, under {least}")
+    return found
 
 
 def too_close(look, themes=None):
@@ -281,9 +298,11 @@ def too_close(look, themes=None):
     for t in themes or look["themes"]:
         for p in look["palettes"]:
             for rule in look["distance"]:
-                d, a, b, eyes = closest(look, t, p, rule)
-                if d < least_of(rule, t, p):
-                    found.append(f"{t['id']}, {p}, {eyes or 'normal'} eyes: {a} and {b} {d:.1f}, under {least_of(rule, t, p)}")
+                for n, active in enumerate(actives(look, rule["tokens"] + rule.get("from", []))):
+                    d, a, b, eyes = closest(look, t, p, rule, active)
+                    if d < least_of(rule, t, p, active):
+                        who = f"{t['id']}, {p}, {eyes or 'normal'} eyes{f', on in {active}' if n else ''}"
+                        found.append(f"{who}: {a} and {b} {d:.1f}, under {least_of(rule, t, p, active)}")
     return found
 
 
@@ -453,11 +472,29 @@ class Colours(unittest.TestCase):
 
     def test_an_exception_is_still_needed(self):
         for rule in LOOK["distance"]:
-            for theme, palettes in rule.get("except", {}).items():
-                for palette, least in palettes.items():
-                    t = next(t for t in LOOK["themes"] if t["id"] == theme)
-                    d = closest(LOOK, t, palette, rule)[0]
-                    self.assertTrue(least <= d < min(rule["least"], least + 1), (rule["tokens"], theme, palette, d))
+            for active, excepted in [(None, rule.get("except", {}))] + sorted(rule.get("exceptOn", {}).items()):
+                for theme, palettes in excepted.items():
+                    for palette, least in palettes.items():
+                        t = next(t for t in LOOK["themes"] if t["id"] == theme)
+                        d = closest(LOOK, t, palette, rule, active)[0]
+                        self.assertTrue(least <= d < min(rule["least"], least + 1), (rule["tokens"], active, theme, palette, d))
+
+    def test_the_other_colour_of_what_is_on_swaps_one_token_for_another(self):
+        choice = LOOK["choices"]["activeColour"]
+        self.assertEqual((choice["default"], choice["values"]), ("teal", ["teal", "theme"]))
+        self.assertEqual(LOOK["activeColours"], {"theme": {"control-active": "accent"}})
+        # and every pair that has it is measured with both: a token that changes nothing would measure the teal twice
+        for theme in LOOK["themes"]:
+            self.assertNotEqual(colour_of(LOOK, theme, "standard", "control-active", active="theme"),
+                                colour_of(LOOK, theme, "standard", "control-active", active="teal"), theme["id"])
+
+    def test_the_measures_see_the_other_colour_of_what_is_on(self):
+        look = copy.deepcopy(LOOK)
+        look["activeColours"]["theme"]["control-active"] = "surface-2"   # a colour nothing can be read in
+        self.assertIn("nebula, standard, on in theme: control-active on bg", "\n".join(unreadable(look)))
+        self.assertNotIn("on in teal", "\n".join(unreadable(look)))
+        look["activeColours"]["theme"]["control-active"] = "success"
+        self.assertIn("on in theme: control-active and success 0.0", "\n".join(too_close(look)))
 
     def test_the_decision_says_every_least_distance(self):
         """A minimum lowered in the data file and not in the ADR is found here."""
@@ -469,7 +506,9 @@ class Colours(unittest.TestCase):
             who = f"`{r['tokens'][0]}`" + (f" to `{r['tokens'][-1]}`" if len(r["tokens"]) > 1 else "")
             who += " from " + ", ".join(f"`{f}`" for f in r["from"]) if "from" in r else ""
             who += ", normal eyes" if r.get("normal") else ""
-            ex = "; ".join(f"{names[t]} {p} {v}" for t, ps in sorted(r.get("except", {}).items()) for p, v in sorted(ps.items(), reverse=True))
+            ex = "; ".join([f"{names[t]} {p} {v}" for t, ps in sorted(r.get("except", {}).items()) for p, v in sorted(ps.items(), reverse=True)]
+                           + [f"with `{active}`: {names[t]} {p} {v}" for active, themes in sorted(r.get("exceptOn", {}).items())
+                              for t, ps in sorted(themes.items()) for p, v in sorted(ps.items(), reverse=True)])
             expected.append((who, str(r["least"]), ex or "none"))
         self.assertEqual(written, expected)
 
@@ -594,10 +633,17 @@ class Colours(unittest.TestCase):
                           and any(v.startswith("vital-") for v in r["tokens"] + r.get("from", []))}, set())
 
     def test_on_is_not_the_colour_of_a_class(self):
-        classes = GAME_CLASSES
+        """The teal is far from every class. The colour of the theme is not: ADR 0004 names each one, with its number."""
         for theme in LOOK["themes"]:
-            for name, colour in classes.items():
+            for name, colour in GAME_CLASSES.items():
                 self.assertGreaterEqual(distance(theme["colours"]["control-active"], colour), 15, (theme["id"], name))
+        near = []
+        for theme in LOOK["themes"]:
+            on = colour_of(LOOK, theme, "standard", "control-active", active="theme")
+            near += [[theme["name"], name, f"{math.floor(distance(on, colour) * 10) / 10}"]
+                     for name, colour in GAME_CLASSES.items() if distance(on, colour) < 15]
+        page = rows(read("docs", "adr", "0004-the-rules-of-the-look.md"), "#### The theme's colour beside the classes")
+        self.assertEqual(page[1:], near)
 
     def test_comet_is_greener_than_warden(self):
         page = rows(read("docs", "look.md"), "### Comet beside Warden")

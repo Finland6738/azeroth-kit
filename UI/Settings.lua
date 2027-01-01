@@ -16,9 +16,31 @@ Kit.Settings = Settings
 local NAMES = {
 	name = { "string", true }, prefix = { "string", true }, path = { "string", true },
 	get = { "function", true }, set = { "function", true }, watch = { "function", true }, text = { "function", true },
-	style = { "string" }, logo = { "string" }, alphabets = { "string" },
+	style = { "string" }, logo = { "string" }, alphabets = { "string" }, scale = { "table" },
 }
 local STYLES = { full = true, compact = true }
+local SCALE = { "least", "most", "step" }
+
+-- What is wrong with the limits of the scale an addon asks, each in a line of `wrong`: three whole numbers, inside what the kit was
+-- tried with (ThemeData.scaleLimits), and with the first value of the player among those they give.
+local function scaleWrong(asked, wrong)
+	local function say(words) wrong[#wrong + 1] = "scale." .. words end
+	for name in pairs(asked) do
+		if name ~= "least" and name ~= "most" and name ~= "step" then say(tostring(name) .. " is not a name of the kit") end
+	end
+	for _, name in ipairs(SCALE) do
+		local value = asked[name]
+		if type(value) ~= "number" or value % 1 ~= 0 then return say(name .. " is not a whole number") end
+	end
+	local least, most, step = asked.least, asked.most, asked.step
+	local limits, first = Data.scaleLimits, Data.choices.scale.default
+	if least < limits.least then say("least is under " .. limits.least) end
+	if most > limits.most then say("most is over " .. limits.most) end
+	if step <= 0 then return say("step is not over 0") end
+	if most <= least then return say("most is not over least") end
+	if (most - least) % step ~= 0 then say("most is not a whole number of steps from least") end
+	if first < least or first > most or (first - least) % step ~= 0 then say("step, least and most leave out " .. first .. ", the first value") end
+end
 
 local given = ns.KitSettings
 do
@@ -37,10 +59,16 @@ do
 	end
 	if given.style ~= nil and not STYLES[given.style] then wrong[#wrong + 1] = 'style is not "full" or "compact"' end
 	if type(given.path) == "string" and not given.path:find("[\\/]$") then wrong[#wrong + 1] = "path does not end with \\" end
+	if type(given.scale) == "table" then scaleWrong(given.scale, wrong) end
 	if wrong[1] then
 		table.sort(wrong)
 		error("ns.KitSettings: " .. table.concat(wrong, "; "), 0)
 	end
+end
+
+-- The limits of the scale the addon asks take the place of the kit's, for everything that reads them. This copy of the kit is its own.
+if given.scale then
+	Data.choices.scale = { default = Data.choices.scale.default, least = given.scale.least, most = given.scale.most, step = given.scale.step }
 end
 
 Settings.prefix = given.prefix

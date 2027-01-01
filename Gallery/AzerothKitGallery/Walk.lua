@@ -37,7 +37,7 @@ local mode   -- who the panel is for now: { answer, back, again, stop }
 
 -- What the player had chosen before a walk changed it, kept in the saved variable: a /reload or a logout in the middle of a walk loses
 -- nothing (Tour.lua gives it back at the next entry).
-local KEPT = { "theme", "palette", "highContrast", "effects", "animations", "font", "textSize", "scale" }
+local KEPT = { "theme", "palette", "highContrast", "effects", "animations", "font", "textSize", "scale", "activeColour" }
 local Kept = {}
 ns.Kept = Kept
 

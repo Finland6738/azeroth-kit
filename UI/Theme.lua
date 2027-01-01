@@ -54,7 +54,7 @@ function Theme.Changed:Listen(owner, fn)
 	Kit.Signal.Listen(self, owner, fn)
 end
 
--- What the player chose, by its key: theme, palette, highContrast, effects, animations, font, textSize, scale, harmIcons.
+-- What the player chose, by its key: theme, palette, highContrast, effects, animations, font, textSize, scale, activeColour, harmIcons.
 function Theme.Now(key)
 	if not D.choices[key] then error("no setting of this name: " .. tostring(key), 2) end
 	return now[key]
@@ -91,6 +91,8 @@ local function mix(token)
 	local colour = mixed[token]
 	if colour then return colour end
 	local asked = now.highContrast and D.highContrast[token] or token
+	local other = D.activeColours[now.activeColour]   -- the player's colour of what is on, in place of `control-active`
+	asked = other and other[asked] or asked
 	local from = D.shared.colours[asked] ~= nil and D.shared or byId[now.theme]
 	local palette = from.palettes[now.palette]
 	local value = palette and palette[asked] or from.colours[asked]

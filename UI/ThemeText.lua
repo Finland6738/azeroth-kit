@@ -36,11 +36,14 @@ end
 -- What a text of the kind `spec` is written in when that font lacks one of its letters.
 local function usualOf(spec) return may("font", spec.capitals and STRONG or spec.font) end
 
--- The size in points: with the size of the text the player chose, and never drawn under the least one once the scale of the window is
--- counted.
+-- The size in points: with the size of the text the player chose and, from the scale `leastText.from` up, never drawn under the least
+-- one once the scale of the window is counted. Under that scale a text shrinks with its window: a least size there would draw a text
+-- larger than its place, twice as large at half the size.
 local function points(size)
+	local asked = math.floor(size * now.textSize / 100 + 0.5)
+	if now.scale < D.leastText.from then return asked end
 	local least = math.ceil(D.leastText.drawn * 100 / now.scale * 4 - 0.001) / 4
-	return math.max(math.floor(size * now.textSize / 100 + 0.5), least)
+	return math.max(asked, least)
 end
 
 local function setFont(one)

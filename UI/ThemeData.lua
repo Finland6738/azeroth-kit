@@ -370,6 +370,13 @@ local WOUNDS = { "wound-none", "wound-light", "wound-serious", "wound-grave" }
 local HARMS = { "harm-magic", "harm-curse", "harm-poison", "harm-disease" }
 local LOSSES = { "loss-control", "loss-action", "loss-move", "loss-none" }
 
+-- --- the colour of what is on --------------------------------------------------------------------------------------------
+
+-- The player's choice `activeColour`: for each value but the first, the tokens that take the colour of another one. Everything that
+-- is on is painted with `control-active`, and the veils made from it, so this is the one place that knows about the choice: no
+-- component does. Every rule of `control-active` below holds for both colours; a pair that cannot is named in `exceptOn` of its rule.
+D.activeColours = { theme = { ["control-active"] = "accent" } }
+
 -- The least contrast (WCAG 2) of each kind of thing. A rule without `kind` is about a text.
 D.leastContrast = { text = 4.5, sign = 3, disabled = 3, fill = 1.3 }
 
@@ -479,12 +486,13 @@ D.contrast = {
 -- How far apart two colours have to be (CIEDE2000), seen with normal eyes and, in a palette for colour blindness, with the
 -- eyes that palette is for. 10 is "clearly different". Without `from`, every pair of `tokens`; with it, each of `tokens` from
 -- each of `from`. `normal`: with normal eyes only. A rule may have `except`, a value of its own for one theme and palette, with its
--- reason in docs/adr/0004-the-rules-of-the-look.md: none has one today.
+-- reason in docs/adr/0004-the-rules-of-the-look.md: none has one today. `exceptOn` is the same for one value of the player's
+-- `activeColour` only, so that the exception of one colour does not loosen the other.
 D.distance = {
 	{ tokens = { "success", "warning", "danger" }, least = 10 },
 	{ tokens = { "accent" }, from = { "warning", "danger" }, least = 10 },
 	{ tokens = { "accent-text" }, from = { "warning" }, least = 9 },
-	{ tokens = { "control-active" }, from = { "success" }, least = 10 },
+	{ tokens = { "control-active" }, from = { "success" }, least = 10, exceptOn = { theme = { aurora = { ["red-green"] = 1.7 } } } },
 	{ tokens = { "control-active" }, from = { "state-safe" }, least = 10 },
 	{ tokens = LEVELS, least = 7 },
 	{ tokens = { "graph-1", "graph-2", "graph-3", "graph-4", "graph-5", "graph-6", "graph-7", "graph-8", "graph-9" }, least = 10 },
@@ -709,8 +717,9 @@ D.narrowFonts = {
 	["number-medium"] = { file = "RobotoCondensed-Medium", game = "NumberFontNormal" },
 }
 
--- The least size of a text, and the least that is drawn after the scale of the window and the size of the text are counted.
-D.leastText = { md = 12, sm = 10, drawn = 10 }
+-- The least size of a text, and the least that is drawn after the scale of the window and the size of the text are counted. The
+-- drawn one holds from the scale `from` up: under it a text shrinks with its window, whose size the player chose.
+D.leastText = { md = 12, sm = 10, drawn = 10, from = 80 }
 -- A text at a size of its own (a number given to Theme.Font, the option `fontSize`) is held from `leastText.md` to this, the size of
 -- the largest kind. With it the round things stay round.
 D.mostText = 34
@@ -841,7 +850,9 @@ D.healthCrowded = { "numbers", "advice", "worth", "shortMarks", "mark", "resourc
 -- --- what the player can choose ----------------------------------------------------------------------------------------------
 
 -- The keys an addon keeps for the kit (`ns.KitSettings.get` and `set`), with the first value and those allowed. `themes`: the
--- id of any theme of this file.
+-- id of any theme of this file. The limits of `scale` are those of an addon that gives none of its own (`ns.KitSettings.scale`,
+-- held inside `scaleLimits`; Settings.lua puts them here).
+D.scaleLimits = { least = 50, most = 200 }
 D.choices = {
 	theme = { default = "nebula", values = "themes" },
 	palette = { default = "standard", values = "palettes" },
@@ -850,6 +861,7 @@ D.choices = {
 	animations = { default = true, values = { true, false } },
 	font = { default = "kit", values = { "kit", "game", "readable" } },
 	textSize = { default = 100, values = { 100, 115, 130 } },   -- per cent
+	activeColour = { default = "teal", values = { "teal", "theme" } },   -- what is on: teal, or the colour of the theme
 	harmIcons = { default = "signs", values = { "signs", "spells" } },   -- what harms on a unit: its sign, or the picture of the spell
 	scale = { default = 100, least = 80, most = 150, step = 10 },   -- per cent
 }

@@ -1,6 +1,6 @@
 -- The parts of the walk through the components (Tour.lua), in the order they are best done: what is most likely to be wrong, and what the
 -- rest stands on, first. A stop has an `id`, a `scene(stage)` that opens what is to be looked at, and what of its look is not the usual one
--- (Tour.lua): `theme`, `palette`, `highContrast`, `textSize`, `scale`, `effects`, `animations`, `font`. `reload`: it asks a /reload.
+-- (Tour.lua): `theme`, `palette`, `highContrast`, `textSize`, `scale`, `effects`, `animations`, `font`, `activeColour`. `reload`: it asks a /reload.
 -- `check(stage)`: what the gallery sees by itself when the stop is answered. `watch`: what the pointer does there goes in the report
 -- (Pointer.lua), with "note" that of the note of the panel too. `lines()`: more lines for the report (Tries.lua). A part with `world` leaves the world
 -- of the game in sight. Its words are L["TOUR_<part>_<stop>"].
@@ -220,6 +220,20 @@ local function kinds(stage)
 	window(stage, function(content) return { examples.StatusBar(content) } end, nil, place(-140, 0, 420, 520))
 end
 
+-- One of each kind of thing that shows it is on, for the colour of what is on.
+local function lit(stage)
+	window(stage, function(content)
+		return { row(content, { Widgets.Checkbox(content, { text = L["DATA_SOUND"], value = true }),
+				Widgets.Switch(content, { text = L["DATA_SOUND"], value = true }), Widgets.Spinner(content, {}) }),
+			Widgets.RadioGroup(content, { choices = choices("DATA_WHO_CHOICES"), value = 1 }),
+			Widgets.Range(content, { min = 0, max = 100, value = 40, width = 200 }),
+			Widgets.ButtonGroup(content, { choices = choices("TOUR_PAGES"), value = 1 }),
+			Widgets.ChipGroup(content, { choices = choices("DATA_WHO_CHOICES"), value = 1 }),
+			Widgets.Tabs(content, { choices = choices("TOUR_PAGES", ICONS), value = 1, width = 500 }),
+			Widgets.Progress(content, { token = "control-active", value = 40, max = 100, width = 200 }) }
+	end, nil, place(-140, 0, 560, 480))
+end
+
 -- A table as long as a guild bank.
 local function thousand(parent, size)
 	local names, rows = split(L["DATA_ITEMS"]), {}
@@ -270,7 +284,7 @@ end
 local function themes(stage) window(stage, dense, { title = L["PART_themes"] }, place(-140, 20, 620, 520)) end
 
 local PARTS = {
-	{ id = "windows", minutes = 5, stops = {
+	{ id = "windows", minutes = 7, stops = {
 		{ id = "move", scene = plain },
 		{ id = "large", scale = 150, scene = plain },
 		{ id = "small", scale = 80, scene = plain },
@@ -280,6 +294,9 @@ local PARTS = {
 			plain(stage, place(-260, 60, 460, 320), "gallery-first", L["TOUR_FIRST"])
 			plain(stage, place(-60, -60, 460, 320), "gallery-second", L["TOUR_SECOND"])
 		end },
+		-- the limits an addon may ask beyond those of the kit (KitSettings.lua); the large one is small enough to fit twice its size
+		{ id = "half", scale = 50, scene = plain },
+		{ id = "double", scale = 200, scene = function(stage) plain(stage, place(-260, 0, 420, 320)) end },
 	} },
 	{ id = "over", minutes = 6, stops = {
 		{ id = "menu", scene = menus },
@@ -436,7 +453,7 @@ local PARTS = {
 			end)
 		end },
 	} },
-	{ id = "things", minutes = 5, stops = {
+	{ id = "things", minutes = 6, stops = {
 		{ id = "shapes", scene = ns.Tries.Open, lines = ns.Tries.Lines },
 		{ id = "bars", scene = kinds },
 		{ id = "icons", scene = function(stage)
@@ -455,6 +472,8 @@ local PARTS = {
 		{ id = "form", scene = function(stage)
 			window(stage, function(content) return { examples.Form(content) } end, nil, place(-140, 0, 440, 520))
 		end },
+		{ id = "onteal", scene = lit },
+		{ id = "ontheme", activeColour = "theme", scene = lit },
 	} },
 	{ id = "themes", minutes = 7, stops = {
 		{ id = "nebula", scene = themes },

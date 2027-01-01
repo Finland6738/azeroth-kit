@@ -2,6 +2,7 @@
 
 - Status: Accepted. Points marked **(K2.2)** were proposals: the owner accepted them on the page of K2.2 on 2026-12-27, with the corrections of Aurora ([K2.2](../roadmap/K2-look.md)). The [colours of a player's bars](#the-colours-of-a-players-bars) and [the bars of who is on the screen](#the-bars-of-who-is-on-the-screen) were chosen on the same day
 - Date: 2026-12-27
+- Changed on 2027-01-01 by the owner, in two points: [the colour of what is on](#the-colour-of-what-is-on) may be chosen by the player, and an addon may ask [wider limits for the scale](#the-scale-of-the-windows) ([K3.34](../roadmap/K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on))
 
 *Names since K3.12 ([the table](../components.md)): the tokens `ok`, `warn` and `err` are `success`, `warning` and `danger`. The table of the least distances, which a test reads, has the new names; the text keeps those of its day.*
 
@@ -32,16 +33,16 @@ blue-yellow colours with a wrong matrix, so some of them are too close. [ADR 000
 |---|---|---|
 | Contrast of a muted text | 4.5 on every surface | the three themes reach it |
 | Colours of outcomes on `surface-3` and `raised` | 4.5 | they are texts there too |
-| Smallest text | 12, and 10 in the size `sm`; never drawn under 10 (K2.2) | 9 and 10 in a large window are hard to read |
+| Smallest text | 12, and 10 in the size `sm`; never drawn under 10 (K2.2), from a scale of 80 % up (*proposed*, [K3.34](#the-scale-of-the-windows)) | 9 and 10 in a large window are hard to read |
 | What is disabled | 55 %, in `text-1` on a ground at 12 % (K2.2) | at 38 % a text of Aurora has a contrast near 2; now it is 3 or more everywhere |
 | Layer of what is pressed | 10 % | four of five addons |
 | Shape of fields, selects, choice chips, menus | square; buttons round (K2.2) | the owner's choice for Accord |
-| What "on" looks like | teal `control-active` in every control and theme; the player does not choose (K2.2) | "on" must not look like a button, nor change from one addon to another |
+| What "on" looks like | teal `control-active` in every control and theme; since 2027-01-01 [the player may choose the colour of the theme](#the-colour-of-what-is-on), in every addon (the owner; K2.2 had no choice) | "on" must not look like a button, nor change from one addon to another: teal is the first value |
 | Value of `control-active` | Nebula takes `#36B7AE`, of Threatwarden | the other was too close to `ok`. Aurora keeps its own |
 | Third theme, and the default | Comet; Nebula is the default | ADR 0002 |
 | Palettes and accessibility | `standard`, `red-green`, `blue-yellow`; high contrast, effects and animations are choices apart | words the player understands, and any mix is possible |
 | Where the look is kept | for the whole account; places of the windows for each character | the eyes are of the player, not of the character |
-| Scale of the interface | 80 to 150 %, by 10; size of the text 100, 115, 130 % | the widest of the ranges, so nobody loses a value |
+| Scale of the interface | 80 to 150 %, by 10; size of the text 100, 115, 130 %. Since 2027-01-01 [an addon may ask others](#the-scale-of-the-windows), from 50 to 200 % | the widest of the ranges, so nobody loses a value |
 | Icons | Material Symbols; own drawings in the same style for what it lacks | ADR 0002 |
 | Area to click | 32 points; 24 in `sm`, 20 for a row of a compact list | compact windows cannot give 32 to each row |
 
@@ -57,7 +58,7 @@ sign beside its colour. This table and the data file must say the same: **a mini
 | `success` to `danger` | 10 | none |
 | `accent` from `warning`, `danger` | 10 | none |
 | `accent-text` from `warning` | 9 | none |
-| `control-active` from `success` | 10 | none |
+| `control-active` from `success` | 10 | with `theme`: Aurora red-green 1.7 |
 | `control-active` from `state-safe` | 10 | none |
 | `level-1` to `level-6` | 7 | none |
 | `graph-1` to `graph-9` | 10 | none |
@@ -272,6 +273,42 @@ The two strips of the approved drawing ([K3.22](../roadmap/K3-widgets.md#k322--t
     bar is cut (*proposed*).
 54. **How many times an effect is there is written from 2** (*proposed*), at the bottom right, in `health-text` with an outline, on all three kinds of effects. The client counts and writes on its own rows (`SetApplicationCount`), so it is there in a fight too.
 55. **The player may see the pictures of the spells in place of the signs of what harms** (the owner asked for the choice on 2027-01-01; `harmIcons`, `signs` first, *proposed*). The line around the picture says the kind, and a small sign in a corner says it again: the line alone would be a colour alone, which the rules of the look do not allow. A button of the client is dressed once, so each look has a row of its own, made when it is first chosen out of a fight; until then the row there is stays.
+
+### The colour of what is on
+
+The owner, 2027-01-01, for Threatwarden, whose players have this choice today (its ADR 0032): **the player keeps it, and the kit offers it in every addon**.
+
+56. **A choice of the player, `activeColour`**, with `teal` first, as always, and `theme`, the colour of the theme.
+57. **The colour of the theme is `accent`**, the ground of the main button (*proposed*): it is what those players see today, and it is farther from the classes than `accent-text`. Every pair of contrast of `control-active` passes with it, in each theme, palette and high contrast:
+    as a text on a surface it has 4.18 at the least (Comet, on a chosen row, where 3 is asked for the line under a tab) and 4.75 elsewhere (Comet, `raised`, 4.5 asked); `text-1` on its veils has 6.0 at the least. What is on the teal, `surface-1`, stays on it too: no second token.
+58. **One rule: the choice changes the token, not a component** (*proposed*). Whatever is painted with `control-active` follows at once: switch, checkbox, radio, slider, chosen segment and chip, the ring of the keyboard, the line under the chosen tab, the mark and the veil of a chosen line of a menu, a text selected in a field, the spinner, the line of the chosen unit and of a frame being moved,
+    a scroll bar or a window being pulled. No component reads the choice, and the theme engine is the one place that knows about it (`activeColours` in the data). Threatwarden kept its tabs and the marks of a chosen row in the accent with both: here they follow, because "on" is one colour.
+59. **With `teal` nothing changes**, value by value.
+
+What cannot pass is here, and in the data where a rule is (`exceptOn`, for that colour only: the teal keeps its 10). The player who chooses `theme` asks for the colour; nothing is read from the colour alone, because a thing that is on also says it with a place or a shape (the thumb of a switch, the tick, the dot, the line, the fill of a segment).
+
+- **Aurora in red-green, from `success`: 1.7 for a protanope, 10 asked.** The colour of Aurora is a blue, and so is `success` in that palette. Every other pair of `control-active` from `success` and from `state-safe` passes (14.6 at the least).
+
+#### The theme's colour beside the classes
+
+The teal is 15 or more from the colour of every class, so that "on" is not mistaken for a name. Three colours of a theme are not, with normal eyes:
+
+| Theme | Class | Distance |
+|---|---|---|
+| Nebula | druid | 7.7 |
+| Aurora | shaman | 10.4 |
+| Comet | warrior | 4.9 |
+
+They are the reason the teal is first: a warrior's name in Comet is nearly the colour of a switch that is on. A class is never said by its colour alone either: it is on a name or a bar.
+
+### The scale of the windows
+
+The owner, 2027-01-01: the windows of Threatwarden keep 50 to 200 %, so that no player sees their size change.
+
+60. **An addon may ask its own limits**, `scale = { least, most, step }` in `ns.KitSettings` (*proposed*): three whole numbers, inside 50 to 200 (`scaleLimits`, what was tried), with 100 among the values. An addon that asks nothing has 80 to 150 by 10, as before. Anything else is refused when the kit is loaded, with what is wrong.
+61. **Under 80 % a text shrinks with its window** (*proposed*), as Threatwarden does today, and the least size of 10 points holds from 80 % up (`leastText.from`). With it at every scale, at 50 % a text of 12 would be drawn twice as large as its place: on the mock client a table then cuts 7 or 8 of its 23 texts. Without it a window at 50 or 75 % is exactly the window of 100 %, drawn smaller.
+    The player chose that size. What it costs: at 75 % a text of 10 is drawn at 7.5; and from 80 to 75 % a text of 10 goes from 10 points as drawn to 7.5, with no step between.
+62. **The limit is on what is drawn, not on the screen**: a window that does not fit at 200 % on a small screen takes the largest scale at which its smallest size fits, as before.
 
 ### The fonts that take the place of others
 

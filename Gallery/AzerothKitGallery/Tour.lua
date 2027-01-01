@@ -13,8 +13,9 @@ ns.Tour = Tour
 
 -- How a stop looks when it does not say otherwise: its own `theme`, `scale` and so on take the place of these.
 local LOOK = { theme = "nebula", palette = "standard", highContrast = false, effects = true, animations = true, font = "kit",
-	textSize = 100, scale = 100 }
-local ORDER = { "theme", "palette", "highContrast", "effects", "animations", "font", "textSize", "scale" }
+	textSize = 100, scale = 100, activeColour = "teal" }
+local ORDER = { "theme", "palette", "highContrast", "effects", "animations", "font", "textSize", "scale",
+	"activeColour" }
 
 local panel
 local lines, keys = {}, {}   -- what the game said at this stop: key -> words, and the keys in the order they came

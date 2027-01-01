@@ -32,7 +32,7 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `accent` | `accent` ground of the main button, with `on-accent` on it; `accent-text` links and titles; `accent-hover`; `accent-2` ornament | one main button for each view. Never for "on" |
 | `glow` | `neon`, `neon-core` and the gradient `grad-1` to `grad-4` | ornament: at most one glow in a view, none in compact windows, none with the effects off. Its strength is in `glow` of the data file: 45 % behind things, 55 % around the letters of a title, where only a dark theme has it (the value of Accord, Threatwarden and Unspoken today; it was not on the approved page) |
 | `container` | `secondary-container` chosen row and tab, with `on-secondary-container` on it; `inverse-surface` snackbar | inside a chosen row the colours of outcomes give way to `on-secondary-container` |
-| `control` | `control-active`: **whatever is on**, in every control: switch, checkbox, radio, slider, chosen segment, ring of the focus | the text or the tick on it is `surface-1` |
+| `control` | `control-active`: **whatever is on**, in every control: switch, checkbox, radio, slider, chosen segment, ring of the focus. Teal, or [the colour of the theme](#the-colour-of-what-is-on) when the player chooses it | the text or the tick on it is `surface-1` |
 | `outcome` | `success`, `warning`, `danger`: how something went | always with its icon |
 | `outcome-ink` | `on-danger`, the text on a button that destroys | |
 | `level` | six steps from "nothing for you" to "too hard": quests, recipes, enemies | next to it the number, the word or the dots |
@@ -59,6 +59,16 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `celebration` | the big moment when something is won | only there; no text but `cel-text`, `cel-text-2`, `cel-gold` |
 
 The colours of the quality of an item, and those of the classes on a name, are the game's: the kit reads them from the client, and no theme changes them. On a health bar a class has the token of the group `class`.
+
+### The colour of what is on
+
+The player chooses it, in every addon (`activeColour`): **teal**, as always and as the first value, or **the colour of the theme**, which is its `accent` (*proposed*: orange in Nebula, blue in Aurora, gold in Comet).
+
+- **It is the token that changes**, `control-active`, and nothing else: everything painted with it follows at once, open windows too. That is switches, ticks, radio buttons, sliders, chosen segments and chips, the ring of the keyboard, the line under the chosen tab, the mark and the veil of a chosen line of a menu, a text selected in a field, the spinner, the lines of what is chosen or moved, a scroll bar or a window while pulled (*proposed*). No component reads the choice.
+- What lies on it is still `surface-1`.
+- Every pair of [contrast](#contrast) passes with both. Aurora in red-green is too near `success`, and three themes have a class near their colour: [the numbers and the reasons](adr/0004-the-rules-of-the-look.md#the-colour-of-what-is-on).
+
+*Not seen in the game.*
 
 ### Palettes and high contrast
 
@@ -268,7 +278,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 | `worth-number` | `text-strong` | 12 | 10 |
 | `bar-number` | `number` | 11 | 10 |
 
-- Least size: **12**, and **10** in `sm`. One exception, chosen by the owner: `bar-number`, the numbers under your bar and your target's, is 11. After the size of the text and the scale of the interface are counted, nothing is drawn under 10: it is drawn at 10.
+- Least size: **12**, and **10** in `sm`. One exception, chosen by the owner: `bar-number`, the numbers under your bar and your target's, is 11. After the size of the text and the scale of the window are counted, nothing is drawn under 10: it is drawn at 10. **This holds from a scale of 80 % up** (`leastText.from`). Under it, which only an addon with [wider limits](#what-an-addon-gives-kitsettings) has, a text shrinks with its window: a window at 50 % is the window of 100 % drawn half as large, every text in its place (*proposed*, [why](adr/0004-the-rules-of-the-look.md#the-scale-of-the-windows)).
 - A text that does not fit is cut with "…" and shows whole in a tooltip. It never shrinks.
 
 ### A size of its own
@@ -947,8 +957,21 @@ The addon writes one table, `ns.KitSettings`, before it loads the kit ([ADR 0001
 | `style` | `"full"` (as when it is missing) or `"compact"`: the size `md` or `sm` when a component does not say its own | no |
 | `logo` | path of the logo for the title of the window | no |
 | `alphabets` | folder of the fonts of the other alphabets | no |
+| `scale` | the limits of [the scale of the windows](#the-scale-an-addon-asks): `{ least = 50, most = 200, step = 5 }` (*proposed*) | no |
 
 The message names all that is wrong at once. An addon gives no theme, colour, font or icon.
+
+#### The scale an addon asks
+
+Without `scale` the player has 80 to 150 %, by 10. An addon whose players had other sizes gives its own (*proposed*):
+
+- `least`, `most` and `step`, three whole numbers, in percent, and no other name;
+- `least` is 50 or more and `most` 200 or less (`scaleLimits`, what the kit was tried with), `most` is over `least` and a whole number of steps from it;
+- **100 is one of the values**: it is the first, and what a value that is none counts as.
+
+The row of the page of the look and the windows follow them. Under 80 % see [the least size of a text](#fonts).
+
+**A value the player saved before** is read as every value: one between two steps, or outside the limits, **counts as 100 %**. So an addon that takes the kit converts what it saved, once, before the kit is first used or in its `get`: to a whole percentage (a factor of 1.25 is 125), to the nearest step, inside `least` and `most`.
 
 ### The texts the kit asks
 
@@ -990,6 +1013,10 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_FONT_GAME` | the font `game` | Of the game | its value |
 | `KIT_FONT_READABLE` | the font `readable` | Easier to read | its value |
 | `KIT_SCALE` | the page of the look: the label of the scale | Size of the windows | no label |
+| `KIT_ACTIVE_COLOUR` | the page of the look: the label of `activeColour` (*proposed*) | Colour of what is on | no label |
+| `KIT_ACTIVE_COLOUR_NOTE` | under that label (*proposed*) | Switches, ticks, sliders and chosen tabs | no note |
+| `KIT_ACTIVE_COLOUR_TEAL` | the value `teal` (*proposed*) | Teal | its value |
+| `KIT_ACTIVE_COLOUR_THEME` | the value `theme` (*proposed*) | Of the theme | its value |
 | `KIT_HARM_ICONS` | the page of the look: the label of `harmIcons` (*proposed*) | Harmful effects | no label |
 | `KIT_HARM_ICONS_NOTE` | under that label (*proposed*) | In a fight the change waits until it ends | no note |
 | `KIT_HARM_ICONS_SIGNS` | the value `signs` (*proposed*) | Signs | its value |
@@ -1012,7 +1039,8 @@ The keys the kit asks to `get` and `set`. The values are in `choices` in the dat
 | `animations` | yes, no | yes |
 | `font` | `kit`, `game`, `readable` | `kit` |
 | `textSize` | 100, 115, 130 % | 100 |
-| `scale` | 80 to 150 %, by 10 | 100 |
+| `scale` | 80 to 150 %, by 10, or [what the addon asks](#the-scale-an-addon-asks) | 100 |
+| `activeColour` | `teal`, `theme`: [the colour of what is on](#the-colour-of-what-is-on) | `teal` |
 | `harmIcons` | `signs`, `spells`: what harms on [a unit](#the-frame-of-a-unit), its sign or the picture of the spell (*proposed*) | `signs` |
 | `window.<id>` | place and size of a window, as the player left it: `{ x, y, width, height }`, the last two only if the player pulled it ([ADR 0008](adr/0008-where-a-window-is.md)) | — |
 | `frame.<id>` | where the player put the frames of a unit: `{ x, y }`, the top left corner from the middle of the screen. The `id` is `player`, `target`, `focus`, `group` or `pets` | — |
