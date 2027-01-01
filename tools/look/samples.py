@@ -54,7 +54,7 @@ def full_window(w=960):
 
 
 def compact_window():
-    rows = (("Tu", 92, "danger", "104 %"), ("Mirella", 74, "warning", "86 %"), ("Oreste", 41, "safe", "48 %"), ("Livia", 18, "safe", "21 %"), ("Famiglio", 9, "unknown", "?"))
+    rows = (("Tu", 92, "danger", "104 %"), ("Mirella", 74, "warning", "86 %"), ("Oreste", 41, "safe", "48 %"), ("Bruno", 30, "ward", "33 %"), ("Livia", 18, "safe", "21 %"), ("Famiglio", 9, "unknown", "?"))
     lines = [el(f"threat lay live{' is-selected' if i == 0 else ''}", ic(f"state_{s}", cls=f"ink-state-{s}"), t(n, "body-medium", "text-1", "name"),
                 el("status flat", el(f"on-state-{s}", tag="i", style=f"width:{v}%")), t(p, "number", "text-1", "num"), tag="div", tabindex="0") for i, (n, v, s, p) in enumerate(rows)]
     return window(title_bar("Minaccia", True, extra=icon_button("lock", says="Bloccata") + icon_button("tune", says="Opzioni")), tabs(("Gruppo", "Tutti", "Riepilogo"), 0),

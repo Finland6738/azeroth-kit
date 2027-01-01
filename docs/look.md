@@ -42,7 +42,7 @@ in `themes` with a value for every token. A fourth one is one more table, and no
 | `series` | six lines of one chart; the player is always `series-1` | with a legend, and names at the end of the lines |
 | `voice` | the six voices that speak to the player | with the name or the icon of the voice |
 | `near` | an estimate about enemies near you: `near-careful`, `near-may`, `near-ghost` | far from the colours of the threat on purpose |
-| `state` | the threat: `state-safe`, `state-warning`, `state-danger`, `state-unknown` | **the same in every theme**, always with its shape |
+| `state` | the threat: `state-safe`, `state-warning`, `state-danger`, `state-unknown`, `state-ward` | **the same in every theme**, always with its shape |
 | `plate` | bars over the enemies: the fill `plate-hostile`, `plate-boss`, `plate-neutral`, `plate-tapped`, `plate-unknown`, what they cast, and the level of anybody beside yours, `plate-level-1` to `plate-level-6`, each with the inside of its square (`-back`); the other `-back` are the discs under the sign of who it is | the same in every theme: they lie over the game |
 | `call` | twelve signs for calling a target | the same in every theme; each has its own drawing |
 | `over-the-game` | `on-state` text on the threat, `plate-back` and `plate-disc` grounds over the game | |
@@ -70,7 +70,7 @@ The colours of the quality of an item, and those of the classes on a name, are t
 
 ### Contrast
 
-`contrast` in the data file is the list of what may lie on what: 450 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
+`contrast` in the data file is the list of what may lie on what: 456 pairs, measured in each theme and palette, with high contrast off and on. **A pair that is not in the list is not allowed.**
 
 | | At least | With high contrast |
 |---|---|---|
@@ -276,7 +276,7 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 One name, one icon, one meaning, in every addon. The drawings are [Material Symbols Rounded](https://fonts.google.com/icons) (Apache 2.0) at weight 400, in one atlas; what Material does not have is drawn in the same style and enters the same
 atlas (K2.4). Outlined at rest, filled when it says "this one". An icon without a word always has a tooltip.
 
-281 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
+282 icons, and room for more: a new one is a line here, with a meaning no other has. The meaning is a general idea, and an addon uses the icon for that idea only: `menu_book` is for something to read, so it is the page *Handbook* and not a voice.
 
 ### Doing something
 
@@ -581,6 +581,7 @@ The signs of the kinds of harmful effects, filled and always on the colour of th
 | `state_warning` | Close to the limit: a triangle (own drawing) |
 | `state_danger` | You have the enemy: an octagon (own drawing) |
 | `state_unknown` | Not known: a dashed circle (own drawing) |
+| `state_ward` | A tank holds the enemy: a magnet (own drawing) |
 | `near_far` | An enemy that is far (own drawing) |
 | `near_careful` | An enemy near you: careful (own drawing) |
 | `near_may` | An enemy that may attack you (own drawing) |
@@ -1115,6 +1116,7 @@ Made by `python -X utf8 Tests/test_look.py --tables`. A percentage is the opacit
 | `state-warning` | `#B07309` | `#A67B00` | `#D24DA6` |
 | `state-danger` | `#E5473C` | `#D35B4E` | `#F43427` |
 | `state-unknown` | `#6F819A` | `#828282` | `#828282` |
+| `state-ward` | `#9474A3` | `#DB4B78` | `#9474A3` |
 | `plate-hostile` | `#E8483C` | `#E8483C` | `#E8483C` |
 | `plate-boss` | `#9D60F2` | `#C0599F` | `#9D60F2` |
 | `plate-neutral` | `#FF9A3C` | `#E6E2D0` | `#FF9A3C` |

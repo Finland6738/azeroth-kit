@@ -92,6 +92,8 @@ local function cases()
 		marks = { { "armour", "less" }, { "magic", "more" } }, loss = "slowed", percent = true }) }
 	out[#out + 1] = { "BAR_THREAT", bar("boss", "??", "boss", 0.8, 45000, { name = "SAMPLE_BANDIT", threat = "danger",
 		percent = true, resource = { "vital-mana", 0.6 } }) }
+	-- a tank holds it: only an addon can say so, the game's threat alone does not
+	out[#out + 1] = { "BAR_WARD", bar("hostile", "62", nil, 0.86, 4200, { name = "SAMPLE_BANDIT", threat = "ward", percent = true }) }
 	-- what an addon puts over a bar: the kit reads nothing for it
 	out[#out + 1] = { "BAR_ROWS", bar("hostile", "62", nil, 0.86, 4200, { name = "SAMPLE_BANDIT", threat = "warning", percent = true,
 		advice = { words = "SAMPLE_ADVICE", tool = "SAMPLE_TOOL", icon = "block", state = "state-warning" },

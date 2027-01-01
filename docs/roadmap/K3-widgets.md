@@ -613,6 +613,17 @@ Each in a step of its own, before the release.
 - **Not seen in the game (2027-01-01), all of it.** Whether the client takes the text and writes the number (the report of `/kitg units` says), whether the number and the corner sign can be read at that size, and whether a second row of effects can be made for each unit.
 - Proposed, for the owner to confirm: the name `harmIcons`, its values and its four texts; the signs first; the small sign in the corner of the pictures; the number at 10 points, from 2.
 
+### K3.32 — The fifth badge of a state
+- Depends on: K2.3 and K2.4. Found for Threatwarden, the first addon that takes the kit (K4.3): it has five badges of a state and the kit had four
+- Scope: `ward`, a tank holds the enemy: the token `state-ward` with `on-state` on it, in the three palettes, and its own icon `state_ward`, a magnet. Values and drawing are those of Threatwarden.
+- Proposed: Sonnet, high effort. The values are decided; a token and an icon more, beside the other four.
+- Done when:
+  - [x] The fifth badge is drawn like the other four in every theme and palette on the mock client, with the same rules of contrast and of distance.
+  - [x] The gallery shows it on the page of the bars.
+  - [ ] The owner saw it in the game.
+- **Not seen in the game (2027-01-01), all of it:** the colours, and whether the magnet can be read at the size of the pill.
+- No text of the kit: the word is the addon's (`STATE_WARD`), as for the other four. In the gallery, **proposed**: `WARD` and `GUARDIA`, the words of Threatwarden.
+
 ### K3.R — Release
 - Depends on: K3.10 to K3.19, and the corrections above. Whether K3.20 to K3.23, and the charts of K3.24 to K3.30, enter this version or the next is for the owner to say
 - Scope: `v0.3.0`, after the owner's yes.

@@ -1017,3 +1017,38 @@ describe("an icon", function()
 		deepEq(Mock.Look(texture).texCoord, { 0, 1, 0, 1 })
 	end)
 end)
+
+describe("the badge of a state", function()
+	-- The five fills, as docs/look.md says them; `ward` is the fifth, of a tank that holds the enemy (K3.32).
+	local FILLS = {
+		standard = { safe = "#299159", warning = "#B07309", danger = "#E5473C", unknown = "#6F819A", ward = "#9474A3" },
+		["red-green"] = { safe = "#0D7FF2", warning = "#A67B00", danger = "#D35B4E", unknown = "#828282", ward = "#DB4B78" },
+		["blue-yellow"] = { safe = "#00908B", warning = "#D24DA6", danger = "#F43427", unknown = "#828282", ward = "#9474A3" },
+	}
+
+	it("is a fill, an ink and a sign of its own, the same in every theme", function()
+		local Kit, choose = load()
+		local Theme, Media, D = Kit.Theme, Kit.Media, Kit.ThemeData
+		local back, sign = UIParent:CreateTexture(), UIParent:CreateTexture()
+		for _, theme in ipairs(D.themes) do
+			choose("theme", theme.id)
+			for palette, fills in pairs(FILLS) do
+				choose("palette", palette)
+				local drawn = {}
+				for state, hex in pairs(fills) do
+					local at = theme.id .. " " .. palette .. " " .. state
+					Theme.Fill(back, "state-" .. state)
+					Theme.Tint(sign, "on-state")
+					deepEq(vertex(back), rgb(hex), at)
+					deepEq(vertex(sign), rgb("#0A0F14"), at)
+					eq(D.signs["state-" .. state], "state_" .. state, at)
+					local icon = { Media.Icon(D.signs["state-" .. state]) }
+					local there = table.concat(icon, " ")
+					eq(drawn[there], nil, at .. " has the drawing of another state")
+					drawn[there] = state
+				end
+			end
+		end
+		eq(#Kit.Report, 0)
+	end)
+end)

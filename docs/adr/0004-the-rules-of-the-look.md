@@ -67,10 +67,10 @@ sign beside its colour. This table and the data file must say the same: **a mini
 | `near-careful` to `near-ghost` | 7 | none |
 | `near-careful` to `near-may` from `state-warning`, `state-danger` | 7 | none |
 | `near-careful` from `level-6` | 7 | none |
-| `state-safe` to `state-danger` | 7 | none |
+| `state-safe` to `state-ward` | 7 | none |
 | `health-self` to `plate-neutral` | 10 | none |
 | `health-self` to `plate-unknown` | 7 | none |
-| `plate-neutral` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown`, `state-safe`, `state-warning`, `state-danger`, `state-unknown` | 10 | none |
+| `plate-neutral` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown`, `state-safe`, `state-warning`, `state-danger`, `state-unknown`, `state-ward` | 10 | none |
 | `plate-hostile` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown` | 10 | none |
 | `plate-boss` from `plate-cast`, `plate-cast-cooling`, `plate-cast-locked`, `plate-cast-unknown` | 7 | none |
 | `plate-cast` to `plate-cast-unknown` | 7 | none |

@@ -7,7 +7,7 @@
 --   level (a text) and difference, what Kit.LevelScale.Difference gives: the number and the inside of the square;
 --   who, above, shape: a key of healthSigns;
 --   health (a part); absorb (the part of a whole health a shield takes yet, white at the end of the health); greatest (0: the game does not say it); resource { token, part }; marks { { kind, "more" or "less" } };
---   loss (a key); name, threat ("safe", "warning" or "danger") and percent: as beside a bar of an enemy.
+--   loss (a key); name, threat ("safe", "ward", "warning" or "danger") and percent: as beside a bar of an enemy.
 --   who "pvp" is a player flagged for PvP. When the game hides whether they are, `flagHidden` is true and `flag` holds what it says.
 --   spell: the icon of the spell of a control, as the game gives it, hidden or not.
 --

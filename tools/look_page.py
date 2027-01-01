@@ -47,6 +47,7 @@ OWN_ICONS = {
     "state_danger": '<path fill-rule="evenodd" d="M4.9.6H11.1L15.4 4.9V11.1L11.1 15.4H4.9L.6 11.1V4.9ZM4.6 3.6V9.2H6.6V3.6ZM9.4 3.6V9.2H11.4V3.6ZM4.6 '
                     '10.6V12.6H6.6V10.6ZM9.4 10.6V12.6H11.4V10.6Z"/>',
     "state_unknown": '<circle cx="8" cy="8" r="6.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3.4 1.8"/>',
+    "state_ward": '<path d="M1.6 10.8V7.4A6.4 6.4 0 0 1 14.4 7.4V10.8H10.2V7.4A2.2 2.2 0 0 0 5.8 7.4V10.8ZM1.6 12.2H5.8V15.2H1.6ZM10.2 12.2H14.4V15.2H10.2Z"/>',
     "near_careful": '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M2 8H14A6 6 0 0 1 2 8Z"/>',
     "near_may": '<path fill-rule="evenodd" d="M8 1A7 7 0 1 1 8 15 7 7 0 0 1 8 1ZM4.1 6.3V9.2L8 12.8 11.9 9.2V6.3L8 9.9Z"/>',
     "near_ghost": '<circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 2.3"/><circle cx="8" cy="8" r="2"/>',

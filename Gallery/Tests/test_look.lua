@@ -319,6 +319,29 @@ describe("what the pages show", function()
 		truthy(shown["Level +7 beside yours: step 6 of 6"])
 	end)
 
+	it("the pill of a tank that holds it, with the fifth fill and its word", function()
+		command("look bars")
+		local case
+		for _, one in ipairs(ns.BarCases()) do
+			if one[1] == "BAR_WARD" then case = one[2] end
+		end
+		local bar = ns.Bar.New(CreateFrame("Frame", nil, UIParent))
+		ns.Bar.Draw(bar, case, "md")
+		local want, found = { Kit.Theme.Colour("state-ward") }, false
+		for _, one in ipairs(bar.pools.rect) do
+			local look = Mock.Look(one)
+			local have = look.vertexColor or look.color
+			if one:IsShown() and have and math.abs(have[1] - want[1]) < 1e-6 and math.abs(have[3] - want[3]) < 1e-6 then found = true end
+		end
+		truthy(found, "the fill of the pill")
+		local said = false
+		for _, one in ipairs(bar.pools.text) do
+			if one:IsShown() and one:GetText() == ns.L["THREAT_ward"] then said = true end
+		end
+		truthy(said, "its word")
+		eq(#Kit.Report, 0)
+	end)
+
 	it("a shield at the end of the health of an example, and never out of it", function()
 		command("look bars")
 		local bar = ns.Bar.New(CreateFrame("Frame", nil, UIParent))

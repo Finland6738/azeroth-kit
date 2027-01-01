@@ -50,7 +50,7 @@ D.groups = {
 	{ id = "voice", tokens = { "voice-narrator", "voice-inner", "voice-character", "voice-npc", "voice-bard", "voice-romance" } },
 	{ id = "near", palette = true, tokens = { "near-careful", "near-may", "near-ghost" } },
 	-- the same in every theme: they are recognised by their colour, or lie over the game and not in a window
-	{ id = "state", shared = true, palette = true, tokens = { "state-safe", "state-warning", "state-danger", "state-unknown" } },
+	{ id = "state", shared = true, palette = true, tokens = { "state-safe", "state-warning", "state-danger", "state-unknown", "state-ward" } },
 	{ id = "plate", shared = true, palette = true, tokens = { "plate-hostile", "plate-boss", "plate-neutral", "plate-tapped",
 		"plate-unknown", "plate-cast", "plate-cast-locked", "plate-cast-cooling", "plate-cast-unknown", "plate-hostile-back", "plate-boss-back",
 		"plate-neutral-back", "plate-other-back",
@@ -251,7 +251,7 @@ D.themes = {
 -- The groups that are the same in every theme. No theme can change them.
 D.shared = {
 	colours = {
-		["state-safe"] = "#299159", ["state-warning"] = "#B07309", ["state-danger"] = "#E5473C", ["state-unknown"] = "#6F819A",
+		["state-safe"] = "#299159", ["state-warning"] = "#B07309", ["state-danger"] = "#E5473C", ["state-unknown"] = "#6F819A", ["state-ward"] = "#9474A3",
 		["on-state"] = "#0A0F14", ["plate-back"] = { "#0A0F14", .80 }, ["plate-disc"] = { "#0A0F14", .92 },
 		["plate-hostile"] = "#E8483C", ["plate-boss"] = "#9D60F2", ["plate-neutral"] = "#FF9A3C", ["plate-tapped"] = "#9E9E9E",
 		["plate-unknown"] = "#6F819A",
@@ -292,7 +292,7 @@ D.shared = {
 	},
 	palettes = {
 		["red-green"] = {
-			["state-safe"] = "#0D7FF2", ["state-warning"] = "#A67B00", ["state-danger"] = "#D35B4E", ["state-unknown"] = "#828282",
+			["state-safe"] = "#0D7FF2", ["state-warning"] = "#A67B00", ["state-danger"] = "#D35B4E", ["state-unknown"] = "#828282", ["state-ward"] = "#DB4B78",
 			["plate-hostile"] = "#E8483C", ["plate-boss"] = "#C0599F", ["plate-neutral"] = "#E6E2D0", ["plate-tapped"] = "#9E9E9E",
 			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
 			["plate-cast-cooling"] = "#D8B448", ["plate-cast-unknown"] = "#A884CC",
@@ -317,7 +317,7 @@ D.shared = {
 			["harm-magic"] = "#63C7FF", ["harm-curse"] = "#A873F5", ["harm-poison"] = "#3FBF5B", ["harm-disease"] = "#F5D13B",
 		},
 		["blue-yellow"] = {
-			["state-safe"] = "#00908B", ["state-warning"] = "#D24DA6", ["state-danger"] = "#F43427", ["state-unknown"] = "#828282",
+			["state-safe"] = "#00908B", ["state-warning"] = "#D24DA6", ["state-danger"] = "#F43427", ["state-unknown"] = "#828282", ["state-ward"] = "#9474A3",
 			["plate-hostile"] = "#E8483C", ["plate-boss"] = "#9D60F2", ["plate-neutral"] = "#FF9A3C", ["plate-tapped"] = "#9E9E9E",
 			["plate-unknown"] = "#828282", ["plate-cast"] = "#6FA8FF", ["plate-cast-locked"] = "#9E9E9E",
 			["plate-cast-cooling"] = "#FCE43C", ["plate-cast-unknown"] = "#B79CFF",
@@ -358,7 +358,7 @@ local LEVELS = { "level-1", "level-2", "level-3", "level-4", "level-5", "level-6
 local PLATE_LEVELS = { "plate-level-1", "plate-level-2", "plate-level-3", "plate-level-4", "plate-level-5", "plate-level-6" }
 local SQUARE_LEVELS = { "plate-level-1", "plate-level-2", "plate-level-3", "plate-level-4", "plate-level-5", "plate-level-6", "health-worth" }
 local CASTS = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }
-local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown" }
+local STATES = { "state-safe", "state-warning", "state-danger", "state-unknown", "state-ward" }
 local ROLES = { "role-tank", "role-healer", "role-damage" }
 local VITALS = { "vital-mana", "vital-rage", "vital-energy", "vital-experience", "vital-shield" }
 local VITAL_TEXTS = { "vital-mana-text", "vital-rage-text", "vital-energy-text" }   -- a resource as a number
@@ -495,11 +495,11 @@ D.distance = {
 	{ tokens = { "near-careful", "near-may", "near-ghost" }, least = 7 },
 	{ tokens = { "near-careful", "near-may" }, from = { "state-warning", "state-danger" }, least = 7 },
 	{ tokens = { "near-careful" }, from = { "level-6" }, least = 7 },
-	{ tokens = { "state-safe", "state-warning", "state-danger" }, least = 7 },
+	{ tokens = { "state-safe", "state-warning", "state-danger", "state-ward" }, least = 7 },
 	{ tokens = RELATIONS, least = 10 },
 	{ tokens = BARS, least = 7 },
 	{ tokens = { "plate-neutral" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown", "state-safe",
-		"state-warning", "state-danger", "state-unknown" }, least = 10 },
+		"state-warning", "state-danger", "state-unknown", "state-ward" }, least = 10 },
 	{ tokens = { "plate-hostile" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 10 },
 	{ tokens = { "plate-boss" }, from = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 7 },
 	{ tokens = { "plate-cast", "plate-cast-cooling", "plate-cast-locked", "plate-cast-unknown" }, least = 7 },
@@ -751,7 +751,7 @@ D.themeMay = { shape = "radius", frame = "frame", font = "fonts", ambient = "amb
 D.signs = {
 	success = "check_circle", warning = "warning", danger = "error",
 	["state-safe"] = "state_safe", ["state-warning"] = "state_warning", ["state-danger"] = "state_danger",
-	["state-unknown"] = "state_unknown",
+	["state-unknown"] = "state_unknown", ["state-ward"] = "state_ward",
 	["near-careful"] = "near_careful", ["near-may"] = "near_may", ["near-ghost"] = "near_ghost",
 	["role-tank"] = "shield", ["role-healer"] = "medical_services", ["role-damage"] = "swords",
 }

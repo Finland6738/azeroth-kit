@@ -7,6 +7,7 @@ a grey picture `side` pixels wide, the alpha of a white glyph. The icons keep th
 Where they come from (same owner, GPL-3.0; history of the files checked, no other author but the models that helped):
   * the threat, near, school, predict, stale, pull, coach and dashed drawings: tools/make_media.py of Azeroth Threatwarden,
     on a grid of 16 units, mapped to the 20 units inside the margin (a stroke of 1.6 there is 2 units here, the stroke of the symbols);
+  * `state_ward`, the magnet: its `state-ward` there (history of the drawing checked for K3.32: one commit, of the owner, with a model);
   * the call signs: the same file, on a grid of 32 units;
   * the dragon: tools/make_icons.py of Azeroth Accord, on the grid of 24, outlined with a stroke inside its edge, and filled;
   * `near_ghost` and `state_unknown` (the ring of dashes, without the question mark Threatwarden has) are drawn or chosen for the kit;
@@ -134,6 +135,14 @@ def state_danger(c):     # an octagon with two exclamation marks
 
 def state_unknown(c):    # a dashed circle
     dashes(c)
+
+
+def state_ward(c):       # a horseshoe magnet: the mob is held to the tank
+    c.d.pieslice(c.box(1.6, 1.0, 14.4, 13.8), start=180, end=360, fill=255)
+    c.d.rectangle(c.box(1.6, 7.4, 14.4, 15.2), fill=255)
+    c.disc(8, 7.4, 2.2, fill=0)
+    c.d.rectangle(c.box(5.8, 7.4, 10.2, 16), fill=0)
+    c.d.rectangle(c.box(0, 10.8, 16, 12.2), fill=0)
 
 
 def near_far(c):         # a ring with a small dot
@@ -636,7 +645,7 @@ def grown(mask, by):
 
 ICONS = (state_safe, state_warning, state_danger, state_unknown, near_far, near_careful, near_may, near_ghost, near_unknown,
          predict, stale, pull, coach, school_holy, school_fire, school_nature, school_frost, school_shadow, school_arcane,
-         school_mixed)
+         school_mixed, state_ward)
 CALL_SIGNS = (flame, wave, leaf, bolt, bell, key, feather, hammer, tower, horn, rose, snow)
 
 # name in the atlas -> (the units of its grid, the function)

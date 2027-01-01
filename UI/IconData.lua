@@ -57,7 +57,7 @@ ns.Kit.IconData = {
 		thumb_up = 386, theater_comedy = 387, map = 388, my_location = 389, flight = 390, pets = 391, directions_run = 392,
 		castle = 393, target = 394, front_hand = 395, auto_fix_high = 396, home_repair_service = 397, casino = 398,
 		move_to_inbox = 399, outbox = 400, sell = 401, folder = 402, newspaper = 403, accessibility_new = 404, contrast = 405,
-		water_drop = 430,
+		water_drop = 430, state_ward = 433,
 	},
 	-- the filled form, for what says "this one"
 	filled = {
