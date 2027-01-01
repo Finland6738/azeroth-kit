@@ -54,7 +54,7 @@ class ClientFacts(unittest.TestCase):
             for name in names:
                 if name.endswith(".lua"):
                     path = os.path.relpath(os.path.join(folder, name), KIT).replace(os.sep, "/")
-                    self.assertLessEqual(set(re.findall(r"\b[BCDEGHIJKMNOQRSTVWXY]\d+\b", read(path))), set(self.ids), path)
+                    self.assertLessEqual(set(re.findall(r"\b[BCDEGHIJKMNOQRSTVWXYZ]\d+\b", read(path))), set(self.ids), path)
 
     def test_what_is_guessed_or_unknown_is_asked_to_the_game(self):
         asked = set(re.findall(r'"([A-Z]\d+)"', " ".join(check[1] for check in self.checks)))

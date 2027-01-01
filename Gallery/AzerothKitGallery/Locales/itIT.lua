@@ -75,6 +75,8 @@ L["DO_64"] = "Clicca una creatura qualsiasi per prenderla di mira, poi premi Via
 L["LOOK_64"] = "Una riga V14. Sì: false per una creatura che non è un boss, true per un boss."
 L["DO_65"] = "Prendi di mira una creatura e premi Via. Se puoi avere uno scudo che assorbe danno (un incantesimo, una pozione), mettilo entro 8 secondi; se non puoi, guarda soltanto."
 L["LOOK_65"] = "Cinque righe V15, e due numeri al centro: il tuo scudo, poi quello del bersaglio. Sì: 0 senza scudo, di più con uno scudo."
+L["DO_69"] = "Premi Via. Si apre la riga della chat con un testo già scritto: non mandarlo, chiudi con Esc."
+L["LOOK_69"] = "Il testo era nella riga e niente è partito, si è sentito un suono, e ci sono le righe Z12 e Z13 true con un numero."
 
 L["HELP_9"] = "  /kitg look - l'aspetto: una finestra a pagine (colori, testi, icone, forme, barre, movimenti, tasti, componenti)"
 L["HELP_10"] = "  /kitg walk - il giro dell'aspetto, tappa per tappa; /kitg walk 18 parte da una tappa"

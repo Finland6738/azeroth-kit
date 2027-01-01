@@ -3,12 +3,13 @@
 The short version, and the rules of every step. **The steps of each milestone are in [docs/roadmap/](docs/roadmap/README.md)**, one file for
 each milestone.
 
-## Where things stand (2026-12-31)
+## Where things stand (2027-01-01)
 
 - **Built:** the foundations (K1.1): rules, folders, documentation check, and
   [how the kit reaches an addon](docs/adr/0001-how-the-kit-reaches-an-addon.md); [the entry point of the tools](tools/README.md) (K1.2);
   [the rules of the look](docs/look.md) and their data (K2.1); the mock client with its frames, and the runner of the tests (K1.3, K1.4);
   [the domains of the mock client](Mock/README.md#domains) a test takes when it needs them, with [what Accord's tests say of them](docs/mock-on-accord.md) (K1.9, not seen in the game);
+  in it, the names the first addons need, with [what Threatwarden's tests say of them](docs/mock-on-threatwarden.md) (K1.10, not seen in the game);
   [fonts, icons and shapes](Media/README.md) (K2.4); [the theme engine](UI/README.md) and the ground under it (K2.3), with motion (K2.5) and Escape and the keyboard (K2.6); the simple tools (K1.5) and the larger checks, with a first package made by the packager (K1.6); the reusable workflows, tried without publishing (K1.7);
   the data, the signs and the page of [the bars of who is on the screen](docs/look.md#the-bars-of-who-is-on-the-screen) (K2.8);
   [the gallery](Gallery/README.md) as an addon that uses the kit, with the checks for the game in it (K1.8, run in the game) and the pages of the look with a walk through them (K2.7, run in the game: the fonts, the bars over the real units and the walk);

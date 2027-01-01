@@ -285,4 +285,24 @@ ns.Checks = {
 			end
 			return #L > 0
 		end },
+	{ n = 66, mode = "auto", ids = { "Z5", "Z7" }, wait = 0.1,
+		code = [[/run local C,n=C_AddOns,"KitNo"print("Z5",C.GetAddOnInfo(1))print("Z7",C.GetAddOnEnableState(n),C.LoadAddOn(n))]],
+		expected = [[`Z5`, a folder, its title, its notes, `true`, no reason, `INSECURE`; `Z7 0 false MISSING`]],
+		want = { "Z7 0 false MISSING" },
+		judge = function(L) return string.find(L[1] or "", "^Z5 .- true +INSECURE$") ~= nil end },
+	{ n = 67, mode = "auto", ids = { "Z8" }, wait = 0.1,
+		code = [[/run local n="AzerothKitGallery"print("Z8",GetAddOnMemoryUsage(n))UpdateAddOnMemoryUsage()print("Z8",GetAddOnMemoryUsage(n))]],
+		expected = [[two lines `Z8`: 0 or an older number, then the kilobytes the gallery takes now]],
+		judge = function(L)
+			local before, after = string.match(L[1] or "", "^Z8 (%S+)$"), string.match(L[2] or "", "^Z8 (%S+)$")
+			return tonumber(before) ~= nil and (tonumber(after) or 0) > 0
+		end },
+	{ n = 68, mode = "auto", ids = { "Z15", "Z17", "Z18" }, wait = 0.1, unknown = { "Z18" },
+		code = [[/run print("Z15",C_Map.GetMapInfo(999999))print("Z17",GetBattlefieldStatus(1))local n,s=UnitName("player")print("Z18",pcall(function()return((C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator(n.." "..s):gsub(n,"N"):gsub(s,"S")))end))]],
+		expected = [[`Z15 nil`; `Z17 none`, maybe with more after it; `Z18 true`, then `N` and `S` with between them what a link takes: nobody knows what]],
+		want = { "Z15 nil", "Z17 none…" } },
+	{ n = 69, mode = "eye", ids = { "Z12", "Z13" },
+		code = [[/run ChatFrame_OpenChat("/s Kit")print("Z12")print("Z13",PlaySound(8959))]],
+		expected = [[the box of the chat opens with `/s Kit` typed in and nothing is sent; `Z12`, `Z13 true` and a number, and a sound is heard. Close the box with Escape]],
+		want = { "Z12", "Z13 true…" } },
 }

@@ -45,8 +45,8 @@ local ABSENT = set([[
 local NOT_YET = set([[
 	require securecallmethod secureexecuterange pcallwithenv assertsafe assertf issecure issecurevariable forceinsecure
 	debuglocals setprinthandler getprinthandler tostringall strsplittable strconcat getglobal setglobal nop
-	fastrandom tInvert tDeleteItem GetFramerate Enum C_Secrets C_RestrictedActions
-	C_FunctionContainers dropsecretaccess C_Timer.NewTimedSignalMap PlaySound SOUNDKIT Settings SettingsPanel ReloadUI C_Texture C_UI SetCursor GetBindingKey HideUIPanel InterfaceOptions_AddCategory WorldFrame
+	fastrandom tInvert tDeleteItem Enum C_Secrets C_RestrictedActions
+	C_FunctionContainers dropsecretaccess C_Timer.NewTimedSignalMap SOUNDKIT Settings C_Texture C_UI SetCursor GetBindingKey HideUIPanel InterfaceOptions_AddCategory WorldFrame
 	string.concat string.contains string.endswith string.ltrim string.rtrim string.rtgsub
 	table.contains table.count table.create table.freeze table.isfrozen table.getcountinfo table.indexof table.isempty table.keys
 	table.values table.removemulti table.removeunordered table.removevalue
@@ -76,11 +76,11 @@ local function missing(name)
 		return "the client has '" .. name .. "', and the mock client gives it to who takes it: Mock.Use(\"" ..
 			concat(domains, "\" or \"") .. "\")"
 	end
+	if ABSENT[name] then return "the client has no '" .. name .. "' (docs/client-facts.md)" end
 	local head = lua.string.match(name, "^([^%.]+)%.")
 	if head and NOT_YET[head] then
 		return "the client has '" .. head .. "', the mock client only a part of it: add '" .. name .. "' to Mock/ with its source"
 	end
-	if ABSENT[name] then return "the client has no '" .. name .. "' (docs/client-facts.md)" end
 	if NOT_YET[name] then return "the client has '" .. name .. "', the mock client does not: add it to Mock/ with its source" end
 	return "nobody set '" .. name .. "': a wrong name, or something the mock client does not have. `_G` or `rawget` asks without an error"
 end
@@ -349,6 +349,7 @@ end
 -- E8: in the client an error names the file from the folder of the game, with forward slashes. Mock.files brings that name back to
 -- the path in the repository, for who reads the result of a test.
 Mock.files = {}
+Mock.loadedAs = {}
 function Mock.Read(path) return H.read(path) end
 
 -- For each namespace, the files it was given to, and who named each. A file without a namespace is of nobody, and is not counted.
@@ -368,7 +369,10 @@ end
 local function load(who, path, ...)
 	once(who, path, ...)
 	local addon = ...
-	if type(addon) == "string" then Mock.addonName = addon end   -- the name a blocked call is blamed on
+	if type(addon) == "string" then
+		Mock.addonName = addon   -- the name a blocked call is blamed on
+		Mock.loadedAs[addon] = true   -- the addons that are loaded, for the domain "addons"
+	end
 	local name = "Interface/AddOns/" .. H.prefix .. path
 	Mock.files[name] = path
 	local chunk, err = H.compile(H.read(path), "@" .. name)

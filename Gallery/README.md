@@ -51,7 +51,7 @@ installed again from another commit (the answers of the walk through the compone
 
 | | Command | What it is | About |
 |---|---|---|---|
-| 1 | `/kitg auto` | the lines that need nobody, with lines 54 to 63, then the measures. Do not touch anything meanwhile | 1 minute |
+| 1 | `/kitg auto` | the lines that need nobody, with lines 54 to 63 and 66 to 68, then the measures. Do not touch anything meanwhile | 1 minute |
 | 2 | `/kitg part 1` | windows: drag, pull, 80, 100 and 150 %, the place after `/reload`, the scale of the game, two windows (6 steps) | 5 minutes |
 | 3 | `/kitg part 2` | over the page: menus, lists, dialogs, veil, side panel, toasts, tooltips, Escape, Enter, Tab (8 steps) | 6 minutes |
 | 4 | `/kitg part 3` | a fight with a weak creature: a window, a menu, a dialog, a form with a protected button (2 steps) | 4 minutes |
@@ -298,5 +298,5 @@ same; lines 30 and 40, on fights and blocked actions, are the very case of the k
 A call the game blocks while a line runs is written in that line, and the game may offer to disable the gallery.
 
 **What the mock client cannot answer:** line 10 (no time passes inside one frame), and in lines 8 and 17 what was not asked to the game (E12 with `nil`
-or a table, W10 which frame a name gives), where it raises an error on purpose. In line 12 it cannot raise when a secret is compared with a number.
+or a table, W10 which frame a name gives, and in line 68 Z18), where it raises an error on purpose. In line 12 it cannot raise when a secret is compared with a number.
 Line 48 takes no time on it, and it has none of the functions of lines 49 to 53, 64 and 65: only the game says.

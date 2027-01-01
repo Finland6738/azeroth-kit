@@ -1,7 +1,7 @@
 -- The gallery on the mock client, loaded as the game loads it: its command, every automatic check, the ones that need the owner with
 -- clicks in place of them, and the report. It says which checks the mock client cannot answer.
 
-Mock.Use("chat", "guild", "items", "spells")   -- lines 60 to 62, and 51
+Mock.Use("addons", "chat", "guild", "items", "player", "screens", "spells")   -- lines 60 to 62, 66 to 69, and 51
 
 local ADDON = "AzerothKitGallery"
 local ns
@@ -18,6 +18,7 @@ local function game()
 	Mock.Item(19019, { name = "Aaaa" })
 	Mock.MissingFile("Interface\\Icons\\KitNoSuchIcon")   -- line 59
 	Mock.MayAsk("AzerothKitGalleryDB")
+	Mock.AddOn(ADDON, { memory = 2809 })   -- lines 66 and 67
 end
 
 -- `broken`: an error of the game while the addon loads, raised before PLAYER_LOGIN.
@@ -41,7 +42,7 @@ local CANNOT = {
 	[10] = { "DIFFERENT", "time does not pass inside a frame of the mock client: C3 and C2 stay 0" },
 }
 -- The facts nobody knows: what the mock client does with them is to refuse.
-local REFUSED = { [8] = "E12" }
+local REFUSED = { [8] = "E12", [68] = "Z18" }
 
 local function result(n) return ns.Runner.results[n] end
 local function mark(n) return ns.Runner.Mark(result(n)) end
@@ -71,7 +72,7 @@ describe("the gallery", function()
 	end)
 
 	it("has each line of the document once, with a text for who has to do something", function()
-		eq(#ns.Checks, 65)
+		eq(#ns.Checks, 69)
 		for n, check in ipairs(ns.Checks) do
 			eq(check.n, n)
 			if check.mode == "eye" then
@@ -224,7 +225,7 @@ describe("the checks that need the owner", function()
 			truthy(n <= 30, "it does not end")
 		end
 		Mock.ClearErrors()
-		eq(n, 11 + 12)
+		eq(n, 11 + 13)
 		eq(latest, 40, "the line that asks a /reload is the last one")
 		falsy(guide():IsShown())
 	end)

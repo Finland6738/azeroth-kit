@@ -51,7 +51,8 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 
 ### K4.3 — Threatwarden
 - Depends on: K4.1
-- To do first: run its tests on the kit's mock client, as was done for Accord ([what came out](../mock-on-accord.md)): no run of it is written yet.
+- To do first: its mock files that reach inside a widget, and the way its theme tries a font file; 24 of its 125 test files ran on the kit's mock client
+  ([what came out](../mock-on-threatwarden.md)).
 - Also first, **done** ([K3.32](K3-widgets.md#k332--the-fifth-badge-of-a-state)): the kit has its fifth badge of a state, `state-ward` with the icon `state_ward`, for a tank that holds the mob. Not seen in the game.
 - Done when:
   - [ ] No copy is left, and a release with the kit is out.

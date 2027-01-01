@@ -4,6 +4,10 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 
 ## Unreleased
 
+- The mock client has the names that two or more of Threatwarden, Accord and Unspoken use in their code: the [domains](Mock/README.md#domains) `client`,
+  `addons`, `screens`, `player`, `progress` and `restrictions` ([K1.10](docs/roadmap/K1-tools.md#k110--the-names-the-first-addons-need), facts Z1 to Z23).
+  Guessed answers have four new checks for the game, 66 to 69, also in the gallery. **Nothing of it was asked to the game.** A sample of Threatwarden's
+  tests ran on it ([what came out](docs/mock-on-threatwarden.md)).
 - **Written, not seen in the game:** a fifth state of the threat, a tank holds the enemy: the token `state-ward`, in every theme and palette, and the icon `state_ward`, a magnet, from Threatwarden. The word is the addon's ([K3.32](docs/roadmap/K3-widgets.md#k332--the-fifth-badge-of-a-state)).
 - The cells of a `Heatmap` are squares, as the owner asked on 2027-01-01, in every size and also when cells are drawn as one; the grid is in the middle of its room. **Not seen in the game.**
 - **Written, not seen in the game:** the effects on a unit say how many times they are there, from 2; the player can choose the pictures of the spells for what harms, in place of the signs (`harmIcons`), with a line of the colour of the kind and its sign in a corner. An addon gives the four texts `KIT_HARM_ICONS…` ([K3.31](docs/roadmap/K3-widgets.md#k331--stacks-on-the-effects-and-the-pictures-of-what-harms)).

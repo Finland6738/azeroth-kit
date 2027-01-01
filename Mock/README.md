@@ -33,7 +33,7 @@ the real client does not have is an error here too, and what nobody knows is ref
 **The widgets have what the five interfaces use, and no more.** A method that the client has and the mock client does not is an error that names it: add it here, with its source
 and a test. A field the client does not have answers `nil`, as in the game.
 
-`PlaySound`, `Settings` and the other functions of the game that are neither widgets nor in a domain are not here yet. The template `CommunitiesFrameTabTemplate` of the
+The functions of the game that are neither widgets nor in a domain are not here yet. The template `CommunitiesFrameTabTemplate` of the
 game is not here: Accord makes a plain button when it is missing.
 
 ## Domains
@@ -54,6 +54,12 @@ Mock.Use("units", "guild")
 | `spells` | `C_Spell`, auras and the container that draws them, casts and channels, the objects that count a time and what writes it on a text | `Mock.Spell`, `Mock.Auras`, `Mock.AurasSecret`, `Mock.AuraRows`, `Mock.AuraButtons`, `Mock.Cast`, `Mock.OnDuration` |
 | `secure` | the client's two headers of a group and of its pets, `RegisterUnitWatch`, the frames of the units of the game | `Mock.GameFrames()`, `Mock.HeaderChanges()` |
 | `encoding` | `C_EncodingUtil`: CBOR, compression, Base64 | none |
+| `client` | `GetLocale`, `GetBuildInfo`, `GetFramerate`, which project the client is, a `/reload` | `Mock.Client(fields)`, `Mock.reloads` |
+| `addons` | `C_AddOns`: which are there and loaded, their metadata, loading one on demand; the memory of an addon | `Mock.AddOn(name, fields)` |
+| `screens` | the window of options (`Settings`, `SettingsPanel`), the box of the chat with a text, a film that runs, sounds | `Mock.categories`, `Mock.openedCategory`, `Mock.typed`, `Mock.sounds`, `Mock.SoundKit`, `Mock.Cinematic` |
+| `player` | the zone and its map, rest, stealth, who is near, the queue of a battlefield, a name for a link | `Mock.Player(fields)`, `Mock.Map(id, fields)` |
+| `progress` | the log of quests and the list of reputations | `Mock.QuestLog(rows)`, `Mock.Factions(rows)` |
+| `restrictions` | what the client keeps from addons for a time: `C_RestrictedActions`, the combat log | `Mock.Restriction(name, on)`, `Mock.CombatLogRestricted` |
 
 Each domain works without the others. What another one would say is read only if it was taken: without `guild` you are in no guild. Without its domain, a name raises and says
 which to take. What the test did not give is an error, never a value made up. Each file says at its top what it gives, and the facts are in

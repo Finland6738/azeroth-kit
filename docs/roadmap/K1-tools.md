@@ -6,7 +6,7 @@
 No addon is touched.
 
 *State (2026-12-27): K1.1 to K1.7 done (nothing of K1.3 and K1.4 was tried in the game; the tools of K1.5 were tried only on temporary folders; the package of K1.6 was made with local copies in place of GitHub and not loaded in the game; the workflows of K1.7 published nothing). K1.8 is
-built and was run once in the game: most answers are in, three lines are still to ask (52, 64 and 65). The fonts of the kit did not load in that run, and were seen later the same day (K2.7). K1.9 is written.*
+built and was run once in the game: most answers are in, three lines are still to ask (52, 64 and 65). The fonts of the kit did not load in that run, and were seen later the same day (K2.7). K1.9 is written. K1.10 is written (2027-01-01); its four lines for the game, 66 to 69, were not asked.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -101,6 +101,19 @@ built and was run once in the game: most answers are in, three lines are still t
     used by [one addon only](../mock-on-accord.md#what-only-one-addon-uses).
   - [ ] On a copy outside the repositories, the tests of Accord run on this mock client. Each one that fails shows a wrong fact here or a defect there,
     and is written down.
+
+### K1.10 — The names the first addons need
+- Depends on: K1.9. Finished before K4.3.
+- Scope: the names that two or more of Threatwarden, Accord and Unspoken use in their code and the mock client did not have: the client and its build,
+  the addons, the window of options and the sounds, the zone and the player, quests and reputations, the restrictions. What only one uses stays in
+  that addon.
+- Proposed: Sonnet, high effort. Much of it is a list to follow; what is not known has to be said as such.
+- Done when:
+  - [x] Each file works without the others (`Tests/test_mock_take.lua`), and each name has its facts (Z1 to Z23) and tests. What nobody knows is
+    refused: the numbers of `SOUNDKIT` (Z13), the sign between a name and its surname in a link (Z18).
+  - [x] On a copy outside the repositories, a sample of Threatwarden's tests runs on this mock client, and what fails is
+    [written down](../mock-on-threatwarden.md).
+  - [ ] The game answered lines 66 to 69 of [the checks](../client-facts.md#checks-for-the-game), and what differs is corrected.
 
 ### K1.R — First release of the kit
 - Depends on: K1.8

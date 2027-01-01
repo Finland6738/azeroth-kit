@@ -67,7 +67,7 @@ describe("taking a domain", function()
 		contains(raises(function() return Enum.FontAlphabet end), "only a part of it")
 		Mock.Use("chat")
 		eq(Enum.UITextureSliceMode.Tiled, 1)
-		contains(raises(function() return C_Secrets end), 'Mock.Use("spells" or "units")')
+		contains(raises(function() return C_Secrets end), 'Mock.Use("restrictions" or "spells" or "units")')
 	end)
 
 	it("D1 a domain is taken once for a client, and keeps what was done with it", function()

@@ -75,6 +75,8 @@ L["DO_64"] = "Click any creature to target it, then press Start. In front of a b
 L["LOOK_64"] = "One line V14. Yes: false for a creature that is no boss, true for a boss."
 L["DO_65"] = "Target a creature and press Start. If you can have a shield that absorbs damage (a spell, a potion), take it within 8 seconds; without one, just look."
 L["LOOK_65"] = "Five lines V15, and two numbers at the centre: your shield, then the target's. Yes: 0 without a shield, and more with one."
+L["DO_69"] = "Press Start. The box of the chat opens with a text typed in: do not send it, close it with Escape."
+L["LOOK_69"] = "The text was in the box and nothing was sent, a sound was heard, and the lines Z12 and Z13 true with a number."
 
 L["HELP_9"] = "  /kitg look - the look: one window with pages (colours, texts, icons, shapes, bars, motion, keys, components)"
 L["HELP_10"] = "  /kitg walk - the walk through the look, stop by stop; /kitg walk 18 begins at a stop"

@@ -77,7 +77,8 @@ in a domain. These are used by one only, so they stay in that addon's own mock. 
 | tooltip | only A sets a spell or reads a unit or an item from a tooltip |
 | encoding | `EncodeHex`, the JSON functions and `Enum.Base64Variant`: used by none |
 
-**Used by two or more and not in the mock client yet**, because they are not in a domain of this step: `GetLocale`, `GetBuildInfo`, `C_AddOns`,
-`PlaySound` and `SOUNDKIT`, `Settings`, `C_UI.Reload`, `C_Map`, `C_QuestLog`, `C_Calendar`, `C_TradeSkillUI`, `C_Reputation`,
-`C_InstanceEncounter`, `C_RestrictedActions`, `C_CombatLog`, `C_DateAndTime`, `GetMoney` and the events of the zones. **Proposed**: a step before K4.2 adds those of them
-that Accord, Threatwarden and Unspoken need.
+**Added later** by [K1.10](roadmap/K1-tools.md#k110--the-names-the-first-addons-need), counted again on 2027-01-01 on Threatwarden `23db01c`,
+Accord `e98bef09` and Unspoken `b4aeb4c`: the names that two or three of them use are in the domains `client`, `addons`, `screens`, `player`,
+`progress` and `restrictions`. Of what was listed here, these are used by one of the three only and stay in its mock: `GetMoney`, `C_Calendar`,
+`C_TradeSkillUI`, `C_InstanceEncounter` (Accord), every function of `C_DateAndTime` (Accord and Unspoken use different ones), the place of a unit on
+the map, the names of a sub-zone and the event `ZONE_CHANGED` (Unspoken). `LibStub` is a library, not part of the client.

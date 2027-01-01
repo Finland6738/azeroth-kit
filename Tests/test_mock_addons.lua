@@ -1,0 +1,80 @@
+-- The domain "addons": Mock/domains/addons.lua. "Z4" and the others are the facts of docs/client-facts.md.
+Mock.Use("addons")
+
+local function names()
+	local out = {}
+	for i = 1, C_AddOns.GetNumAddOns() do out[i] = (C_AddOns.GetAddOnInfo(i)) end
+	return out
+end
+
+it("Z4 an addon is there when the test says it, or when the test loaded its files", function()
+	eq(C_AddOns.GetNumAddOns(), 0)
+	falsy(C_AddOns.DoesAddOnExist("Beta"))
+	deepEq({ C_AddOns.IsAddOnLoaded("Beta") }, { false, false })
+	Mock.AddOn("Beta")
+	Mock.AddOn("Alpha", { loadOnDemand = true })
+	Mock.Load("Tests/example_addon/ExampleAddon/KitSettings.lua", "Loaded", {})
+	deepEq(names(), { "Alpha", "Beta", "Loaded" })
+	deepEq({ C_AddOns.IsAddOnLoaded("Beta") }, { true, true })
+	deepEq({ C_AddOns.IsAddOnLoaded(1) }, { false, false })
+	deepEq({ C_AddOns.IsAddOnLoaded("Loaded") }, { true, true })
+	Mock.AddOn("Loaded", false)
+	falsy(C_AddOns.DoesAddOnExist("Loaded"))
+	raises(function() Mock.AddOn("Beta", { icon = 1 }) end, "no field 'icon'")
+end)
+
+it("Z5 the list says the folder, the title, the notes, and why one would not load", function()
+	Mock.AddOn("Alpha", { title = "The first", notes = "Notes", loadOnDemand = true })
+	Mock.AddOn("Beta", { disabled = true })
+	deepEq({ C_AddOns.GetAddOnInfo("Alpha") }, { "Alpha", "The first", "Notes", true, "", "INSECURE" })
+	deepEq({ C_AddOns.GetAddOnInfo(2) }, { "Beta", nil, nil, false, "DISABLED", "INSECURE" })
+	raises(function() C_AddOns.GetAddOnInfo("Gamma") end, "not there")
+	raises(function() C_AddOns.GetAddOnInfo(3) end, "no addon at 3")
+end)
+
+it("Z6 the metadata are what the test says, or the lines of the .toc of an addon that was loaded", function()
+	Mock.AddOn("Alpha", { metadata = { Version = "1.2.0", ["X-Any"] = "yes" } })
+	eq(C_AddOns.GetAddOnMetadata("Alpha", "Version"), "1.2.0")
+	eq(C_AddOns.GetAddOnMetadata("Alpha", "X-Any"), "yes")
+	isNil(C_AddOns.GetAddOnMetadata("Alpha", "Author"))
+	isNil(C_AddOns.GetAddOnMetadata("Nobody", "Version"))
+	Mock.Load("Tests/example_addon/ExampleAddon/KitSettings.lua", "ExampleAddon", {})
+	isNil(C_AddOns.GetAddOnMetadata("ExampleAddon", "Title"), "its .toc is not at the top of the repository")
+	local read = Mock.Read
+	Mock.Read = function(path)
+		if path == "ExampleAddon/ExampleAddon.toc" then return "## Interface: 16001\r\n## Version: @project-version@\r\nA.lua\r\n" end
+		return read(path)
+	end
+	eq(C_AddOns.GetAddOnMetadata("ExampleAddon", "Version"), "@project-version@")
+	isNil(C_AddOns.GetAddOnMetadata("ExampleAddon", "Author"))
+	raises(function() C_AddOns.GetAddOnMetadata("Alpha") end, "Usage")
+end)
+
+it("Z7 an addon loaded on demand is loaded once and says so; one turned off or missing gives the reason", function()
+	local ran, heard = 0, {}
+	local frame = CreateFrame("Frame")
+	frame:RegisterEvent("ADDON_LOADED")
+	frame:SetScript("OnEvent", function(_, _, name, bindings) heard[#heard + 1] = { name, bindings, ran } end)
+	Mock.AddOn("Alpha", { loadOnDemand = true, load = function() ran = ran + 1 end })
+	Mock.AddOn("Beta", { loadOnDemand = true, disabled = true })
+	eq(C_AddOns.GetAddOnEnableState("Alpha", ""), 2)
+	eq(C_AddOns.GetAddOnEnableState("Beta"), 0)
+	eq(C_AddOns.GetAddOnEnableState("Gamma"), 0)
+	eq(C_AddOns.LoadAddOn("Alpha"), true)
+	eq(C_AddOns.LoadAddOn("Alpha"), true)
+	deepEq(heard, { { "Alpha", false, 1 } })
+	truthy(C_AddOns.IsAddOnLoaded("Alpha"))
+	deepEq({ C_AddOns.LoadAddOn("Beta") }, { false, "DISABLED" })
+	deepEq({ C_AddOns.LoadAddOn("Gamma") }, { false, "MISSING" })
+end)
+
+it("Z8 the memory of an addon is that of the last update, and one the test did not give is an error", function()
+	Mock.AddOn("Alpha", { memory = 128 })
+	eq(GetAddOnMemoryUsage("Alpha"), 0)
+	UpdateAddOnMemoryUsage()
+	eq(GetAddOnMemoryUsage("Alpha"), 128)
+	Mock.AddOn("Alpha", { memory = 256 })
+	eq(GetAddOnMemoryUsage(1), 128)
+	Mock.AddOn("Beta")
+	raises(function() GetAddOnMemoryUsage("Beta") end, "did not give the memory of 'Beta'")
+end)

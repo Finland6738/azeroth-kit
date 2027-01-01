@@ -61,4 +61,29 @@ return {
 			C_EncodingUtil.DecompressString C_EncodingUtil.EncodeBase64 C_EncodingUtil.DecodeBase64
 			Enum.CompressionMethod Enum.CompressionLevel]],
 	},
+	client = {
+		names = [[GetLocale GetBuildInfo GetFramerate WOW_PROJECT_ID WOW_PROJECT_CAMELOT ReloadUI C_UI.Reload]],
+	},
+	addons = {
+		names = [[C_AddOns.GetNumAddOns C_AddOns.DoesAddOnExist C_AddOns.GetAddOnMetadata C_AddOns.IsAddOnLoaded
+			C_AddOns.GetAddOnInfo C_AddOns.GetAddOnEnableState C_AddOns.LoadAddOn UpdateAddOnMemoryUsage GetAddOnMemoryUsage]],
+	},
+	screens = {
+		names = [[Settings SettingsPanel ChatFrame_OpenChat InCinematic IsInCinematicScene PlaySound C_Sound.PlaySound
+			SOUNDKIT]],
+	},
+	player = {
+		names = [[GetRealZoneText C_Map.GetMapInfo IsResting IsStealthed CheckInteractDistance GetBattlefieldStatus
+			C_NameUtil.ReplaceSurnameSeparatorWithLinkSeparator]],
+		events = [[ZONE_CHANGED_INDOORS UPDATE_BATTLEFIELD_STATUS PLAYER_TALENT_UPDATE]],
+	},
+	progress = {
+		names = [[C_QuestLog.GetNumQuestLogEntries C_QuestLog.GetInfo C_QuestLog.IsOnQuest C_QuestLog.IsComplete
+			C_Reputation.GetNumFactions C_Reputation.GetFactionDataByIndex]],
+		events = [[UPDATE_FACTION]],
+	},
+	restrictions = {
+		names = [[C_RestrictedActions.GetAddOnRestrictionState C_RestrictedActions.IsAddOnRestrictionActive
+			Enum.AddOnRestrictionType C_Secrets.HasSecretRestrictions C_CombatLog.IsCombatLogRestricted]],
+	},
 }
