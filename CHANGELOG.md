@@ -15,12 +15,18 @@ The kit is in the five addons at `v1.0.0`, not loaded by the game yet, and what 
   `Mock.Listeners` says who listens to an event, `Mock.FinishAnimations` ends the running animations at once, and `Mock.AddMethod` adds to every widget of a type a method the client has
   and the mock client does not. The getters `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`, `GetMinMaxValues` and `GetTextureSliceMargins`: where nobody knows what the client answers,
   they refuse ([facts W21, W22, G18, I25, I26](docs/client-facts.md)). Nothing of it was tried in the game.
+- **A family in a folder loaded when it is needed** (K3.36): an addon may keep the core in its main folder and the tables or the charts in a second one, which the game loads when it is asked ([how](UI/README.md#a-family-in-a-folder-of-its-own),
+  [an addon to copy](Tests/example_two_folders/); *proposed*). `ns.Kit.version` says the number of the kit, and families of another version, or with no core, stop with a sentence that says why. `LineChart.xml` is a part of the charts with a
+  list of its own: 435 KB on the mock client, against 850 for all six and 115 for the table ([measured](docs/adr/0001-how-the-kit-reaches-an-addon.md#consequences)). `check-addon` and `check-package` know an addon of two folders. Not tried in the game, nor with the packager.
+- Two defects of the tools: `Mock.Slice` of the mock client gave as the height of a corner the right margin in place of the top one, and `Tests/measure_theme.py` stopped.
 - `EnableMouse` of the mock client now gives back the clicks taken away by `SetMouseClickEnabled(false)`, as the wiki says it does.
 
-Nothing of K3.34 and K3.35 was seen in the game.
+Nothing of K3.34 to K3.36 was seen in the game.
 
 ### What an addon must do
 
+- **An addon that names `Charts.xml`** names `Libs\AzerothKit\UI\Charts\LineChart.xml` on a line before it (`check-addon` says so). One that wants only the `LineChart` names `Base.xml`, `Progress.xml` and `LineChart.xml`.
+- **An addon that moves families to a second folder** does what [point 16](docs/adr/0001-how-the-kit-reaches-an-addon.md#a-family-in-a-folder-loaded-when-it-is-needed) says: a `path:` external for each family at the tag of the core, a `move-folders` line for each folder, `## Dependencies` and `## LoadOnDemand` in the second `.toc`, one line that sets `ns.Kit` before the lists, and the fetched folders in `.gitignore`.
 - **Every addon:** give the words of four new keys in its languages, `KIT_ACTIVE_COLOUR`, `KIT_ACTIVE_COLOUR_NOTE`, `KIT_ACTIVE_COLOUR_TEAL` and `KIT_ACTIVE_COLOUR_THEME` ([their English](docs/look.md#the-texts-the-kit-asks)); a missing one is shown in English. Its `get` and `set` must keep `activeColour`, as every other choice.
 - **An addon that had its own choice between the theme's colour and teal** gives it under `activeColour` with the values `theme` and `teal`. Where its first value was the theme's, its `get` answers `theme` while nothing is saved. Tabs and marks are then teal too with `teal`.
 - **An addon whose players have other sizes** of the windows asks its limits with `scale`, and converts its saved value before it gives it: a whole percent (1.25 is 125), on the nearest step, inside the limits. A value that is not on a step, or outside, counts as 100 %.

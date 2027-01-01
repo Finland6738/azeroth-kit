@@ -11,6 +11,7 @@ They are read on the page of the release, outside the repository, so every link 
 refuses a body of more than 125000 characters: longer notes are cut at the end of a line, with a link to the changelog.
 
 --promote renames Unreleased to the version and puts a new empty Unreleased above it; a version that is there is refused.
+In the kit it also writes the number in UI/Version.lua and in the first file of each list of a family (ADR 0001, point 16).
 
 Adapted from tools/release_notes.py of Azeroth Accord, Azeroth Prestige, Azeroth Threatwarden and Finland Dragon Credit
 Points, same author, GPL-3.0.
@@ -135,6 +136,10 @@ def main(argv):
             with open(path, "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
             print(f"{CHANGELOG}: Unreleased is now {options.promote} - {date}")
+            import check_structure   # it reads this module too
+            if check_structure.version_of(root) is not None:      # the kit
+                check_structure.set_version(root, options.promote)
+                print(f"UI/: the version is now {options.promote}")
             return 0
         notes, used = notes_for(options.tag, text, f"https://github.com/{repo.repository(root)}")
         if options.out:

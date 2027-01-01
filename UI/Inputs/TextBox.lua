@@ -14,6 +14,14 @@
 -- It is as wide as `width` says or its anchors, else DEFAULT; `width` is that of the whole thing, the buttons too.
 -- With `fontSize` what is written in it has a size of its own, and the box is as much higher as the letters are larger.
 local _, ns = ...
+-- This list may be in a folder of its own, with its own ns: it takes only the core of its version (ADR 0001, point 16).
+if not (ns.Kit and ns.Kit.version == "1.0.0") then
+	local found = not ns.Kit and "no core" or "the core of " .. tostring(ns.Kit.version or "an older kit")
+	local function refuse() error("AzerothKit: this family is of 1.0.0 and this folder has " .. found
+		.. " in ns.Kit. Set ns.Kit to the Kit of the core before its lists, with every external of the kit at one tag (ADR 0001, point 16)", 0) end
+	ns.Kit = setmetatable({}, { __index = refuse, __newindex = refuse })
+end
+ns.Kit.Family("Inputs", ns)
 local Kit = ns.Kit
 local D, Behaviours, Client, Field, Registry = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Field, Kit.Registry
 local States, Theme, Tip, Widgets = Kit.States, Kit.Theme, Kit.Tip, Kit.Widgets

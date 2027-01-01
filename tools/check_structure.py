@@ -12,7 +12,9 @@
   globals   no global is written;
   colours   no colour is written as a value outside the data;
   links     the only link is the one of Ko-fi;
-  length    a file over 500 lines says why in its first lines, with "Over 500 lines: ...".
+  length    a file over 500 lines says why in its first lines, with "Over 500 lines: ...";
+  version   UI/Version.lua has the number of the newest version of CHANGELOG.md, and the first file of each list of a family has the
+            lines of GUARD with that number and the name of the list (ADR 0001, point 16).
 
 Usage: python tools/kit.py check-structure [--root <folder of the kit>]
 """
@@ -23,6 +25,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lua_source as source  # noqa: E402
+import release_notes  # noqa: E402  (the versions of CHANGELOG.md)
 import repo  # noqa: E402
 
 LAYERS = ("data", "ground", "services", "base", "components", "compositions")
@@ -34,6 +37,21 @@ LUA = {"assert", "error", "getmetatable", "ipairs", "math", "next", "pairs", "pc
        "setmetatable", "string", "table", "tonumber", "tostring", "type", "unpack", "xpcall"}
 # What ADR 0006, point 2, leaves free: making what is on the screen. The time and the root frame are the same in every version.
 FREE = {"CreateFrame", "CreateFont", "CreateColor", "GetTime", "UIParent"}
+
+VERSION_FILE = "UI/Version.lua"
+VERSION = re.compile(r'^ns\.Kit\.version = "(\d+\.\d+\.\d+)"', re.M)
+NS_LINE = "local _, ns = ...\n"
+# What the first file of each list of a family has after NS_LINE. A list may be named by a folder that is not the one of the core, and
+# then `ns.Kit` is what that folder put there: the stand-in of these lines says in words what is wrong, here and in every file after.
+GUARD = """-- This list may be in a folder of its own, with its own ns: it takes only the core of its version (ADR 0001, point 16).
+if not (ns.Kit and ns.Kit.version == "{version}") then
+\tlocal found = not ns.Kit and "no core" or "the core of " .. tostring(ns.Kit.version or "an older kit")
+\tlocal function refuse() error("AzerothKit: this family is of {version} and this folder has " .. found
+\t\t.. " in ns.Kit. Set ns.Kit to the Kit of the core before its lists, with every external of the kit at one tag (ADR 0001, point 16)", 0) end
+\tns.Kit = setmetatable({{}}, {{ __index = refuse, __newindex = refuse }})
+end
+ns.Kit.Family("{name}", ns)
+"""
 
 
 def families(root):
@@ -47,6 +65,69 @@ def lists(root):
     wanted, read = families(root), source.reader(root)
     return source.in_order(wanted + [path for path in there if path not in wanted],
                            lambda path: [one for one in source.needs(path, read(path)) if one in there])
+
+
+def list_name(path):
+    """The name of UI/<Family>/<List>.xml as a line `needs:` says it: Base, Choices/Range."""
+    family, name = path[:-len(".xml")].split("/")[-2:]
+    return family if name == family else f"{family}/{name}"
+
+
+def first_files(root):
+    """{the first .lua file of each list of a family: the name of the list}."""
+    read, out = source.reader(root), {}
+    for path in lists(root):
+        names = [name for name in source.xml_files(read(path)) if name.lower().endswith(".lua")]
+        if names:
+            out[source.normal(f"{path.rpartition('/')[0]}/{names[0]}")] = list_name(path)
+    return {path: name for path, name in out.items() if os.path.isfile(os.path.join(root, *path.split("/")))}
+
+
+def version_of(root):
+    """The number in UI/Version.lua, or None when the kit has no such file."""
+    if not os.path.isfile(os.path.join(root, *VERSION_FILE.split("/"))):
+        return None
+    found = VERSION.search(source.reader(root)(VERSION_FILE).replace("\r\n", "\n"))
+    return found[1] if found else ""
+
+
+def set_version(root, version):
+    """Writes `version` in UI/Version.lua and in the first file of each list: what a release of the kit does."""
+    old = version_of(root)
+    changes = {VERSION_FILE: [(f'ns.Kit.version = "{old}"', f'ns.Kit.version = "{version}"')]}
+    for path, name in first_files(root).items():
+        changes[path] = [(GUARD.format(version=old, name=name), GUARD.format(version=version, name=name))]
+    for path, pairs in changes.items():
+        file = os.path.join(root, *path.split("/"))
+        with open(file, "rb") as f:
+            data = f.read()
+        crlf = b"\r\n" in data
+        for before, after in pairs:
+            if crlf:
+                before, after = before.replace("\n", "\r\n"), after.replace("\n", "\r\n")
+            data = data.replace(before.encode("utf-8"), after.encode("utf-8"))
+        with open(file, "wb") as f:
+            f.write(data)
+
+
+def check_versions(root, problems):
+    version = version_of(root)
+    if version is None:
+        return
+    if not version:
+        problems.append(f'{VERSION_FILE}: no line ns.Kit.version = "x.y.z"')
+        return
+    if os.path.isfile(os.path.join(root, release_notes.CHANGELOG)):
+        said = release_notes.sections(source.reader(root)(release_notes.CHANGELOG).replace("\r\n", "\n"))
+        newest = next((name.removeprefix("v") for name in said if re.fullmatch(r"v?\d+\.\d+\.\d+", name)), None)
+        if newest and newest != version:
+            problems.append(f"{VERSION_FILE}: {version}, and the newest version of {release_notes.CHANGELOG} is {newest}: "
+                            "`release_notes.py --promote` writes both")
+    read = source.reader(root)
+    for path, name in first_files(root).items():
+        if NS_LINE + GUARD.format(version=version, name=name) not in read(path).replace("\r\n", "\n"):
+            problems.append(f"{path}: the first file of the list {name} has not, after `{NS_LINE.strip()}`, the lines of GUARD "
+                            f"of tools/check_structure.py for {version}")
 
 
 def load_list(root, problems):
@@ -244,6 +325,7 @@ def run(root):
             elif all(by[one] in needs for one in definers[name]):
                 shared.append((path, line, name, definers[name]))
     check_families(needs, by, texts, shared, problems)
+    check_versions(root, problems)
     for path in ("Kit.xml", *needs):
         xml = source.reader(root)(path)
         problems += [f"{path}:{line}: the link {link} (only Ko-fi)" for line, link in source.links(path, xml)]

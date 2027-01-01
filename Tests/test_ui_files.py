@@ -4,6 +4,8 @@
 
 It needs the Python package lupa. The files load in a plain Lua 5.1 without the functions of the game: asking for one is an error, so the
 test also says that nothing is made in the game before it is used."""
+import contextlib
+import io
 import os
 import re
 import sys
@@ -81,6 +83,29 @@ class Files(unittest.TestCase):
         for path in files() + families():
             with self.subTest(path):
                 load(read(path).encode(), b"@" + path.encode())
+
+    def test_a_family_without_its_core_says_so_in_every_file(self):
+        # A folder that takes a family and was not given the Kit of the core (ADR 0001, point 16): words, and never a nil.
+        for path in check_structure.lists(ROOT):
+            lua = lua51.LuaRuntime(encoding=None)
+            ns = lua.eval(b"{}")
+            run = lua.eval(b"""function(text, name, ns)
+                local ok, said = pcall(assert(loadstring(text, name)), "ExampleAddon_Reports", ns)
+                return ok, tostring(said)
+            end""")
+            folder = path.rpartition("/")[0]
+            for name in source.xml_files(read(path)):
+                with self.subTest(path, file=name):
+                    ok, said = run(read(f"{folder}/{name}").encode(), b"@" + name.encode(), ns)
+                    self.assertFalse(ok, "it loaded in silence")
+                    self.assertIn(b"AzerothKit: this family is of", said)
+
+    def test_the_measure_of_the_theme_runs(self):
+        # It is no test and is run by hand: this one only says that its stand-ins still have what the kit calls.
+        import measure_theme
+        with contextlib.redirect_stdout(io.StringIO()) as printed:
+            measure_theme.main()
+        self.assertIn("another scale", printed.getvalue())
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ import unittest
 
 import repos
 import check_structure
+import release_notes
 
 KIT_XML = """<!-- The files of the kit. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
@@ -160,6 +161,56 @@ class Families(Case):
     def test_a_file_no_list_names_and_a_component_out_of_its_place(self):
         self.refused("UI/One/Extra.lua: Kit.xml does not load it", self.kit({"UI/One/Extra.lua": HEAD}))
         self.refused("the component Bulb of the family One is in UI/One/Bulb.lua", self.kit({"UI/One/Lamp.lua": component("Bulb", "One")}))
+
+
+class Versions(Case):
+    """UI/Version.lua, the newest version of CHANGELOG.md and the first file of each list say one number (ADR 0001, point 16)."""
+
+    def kit(self, changes=None, version="1.0.0", changelog="## Unreleased\n\n- more\n\n## v1.0.0 — 2027-01-01\n\nthe first\n"):
+        guard = check_structure.GUARD.format(version=version, name="One")
+        files = {"UI/Version.lua": check_structure.NS_LINE + 'ns.Kit = ns.Kit or {}\nns.Kit.version = "' + version + '"\n',
+                 "Kit.xml": KIT_XML.replace("<!-- data -->", '<!-- data -->\n    <Script file="UI\\Version.lua"/>'),
+                 "UI/Ground.lua": GOOD["UI/Ground.lua"] + "Kit.Registry = {}\nKit.Widgets = {}\nfunction Kit.Family() end\n",
+                 "UI/One/One.xml": LIST % '<Script file="Lamp.lua"/><Script file="Wick.lua"/>',
+                 "UI/One/Lamp.lua": component("Lamp", "One").replace(check_structure.NS_LINE, check_structure.NS_LINE + guard),
+                 "UI/One/Wick.lua": HEAD, "CHANGELOG.md": changelog}
+        return dict(files, **(changes or {}))
+
+    def test_one_number_in_all(self):
+        self.passes(self.kit())
+        self.refused("UI/Version.lua: 1.0.0, and the newest version of CHANGELOG.md is 1.1.0",
+                     self.kit(changelog="## Unreleased\n\n## 1.1.0 - 2027-02-01\n\nnew\n\n## v1.0.0\n\nfirst\n"))
+        self.refused('UI/Version.lua: no line ns.Kit.version = "x.y.z"', self.kit({"UI/Version.lua": HEAD}))
+
+    def test_the_first_file_of_a_list_has_the_lines(self):
+        words = "UI/One/Lamp.lua: the first file of the list One has not, after `local _, ns = ...`, the lines of GUARD"
+        self.refused(words, self.kit({"UI/One/Lamp.lua": component("Lamp", "One")}))
+        guard = check_structure.GUARD.format(version="0.9.0", name="One")     # the number of another time
+        self.refused(words, self.kit({"UI/One/Lamp.lua": component("Lamp", "One").replace(check_structure.NS_LINE,
+                                                                                          check_structure.NS_LINE + guard)}))
+        # the name is that of the list, and the lines come before the first use of the kit
+        guard = check_structure.GUARD.format(version="1.0.0", name="Two")
+        self.refused(words, self.kit({"UI/One/Lamp.lua": component("Lamp", "One").replace(check_structure.NS_LINE,
+                                                                                          check_structure.NS_LINE + guard)}))
+
+    def test_the_names_of_the_lists(self):
+        self.assertEqual(check_structure.list_name("UI/Base/Base.xml"), "Base")
+        self.assertEqual(check_structure.list_name("UI/Charts/LineChart.xml"), "Charts/LineChart")
+        first = check_structure.first_files(repos.KIT)
+        self.assertEqual(first["UI/Charts/ChartData.lua"], "Charts/LineChart")
+        self.assertEqual(len(first), len(check_structure.lists(repos.KIT)))
+
+    def test_a_release_writes_the_new_number_everywhere(self):
+        folder = self.path("release")
+        self.write(folder, dict(GOOD, **self.kit()))
+        code, output = self.run_main(release_notes, "--root", folder, "--promote", "1.1.0", "--date", "2027-02-01")
+        self.assertEqual(code, 0, output)
+        self.assertIn("UI/: the version is now 1.1.0", output)
+        self.assertIn('ns.Kit.version = "1.1.0"', self.read("release/UI/Version.lua"))
+        lamp = self.read("release/UI/One/Lamp.lua")
+        self.assertIn(check_structure.GUARD.format(version="1.1.0", name="One"), lamp)
+        self.assertNotIn("1.0.0", lamp)
+        self.assertEqual(check_structure.run(folder), [])
 
 
 class Client(Case):

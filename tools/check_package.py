@@ -8,6 +8,9 @@
 
 The rules:
   * only the shipped folders of kit.toml are at the top, and what their .toc and XML files load is inside;
+  * the .toc of each shipped folder ends in a folder of its name at the top: the game sees no addon inside another, so a
+    second folder needs its line in `move-folders`;
+  * the kit is at one tag: every external of it, also those with `path:`;
   * every .lua, .xml, .toc, picture, font and sound of the shipped folders, of the libraries and of the kit is there: the
     `ignore:` list of the addon takes none away by mistake. What the list of a library or of the kit leaves out is its own
     choice, but what the .toc loads has to be there;
@@ -187,6 +190,9 @@ def problems_of(sources, files, read):
     settings, allow = sources.settings, sources.settings.allow.get("package", {})
     problems = [f".pkgmeta:{n}: a comment at the end of the line: the packager reads it as part of the value, "
                 "give it a line of its own" for n in sources.comments]
+    tags = {e.tag for e in sources.externals if e.is_kit}
+    if len(tags) > 1:
+        problems.append(f".pkgmeta: the externals of the kit name different tags ({', '.join(sorted(tags))}): they are one kit")
     tops = {f.rstrip("/").rsplit("/", 1)[-1] for f in settings.folders}
     for top in sorted({f.split("/", 1)[0] for f in files} - tops):
         first = min(f for f in files if f.startswith(top + "/") or f == top)
@@ -197,6 +203,11 @@ def problems_of(sources, files, read):
         if place not in files:
             problems.append(f"{place}: the .toc is not in the package")
             continue
+        folder = max((f.rstrip("/") for f in settings.folders if toc.startswith(f.rstrip("/") + "/")), key=len)
+        seen = f"{folder.rsplit('/', 1)[-1]}{toc[len(folder):]}"
+        if place != seen:
+            problems.append(f"{place}: the game would not see it, its folder is not at the top: `move-folders` of .pkgmeta "
+                            f"has to bring it to {seen}")
         for where, written, why in source.load(place, files, read)[1]:
             problems.append(f"{where}: loads {written}: {why}")
     if not sources.has_licence:

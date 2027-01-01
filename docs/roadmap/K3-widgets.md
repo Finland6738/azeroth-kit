@@ -677,10 +677,12 @@ Each in a step of its own, before the release.
   need. Written in [ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md) and in `UI/README.md`, and proved, not only described. `LineChart` can be taken without the rest of the charts, as `Range`, `Chip` and `Progress` can.
 - Proposed: Sonnet, high effort.
 - Done when:
-  - [ ] A test builds an example addon of two folders with the real files of the kit: the second is loaded later, and a table and a chart in it follow the theme, the settings and Escape of the first.
-  - [ ] `kit.py fetch`, `check`, `check-addon` and `check-package` accept it, and refuse the wrong one.
-  - [ ] What `LineChart` alone weighs is measured and written.
-  - [ ] Not loaded in the game: said as such.
+  - [x] A test builds an example addon of two folders with the real files of the kit: the second is loaded later, and a table and a chart in it follow the theme, the settings and Escape of the first.
+  - [x] `kit.py fetch`, `check`, `check-addon` and `check-package` accept it, and refuse the wrong one.
+  - [x] What `LineChart` alone weighs is measured and written.
+  - [x] Not loaded in the game: said as such.
+- **The cost**, `python -X utf8 Tests/measure_families.py`, on the mock client, files loaded and nothing made: `LineChart.xml` 435 KB, all the charts 850 KB, `Data.xml` 115 KB ([with what they need](../adr/0001-how-the-kit-reaches-an-addon.md#consequences)).
+- **Not known:** whether the client lets an addon load a folder in a fight. Nothing of the step was tried in the game, nor with the packager.
 
 ### K3.R — Release
 - Depends on: K1.10, K2.8, every step above

@@ -3,6 +3,7 @@
      7 and 14). In the order of the layers of docs/adr/0006-how-the-code-is-built.md: a file uses only those above it. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!-- data -->
+	<Script file="UI\Version.lua"/>
 	<Script file="UI\ThemeData.lua"/>
 	<Script file="UI\ThemeCheck.lua"/>
 	<Script file="UI\IconData.lua"/>

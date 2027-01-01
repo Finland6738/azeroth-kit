@@ -139,6 +139,63 @@ class Families(Case):
         self.refused("lacks Libs\\AzerothKit\\Kit.xml, before the families", self.kit([LINES[1]]))
 
 
+MAIN_TOC = "ExampleAddon/ExampleAddon.toc"
+B_TOC, C_TOC = "ExampleAddon_B/ExampleAddon_B.toc", "ExampleAddon_C/ExampleAddon_C.toc"
+
+
+class TwoFolders(Case):
+    """The kit of Families in the first folder, and a second that loads on demand and takes UI/Two with an external of its own (ADR 0001,
+    point 16). A third, C, takes the same."""
+
+    kit = Families.kit
+
+    def folders(self, main=LINES[:2], second=("Bulb", "Two"), depends="## Dependencies: ExampleAddon\n", third=None):
+        files = self.kit(main)
+        names = ["ExampleAddon", "ExampleAddon_B"] + (["ExampleAddon_C"] if third is not None else [])
+        tocs = [f"{name}/{name}.toc" for name in names]
+        files["kit.toml"] = ADDON["kit.toml"].replace('folders = ["ExampleAddon"]', f"folders = {names}").replace(
+            'toc = ["ExampleAddon/ExampleAddon.toc"]', f"toc = {tocs}").replace("'", '"')
+        for name, lists in zip(names[1:], (second, third)):
+            files[".pkgmeta"] = files[".pkgmeta"].replace("externals:\n", f"externals:\n  {name}/Libs/Two:\n"
+                                                           "    url: https://github.com/Finland6738/azeroth-kit\n    tag: v0.1.0\n"
+                                                           "    path: UI/Two\n")
+            files[f"{name}/{name}.toc"] = "## Title: Example Addon\n" + depends + "## LoadOnDemand: 1\n" + "".join(
+                f"Libs\\Two\\{one}.xml\n" for one in lists)
+            files[f"{name}/Libs/Two/Bulb.xml"] = files[KIT + "UI/Two/Bulb.xml"]
+            files[f"{name}/Libs/Two/Two.xml"] = files[KIT + "UI/Two/Two.xml"]
+        return files
+
+    def test_a_second_folder_takes_what_the_first_does_not_load(self):
+        self.passes(self.folders())
+        self.passes(self.folders(second=("Bulb",)))
+        # what it needs may be in either folder
+        self.passes(self.folders(main=LINES[:3], second=("Two",)))
+        self.passes(self.folders(depends="## RequiredDeps: Other, ExampleAddon\n"))
+
+    def test_a_list_in_both_folders(self):
+        said = self.refused(f"{B_TOC}: Libs\\Two\\Bulb.xml is the list Two/Bulb, which {MAIN_TOC} loads already: a family is in one "
+                            "folder only", self.folders(main=LINES[:3]))
+        self.assertIn("1 problem(s)", said)
+
+    def test_a_list_in_two_folders_that_share_a_core(self):
+        said = self.refused(f"{C_TOC}: Libs\\Two\\Bulb.xml is the list Two/Bulb, which {B_TOC} takes too",
+                            self.folders(second=("Bulb",), third=("Bulb",)))
+        self.assertIn("1 problem(s)", said)
+
+    def test_needs_that_nobody_loads(self):
+        self.refused(f"{B_TOC}: lacks Libs\\Two\\Bulb.xml, before Libs\\Two\\Two.xml, which needs it: neither this folder nor "
+                     f"{MAIN_TOC} loads it", self.folders(second=("Two",)))
+        self.refused(f"{B_TOC}: lacks UI\\One\\One.xml, before Libs\\Two\\Bulb.xml", self.folders(main=LINES[:1]))
+
+    def test_the_wrong_order_in_the_second_folder(self):
+        self.refused("Libs\\Two\\Two.xml comes before Libs\\Two\\Bulb.xml, which it needs", self.folders(second=("Two", "Bulb")))
+
+    def test_without_a_dependency_there_is_no_core(self):
+        self.refused(f"{B_TOC}: takes families of the kit and no core: name Kit.xml before them, or in ## Dependencies",
+                     self.folders(depends=""))
+        self.refused("takes families of the kit and no core", self.folders(depends="## OptionalDeps: ExampleAddon\n"))
+
+
 class Globals(Case):
     def test_each_way_of_writing_a_global_is_refused(self):
         for line, expected in (("Loose = 1", "the global Loose"),

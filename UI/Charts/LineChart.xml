@@ -1,0 +1,27 @@
+<!-- A part of the family Charts, the LineChart alone, for an addon that draws lines and nothing else: what it stands on, and it. The whole
+     family needs it, and only this list names its files (ADR 0003, point 14). A chart that waits for its data holds a Placeholder of the family
+     Base, or a Progress, which is a part of Feedback with a list of its own. -->
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- needs: Base, Feedback/Progress -->
+	<!-- base -->
+	<Script file="ChartData.lua"/>
+	<Script file="ChartHead.lua"/>
+	<Script file="ChartTime.lua"/>
+	<Script file="ChartScale.lua"/>
+	<Script file="ChartGround.lua"/>
+	<Script file="ChartLegend.lua"/>
+	<Script file="ChartTip.lua"/>
+	<Script file="ChartWait.lua"/>
+	<Script file="ChartPaths.lua"/>
+	<Script file="ChartAreas.lua"/>
+	<Script file="ChartFill.lua"/>
+	<Script file="ChartLines.lua"/>
+	<Script file="ChartPoints.lua"/>
+	<Script file="ChartParts.lua"/>
+	<Script file="ChartPiles.lua"/>
+	<Script file="ChartStack.lua"/>
+	<Script file="ChartEntry.lua"/>
+	<Script file="ChartSpark.lua"/>
+	<!-- components -->
+	<Script file="LineChart.lua"/>
+</Ui>

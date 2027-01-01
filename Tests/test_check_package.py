@@ -145,6 +145,19 @@ class Sources(Case):
         self.refused("Other/ is not a shipped folder of kit.toml",
                      {".pkgmeta": PKGMETA.replace("ExampleAddon/ExampleAddon: ExampleAddon", "ExampleAddon/ExampleAddon: Other")})
 
+    def test_a_second_folder_has_to_be_at_the_top(self):
+        settings = repos.SETTINGS.replace('folders = ["ExampleAddon"]', 'folders = ["ExampleAddon", "ExampleAddon_B"]').replace(
+            'toc = ["ExampleAddon/ExampleAddon.toc"]', 'toc = ["ExampleAddon/ExampleAddon.toc", "ExampleAddon_B/ExampleAddon_B.toc"]')
+        moved = PKGMETA.replace("move-folders:\n", "move-folders:\n  ExampleAddon/ExampleAddon_B: ExampleAddon_B\n")
+        files = {"kit.toml": settings, "ExampleAddon_B/ExampleAddon_B.toc": "Two.lua\n", "ExampleAddon_B/Two.lua": "-- two\n"}
+        self.passes(dict(files, **{".pkgmeta": moved}))
+        self.refused("ExampleAddon/ExampleAddon_B/ExampleAddon_B.toc: the game would not see it, its folder is not at the top: "
+                     "`move-folders` of .pkgmeta has to bring it to ExampleAddon_B/ExampleAddon_B.toc", files)
+
+    def test_the_kit_at_two_tags(self):
+        self.refused("the externals of the kit name different tags (v0.1.0, v0.2.0)",
+                     {".pkgmeta": PKGMETA.replace("    tag: v0.1.0\n    path", "    tag: v0.2.0\n    path")})
+
     def test_externals_that_are_not_fetched(self):
         self.refused("is missing: run", None, {name: None for name in FETCHED})
 

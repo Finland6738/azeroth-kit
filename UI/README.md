@@ -5,7 +5,8 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 
 | Layer | File | What it is |
 |---|---|---|
-| 0, data | `ThemeData.lua` | the look as data: colours, states, sizes, shapes, fonts, choices ([the rules of the look](../docs/look.md)) |
+| 0, data | `Version.lua` | `ns.Kit.version`: the number of the kit, which a family in another folder asks of the core ([below](#a-family-in-a-folder-of-its-own)) |
+| | `ThemeData.lua` | the look as data: colours, states, sizes, shapes, fonts, choices ([the rules of the look](../docs/look.md)) |
 | | `ThemeCheck.lua` | runs once: a theme that is not whole stops the loading, with the names of theme, palette and token |
 | | `IconData.lua` | the place of each icon in the two sheets. Made by `tools/make_icons.py`, not edited |
 | | `MediaData.lua` | the folders of the [media](../Media/README.md), the fonts of the other alphabets, the shapes there are |
@@ -45,7 +46,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Content/` | Card, Accordion, List, Sheet (a text that is read; not `ns.Kit.Sheet` of `Windows/Sheet.lua`, which is what a Dialog and a Drawer draw) |
 | | `Inputs/` | TextBox, TextArea, CopyBox, Field, Form, AppearanceForm |
 | | `Data/` | Table |
-| | `Charts/` | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap; under them what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua`; what lines and columns [share and are made of](#columns-and-bars): `ChartLines.lua`, `ChartParts.lua`, `ChartColumns.lua`, `ChartPiles.lua`, `ChartPlaces.lua` and `ChartNumbers.lua`; what is [filled under the lines](#areas): `ChartAreas.lua`, `ChartFill.lua` and `ChartStack.lua`; what the [round ones](#round-charts) stand on: `ChartHead.lua`, `ChartRound.lua`, `ChartAngles.lua` and `ChartShares.lua`; what [points and the grid](#points-bubbles-and-the-heatmap) are made of: `ChartScatter.lua`, `ChartBubbles.lua`, `ChartZones.lua`, `ChartCells.lua` and `ChartRamp.lua` |
+| | `Charts/` | LineChart, BarChart, DonutChart, RadarChart, ScatterPlot, Heatmap; the LineChart, with what every chart stands on, is a part with a list of its own, `LineChart.xml`; under them what every chart with axes stands on, [below](#a-chart-with-axes): `ChartData.lua`, `ChartTime.lua`, `ChartScale.lua` and `ChartGround.lua`; what every chart holds, with axes or not: `ChartLegend.lua`, `ChartTip.lua` and `ChartWait.lua`; what lines and columns [share and are made of](#columns-and-bars): `ChartLines.lua`, `ChartParts.lua`, `ChartColumns.lua`, `ChartPiles.lua`, `ChartPlaces.lua` and `ChartNumbers.lua`; what is [filled under the lines](#areas): `ChartAreas.lua`, `ChartFill.lua` and `ChartStack.lua`; what the [round ones](#round-charts) stand on: `ChartHead.lua`, `ChartRound.lua`, `ChartAngles.lua` and `ChartShares.lua`; what [points and the grid](#points-bubbles-and-the-heatmap) are made of: `ChartScatter.lua`, `ChartBubbles.lua`, `ChartZones.lua`, `ChartCells.lua` and `ChartRamp.lua` |
 | | `Game/` | StatusBar, IconSlot, UnitFrame, CastBar; under them `MarkScale.lua`, the scale of the marks along a health in plain numbers, and `Marks.lua`, `ns.Kit.Marks`: how they are drawn, also when the game hides the health; and `Absorb.lua`, `ns.Kit.Absorb`: the white of a shield on any health bar of the client; `Incoming.lua`, `ns.Kit.Incoming`: the heals on their way, after it; `EffectStrips.lua`, what a UnitFrame has in its two strips; and `LevelScale.lua`, `ns.Kit.LevelScale`: which colours a level has beside the player's own; `WoundScale.lua`, `ns.Kit.WoundScale`: the colour of a health by how much is left, also hidden; `Units.lua`, `ns.Kit.Units`: who a unit is and what a UnitFrame is told of it; `Casts.lua`, `ns.Kit.Casts`: what a unit casts and a CastBar that follows it; `Effects.lua`, `ns.Kit.Effects`: the effects of a unit, and what surely lacks. These three are the only files of the family that ask the game who a unit is. Over them, the frames on the screen: `Movable.lua`, `ns.Kit.Movable`, a place the player moves; `UnitGroup.lua`, `ns.Kit.UnitGroup`, a group in lines of five; `UnitSet.lua`, `ns.Kit.UnitSet`, all of them in place of those of the game |
 | | `Navigation/` | Menu, Tabs, Nav |
 | | `Windows/` | Dialog, Drawer, TitleBar, Window; under the first two `Overlay.lua`, what covers a window, and `Sheet.lua`, what the two draw; under Window `Home.lua`, the numbers of its place, `Stand.lua`, how it is moved and pulled, and `Order.lua`, which window is over which ([ADR 0008](../docs/adr/0008-where-a-window-is.md)) |
@@ -59,6 +60,7 @@ Libs\AzerothKit\Kit.xml
 Libs\AzerothKit\UI\Base\Base.xml
 Libs\AzerothKit\UI\Actions\Actions.xml
 Libs\AzerothKit\UI\Feedback\Progress.xml
+Libs\AzerothKit\UI\Charts\LineChart.xml
 Libs\AzerothKit\UI\Charts\Charts.xml
 Libs\AzerothKit\UI\Choices\Range.xml
 Libs\AzerothKit\UI\Inputs\Inputs.xml
@@ -72,8 +74,24 @@ Libs\AzerothKit\UI\Navigation\Navigation.xml
 Libs\AzerothKit\UI\Windows\Windows.xml
 ```
 
-An addon that uses only some takes away the others: `python tools/kit.py check-addon` names each line that is missing, in the order to write them, and each that is in the wrong place. `Range.xml`, `Chip.xml` and `Progress.xml` are parts of a family that
-another family needs without the rest. In a test, `Mock.LoadFamily(path, name, ns)` loads a family after those it needs.
+An addon that uses only some takes away the others: `python tools/kit.py check-addon` names each line that is missing, in the order to write them, and each that is in the wrong place. `Range.xml`, `Chip.xml`, `Progress.xml` and `LineChart.xml` are parts of a family that
+are taken without the rest: by another family, or by an addon that wants that one thing. In a test, `Mock.LoadFamily(path, name, ns)` loads a family after those it needs.
+
+### A family in a folder of its own
+
+A family that is not always used, tables and charts of reports for one, can be in a second folder of the addon that the game loads when it is asked ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md), point 16).
+[`Tests/example_two_folders/`](../Tests/example_two_folders/) is a whole addon to copy. What the second folder adds:
+
+1. In `.pkgmeta`, one external for each family, `<Second>/Libs/AzerothKit<Family>` with `path: UI/<Family>`, at the tag of the core, and in `move-folders` one line for each folder of the addon.
+2. In its `.toc`: `## Dependencies: <First>`, `## LoadOnDemand: 1`, the file below, then the lists, `Libs\AzerothKit<Family>\<List>.xml`, but those the first folder names already.
+3. That file, which hands it the kit:
+
+   ```lua
+   local _, ns = ...
+   ns.Kit = _G.ExampleAddonCore and _G.ExampleAddonCore.Kit   -- the global is the addon's own; the kit writes none
+   ```
+
+The first folder loads it with `C_AddOns.LoadAddOn("<Second>")`. The media and the settings are those of the first. Without the line above, or with families of another version, the files stop and say why.
 
 ## A component
 
@@ -82,6 +100,7 @@ How one is used, and the name of every option, is in [the page of the components
 1. `UI/<Family>/<Name>.lua`, one `Kit.Registry.Add(description, methods, how)`: the head of [`Registry.lua`](Registry.lua) says each field. One line in `UI/<Family>/<Family>.xml`, under `<!-- components -->`.
    When it uses a component of another family, the list says so in its one line `<!-- needs: Base -->`, and never includes a list ([ADR 0003](../docs/adr/0003-how-a-component-is-described.md), point 14). It is the only place that says
    what a family needs, and `check_structure.py` says when it is not true.
+   The first file of a **new** list begins with the lines that look for the core, `GUARD` of `tools/check_structure.py` with the list's name ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md), point 16); the check says when they are not there.
 2. The names of its options are those of the page. A new name enters its tables first.
 3. `python -X utf8 tools/components_page.py` writes its part of the page.
 4. What only it does is tested in `Tests/test_family_<family>.lua`. What every component does is tested already, and the gallery shows it already: both take their cases from the description.

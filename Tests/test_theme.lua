@@ -3,7 +3,7 @@
 local KIT = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKit\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- The order of Kit.xml: test_ui_files.py compares the two.
-local FILES = { "UI/ThemeData.lua", "UI/ThemeCheck.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/LetterData.lua", "UI/Class.lua", "UI/Signal.lua",
+local FILES = { "UI/Version.lua", "UI/ThemeData.lua", "UI/ThemeCheck.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/LetterData.lua", "UI/Class.lua", "UI/Signal.lua",
 	"UI/Client.lua", "UI/ClientAuras.lua", "UI/ClientSecure.lua", "UI/Settings.lua", "UI/Media.lua", "UI/Letters.lua", "UI/Painter.lua", "UI/Theme.lua", "UI/ThemeShape.lua", "UI/ThemeText.lua",
 	"UI/Keys.lua", "UI/Motion.lua", "UI/MotionWipe.lua", "UI/Pool.lua", "UI/Options.lua", "UI/States.lua", "UI/Drag.lua", "UI/Scroll.lua", "UI/Rows.lua",
 	"UI/Behaviours.lua", "UI/Field.lua", "UI/Place.lua", "UI/Tip.lua", "UI/MenuPanel.lua", "UI/Popup.lua", "UI/Slices.lua",
@@ -18,9 +18,9 @@ local function load(saved, change, style)
 	local ns = { KitSettings = { name = "Example Addon", prefix = "ExampleAddon" .. prefixes, path = KIT, style = style,
 		get = function(key) return saved[key] end, set = function(key, value) saved[key] = value end,
 		watch = function() end, text = function() end } }
-	Mock.Load(FILES[1], "ExampleAddon", ns)
+	for i = 1, 2 do Mock.Load(FILES[i], "ExampleAddon", ns) end   -- the number of the kit, and the data
 	if change then change(ns.Kit.ThemeData) end
-	for i = 2, #FILES do Mock.Load(FILES[i], "ExampleAddon", ns) end
+	for i = 3, #FILES do Mock.Load(FILES[i], "ExampleAddon", ns) end
 	return ns.Kit, function(key, value) ns.Kit.Settings.Set(key, value) end
 end
 

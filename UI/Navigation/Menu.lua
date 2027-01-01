@@ -17,6 +17,14 @@
 -- over the choices after it. `onClose` speaks when the player closed it. From a
 -- button of the client, the click that closes it is that of the button: `menu:Set("open", not menu:Get("open"))`.
 local _, ns = ...
+-- This list may be in a folder of its own, with its own ns: it takes only the core of its version (ADR 0001, point 16).
+if not (ns.Kit and ns.Kit.version == "1.0.0") then
+	local found = not ns.Kit and "no core" or "the core of " .. tostring(ns.Kit.version or "an older kit")
+	local function refuse() error("AzerothKit: this family is of 1.0.0 and this folder has " .. found
+		.. " in ns.Kit. Set ns.Kit to the Kit of the core before its lists, with every external of the kit at one tag (ADR 0001, point 16)", 0) end
+	ns.Kit = setmetatable({}, { __index = refuse, __newindex = refuse })
+end
+ns.Kit.Family("Navigation", ns)
 local Kit = ns.Kit
 local Behaviours, MenuPanel, Options, Popup = Kit.Behaviours, Kit.MenuPanel, Kit.Options, Kit.Popup
 local Registry, States, Widgets = Kit.Registry, Kit.States, Kit.Widgets

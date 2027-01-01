@@ -1,0 +1,7 @@
+# Fetched by tools/kit.py, never committed
+ExampleAddon/Libs/
+ExampleAddon_Reports/Libs/
+tools/.cache/
+tools/local.ini
+__pycache__/
+build/

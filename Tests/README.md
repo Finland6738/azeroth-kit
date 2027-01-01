@@ -42,6 +42,7 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 | `test_mock_secure.lua` | what the client moves by itself in a fight, on the mock client | `python -X utf8 tools/run_tests.py test_mock_secure` |
 | `test_units.lua` | what the kit asks the game of a unit: who it is, a boss, class, role, level, distance, and what it gives to a frame when the game hides or refuses it | `python -X utf8 tools/run_tests.py test_units` |
 | `test_cast_bar.lua` | the bar of a cast: its four looks, also when only the client can choose, the time, and what it follows: a cast stopped, interrupted, delayed, another spell that fails, another target, a bar used again | `python -X utf8 tools/run_tests.py test_cast_bar` |
+| `test_two_folders.py` | an addon of two folders, [`example_two_folders/`](example_two_folders/), made from the real files of the kit: `kit.py fetch`, `check`, `check-addon`, `check-package` and `build-package` accept it and refuse the wrong ones, and its own tests load the second folder later: look, windows, Escape, what is released. It needs `lupa`; about a minute | `python -X utf8 Tests/test_two_folders.py` |
 | `test_ui_files.py` | `Kit.xml` and the lists of the families name every file of `UI/`, and loading them makes nothing in the game and writes only in `ns.Kit`. It needs `lupa` | `python -X utf8 Tests/test_ui_files.py` |
 | `test_letters.lua` | the font that follows the letters of a name: each alphabet, mixed and broken texts, the choices of the player while it is shown, a secret, the alphabets left out, and the components that hold a name | `python -X utf8 tools/run_tests.py test_letters` |
 | `test_media.lua` | `UI/Media.lua`: the paths, and the font of the game in place of one that does not load, with stand-ins for the frames | `python -X utf8 tools/run_tests.py test_media.lua` |
@@ -52,6 +53,8 @@ Lua need Python with `lupa` (`python -m pip install lupa`), which holds a Lua 5.
 
 `measure_theme.py` is not a test: run by hand, it says the memory of one copy of the kit and the time to paint 2,000 objects again, on this computer (`python -X utf8 Tests/measure_theme.py`, some seconds). Its last
 answers are in [ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md#consequences) and in [K2.3](../docs/roadmap/K2-look.md).
+
+`measure_families.py` says what the lists of the charts and of the tables weigh, loaded, for an addon that keeps them in a second folder (`python -X utf8 Tests/measure_families.py`, some seconds). Its answers are in [ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md#consequences).
 
 `measure_letters.py` says what a thousand names in each alphabet cost (`python -X utf8 Tests/measure_letters.py`, some seconds). Its answers are in [ADR 0006](../docs/adr/0006-how-the-code-is-built.md#what-k335-taught).
 

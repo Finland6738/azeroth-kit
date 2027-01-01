@@ -59,7 +59,7 @@ a Markdown file of a shipped folder (which alone asks nothing). `check-pr-docs [
 
 `release-notes v1.0.0 [--out notes.md]` takes the section of the version (a pre-release also that of its base, else `Unreleased`), with every link into the
 repository made absolute at the tag, and cut at the 125000 characters GitHub accepts, with a link to the whole list. `release-notes --promote 1.0.0` renames
-`Unreleased` in `CHANGELOG.md`. The repository is the one of `origin`, or `GITHUB_REPOSITORY`.
+`Unreleased` in `CHANGELOG.md`, and writes the version in `UI/Version.lua` and at the top of the first file of each list. The repository is the one of `origin`, or `GITHUB_REPOSITORY`.
 
 ## sync_wiki.py, the wiki
 
@@ -83,7 +83,7 @@ and what its `ignore:` list keeps out. Every problem is printed with its file an
 | Check | What is refused |
 |---|---|
 | `files` | a file the `.toc` or an XML loads that is not there, or is written with other capital letters; a `.lua`, `.xml` or `.toc` nothing loads (but `Bindings.xml`); a file loaded twice by one `.toc`, which the client shows to the player as an error |
-| `families` | a family of the kit in the `.toc` without one it needs, or before it, or before `Kit.xml`. Each missing line is printed, in the order to write them ([the families](../UI/README.md#the-families-in-an-addon)) |
+| `families` | a family of the kit in the `.toc` without one it needs, or before it, or before `Kit.xml`. Each missing line is printed, in the order to write them ([the families](../UI/README.md#the-families-in-an-addon)). In [a folder of its own](../UI/README.md#a-family-in-a-folder-of-its-own), one with no `Kit.xml` whose `## Dependencies` leads to one that has it: a need may be met by the core's folder, and a family named by both is refused. A folder that takes families and no core, and does not depend on one, is refused |
 | `globals` | a global written, also through `_G`, but a name that begins with the prefix and the saved variables of the `.toc`; a file that does not compile with Lua 5.1 |
 | `colours` | a colour written as a value: a hex text, `\|c`, numbers given to the game, a table `{ r =, g =, b = }`. White and what cannot be seen are not colours |
 | `texts` | a text the player reads, written outside the language files. The name of the addon is not a text |
@@ -105,6 +105,8 @@ The package holds only the shipped folders: all their game files, those of the l
 of the libraries, of the kit, and `<Family>-OFL.txt` beside each font), and nothing of the tests, tools and documents. A comment at the end of a line of
 `.pkgmeta` is refused: the packager reads it as part of the value. A library ships as its authors made it.
 
+Two more for an addon of [two folders](../UI/README.md#a-family-in-a-folder-of-its-own): the externals of the kit name one tag, and every `.toc` that ships ends at the top of the package, `<Folder>/<Folder>.toc`, which `move-folders` gives.
+
 The same rules were tried with the packager itself ([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md)). `Tests/test_packager.py` repeats the trial when
 `KIT_PACKAGER` names a `release.sh`, else it is skipped.
 
@@ -121,6 +123,9 @@ under the comment of its layer, or in the list of its family, `UI/<Family>/<Fami
 its list and of the lists it says it needs, in its line `needs:`; what a list needs is there, is used and makes no circle; a file uses `Kit.Name` only of its layer or one under it; only the ground calls the client (but making a frame, a font,
 a colour, the time and `UIParent`); no global; no colour outside the data; no link but Ko-fi; a file over 500 lines says why in its first 30 lines, with
 `Over 500 lines: …`.
+
+And **the version**: `UI/Version.lua` says the newest version of `CHANGELOG.md`, and the first Lua file of every list of a family begins with the lines that look for that version in the core, under the name of the list
+([ADR 0001](../docs/adr/0001-how-the-kit-reaches-an-addon.md), point 16). The problem it prints gives the lines to put there.
 
 ## look_page.py, the page of the look
 

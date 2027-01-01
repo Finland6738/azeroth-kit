@@ -16,6 +16,14 @@
 -- is faint evenly, and a thin one stays clean (a picture cut in nine is drawn smaller than its place asks, G13 of docs/client-facts.md). The
 -- radius is that of a `column` of the theme, at most half the width and no more than the column is long.
 local _, ns = ...
+-- This list may be in a folder of its own, with its own ns: it takes only the core of its version (ADR 0001, point 16).
+if not (ns.Kit and ns.Kit.version == "1.0.0") then
+	local found = not ns.Kit and "no core" or "the core of " .. tostring(ns.Kit.version or "an older kit")
+	local function refuse() error("AzerothKit: this family is of 1.0.0 and this folder has " .. found
+		.. " in ns.Kit. Set ns.Kit to the Kit of the core before its lists, with every external of the kit at one tag (ADR 0001, point 16)", 0) end
+	ns.Kit = setmetatable({}, { __index = refuse, __newindex = refuse })
+end
+ns.Kit.Family("Charts", ns)
 local Kit = ns.Kit
 local Class, Motion, Theme = Kit.Class, Kit.Motion, Kit.Theme
 local Ground = Kit.ChartGround

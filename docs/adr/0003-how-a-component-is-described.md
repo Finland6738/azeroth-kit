@@ -52,7 +52,7 @@ The owner wants the project made for the whole catalogue, because many of those 
     after `Kit.xml` every family it uses and those they need, each once and after what it needs.
     - *Why.* It was an `<Include>`, and two families could include the same one. The client loads that list again and shows the player an error, `Duplicate File Load Detected`
       ([E15](../client-facts.md#the-lua-of-the-client)). No order of the includes avoids it, since an addon may take any of the families.
-    - **Every file is named by one list only.** What another family needs without the rest is a **part**, with a list of its own in the folder of its family: `Choices/Range` for Inputs, `Feedback/Chip` for Choices and Navigation. The
+    - **Every file is named by one list only.** What another family needs without the rest is a **part**, with a list of its own in the folder of its family: `Choices/Range` for Inputs, `Feedback/Chip` for Choices and Navigation, `Charts/LineChart` for an addon that wants that chart only (K3.36). The
       list of the family does not name those files again: it needs its parts, as the addon that takes it does.
     - **A tool keeps it.** `check-structure` refuses a need that is missing, that is not used or that goes in a circle, and a file named twice; `check-addon` tells an addon which lists are missing and which are in the wrong order. In the
       tests a list or a file loaded twice by one addon is an error.

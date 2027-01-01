@@ -1,0 +1,6 @@
+# Two folders, two .toc files: the check reads what the second takes from the first in its ## Dependencies.
+name = "Example Addon"
+prefix = "ExampleAddon"
+folders = ["ExampleAddon", "ExampleAddon_Reports"]
+toc = ["ExampleAddon/ExampleAddon.toc", "ExampleAddon_Reports/ExampleAddon_Reports.toc"]
+languages = ["enUS"]

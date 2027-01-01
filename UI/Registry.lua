@@ -44,6 +44,19 @@ Kit.Registry = Registry
 
 local components, order = {}, {}   -- name -> component; and the names, as they registered
 
+-- The lists of the families that are loaded, each with the namespace of the folder that loaded it. A list in a second folder would make
+-- its tables of the kit again, under what uses the first ones. In one folder the client itself refuses a list a second time (E15).
+local lists = {}
+
+-- The first file of each list says it is there, after it has seen that `ns.Kit` is the core of its version (ADR 0001, point 16).
+function Kit.Family(list, folder)
+	local first = lists[list]
+	if first and first ~= folder then
+		return Client.Wrong("the list " .. list .. " is loaded by two folders: a family is named in one folder only (ADR 0001, point 16)", 2)
+	end
+	lists[list] = folder
+end
+
 -- The factories, by name. A name that is not there is an error, in the game too: nothing could go on without it.
 local Widgets = setmetatable({}, { __index = function(_, name)
 	error("the kit has no component " .. tostring(name) .. " here: is its family loaded? (docs/components.md)", 2)

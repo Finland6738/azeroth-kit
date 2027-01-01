@@ -98,9 +98,10 @@ FAMILY = {
 	<Script file="Lamp.lua"/>
 </Ui>
 """,
+    # The first file of a new list begins with the lines that look for the core (ADR 0001, point 16).
     "UI/Lights/Lamp.lua": """-- Component: a lamp, made up for a test.
 local _, ns = ...
-local Kit = ns.Kit
+""" + check_structure.GUARD.format(version=check_structure.version_of(KIT), name="Lights") + """local Kit = ns.Kit
 local Registry, States, Widgets = Kit.Registry, Kit.States, Kit.Widgets
 
 Registry.Add({

@@ -32,7 +32,7 @@ function Mock.Slice(texture)
 	local size = sizes[file]
 	if not size then error("Mock.Slice: the size of " .. tostring(file) .. " is not known: say it with Mock.FileSize", 2) end
 	local scale = lua.math.min(1, texture:GetWidth() / size[1], texture:GetHeight() / size[2])   -- G13
-	return cut[1] * scale, cut[3] * scale, scale
+	return cut[1] * scale, cut[2] * scale, scale
 end
 
 -- Colours ---------------------------------------------------------------------------------------------------------------

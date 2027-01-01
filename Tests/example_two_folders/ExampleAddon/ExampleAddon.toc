@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: Example Addon
+## SavedVariables: ExampleAddonDB
+## Version: @project-version@
+
+Locales\enUS.lua
+KitSettings.lua
+Libs\AzerothKit\Kit.xml
+Libs\AzerothKit\UI\Base\Base.xml
+Libs\AzerothKit\UI\Actions\Actions.xml
+Libs\AzerothKit\UI\Choices\Range.xml
+Libs\AzerothKit\UI\Inputs\Inputs.xml
+Libs\AzerothKit\UI\Windows\Windows.xml
+Core.lua

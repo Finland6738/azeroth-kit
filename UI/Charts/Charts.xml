@@ -1,26 +1,8 @@
-<!-- The family Charts: numbers as drawings. A chart that waits for its data holds a Placeholder of the family Base, or a Progress, which is a
-     part of Feedback with a list of its own. -->
+<!-- The family Charts: numbers as drawings. The LineChart and what the charts share with it are a part with a list of its own,
+     LineChart.xml: an addon names it before this one. -->
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
-	<!-- needs: Base, Feedback/Progress -->
+	<!-- needs: Charts/LineChart -->
 	<!-- base -->
-	<Script file="ChartData.lua"/>
-	<Script file="ChartHead.lua"/>
-	<Script file="ChartTime.lua"/>
-	<Script file="ChartScale.lua"/>
-	<Script file="ChartGround.lua"/>
-	<Script file="ChartLegend.lua"/>
-	<Script file="ChartTip.lua"/>
-	<Script file="ChartWait.lua"/>
-	<Script file="ChartPaths.lua"/>
-	<Script file="ChartAreas.lua"/>
-	<Script file="ChartFill.lua"/>
-	<Script file="ChartLines.lua"/>
-	<Script file="ChartPoints.lua"/>
-	<Script file="ChartParts.lua"/>
-	<Script file="ChartPiles.lua"/>
-	<Script file="ChartStack.lua"/>
-	<Script file="ChartEntry.lua"/>
-	<Script file="ChartSpark.lua"/>
 	<Script file="ChartColumns.lua"/>
 	<Script file="ChartPlaces.lua"/>
 	<Script file="ChartNumbers.lua"/>
@@ -33,7 +15,6 @@
 	<Script file="ChartCells.lua"/>
 	<Script file="ChartRamp.lua"/>
 	<!-- components -->
-	<Script file="LineChart.lua"/>
 	<Script file="BarChart.lua"/>
 	<Script file="DonutChart.lua"/>
 	<Script file="RadarChart.lua"/>

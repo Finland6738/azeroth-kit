@@ -3,6 +3,7 @@
 - Status: Accepted (built by milestone K1; proved with the gallery and on an example addon)
 - Amended by [ADR 0002](0002-one-look-for-the-whole-family.md): an addon no longer brings a theme or colours of its own
 - Points 13 to 15 added on 2027-01-01, a decision of the owner: a release goes into the addons every time. Point 12 changed the same day: the first tag is `v1.0.0`
+- Point 16 added on 2027-01-01, with K3.36: a family in a folder of its own. *Proposed*: the owner has not answered on it
 - Date: 2026-12-27
 
 ## Context
@@ -92,6 +93,39 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
     players is asked apart, as always.
 15. An addon whose tests or previews do not pass with the new tag stays on the old one, and that is said to the owner. What is wrong is corrected in the kit, with a new tag, which goes into all of them again.
 
+### A family in a folder loaded when it is needed
+
+16. (*proposed*) An addon may keep the core of the kit in its main folder and name one or more families in **another folder of its own**, which the game loads only when it is asked (`## LoadOnDemand`), so that
+    who never opens it does not pay their memory. [`Tests/example_two_folders/`](../../Tests/example_two_folders/) is such an addon, to copy, and `Tests/test_two_folders.py` fetches, checks, packs and runs it with the real files of the kit.
+
+    **What each folder names.**
+
+    | | The first folder | The second folder |
+    |---|---|---|
+    | `externals` of `.pkgmeta` | the whole kit, `<First>/Libs/AzerothKit` | one for each family it takes, `<Second>/Libs/AzerothKit<Family>`, with `path: UI/<Family>`, at the same tag |
+    | `.toc` | `KitSettings.lua`, `Kit.xml`, the lists of its families | `## Dependencies: <First>`, `## LoadOnDemand: 1`, the file that joins them, then the lists of its families |
+    | of the kit | core, media, settings | only those families: no `Kit.xml`, no settings, no media |
+
+    `move-folders` of `.pkgmeta` has one line for each folder, because the game sees only the folders at the top of a package. The fonts, icons and shapes are read from the first folder: the families take them from the core.
+
+    **How the second folder receives the kit.** It has a namespace of its own. Before its first list, a file of the addon puts in it the `Kit` of the core:
+
+    ```lua
+    local _, ns = ...
+    ns.Kit = _G.ExampleAddonCore and _G.ExampleAddonCore.Kit   -- the addon's own global; the kit writes none
+    ```
+
+    How the first folder hands it over is the addon's choice.
+
+    **Once.** A family is named in one folder only. What the second needs may be loaded by the first, and is then not named again. The two folders share one `ns.Kit`, so a list that both load, or two folders that depend on the
+    same core and both take it, would run twice: `check-addon` refuses it, and in the game `Kit.Family` says it.
+
+    **When it is wrong.** The first file of every list of the kit looks at `ns.Kit` before anything else. With none, or with a core of another version (`ns.Kit.version`, in [`UI/Version.lua`](../../UI/Version.lua)), each file of the
+    folder stops with a sentence that says which version it wants, what it found and what to do. The number is the one of the last release: `release_notes.py --promote` writes it and `check_structure.py` keeps it true. So two copies that differ
+    only by changes that are not released are not told apart; `check-package` refuses externals of the kit at two tags.
+
+    **In a fight.** Whether the client lets an addon load a folder in a fight is not known. Nothing that the kit does while it is loaded there is protected, on the mock client.
+
 ## Alternatives considered
 
 - **The copy committed in each addon.** The tests need no network and the pull request shows every changed line. But the same files, about ten
@@ -112,6 +146,9 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
 - With several addons on, the kit is loaded once for each. **Measured at K2.3**, with the data, the ground, the media and the theme engine: about **225 KB** for the first copy, of which 126 are the data of the look
   before the measuring rules are let go (about 23), and about **175 KB** for each copy after it, because all the addons live in one Lua and share its texts. The six addons together: about 1.1 MB. How: Lua 5.1, 64-bit, on the
   computer (`Tests/measure_theme.py`), after a full collection of the garbage, and not in the game. The components of K3 come on top.
+- **Measured at K3.36** (`Tests/measure_families.py`, the mock client, Lua 5.1, 64-bit, on the computer, files loaded and nothing made): the core, `Kit.xml`, 1,279 KB. `LineChart.xml` alone 435 KB, all the charts
+  (`LineChart.xml` and `Charts.xml`) 850 KB, `Data.xml` 115 KB. Each needs others under it: the charts Base and Progress, 140 KB; the tables Inputs, Actions, Base and the Range, 494 KB. The charts, the tables and Progress together are 983 KB: what an addon
+  that keeps them in a second folder does not pay until it opens it.
 - The first fetch needs the network; after that the tests work without it.
 - Unspoken needs an `externals` list and a packager that reads it before it can take the kit.
 - **Tried with the packager on 2026-12-27** (`release.sh` v2.7.0, the one the release workflows of the addons pin, with local copies in place of

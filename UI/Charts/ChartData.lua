@@ -4,6 +4,14 @@
 -- What the game hides, and what is not a number, is a hole: it is left out here, once, so that nothing after this compares or adds up a value
 -- it cannot read. A name or a word that is hidden is kept: it is only written.
 local _, ns = ...
+-- This list may be in a folder of its own, with its own ns: it takes only the core of its version (ADR 0001, point 16).
+if not (ns.Kit and ns.Kit.version == "1.0.0") then
+	local found = not ns.Kit and "no core" or "the core of " .. tostring(ns.Kit.version or "an older kit")
+	local function refuse() error("AzerothKit: this family is of 1.0.0 and this folder has " .. found
+		.. " in ns.Kit. Set ns.Kit to the Kit of the core before its lists, with every external of the kit at one tag (ADR 0001, point 16)", 0) end
+	ns.Kit = setmetatable({}, { __index = refuse, __newindex = refuse })
+end
+ns.Kit.Family("Charts/LineChart", ns)
 local Kit = ns.Kit
 local D, Client, Options = Kit.ThemeData, Kit.Client, Kit.Options
 

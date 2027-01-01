@@ -6,6 +6,14 @@
 -- words beside it, and the dot alone without them. Held by its anchors from two sides it is as wide as they say, and the words are cut.
 -- With `fontSize` its words have a size of their own, and it is as much higher as they are larger.
 local _, ns = ...
+-- This list may be in a folder of its own, with its own ns: it takes only the core of its version (ADR 0001, point 16).
+if not (ns.Kit and ns.Kit.version == "1.0.0") then
+	local found = not ns.Kit and "no core" or "the core of " .. tostring(ns.Kit.version or "an older kit")
+	local function refuse() error("AzerothKit: this family is of 1.0.0 and this folder has " .. found
+		.. " in ns.Kit. Set ns.Kit to the Kit of the core before its lists, with every external of the kit at one tag (ADR 0001, point 16)", 0) end
+	ns.Kit = setmetatable({}, { __index = refuse, __newindex = refuse })
+end
+ns.Kit.Family("Feedback/Chip", ns)
 local Kit = ns.Kit
 local D, Client, Registry, Theme = Kit.ThemeData, Kit.Client, Kit.Registry, Kit.Theme
 

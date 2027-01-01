@@ -1,0 +1,12 @@
+## Interface: 16001
+## Title: Example Addon: Reports
+## Dependencies: ExampleAddon
+## LoadOnDemand: 1
+## Version: @project-version@
+
+Join.lua
+Libs\AzerothKitFeedback\Progress.xml
+Libs\AzerothKitCharts\LineChart.xml
+Libs\AzerothKitCharts\Charts.xml
+Libs\AzerothKitData\Data.xml
+Reports.lua

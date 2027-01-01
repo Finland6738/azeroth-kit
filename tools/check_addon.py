@@ -4,7 +4,9 @@
              .toc of the shipped folders is forgotten (Bindings.xml is loaded by the game by itself). Nothing is loaded twice:
              the client says "Duplicate File Load Detected" to the player;
   families   the .toc names, for each family of the components of the kit it uses, those that family needs, before it
-             (the line `needs:` of its list), and all of them after Kit.xml;
+             (the line `needs:` of its list), and all of them after Kit.xml. A folder that takes the families and no core names
+             in ## Dependencies the folder that has it: what that one loads counts as loaded, and no list is in both, nor in two
+             folders that share one core (ADR 0001, point 16);
   globals    no global is written, but a name that begins with the prefix of the addon and the saved variables of the .toc.
              A file that does not compile with Lua 5.1 is said here;
   colours    no colour is written as a value (a hex text, |c, numbers given to the game): the looks are in the kit. White and
@@ -173,10 +175,18 @@ class Addon:
         self.settings = kit.read_settings(root)
         self.folders = [f.rstrip("/") for f in self.settings.folders]
         pkgmeta = os.path.join(root, ".pkgmeta")
-        self.externals = [e.target for e in kit.read_externals(root)] if os.path.isfile(pkgmeta) else []
+        externals = kit.read_externals(root) if os.path.isfile(pkgmeta) else []
+        self.externals = [e.target for e in externals]
+        # the folders of the kit taken one by one (`path:`), where a list is not under the name UI/
+        self.taken = sorted((e for e in externals if e.is_kit and e.path and (e.path == "UI" or e.path.startswith("UI/"))),
+                            key=lambda e: -len(e.target))
         self.ignored = check_package.ignored_by(root)
         self.files = {path for folder in self.folders for path in source.walk(root, folder)}
         self.read = source.reader(root)
+        # the core of a copy of the kit: its Kit.xml, beside its folder UI
+        whole = {f"{e.target}/Kit.xml" for e in externals if e.is_kit and not e.path}
+        self.kit_xmls = {p for p in self.files if p.rpartition("/")[2] == "Kit.xml"
+                         and (p in whole or any(f.startswith(p[:-len("Kit.xml")] + "UI/") for f in self.files))}
         # What is written by the addon and shipped: not the fetched folders, not what .pkgmeta keeps out.
         self.own = sorted(p for p in self.files
                           if not any(p.startswith(e + "/") for e in self.externals) and not self.ignored(p))
@@ -209,39 +219,146 @@ def check_files(addon, problems):
             problems.append(f"{path}: not in `toc` of kit.toml")
 
 
-FAMILY = re.compile(r"(?:(?P<kit>.+)/)?UI/[^/]+/[^/]+\.xml")
+FAMILY = re.compile(r"(?:(?P<kit>.+)/)?UI/(?P<family>[^/]+)/(?P<list>[^/]+)\.xml")
+TAKEN = re.compile(r"UI/(?P<family>[^/]+)/(?P<list>[^/]+)\.xml")     # a path inside the kit
+DEPENDS = ("Dependencies", "RequiredDeps")
+
+
+class Loads:
+    """What one .toc loads of the kit."""
+
+    def __init__(self, addon, toc):
+        self.toc = toc
+        fields = source.read_toc(addon.read(toc))[0]
+        self.depends = [name.strip() for field in DEPENDS for name in fields.get(field, "").split(",") if name.strip()]
+        self.folder = max((f for f in addon.folders if toc.startswith(f + "/")), key=len, default=toc.rpartition("/")[0])
+        self.place = {path: i for i, path in enumerate(source.load(toc, addon.files, addon.read)[0])}
+        self.lists = []      # [(Family/List, path, the Kit.xml of its copy, or None when the folder was taken with `path:`)]
+        self.cores = {path for path in self.place if path in addon.kit_xmls}
+        for path in self.place:
+            name, kit_xml = None, None
+            taken = next((e for e in addon.taken if path.startswith(e.target + "/")), None)
+            if taken:
+                found = TAKEN.fullmatch(taken.path + path[len(taken.target):])
+            else:
+                found = FAMILY.fullmatch(path)
+                if found:
+                    kit_xml = f"{found['kit']}/Kit.xml" if found["kit"] else "Kit.xml"
+                    found = found if kit_xml in addon.files else None
+            if found:
+                name = found["family"] if found["family"] == found["list"] else f"{found['family']}/{found['list']}"
+                self.lists.append((name, path, kit_xml))
+
+    def said(self, path):
+        """A path as a line of the .toc has it."""
+        return path.removeprefix(self.toc.rpartition("/")[0] + "/").replace("/", "\\")
+
+
+def depended(one, loads):
+    """The .toc files of the folders `one` depends on, of those this addon ships, and of those they depend on."""
+    out, names = [], list(one.depends)
+    while names:
+        name = names.pop(0)
+        for other in loads:
+            if other is not one and other not in out and other.folder.rpartition("/")[2] == name:
+                out.append(other)
+                names += other.depends
+    return out
 
 
 def check_families(addon, problems):
-    for toc in addon.settings.toc:
-        place = {path: i for i, path in enumerate(source.load(toc, addon.files, addon.read)[0])}
-        kits = {}      # the Kit.xml of a copy of the kit -> the lists of its families that are loaded
-        for path in place:
-            found = FAMILY.fullmatch(path)
-            kit_xml = f"{found['kit']}/Kit.xml" if found and found["kit"] else "Kit.xml"
-            if found and kit_xml in addon.files:
-                kits.setdefault(kit_xml, []).append(path)
+    loads = [Loads(addon, toc) for toc in addon.settings.toc]
+    taken = {}       # (the .toc of a core, Family/List) -> the .toc that takes it from a folder of its own
+    for one in loads:
+        before = depended(one, loads)
+        core = [other for other in before if other.cores]
+        if one.cores or not core:
+            check_own(addon, one, problems)
+            continue
+        given = {name: other for other in before for name, _, _ in other.lists}
+        check_joined(addon, one, given, core, problems)
+        for host in core:
+            for name, path, _ in one.lists:
+                first = taken.setdefault((host.toc, name), one)
+                if first.folder != one.folder and name not in given:
+                    problems.append(f"{one.toc}: {one.said(path)} is the list {name}, which {first.toc} takes too: "
+                                    "a family is in one folder only, name it where both find it")
 
-        def said(path, base=toc.rpartition("/")[0]):
-            """A path as a line of the .toc has it."""
-            return path.removeprefix(base + "/").replace("/", "\\")
 
-        def needs(path):
-            return source.needs(path, addon.read(path)) if path in addon.files else []
+def needs_of(addon, one, name):
+    """The names of the lists that `name` needs. Its file is the one this .toc loads, else that of a copy of the kit."""
+    there = next((path for its, path, _ in one.lists if its == name), None)
+    if not there:
+        family, _, part = name.partition("/")
+        there = next((f"{kit_xml[:-len('Kit.xml')]}UI/{family}/{part or family}.xml" for kit_xml in sorted(addon.kit_xmls)
+                      if f"{kit_xml[:-len('Kit.xml')]}UI/{family}/{part or family}.xml" in addon.files), None)
+    if not there:
+        return []
+    out = []
+    for path in source.needs(there, addon.read(there)):
+        family, part = path[:-len(".xml")].split("/")[-2:]
+        out.append(family if family == part else f"{family}/{part}")
+    return out
 
-        for kit_xml, lists in kits.items():
-            if kit_xml not in place:
-                problems.append(f"{toc}: lacks {said(kit_xml)}, before the families of the kit")
-            wanted = source.in_order(lists, needs)
-            for path in lists:
-                if place.get(kit_xml, -1) > place[path]:
-                    problems.append(f"{toc}: {said(path)} comes before {said(kit_xml)}")
-                problems += [f"{toc}: {said(path)} comes before {said(one)}, which it needs" for one in needs(path)
-                             if place.get(one, -1) > place[path]]
-            for path in wanted:        # in the order in which the lines are to be written
-                if path not in place:
-                    who = ", ".join(said(one) for one in wanted if path in needs(one))
-                    problems.append(f"{toc}: lacks {said(path)}, before {who}, which needs it")
+
+def line_of(addon, one, name):
+    """The line of the .toc of `one` that would load the list `name`, or words that say where it is."""
+    family, _, part = name.partition("/")
+    inside = f"UI/{family}/{part or family}.xml"
+    for kit_xml in sorted(one.cores) or sorted({k for _, _, k in one.lists if k}):
+        return one.said(kit_xml[:-len("Kit.xml")] + inside)
+    for external in addon.taken:
+        if external.target.startswith(one.folder + "/") and inside.startswith(external.path + "/"):
+            return one.said(external.target + inside[len(external.path):])
+    return inside.replace("/", "\\")
+
+
+def check_wanted(addon, one, given, problems, why):
+    """What is said of the lists `one` needs: those that are not loaded, and those that come too late. `given`: loaded already."""
+    names = [name for name, _, _ in one.lists]
+    where = {name: one.place[path] for name, path, _ in one.lists}
+    wanted = source.in_order(names, lambda name: needs_of(addon, one, name))
+    for name, path, _ in one.lists:
+        problems += [f"{one.toc}: {one.said(path)} comes before {line_of(addon, one, other)}, which it needs"
+                     for other in needs_of(addon, one, name) if where.get(other, -1) > where[name] and other not in given]
+    for name in wanted:        # in the order in which the lines are to be written
+        if name not in where and name not in given:
+            who = ", ".join(line_of(addon, one, other) for other in wanted if name in needs_of(addon, one, other))
+            problems.append(f"{one.toc}: lacks {line_of(addon, one, name)}, before {who}, which needs it{why}")
+
+
+def check_twice(one, problems):
+    first = {}
+    for name, path, _ in one.lists:
+        if name in first:
+            problems.append(f"{one.toc}: {one.said(first[name])} and {one.said(path)} are the same list, {name}: name one")
+        first.setdefault(name, path)
+
+
+def check_own(addon, one, problems):
+    """A .toc with its own core, or with no folder that gives it one."""
+    for kit_xml in dict.fromkeys(k for _, _, k in one.lists if k):
+        if kit_xml not in one.place:
+            problems.append(f"{one.toc}: lacks {one.said(kit_xml)}, before the families of the kit")
+    if one.lists and not one.cores and not any(k for _, _, k in one.lists):
+        problems.append(f"{one.toc}: takes families of the kit and no core: name Kit.xml before them, or in ## Dependencies "
+                        "the folder that loads it")
+    for _, path, kit_xml in one.lists:
+        core = min((one.place[c] for c in one.cores), default=-1) if kit_xml is None else one.place.get(kit_xml, -1)
+        if core > one.place[path]:
+            problems.append(f"{one.toc}: {one.said(path)} comes before {one.said(kit_xml or sorted(one.cores)[0])}")
+    check_twice(one, problems)
+    check_wanted(addon, one, {}, problems, "")
+
+
+def check_joined(addon, one, given, core, problems):
+    """A .toc that takes families and no core: the core, and what it loads, are those of the folders it depends on."""
+    for name, path, _ in one.lists:
+        if name in given:
+            problems.append(f"{one.toc}: {one.said(path)} is the list {name}, which {given[name].toc} loads already: "
+                            "a family is in one folder only")
+    check_twice(one, problems)
+    check_wanted(addon, one, given, problems, f": neither this folder nor {', '.join(o.toc for o in core)} loads it")
 
 
 def saved_variables(addon):
