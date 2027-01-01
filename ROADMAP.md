@@ -55,7 +55,8 @@ each milestone.
 - **Released:** `v1.0.0`, the first tag, with the milestones K1 to K3 in it (the owner's decision, 2027-01-01: one release in place of `v0.1.0`, `v0.2.0` and `v0.3.0`, and no more checks in the game before it).
   [What was not seen in the game](docs/not-seen-in-the-game.md) is written, and is corrected when somebody finds it wrong.
 - **In the five addons** since 2027-01-01, fetched and checked, not loaded by the game and not in their packages ([K4](docs/roadmap/K4-addons.md#the-first-round-is-done)).
-- **Now:** what Threatwarden needs of the kit before its refactor: [K1.11](docs/roadmap/K1-tools.md#k111--the-controls-threatwardens-tests-ask) and [K3.34 to K3.36](docs/roadmap/K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on). The addons stay as they are.
+- **Written, not seen in the game, not in a tag yet:** what Threatwarden needs of the kit before its refactor: [K1.11](docs/roadmap/K1-tools.md#k111--the-controls-threatwardens-tests-ask) and [K3.34 to K3.36](docs/roadmap/K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on). The addons stay as they are, at `v1.0.0`.
+- **Now:** a new tag of the kit with these four steps, which goes into the five addons. It waits for the owner's yes.
 - **Next, when the owner opens it:** in each addon, Threatwarden first, what is made again with the pieces of the kit. The steps are in the roadmap of each one, and [what they ask of the kit](docs/roadmap/K4-addons.md#what-the-addons-ask-of-the-kit) comes before.
 - **Everything else is proposed.** Order and content may change until a step starts. Most of the [65 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 52, nor the new 64 and 65). The owner has walked through the widgets there, on 2026-12-28 and 2026-12-29: what was not right is in [the corrections](docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again.
 

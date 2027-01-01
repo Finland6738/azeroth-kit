@@ -61,20 +61,21 @@ The refactor is still not started.
 
 ### What the addons ask of the kit
 
-Found while the plans were written. Each comes with a new tag, before the step that needs it. What Threatwarden needs comes first (the owner's choice, 2027-01-01), in four steps: [K1.11](K1-tools.md#k111--the-controls-threatwardens-tests-ask), [K3.34](K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on), [K3.35](K3-widgets.md#k335--the-font-follows-the-letters-of-a-name) and [K3.36](K3-widgets.md#k336--a-family-in-a-folder-loaded-when-it-is-needed). The rest waits.
+Found while the plans were written. Each comes with a new tag, before the step that needs it. What Threatwarden needs comes first (the owner's choice, 2027-01-01), in four steps: [K1.11](K1-tools.md#k111--the-controls-threatwardens-tests-ask), [K3.34](K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on), [K3.35](K3-widgets.md#k335--the-font-follows-the-letters-of-a-name) and [K3.36](K3-widgets.md#k336--a-family-in-a-folder-loaded-when-it-is-needed). They are written (2027-01-01) and wait for a tag. The rest waits.
 
-| What | Asked by |
-|---|---|
-| Windows from 50 to 200 % by 5, where an addon asks for it: today 80 to 150 % by 10 (the owner's answer, 2027-01-01) | Threatwarden |
-| The colour of what is on as a choice of the player: that of the theme, or teal as today (the owner's answer, 2027-01-01) | Threatwarden |
-| The font chosen by the alphabet of a text, name by name | Threatwarden, Accord |
-| The mock client: a clock that moves without timers, the list of the listeners, the end of the animations, a `/reload` that keeps the saved variables, several clients in one test, a method added to every widget | Threatwarden, Accord, Finland Dragon Credit Points |
-| How an addon loads a family from a folder loaded on demand, and `LineChart` without the rest of its family | Threatwarden, Accord |
-| The icons `add_circle`, `bow`, `wand_stars`; a chip in a colour of its own; a sign beside a colour inside a text | Accord |
-| `Nav` with categories that close; `Toast` that is dragged, silenced by kind and holds more rows; `Table` with rows asked one at a time and a tooltip on a cell | Accord, Finland Dragon Credit Points |
-| A button with words on more lines, an icon button that grows with the text, a button in the colour `voice-romance`, a page of text with buttons in its lines | Unspoken |
-| `Text` that cuts a name and keeps its surname | Finland Dragon Credit Points |
-| The tools: links and words an addon is allowed in `check-addon`, a folder with a package of its own in `kit.toml`, links between pages of a wiki in `check-docs`, `install-addon --link` | Accord, Unspoken, Finland Dragon Credit Points |
+| What | Asked by | Step |
+|---|---|---|
+| Windows from 50 to 200 % by 5, where an addon asks for it; the others keep 80 to 150 % by 10 (the owner's answer, 2027-01-01) | Threatwarden | K3.34 |
+| The colour of what is on as a choice of the player: that of the theme, or teal (the owner's answer, 2027-01-01) | Threatwarden | K3.34 |
+| The font chosen by the alphabet of a text, name by name | Threatwarden, Accord | K3.35 |
+| The mock client: a clock that moves without timers, the list of the listeners, the end of the animations, a method added to every widget | Threatwarden, Accord | K1.11 |
+| The mock client: a `/reload` that keeps the saved variables, several clients in one test | Finland Dragon Credit Points | |
+| How an addon loads a family from a folder loaded on demand, and `LineChart` without the rest of its family | Threatwarden, Accord | K3.36 |
+| The icons `add_circle`, `bow`, `wand_stars`; a chip in a colour of its own; a sign beside a colour inside a text | Accord | |
+| `Nav` with categories that close; `Toast` that is dragged, silenced by kind and holds more rows; `Table` with rows asked one at a time and a tooltip on a cell | Accord, Finland Dragon Credit Points | |
+| A button with words on more lines, an icon button that grows with the text, a button in the colour `voice-romance`, a page of text with buttons in its lines | Unspoken | |
+| `Text` that cuts a name and keeps its surname | Finland Dragon Credit Points | |
+| The tools: links and words an addon is allowed in `check-addon`, a folder with a package of its own in `kit.toml`, links between pages of a wiki in `check-docs`, `install-addon --link` | Accord, Unspoken, Finland Dragon Credit Points | |
 
 The modules of `azeroth-lib` have a gate of their own, in that repository. An addon that takes both takes them in separate pull requests.
 
