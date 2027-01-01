@@ -271,6 +271,26 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 - Least size: **12**, and **10** in `sm`. One exception, chosen by the owner: `bar-number`, the numbers under your bar and your target's, is 11. After the size of the text and the scale of the interface are counted, nothing is drawn under 10: it is drawn at 10.
 - A text that does not fit is cut with "…" and shows whole in a tooltip. It never shrinks.
 
+### A size of its own
+
+Some texts have a size that the player chooses with a slider of the addon, like the words of a narrator or of a dialogue. It is asked in two ways:
+
+```lua
+ns.Kit.Theme.Font(text, "body-medium", 18)                          -- any text, edit box or message frame: the third value, in points
+local send = ns.Kit.Widgets.Button(parent, { text = L["SEND"], fontSize = 18 })   -- a component
+send:Set("fontSize", 22)                                            -- another size; nil: that of its kind again
+```
+
+- The kind stays as it is: its font, its weight, its capitals, its outline, the readable font or that of the game when the player chose it, and the usual font for a letter that its font lacks. In a column of a table it is not in the narrow font.
+- It is from **12**, the least of a text, **to 34**, the size of the largest kind, in whole points. A number outside is held at the nearest of the two, with no error: the text is drawn at 12 or at 34.
+- The size of the text the player chose (`textSize`: 115 % or 130 %) counts on it as on every text, and so does the least that is drawn at a small scale of the window.
+- `fontSize` is in **Text, Button, Badge, Select, TextBox and TextArea**. A control is as much higher as its words are drawn larger than those of its kind: never lower than its size says, and with the size of the kind exactly as high as without one. A TextArea is still three of them high, when no `height` is said. The icons keep their size.
+- In a TextBox and a TextArea it is the size of what is written, of the placeholder and of the words before and after it. The counter and the words of an error are one point under it, as their kinds are under `body-medium`.
+- A Select writes only its closed words so: the menu keeps the sizes of a menu.
+- A round control that grew has a height that may not be in the list of the drawn ones: its edge takes the nearest drawing, and its line is a little thinner or thicker.
+
+*Proposed, with the name `fontSize` and the limits 12 and 34 (K3.33). Not seen in the game.*
+
 ## Icons
 
 One name, one icon, one meaning, in every addon. The drawings are [Material Symbols Rounded](https://fonts.google.com/icons) (Apache 2.0) at weight 400, in one atlas; what Material does not have is drawn in the same style and enters the same

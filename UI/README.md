@@ -306,6 +306,7 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 | the layer of a state | `Theme.Layer(texture, "hover")` |
 | a gradient, a glow | `Theme.Gradient(texture, "grad-1", "grad-2")`; `Theme.Glow(frame, "glow_s")`, `Theme.TextGlow(fontString)` |
 | a text | `Theme.Font(fontString, "body-medium")`, `Theme.Text(fontString, "text-2")`, `Theme.SetText(fontString, text)` |
+| a text at a size the player chose | `Theme.Font(fontString, "body-medium", 18)`: points in place of `sm` or `md`; the same call changes them ([the rules](../docs/look.md#a-size-of-its-own)) |
 | a colour of the game: a class, a quality | `Theme.GameText(fontString, r, g, b)`: darker in a light theme |
 | what was painted, once more: the game wrote over it | `Theme.Again(object)`, [on a frame of the game](#on-a-frame-that-is-not-of-the-kit) |
 | what a call cannot say | `Theme.Changed:Listen(frame, Class.OnTheme)`: the function receives the frame and what changed |
@@ -314,6 +315,7 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 - **`Theme.Font` before the text is set, and every text that may change with `Theme.SetText`**: it puts a title in capitals and looks at the letters. A text with a letter its font lacks is written whole in the usual one
   ([the rules](../docs/look.md#fonts)); this works only on what is written with `Theme.SetText`. A Turkish title comes in capitals from the addon.
 - `Theme.Font(fontString, kind, size, true)` for a text of a column of a table: in the size `sm` it is in the narrow font.
+- **A component whose words the player may want larger** has the option `fontSize`: it gives `options.fontSize or options.size` to `Theme.Font`, and where it has one, `Theme.Grown(fontString, kind, options.size, height)` is the height it takes. A small text that goes with those words (a counter, an error) takes `States.SmallSize(options)`.
 - A token that does not exist is an error that names the theme, the palette and the token.
 - An edge with square corners is of real pixels; a round one is a drawn ring, of 1 or 2 points.
 - A shape needs room for its file, or the client draws it smaller with its corners ([facts](../docs/client-facts.md), G13): 16 points for the radii 4 and 8, 32 for 12 and 16, 64 for 28. *Full* has a drawing for each height, and is for what is at least as wide as high.

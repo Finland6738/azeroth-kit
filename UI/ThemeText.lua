@@ -1,7 +1,8 @@
 -- The theme engine, third part: the fonts of the texts, their size, and the titles. After Theme.lua and ThemeShape.lua. Lua 5.1. GPL-3.0.
 --
 -- Every kind of text (ThemeData.type) is one font object of the client, made when the first text asks for it. A text follows its font
--- object, so another font, size of the text or theme changes a few objects and reaches every text.
+-- object, so another font, size of the text or theme changes a few objects and reaches every text. A kind at a size of its own is one
+-- object more for each size that is asked, and follows the same changes.
 --
 -- The font of a kind of text is that of its theme; with the player's choice `readable`, the readable one of ThemeData.readableFonts; in a
 -- narrow table with the kit's fonts, the one of ThemeData.narrowFonts.
@@ -47,14 +48,25 @@ local function setFont(one)
 	Media.SetFont(one.object, font, points(one.size), one.spec.flags or "", now.font)
 end
 
+-- The points of a kind of text before the player's choices: its own, or that of `sm` where the kind writes it smaller.
+local function ofKind(spec, size) return size == "sm" and spec.sm or spec.size end
+
+-- A size of its own: whole points, from the least of a text to the most (docs/look.md, "Fonts"). What is not a number is the least.
+local function held(size)
+	size = math.floor(size + 0.5)
+	if not (size >= D.leastText.md) then return D.leastText.md end
+	return math.min(size, D.mostText)
+end
+
+-- `size`: "sm" or "md", or the points of a size of its own.
 local function fontObject(kind, size, narrow, usual)
 	local spec = D.type[kind]
-	local small = size == "sm" and spec.sm ~= nil
-	local name = Settings.prefix .. "KitFont-" .. kind .. (small and "-sm" or "") .. (narrow and "-narrow" or "")
-		.. (usual and "-usual" or "")
+	local own = type(size) == "number"
+	local name = Settings.prefix .. "KitFont-" .. kind .. (own and "-" .. size or size == "sm" and spec.sm and "-sm" or "")
+		.. (narrow and "-narrow" or "") .. (usual and "-usual" or "")
 	local one = objects[name]
 	if not one then
-		one = { object = CreateFont(name), spec = spec, size = small and spec.sm or spec.size, narrow = narrow, usual = usual }
+		one = { object = CreateFont(name), spec = spec, size = own and size or ofKind(spec, size), narrow = narrow, usual = usual }
 		objects[name] = one
 		setFont(one)
 	end
@@ -145,10 +157,14 @@ end
 -- Gives a text its font: `kind` is one of ThemeData.type; `size` "sm" where a compact window writes it smaller (without it, the size of the
 -- addon's windows). It works on whatever has a font: a FontString, an edit box. `inTable` is true for a text of a column of a table:
 -- in the size "sm" it is in a narrow font.
+-- `size` may also be a number: the points of a size of its own, that the player chose, in place of those of the kind. It keeps its font, its
+-- weight and its flags, is held between the least and the most, follows the size of the text the player chose as every text does, and is
+-- changed with the same call.
 function Theme.Font(fontString, kind, size, inTable)
 	local spec = D.type[kind]
 	if not spec then error("no kind of text of this name: " .. tostring(kind), 2) end
 	size = size or Settings.size
+	if type(size) == "number" then size = held(size) end
 	local narrow = inTable and size == "sm" and D.narrowFonts[spec.font] ~= nil or false
 	local one = checked[fontString]
 	local before = one and one.text
@@ -162,6 +178,13 @@ function Theme.Font(fontString, kind, size, inTable)
 	wear(fontString, kind, size, narrow, false)
 	if before ~= nil then Theme.SetText(fontString, before) end
 	return fontString
+end
+
+-- How high a control is when its words have a size of their own (the option `fontSize`): `height`, that of its size, and more by as much
+-- as `fontString` is drawn larger than a text of the kind `kind` in that size. Never less than `height`.
+function Theme.Grown(fontString, kind, size, height)
+	local drawn = select(2, fontString:GetFont())
+	return height + math.max(math.floor(drawn - points(ofKind(D.type[kind], size)) + 0.5), 0)
 end
 
 -- Writes a text. It is this call that puts a title in capitals and looks at the letters of a text; without a font that may lack

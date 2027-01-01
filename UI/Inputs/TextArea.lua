@@ -4,7 +4,8 @@
 --
 -- Enter is a new line; Tab goes to the next of its form; Escape leaves it. The variant `read-only`, as the option `readonly`, keeps nothing
 -- that is typed and can be selected and copied. A value the addon gives is shown from its start. It is as wide as `width` says or its
--- anchors, else DEFAULT, and as high as `height` or its anchors, else three times a control.
+-- anchors, else DEFAULT, and as high as `height` or its anchors, else three times a control. With `fontSize` what is written in it has a
+-- size of its own, and that control is as much higher as the letters are larger.
 --
 -- What is written on the box while the player selects with the mouse may lose the selection (docs/client-facts.md, I21), and the client
 -- tells the cursor thousands of times (I22). So nothing is written on the box or on its pane when it is so already, and what the text or the
@@ -93,12 +94,14 @@ local function layout(self)
 	local wide, tall = Registry.Room(self)
 	kit.roomWidth, kit.roomHeight = wide, tall
 	local width = options.width or wide or DEFAULT
-	local height = options.height or tall or TALL * measures.height
+	for _, one in ipairs({ edit, kit.measure, kit.hint }) do Theme.Font(one, "body-medium", options.fontSize or options.size) end
+	local line = measures.height
+	if options.fontSize then line = Theme.Grown(edit, "body-medium", options.size, line) end
+	local height = options.height or tall or TALL * line
 
 	kit.box:ClearAllPoints()
 	kit.box:SetPoint("TOPLEFT", self, "TOPLEFT", 0, 0)
 	kit.box:SetSize(width, height)
-	for _, one in ipairs({ edit, kit.measure, kit.hint }) do Theme.Font(one, "body-medium", options.size) end
 	local inner = pane:Place(side, pad, width - side - D.space.xs, math.max(height - 2 * pad, 1), true)
 	edit:SetWidth(inner)
 	kit.measure:SetWidth(inner)

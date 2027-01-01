@@ -7,6 +7,7 @@
 -- of the words, and the width does not change. When it asks for the second click it is drawn as `danger` with the words of `confirm`, and it
 -- only grows: it does not move from under the pointer. With `menu` it has an arrow after the words, and a click opens the menu under it, after
 -- `onClick` was told (Popup.lua).
+-- With `fontSize` its words have a size of their own, and it is as much higher as they are larger.
 local _, ns = ...
 local Kit = ns.Kit
 local Client, Motion, Registry, States, Theme, Widgets = Kit.Client, Kit.Motion, Kit.Registry, Kit.States, Kit.Theme, Kit.Widgets
@@ -83,8 +84,10 @@ local function layout(self)
 		kit.spinner:ClearAllPoints()
 		kit.spinner:SetPoint("CENTER", options.icon and icon or self, "CENTER")
 	end
-	States.Height(self, measures.height)
-	Registry.Resize(self, width, measures.height)
+	local height = measures.height
+	if options.fontSize and words ~= nil then height = Theme.Grown(label, measures.font, options.size, height) end
+	States.Height(self, height)
+	Registry.Resize(self, width, height)
 end
 
 Registry.Add({
@@ -107,6 +110,7 @@ Registry.Add({
 		icon = { kind = "icon" },
 		width = { kind = "number", least = 0 },
 		minWidth = { kind = "number", least = 0 },
+		fontSize = { kind = "number", least = 0 },
 	},
 }, Button, {
 	build = function(self)
@@ -119,8 +123,8 @@ Registry.Add({
 	end,
 	fill = function(self, options, changed)
 		local kit = self.kit
-		if changed.size or changed.variant then
-			Theme.Font(kit.label, Theme.Size("control", options.size).font, options.size)
+		if changed.size or changed.variant or changed.fontSize then
+			Theme.Font(kit.label, Theme.Size("control", options.size).font, options.fontSize or options.size)
 		end
 		if options.loading and not kit.spinner then
 			kit.spinner = Widgets.Spinner(self, { size = "sm" })

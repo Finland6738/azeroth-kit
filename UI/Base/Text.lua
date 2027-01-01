@@ -70,6 +70,7 @@ Registry.Add({
 		maxLines = { kind = "number", least = 0 },
 		font = { kind = "font" },
 		token = { kind = "token" },
+		fontSize = { kind = "number", least = 0 },
 	},
 }, Text, {
 	build = function(self)
@@ -80,8 +81,8 @@ Registry.Add({
 	end,
 	fill = function(self, options, changed)
 		local text = self.kit.text
-		if changed.variant or changed.size or changed.font then
-			Theme.Font(text, options.font or self.kit.variant.font, options.size)
+		if changed.variant or changed.size or changed.font or changed.fontSize then
+			Theme.Font(text, options.font or self.kit.variant.font, options.fontSize or options.size)
 		end
 		if changed.align then text:SetJustifyH(SIDES[options.align]) end
 		if changed.text then Theme.SetText(text, options.text) end

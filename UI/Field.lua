@@ -37,6 +37,7 @@ Field.options = {
 	maxLetters = { kind = "number", least = 0 },
 	maxBytes = { kind = "number", least = 0 },
 	width = { kind = "number", least = 0 },
+	fontSize = { kind = "number", least = 0 },
 	form = { kind = "form" },
 	onChange = { kind = "call" },
 	onFocus = { kind = "call" },
@@ -338,7 +339,7 @@ function Field.Under(self, top, width)
 	local options, counter = kit.options, kit.counter
 	local count, most = counted(self)
 	local wide, high = 0, 0
-	Theme.Font(counter, "number-small", options.size)
+	Theme.Font(counter, "number-small", States.SmallSize(options))
 	if count then
 		counter:SetWidth(0)
 		Theme.SetText(counter, most .. "/" .. most)

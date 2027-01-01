@@ -59,8 +59,9 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 
 ### K4.4 — Unspoken
 - Depends on: K4.2
-- Asked of the kit by its session on 2027-01-01, **not agreed yet**: a text at a size in points that the player chooses (12 to 28), painted again when the font or the theme changes, also in an edit box.
-  `Theme.Font` has only the sizes of its kinds. A box that is free on the screen and goes over the windows for a while needs nothing new: the strata `DIALOG`, as the toasts.
+- Asked of the kit by its session on 2027-01-01 and **done** in [K3.33](K3-widgets.md#k333--a-text-at-a-size-of-its-own), not seen in the game: a text at a size in points that the player chooses, painted again when the font or the theme changes, also in an edit box.
+  It is asked with `Theme.Font(text, kind, points)`, or with the option `fontSize = points` of Text, Button, Badge, Select, TextBox and TextArea, from 12 to 34 ([how](../look.md#a-size-of-its-own)).
+  A box that is free on the screen and goes over the windows for a while needs nothing new: the strata `DIALOG`, as the toasts.
 - Done when:
   - [ ] Its package takes the kit from a tag.
   - [ ] No copy is left, and a release with the kit is out.

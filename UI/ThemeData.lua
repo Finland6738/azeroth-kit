@@ -711,6 +711,9 @@ D.narrowFonts = {
 
 -- The least size of a text, and the least that is drawn after the scale of the window and the size of the text are counted.
 D.leastText = { md = 12, sm = 10, drawn = 10 }
+-- A text at a size of its own (a number given to Theme.Font, the option `fontSize`) is held from `leastText.md` to this, the size of
+-- the largest kind. With it the round things stay round.
+D.mostText = 34
 
 -- Each kind of text: its font and its size in points; `sm` where a compact window writes it smaller. `capitals`: only for
 -- languages that have them.

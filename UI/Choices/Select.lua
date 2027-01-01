@@ -55,6 +55,8 @@ local function layout(self)
 	local options = kit.options
 	local measures = Theme.Size("control", options.size)
 	local high, pad, icon = measures.height, measures.paddingIcon, measures.icon
+	Theme.Font(kit.label, "body-medium", options.fontSize or options.size)
+	if options.fontSize then high = Theme.Grown(kit.label, "body-medium", options.size, high) end
 	kit.room = (Registry.Room(self))
 	local width = options.width or kit.room or DEFAULT
 	kit.wide = width
@@ -64,7 +66,6 @@ local function layout(self)
 	kit.arrow:SetPoint("RIGHT", kit.box, "RIGHT", -pad, 0)
 	local text, token = words(self)
 	kit.token = token
-	Theme.Font(kit.label, "body-medium", options.size)
 	kit.label:SetWidth(math.max(width - 2 * pad - measures.gap - icon, 1))
 	Theme.SetText(kit.label, text)
 	kit.label:ClearAllPoints()
@@ -149,6 +150,7 @@ Registry.Add({
 		open = { kind = "flag", usual = false },
 		visibleRows = { kind = "number", least = 1 },
 		width = { kind = "number", least = 0 },
+		fontSize = { kind = "number", least = 0 },
 		onChange = { kind = "call" },
 		onOpen = { kind = "call" },
 		onClose = { kind = "call" },

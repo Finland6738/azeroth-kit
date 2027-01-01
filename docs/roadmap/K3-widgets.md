@@ -624,6 +624,18 @@ Each in a step of its own, before the release.
 - **Not seen in the game (2027-01-01), all of it:** the colours, and whether the magnet can be read at the size of the pill.
 - No text of the kit: the word is the addon's (`STATE_WARD`), as for the other four. In the gallery, **proposed**: `WARD` and `GUARDIA`, the words of Threatwarden.
 
+### K3.33 — A text at a size of its own
+- Depends on: K2.3 and K3.1. Asked by Unspoken (K4.4): its player chooses the size of the words of the narrator (12 to 28 points) and of the dialogues (12 to 24), and the kit had only the sizes of its kinds
+- Scope: a number of points in place of `sm` or `md` in `Theme.Font`, and the option `fontSize` of Text, Button, Badge, Select, TextBox and TextArea, the control higher with it ([how it is asked](../look.md#a-size-of-its-own)).
+- Proposed: Sonnet, high effort. The text engine has one font object for each kind; a size is one more, and each component gives it on.
+- Done when:
+  - [x] On the mock client, in every theme, a text of any kind takes a size of its own and follows a change of font, theme, size of the text and scale while it is shown, an edit box too; without one it is as before.
+  - [x] The gallery shows it: a case `fontSize = 24` on the page of each of the six components.
+  - [ ] The owner saw it in the game.
+- **Not seen in the game (2027-01-01), all of it:** how the large words sit in the round controls and in the boxes, and whether the room around them is enough.
+- **Proposed:** the name `fontSize`; from 12 to 34 points, held with no error; the size of the text the player chose counts on it; the icons and the menu of a Select keep their sizes.
+- Not in this step, that Unspoken has: a button whose words go on more lines and that grows with them (its answers in the dialogues), and icon buttons that grow with the words.
+
 ### K3.R — Release
 - Depends on: K3.10 to K3.19, and the corrections above. Whether K3.20 to K3.23, and the charts of K3.24 to K3.30, enter this version or the next is for the owner to say
 - Scope: `v0.3.0`, after the owner's yes.

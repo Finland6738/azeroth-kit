@@ -4,6 +4,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 
 ## Unreleased
 
+- **Written, not seen in the game:** a text at a size in points that the player chooses: a number as the third value of `Theme.Font`, and the option `fontSize` of `Text`, `Button`, `Badge`, `Select`, `TextBox` and `TextArea`, from 12 to 34, the control higher with it; without it nothing changes ([K3.33](docs/roadmap/K3-widgets.md#k333--a-text-at-a-size-of-its-own)).
 - The mock client has the names that two or more of Threatwarden, Accord and Unspoken use in their code: the [domains](Mock/README.md#domains) `client`,
   `addons`, `screens`, `player`, `progress` and `restrictions` ([K1.10](docs/roadmap/K1-tools.md#k110--the-names-the-first-addons-need), facts Z1 to Z23).
   Guessed answers have four new checks for the game, 66 to 69, also in the gallery. **Nothing of it was asked to the game.** A sample of Threatwarden's

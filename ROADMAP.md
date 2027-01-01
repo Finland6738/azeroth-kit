@@ -51,6 +51,7 @@ each milestone.
 - **Written, not seen in the game:** points and bubbles on two axes of numbers, with four zones that have a name, and a heatmap. They are `ScatterPlot` and `Heatmap`, the 54th and 55th component ([K3.30](docs/roadmap/K3-widgets.md#k330--points-bubbles-and-the-heatmap)). With them all the charts [the owner approved](docs/roadmap/K3-widgets.md#the-charts-what-the-owner-approved) on 2026-12-31 are written.
 - **Written, not seen in the game:** how many times an effect on a unit is there, and the player's choice between the signs of what harms and the pictures of the spells ([K3.31](docs/roadmap/K3-widgets.md#k331--stacks-on-the-effects-and-the-pictures-of-what-harms)).
 - **Written, not seen in the game:** the fifth badge of a state, `ward`, a tank holds the enemy, from Threatwarden ([K3.32](docs/roadmap/K3-widgets.md#k332--the-fifth-badge-of-a-state)).
+- **Written, not seen in the game:** a text at a size in points that the player chooses, also in a button, a badge, a select and a box to write in, asked by Unspoken ([K3.33](docs/roadmap/K3-widgets.md#k333--a-text-at-a-size-of-its-own)).
 - **Next:** for the owner, in the game, about 65 minutes in pieces: [the check of the components](Gallery/README.md#the-check-of-the-components-in-order),
   which closes K3.10, with the lines still to ask, which close K1.8, and the walk through the look, which closes K2.7. What it finds is corrected in
   steps of its own. Then the tags `v0.1.0`, `v0.2.0` and `v0.3.0`, each with the owner's yes.

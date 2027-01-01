@@ -7,7 +7,7 @@ ns.Cases = Cases
 
 -- A value for each kind of option (UI/Options.lua). A number has one for its name, or one between its limits.
 local NUMBERS = { width = 160, height = 40, maxLines = 1, perRow = 2, minWidth = 200, count = 3, value = 64, max = 100, step = 5,
-	rowHeight = 40, visibleRows = 4, maxLetters = 20, maxBytes = 40 }
+	rowHeight = 40, visibleRows = 4, maxLetters = 20, maxBytes = 40, fontSize = 24 }
 local VALUES = { flag = true, error = true, token = "accent", font = "title-large", icon = "info", space = "lg", id = "sample" }
 
 -- An option that a value of its kind would not show: a function that does nothing, or a list of what it wants.
@@ -185,7 +185,14 @@ function Cases.Of(component, words)
 			for i, value in ipairs(samples(component, name, spec, words)) do
 				local said = type(value) ~= "function" and type(value) ~= "table" and " = " .. tostring(value) or ""
 				if type(value) == "table" and i > 1 then said = " " .. i end
-				add(name .. said, { [name] = value })
+				local case = { [name] = value }
+				-- a size of the words is seen only with words, and those of a box are its value
+				if name == "fontSize" then
+					local value = component.options.value
+					if component.options.text then case.text = words.text end
+					if value then case.value = value.kind == "ids" and "one" or words.text end
+				end
+				add(name .. said, case)
 			end
 			if spec.kind == "text" or spec.kind == "tip" then add(name .. ", long", { [name] = words.long, width = component.options.width and 160 or nil }) end
 		end

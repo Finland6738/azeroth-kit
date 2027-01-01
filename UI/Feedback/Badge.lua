@@ -4,6 +4,7 @@
 --
 -- A tone is its colour at 16 % over a solid surface-1, so it reads on any ground. `number` is solid, with 99+ above 99. `dot` is a dot with the
 -- words beside it, and the dot alone without them. Held by its anchors from two sides it is as wide as they say, and the words are cut.
+-- With `fontSize` its words have a size of their own, and it is as much higher as they are larger.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Client, Registry, Theme = Kit.ThemeData, Kit.Client, Kit.Registry, Kit.Theme
@@ -33,6 +34,7 @@ local function layout(self)
 	local icon = not dot and (options.icon or variant.sign and D.signs[variant.sign])
 	local room = (Registry.Room(self))
 	kit.room = room
+	if options.fontSize and text ~= nil then height = Theme.Grown(label, measures.font, options.size, height) end
 
 	local pad = number and GAP or measures.padding
 	local before = dot and measures.dot + (text ~= nil and GAP or 0) or (icon and measures.icon + (text ~= nil and GAP or 0) or 0)
@@ -106,6 +108,7 @@ Registry.Add({
 		text = { kind = "text" },
 		icon = { kind = "icon" },
 		count = { kind = "number", least = 0 },
+		fontSize = { kind = "number", least = 0 },
 	},
 }, {}, {
 	build = function(self)
@@ -122,7 +125,9 @@ Registry.Add({
 		Theme.Shape(kit.dot, "circle")
 	end,
 	fill = function(self, options, changed)
-		if changed.size or changed.variant then Theme.Font(self.kit.label, Theme.Size("badge", options.size).font, options.size) end
+		if changed.size or changed.variant or changed.fontSize then
+			Theme.Font(self.kit.label, Theme.Size("badge", options.size).font, options.fontSize or options.size)
+		end
 		layout(self)
 	end,
 	paint = function(self)

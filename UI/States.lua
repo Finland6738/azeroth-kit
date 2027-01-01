@@ -164,6 +164,13 @@ function States.Draw(widget)
 	if paint then paint(widget, kit.options) end
 end
 
+-- The size of a small text that goes with the words of a component (a counter, what is wrong): that of the component, or, when the words
+-- have a size of their own (`fontSize`), one point under it, as those kinds are under `body-medium`.
+function States.SmallSize(options)
+	local own = options.fontSize
+	return own and own - 1 or options.size
+end
+
 -- The words under a component that say what is wrong (docs/look.md, "States"): the icon of the state and a line in its colour. Made at the
 -- first words. `top` points under the top of the component and `left` from its left, in at most `room` when it is known, on more lines there.
 -- Gives how wide and how high they are: 0 and 0 without words.
@@ -186,7 +193,7 @@ function States.Under(widget, words, top, room, left)
 	end
 	local state, size = D.states.error, widget.kit.options.size
 	local side, gap = Theme.Size("badge", size).icon, D.space.xs
-	Theme.Font(under.text, "body-small", size)
+	Theme.Font(under.text, "body-small", States.SmallSize(widget.kit.options))
 	Theme.Text(under.text, state.line)
 	Theme.Icon(under.icon, state.icon, side, true)
 	Theme.Tint(under.icon, state.line)

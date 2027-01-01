@@ -36,6 +36,7 @@ P Prestige, F FDCP; "by place" is an argument without a name.
 |---|---|---|---|---|
 | `variant` | choice | which kind it is | all | A T P F `style`; U `kind`; `outlined`, `filled` (A U P), `secondary` (P), `flat` (U), `search` (A U); the tone of a badge, by place |
 | `size` | choice | `sm`, `md`, `lg`; without it the one of the addon's windows | all those with a size | A `dense`, `compact`, `size`; T `compact`, `small`, `large`; U `compact`, `size`; P `dense`, `size` |
+| `fontSize` | number | the size of its words in points, [chosen by the player](look.md#a-size-of-its-own): from 12 to 34, in place of that of the kind. What is written keeps its font, and the component is as much higher | Text, Button, Badge, Select, TextBox, TextArea | U `SetTextSize`, `W.SetFontSize` |
 | `width` | number | in points | Text, Icon, Divider, Layout, Placeholder, Button, Card, ChipGroup, Progress, ProgressRing, Range, Select, Tabs, Menu, TextBox, TextArea, ScrollArea, List, Tooltip, Dialog, Drawer, Window, Nav, Table, Sheet, CopyBox, LineChart, BarChart, DonutChart, RadarChart, StatusBar, AppearanceForm, Field, Form, Toolbar, UnitFrame, CastBar, ScatterPlot, Heatmap | `width` in all; by place in Skeleton, Slider (U), Window (U) |
 | `height` | number | in points | Divider, Layout, Placeholder, Card, TextArea, ScrollArea, Dialog, Window, Table, Sheet, CopyBox, LineChart, BarChart, DonutChart, RadarChart, StatusBar, UnitFrame, CastBar, ScatterPlot, Heatmap | `height` in all; T `h` |
 | `align` | choice | `start`, `center`, `end` across the line, and `stretch` in a Layout; for a text, where its letters are | Text, Layout, Table | `justify`, by place; `align` of a column (A U P F) |
@@ -475,6 +476,7 @@ Family Base; variants `body`, `title`, `heading`, `caption`, `label`, `number`; 
 | `size` | `sm`, `md` | `md` |
 | `align` | `start`, `center`, `end` | `start` |
 | `font` | font | — |
+| `fontSize` | number from 0 | — |
 | `maxLines` | number from 0 | — |
 | `text` | text | needed |
 | `token` | token | — |
@@ -565,6 +567,7 @@ Family Actions; variants `secondary`, `primary`, `outline`, `text`, `danger`; si
 | `chosen` | flag | `false` |
 | `confirm` | text | — |
 | `disabled` | flag | `false` |
+| `fontSize` | number from 0 | — |
 | `form` | form | — |
 | `icon` | icon | — |
 | `loading` | flag | `false` |
@@ -874,6 +877,7 @@ Family Inputs; variants `text`, `number`, `search`, `with-prefix-or-suffix`; siz
 | `size` | `sm`, `md` | `md` |
 | `disabled` | flag | `false` |
 | `error` | error | `false` |
+| `fontSize` | number from 0 | — |
 | `form` | form | — |
 | `icon` | icon | — |
 | `max` | number | — |
@@ -903,6 +907,7 @@ Family Inputs; variants `text`, `read-only`; sizes `md`; states `disabled`, `err
 | `size` | `md` | `md` |
 | `disabled` | flag | `false` |
 | `error` | error | `false` |
+| `fontSize` | number from 0 | — |
 | `form` | form | — |
 | `height` | number from 0 | — |
 | `maxBytes` | number from 0 | — |
@@ -974,6 +979,7 @@ Family Feedback; variants `neutral`, `accent`, `success`, `warning`, `danger`, `
 | `variant` | `neutral`, `accent`, `success`, `warning`, `danger`, `number`, `dot` | `neutral` |
 | `size` | `sm`, `md` | `md` |
 | `count` | number from 0 | — |
+| `fontSize` | number from 0 | — |
 | `icon` | icon | — |
 | `text` | text | — |
 
@@ -1072,6 +1078,7 @@ Family Choices; variants `one`, `more-than-one`, `with-search`; sizes `sm`, `md`
 | `choices` | list | needed |
 | `disabled` | flag | `false` |
 | `error` | error | `false` |
+| `fontSize` | number from 0 | — |
 | `form` | form | — |
 | `multiple` | flag | `false` |
 | `onChange` | call | — |

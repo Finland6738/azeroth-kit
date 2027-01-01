@@ -12,6 +12,7 @@
 -- `stepButtons`, go to the next value of the grid `min`, `min` + `step`, ... and tell onChange and onCommit.
 --
 -- It is as wide as `width` says or its anchors, else DEFAULT; `width` is that of the whole thing, the buttons too.
+-- With `fontSize` what is written in it has a size of its own, and the box is as much higher as the letters are larger.
 local _, ns = ...
 local Kit = ns.Kit
 local D, Behaviours, Client, Field, Registry = Kit.ThemeData, Kit.Behaviours, Kit.Client, Kit.Field, Kit.Registry
@@ -200,8 +201,11 @@ local function layout(self)
 	kit.busy = true
 	local options, edit = kit.options, kit.edit
 	local measures = Theme.Size("control", options.size)
-	local high, pad, gap, icon = measures.height, measures.paddingIcon, measures.gap, measures.icon
 	local number = isNumber(self)
+	local font = number and "number" or "body-medium"
+	for _, one in ipairs({ edit, kit.hint, kit.before, kit.after }) do Theme.Font(one, font, options.fontSize or options.size) end
+	local high, pad, gap, icon = measures.height, measures.paddingIcon, measures.gap, measures.icon
+	if options.fontSize then high = Theme.Grown(edit, font, options.size, high) end
 	local room = (Registry.Room(self))
 	kit.room = room
 	local width = options.width or room or (number and NUMBER or DEFAULT)
@@ -212,8 +216,6 @@ local function layout(self)
 	edit:ClearAllPoints()
 	edit:SetPoint("TOPLEFT", self, "TOPLEFT", around, 0)
 	edit:SetSize(box, high)
-	local font = number and "number" or "body-medium"
-	for _, one in ipairs({ edit, kit.hint, kit.before, kit.after }) do Theme.Font(one, font, options.size) end
 
 	local left, right = pad, pad
 	local lead = options.icon or kit.variant.icon
