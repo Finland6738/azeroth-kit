@@ -11,7 +11,8 @@
 --     row:Unit(unit)                     another unit, in a fight too
 --     row:Again()                        the unit has the same name and is another one (the next target), in a fight too
 --   Client.AuraKind(button, texture, colours)          for `dress`: a texture takes the colour of the kind of the effect
---   Client.AuraSign(button, texture, pictures, colour) and the picture of the kind
+--   Client.AuraSign(button, texture, pictures, colour) and the picture of the kind, in one colour or in that of each kind
+--   Client.AuraCount(button, fontString)               and a text the client writes how many times the effect is there, from two on
 local _, ns = ...
 local Kit = ns.Kit
 local Class, Client = Kit.Class, Kit.Client
@@ -137,12 +138,15 @@ function Client.AuraKind(button, texture, colours)
 	button:AddDispelTypeTexture(texture, { style = style("PreserveAsset", 3), customDispelColorMap = map })
 end
 
--- `pictures`: { magic = { file, left, right, top, bottom }, ... }; all of them in `colour`.
+-- A client that takes no text for it leaves it empty: the effects are shown all the same.
+function Client.AuraCount(button, text) return (pcall(button.SetApplicationCount, button, text, {})) end
+
+-- `pictures`: { magic = { file, left, right, top, bottom }, ... }; all of them in `colour`, or each in `colour[kind]`.
 function Client.AuraSign(button, texture, pictures, colour)
 	local assets, colours = {}, {}
 	for kind, one in pairs(pictures) do
 		assets[KINDS[kind]] = { asset = one[1], texCoords = { left = one[2], right = one[3], top = one[4], bottom = one[5] } }
-		colours[KINDS[kind]] = CreateColor(unpack(colour, 1, 3))
+		colours[KINDS[kind]] = CreateColor(unpack(colour[kind] or colour, 1, 3))
 	end
 	button:AddDispelTypeTexture(texture, { style = style("CustomAsset", 4), customDispelAssetMap = assets, customDispelColorMap = colours })
 end

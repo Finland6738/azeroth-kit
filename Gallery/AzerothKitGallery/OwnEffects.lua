@@ -120,10 +120,11 @@ end
 
 function OwnEffects.Lines()
 	if not frame then return {} end
-	local rows, buttons, refused = frame.kit.effects:Made()
+	local rows, buttons, refused, uncounted = frame.kit.effects:Made()
 	return {
 		"rows of effects: " .. (refused and "REFUSED by this client" or ("%d made, with %d buttons"):format(rows, buttons)) .. "; effects are "
 			.. (Client.AurasHidden() and "hidden" or "readable") .. " now",
+		"the number of times an effect is there: " .. (uncounted and "REFUSED by this client" or "taken by every button"),
 		"a button of a row, asked by the addon: " .. counted(saw.touched),
 		"the effect that is watched: " .. (not watched and "none seen yet" or (watched.short and "short, at the right" or "at the left") .. "; lacked "
 			.. saw.lacked .. ", came back " .. saw.back .. (saw.lacks and ", lacks now" or "")),

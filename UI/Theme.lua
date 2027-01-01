@@ -54,7 +54,7 @@ function Theme.Changed:Listen(owner, fn)
 	Kit.Signal.Listen(self, owner, fn)
 end
 
--- What the player chose, by its key: theme, palette, highContrast, effects, animations, font, textSize, scale.
+-- What the player chose, by its key: theme, palette, highContrast, effects, animations, font, textSize, scale, harmIcons.
 function Theme.Now(key)
 	if not D.choices[key] then error("no setting of this name: " .. tostring(key), 2) end
 	return now[key]

@@ -3,8 +3,8 @@
 --
 --   Kit.Widgets.AppearanceForm(window:Content(), { form = window:Form() })
 --
--- One row for each choice of the player (ThemeData.choices): theme, colours, high contrast, animations, glows, size of the text, font and
--- scale. It reads and writes only through Kit.Settings, so it works with what the addon gave as `get` and `set`; a change is seen at once, and
+-- One row for each choice of the player (ThemeData.choices): theme, colours, high contrast, animations, glows, size of the text, font, scale
+-- and how what harms a unit is shown. It reads and writes only through Kit.Settings, so it works with what the addon gave as `get` and `set`; a change is seen at once, and
 -- it follows one made elsewhere (another profile, a reset, a second page). The themes, the palettes and the values come from the data: a new
 -- one appears by itself, a theme with its name. The scale is applied when the player lets the slider go, not while he drags it, so that the
 -- window under his hand does not change size on the way; a key, a notch of the wheel and a click apply it at once.
@@ -30,7 +30,11 @@ local PAGE = {
 	{ key = "textSize", words = "KIT_TEXT_SIZE" },
 	{ key = "font", words = "KIT_FONT" },
 	{ key = "scale", words = "KIT_SCALE" },
+	{ key = "harmIcons", words = "KIT_HARM_ICONS", note = "KIT_HARM_ICONS_NOTE" },
 }
+
+-- The key of the words of a value of these settings begins with this.
+local PREFIXES = { palette = "KIT_PALETTE_", font = "KIT_FONT_", harmIcons = "KIT_HARM_ICONS_" }
 
 -- The key of the words of a value: KIT_PALETTE_RED_GREEN, KIT_FONT_GAME.
 local function wordOf(prefix, value) return Settings.Text(prefix .. value:upper():gsub("%-", "_")) or value end
@@ -61,7 +65,7 @@ local function choicesOf(key)
 		elseif type(value) == "number" then
 			choice.text = value .. " %"
 		else
-			choice.text = wordOf(key == "palette" and "KIT_PALETTE_" or "KIT_FONT_", value)
+			choice.text = wordOf(PREFIXES[key], value)
 		end
 		out[#out + 1] = choice
 	end

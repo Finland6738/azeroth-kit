@@ -270,6 +270,8 @@ The two strips of the approved drawing ([K3.22](../roadmap/K3-widgets.md#k322--t
 52. **Its gold is a token there is**, `guard-full`, 9.8 at the least on its grounds, and not a new one (*proposed*). The line around the frame has no glow, where the drawing has one: the rules allow one glow at a time, and that of what is chosen can be there too. It pulses; with the animations off it stands whole.
 53. **The heals on their way** are the colour of the health at 50 %: decided by the owner on 2026-12-29. Over the empty part they have 1.7 at the least, and 1.9 from the health, 1.6 asked: they say an amount, and nothing is read on them. They go forwards from the end of the health and the white of a shield backwards (point 28), so the two never lie one on the other, and what goes over the end of the
     bar is cut (*proposed*).
+54. **How many times an effect is there is written from 2** (*proposed*), at the bottom right, in `health-text` with an outline, on all three kinds of effects. The client counts and writes on its own rows (`SetApplicationCount`), so it is there in a fight too.
+55. **The player may see the pictures of the spells in place of the signs of what harms** (the owner asked for the choice on 2027-01-01; `harmIcons`, `signs` first, *proposed*). The line around the picture says the kind, and a small sign in a corner says it again: the line alone would be a colour alone, which the rules of the look do not allow. A button of the client is dressed once, so each look has a row of its own, made when it is first chosen out of a fight; until then the row there is stays.
 
 ### The fonts that take the place of others
 

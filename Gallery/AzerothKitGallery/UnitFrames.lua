@@ -136,6 +136,9 @@ local function makeWindow()
 		Widgets.Layout(content, { variant = "flow", gap = "sm", width = PLACE.width - 60, children = {
 			own(content, "colours", { "relation", "class", "wounds" }), own(content, "number", { "both", "missing", "current", "none" }),
 			own(content, "casts", { "on", "off" }), own(content, "lacking", { "edge", "icon" }),
+			setting(content, "harmIcons", Kit.ThemeData.choices.harmIcons.values, function(value)
+				return L["KIT_HARM_ICONS"] .. ": " .. L["KIT_HARM_ICONS_" .. value:upper()]
+			end),
 			setting(content, "theme", themes, function(value) return L["THEME"] .. ": " .. names[value] end),
 			setting(content, "palette", Kit.ThemeData.palettes, function(value) return L["KIT_PALETTE"] .. ": " .. L["PALETTE_" .. value] end),
 			setting(content, "highContrast", { false, true }, function(value) return L["TOGGLE_highContrast"]:format(L[value and "ON" or "OFF"]) end),

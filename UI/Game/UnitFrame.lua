@@ -437,6 +437,9 @@ Registry.Add({
 		end
 		dye(self)
 	end,
+	look = function(self, changed)
+		if changed.harmIcons then self.kit.effects:Choose() end
+	end,
 	paint = function(self)
 		if not self.kit.light then paint(self) end
 	end,

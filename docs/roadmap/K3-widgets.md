@@ -602,6 +602,17 @@ Each in a step of its own, before the release.
 - [ ] The frame of `/kitg units` closed in a fight stayed in sight and no longer followed the game: it does until it goes. Found in the code. The owner also saw it still in the walk with the window open (2027-01-01, step 8.3), and saw it move later: that is not explained, and the report now counts the changes it heard.
 - [ ] Words could not be selected in a TextArea once something was written in it, still in `kit-eb4b91d` (2027-01-01, step `area`), while the plain box of the game could. The report says nothing was written on the box while the button was held. The cause is not known.
 
+### K3.31 — Stacks on the effects, and the pictures of what harms
+- Depends on: K3.22. Asked by the owner on 2027-01-01, after trying the gallery
+- Scope: the number of times on the effects of a `UnitFrame`, and the choice of the player between the signs of what harms and the pictures of the spells.
+- Proposed: Sonnet, high effort. The container of the effects is there; one method of the client and one choice more.
+- Done when:
+  - [x] Both work on the mock client, also in a fight, where the other look waits for the end.
+  - [x] The gallery lets them be tried with `/kitg units`: made-up effects with numbers, and a button for the pictures.
+  - [ ] The owner saw them in the game.
+- **Not seen in the game (2027-01-01), all of it.** Whether the client takes the text and writes the number (the report of `/kitg units` says), whether the number and the corner sign can be read at that size, and whether a second row of effects can be made for each unit.
+- Proposed, for the owner to confirm: the name `harmIcons`, its values and its four texts; the signs first; the small sign in the corner of the pictures; the number at 10 points, from 2.
+
 ### K3.R — Release
 - Depends on: K3.10 to K3.19, and the corrections above. Whether K3.20 to K3.23, and the charts of K3.24 to K3.30, enter this version or the next is for the owner to say
 - Scope: `v0.3.0`, after the owner's yes.

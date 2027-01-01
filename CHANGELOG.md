@@ -5,6 +5,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 ## Unreleased
 
 - The cells of a `Heatmap` are squares, as the owner asked on 2027-01-01, in every size and also when cells are drawn as one; the grid is in the middle of its room. **Not seen in the game.**
+- **Written, not seen in the game:** the effects on a unit say how many times they are there, from 2; the player can choose the pictures of the spells for what harms, in place of the signs (`harmIcons`), with a line of the colour of the kind and its sign in a corner. An addon gives the four texts `KIT_HARM_ICONS…` ([K3.31](docs/roadmap/K3-widgets.md#k331--stacks-on-the-effects-and-the-pictures-of-what-harms)).
 - Corrected after the check in the game of 2027-01-01: the StatusBars of the marks, seen as white boxes where the greatest health is hidden, have a transparent fill too (a likely cause, not a proved one); in the gallery the
   chart of columns and the cases of the ScatterPlot were empty, and the frame of a unit closed in a fight no longer followed the game.
   **Not seen in the game.** Words still cannot be selected in a TextArea once written in.

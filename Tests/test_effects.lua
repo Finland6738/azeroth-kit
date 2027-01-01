@@ -84,6 +84,24 @@ local function lacks(one)
 end
 local function x(one, frame) return frame:GetLeft() - one.kit.body:GetLeft() end
 
+-- What is written on a square, and on a button of a row: the FontString is in a frame of its own, over the rest.
+local function counts(one, name)
+	local live, out = one.kit.effects.live[name], {}
+	for _, seen in ipairs(live and Mock.AuraButtons(live.row.frame) or {}) do
+		for _, child in ipairs({ seen.button:GetChildren() }) do
+			for _, region in ipairs({ child:GetRegions() }) do
+				if region:GetObjectType() == "FontString" then out[#out + 1] = plain(region:GetText()) or "" end
+			end
+		end
+	end
+	return table.concat(out, ",")
+end
+local function stacked(spell, times, extra)
+	local one = { name = "x", spellId = spell, icon = spell, sourceUnit = "party2", applications = times }
+	for key, value in pairs(extra or {}) do one[key] = value end
+	return one
+end
+
 describe("effects that are told", function()
 	before_boot(load)
 
@@ -167,6 +185,125 @@ describe("effects that are told", function()
 		eq(again, one)
 		for _, name in ipairs({ "harmful", "helpful", "heals" }) do eq(#told(again, name), 0) end
 		isNil(lacks(again))
+	end)
+end)
+
+describe("how many times an effect is there", function()
+	before_boot(load)
+
+	it("is said from two on, on every square that is told, and over the hand of a heal", function()
+		local heal = { texture = 7, duration = clock(), count = 4 }
+		local one = make({ harmful = { "magic", { kind = "poison", count = 3 }, { kind = "curse", count = 1 } }, helpful = { 1, { texture = 2, count = 12 } },
+			heals = { heal, { texture = 8 } } })
+		local function said(name)
+			local out = {}
+			for i, square in ipairs(told(one, name)) do out[i] = square.count:GetText() or "" end
+			return table.concat(out, ",")
+		end
+		eq(said("harmful"), ",3,")
+		eq(said("helpful"), ",12")
+		eq(said("heals"), "4,")
+		eq(told(one, "helpful")[2].icon:GetTexture(), 2)
+		local first = told(one, "heals")[1]
+		truthy(first.count:GetParent():GetFrameLevel() > first.clock:GetFrameLevel(), "the hand does not cover it")
+		one:Set("helpful", { { texture = 2 } })
+		eq(said("helpful"), "", "a square used again keeps no number")
+	end)
+
+	it("is written by the client on its rows, and follows the effect in a fight", function()
+		local one = make({})
+		friend("party1")
+		auras("party1", stacked(5, 3), stacked(6), stacked(1, 5, { isHarmful = true, dispelName = "Poison" }), stacked(HEAL, 2, { sourceUnit = "player" }))
+		Kit.Effects.Follow(one, "party1", HOW)
+		wait()
+		eq(counts(one, "harmful"), "5")
+		eq(counts(one, "helpful"), "3,")
+		eq(counts(one, "heals"), "2")
+		Mock.EnterCombat()
+		auras("party1", stacked(5, 9), stacked(1, nil, { isHarmful = true, dispelName = "Poison" }))
+		-- nobody may read a button in a fight: what the client wrote is read after it
+		Mock.LeaveCombat()
+		eq(counts(one, "harmful"), "")
+		eq(counts(one, "helpful"), "9")
+		wait()
+	end)
+end)
+
+describe("the other look of what harms", function()
+	before_boot(load)
+	local function signs(one) return told(one, "harmful")[1].signs:IsShown(), told(one, "harmful")[1].spells:IsShown() end
+
+	it("is the picture of the spell with a line of the colour of its kind, and the sign of the kind in a corner", function()
+		local one = make({ harmful = { { kind = "poison", texture = 31 }, "magic" } })
+		local a, b = signs(one)
+		eq(a, true)
+		eq(b, false)
+		choose("harmIcons", "spells")
+		a, b = signs(one)
+		eq(a, false)
+		eq(b, true)
+		local list = told(one, "harmful")
+		eq(list[1].icon:GetTexture(), 31)
+		eq(list[2].icon:GetTexture(), Kit.Client.MISSING, "none was told")
+		for i, kind in ipairs({ "poison", "magic" }) do
+			local how = Kit.ThemeData.harms[kind]
+			same(list[i].edge, how[1])
+			same(list[i].mark, how[1])
+			eq(list[i].mark:GetTexture(), (Kit.Media.Icon(how[2], true, 7 / Kit.Client.Pixel())))
+			truthy(list[i].mark:GetWidth() < list[i].icon:GetWidth() + 1)
+		end
+		choose("harmIcons", "signs")
+		eq((signs(one)), true)
+	end)
+
+	it("is a row of its own on the client, made out of a fight; in a fight the one there is stays", function()
+		local one = make({})
+		friend("party1")
+		friend("party2")
+		auras("party1", stacked(5, 3, { isHarmful = true, dispelName = "Magic" }))
+		auras("party2", stacked(6, nil, { isHarmful = true, dispelName = "Curse" }))
+		Kit.Effects.Follow(one, "party1", HOW)
+		wait()
+		local signRow = one.kit.effects.live.harmful
+		eq(signRow.look, "signs")
+		Mock.EnterCombat()
+		choose("harmIcons", "spells")
+		eq(one.kit.effects.live.harmful, signRow)
+		truthy(signRow.holder:IsVisible(), "the row there is goes on")
+		truthy(one.kit.effects.waits)
+		Kit.Effects.Follow(one, "party2", HOW)
+		eq(row(one, "harmful"), "Curse")
+		Mock.LeaveCombat()
+		wait()
+		local spellRow = one.kit.effects.live.harmful
+		eq(spellRow.look, "spells")
+		falsy(signRow.holder:IsVisible())
+		eq(row(one, "harmful"), "Curse")
+		local button = Mock.AuraButtons(spellRow.row.frame)[1].button
+		local pictures = {}
+		for _, region in ipairs({ button:GetRegions() }) do pictures[#pictures + 1] = region:GetTexture() end
+		local shows = false
+		for _, file in ipairs(pictures) do shows = shows or file == 6 end
+		truthy(shows, "the picture of the spell")
+		eq(counts(one, "harmful"), "")
+		-- and back: the first row again, not a third
+		local made = #Mock.AuraRows()
+		choose("harmIcons", "signs")
+		wait()
+		eq(one.kit.effects.live.harmful, signRow)
+		eq(#Mock.AuraRows(), made)
+		eq(row(one, "harmful"), "Curse")
+		eq(select(1, one.kit.effects:Made()), 4)
+	end)
+
+	it("is the one chosen for a frame that is made after", function()
+		choose("harmIcons", "spells")
+		local one = make({})
+		friend("party1")
+		Kit.Effects.Follow(one, "party1", HOW)
+		wait()
+		eq(one.kit.effects.live.harmful.look, "spells")
+		choose("harmIcons", "signs")
 	end)
 end)
 

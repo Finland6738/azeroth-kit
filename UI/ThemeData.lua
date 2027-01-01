@@ -847,5 +847,6 @@ D.choices = {
 	animations = { default = true, values = { true, false } },
 	font = { default = "kit", values = { "kit", "game", "readable" } },
 	textSize = { default = 100, values = { 100, 115, 130 } },   -- per cent
+	harmIcons = { default = "signs", values = { "signs", "spells" } },   -- what harms on a unit: its sign, or the picture of the spell
 	scale = { default = 100, least = 80, most = 150, step = 10 },   -- per cent
 }

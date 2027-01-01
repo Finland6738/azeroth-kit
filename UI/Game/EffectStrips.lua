@@ -5,12 +5,17 @@
 -- helps, with its picture; from the right the heals of the player, each with a dark hand that covers the part of its time that has passed; and
 -- before everything the effect that is lacking (Draw), which pulses in gold, with a gold line around the whole frame when it is asked.
 --
+-- What harms has two looks, the player's choice `harmIcons`: "signs", a dark sign on the colour of its kind, and "spells", the picture of the spell
+-- with a line of that colour around it and the sign of the kind small in a corner, because a colour is never alone. An effect that is there more than
+-- once says how many, from two on, at its bottom right: on the rows of the client it is the client that writes it.
+--
 -- There are two ways to fill them, with one look:
 --   strips:Draw(options)        what the options of the frame say: `harmful`, `helpful`, `heals`; it asks nobody. For made-up effects
 --   strips:Follow(unit, heals)  the client draws those of `unit` by itself, hidden or not (Client.AuraRow). `heals`: the numbers of the spells that go
 --                               to the right when the player cast them
 -- Rows are made and changed only out of a fight and while effects are not hidden. What could not be done waits: strips:Settle() does it, and gives
 -- whether all is done; `strips.waits` says that something is left. A row that is not right yet is not shown. In a fight one goes to another unit, is shown and hidden: nothing else.
+-- The other look of what harms is a row of its own, made when it is first chosen out of a fight; until then the one there is stays.
 --
 -- Nobody knows how many of the client's icons there are, so what does not fit cannot be left out by counting: the heals lie over the others, and
 -- each has a dark ground as long as what is left of an icon that is half under it.
@@ -22,6 +27,7 @@ local EffectStrips = Class.New("EffectStrips")
 Kit.EffectStrips = EffectStrips
 
 local LINE, BETWEEN = 1, 1        -- around an icon, and from one to the next
+local KIND_LINE = 1.5             -- around the picture of a spell that harms: the colour of its kind
 local GOLD, GOLD_LINE = "guard-full", 2
 local OVER = { heals = 4, alert = 8 }   -- levels over the strips
 
@@ -39,6 +45,26 @@ local function inset(texture, by)
 	texture:SetPoint("TOPLEFT", by, -by)
 	texture:SetPoint("BOTTOMRIGHT", -by, by)
 	return texture
+end
+
+-- How many times an effect is there, at the bottom right of `frame` and over the hand of its time. The colour is set by hand, as in `plain`: on a
+-- button of the client nothing may be remembered. The client takes the font object, which follows the player's choice by itself.
+local function counter(frame)
+	local over = CreateFrame("Frame", nil, frame)
+	over:SetAllPoints()
+	over:SetFrameLevel(frame:GetFrameLevel() + 2)
+	local text = over:CreateFontString(nil, "OVERLAY")
+	Theme.Font(text, "bar-number", "sm")
+	text:SetPoint("BOTTOMRIGHT", 1, 0)
+	text:SetJustifyH("RIGHT")
+	text:SetTextColor(Theme.Colour("health-text"))
+	return text
+end
+
+-- Writes it on a square of ours: from two on. One the game hides goes to the client as it is.
+local function write(text, times)
+	if Client.IsSecret(times) then return text:SetText(times) end
+	text:SetText(type(times) == "number" and times > 1 and times or "")
 end
 
 -- A dark square with something in it: `fill` is Theme.Fill or `plain`.
@@ -62,6 +88,21 @@ local function picture(frame, fill)
 	return icon
 end
 
+-- The picture of a spell that harms: `edge` is all of the square, for the colour of the kind; in the top left quarter a dark square for the sign.
+local function real(frame, fill)
+	local edge = frame:CreateTexture(nil, "BACKGROUND")
+	edge:SetAllPoints()
+	local icon, trim = inset(frame:CreateTexture(nil, "ARTWORK"), KIND_LINE), Client.TRIM
+	icon:SetTexCoord(trim, 1 - trim, trim, 1 - trim)
+	local corner, sign = frame:CreateTexture(nil, "ARTWORK", nil, 1), frame:CreateTexture(nil, "OVERLAY")
+	corner:SetPoint("TOPLEFT")
+	corner:SetPoint("BOTTOMRIGHT", frame, "CENTER", 1, -1)
+	sign:SetAllPoints(corner)
+	fill(edge, "vital-back")
+	fill(corner, "vital-back")
+	return edge, icon, sign
+end
+
 -- The hand of a clock that covers `icon` as time goes: dark is what has passed, from the top.
 local function hand(frame, icon)
 	local clock = CreateFrame("Cooldown", nil, frame, "CooldownFrameTemplate")
@@ -74,6 +115,11 @@ local function hand(frame, icon)
 	local r, g, b = Theme.Colour("vital-back")
 	clock:SetSwipeColor(r, g, b, D.veils.gone)
 	return clock
+end
+
+-- The counter of a button of the client, which the client writes. `uncounted`: it took none, for a report.
+local function count(self, button)
+	if not Client.AuraCount(button, counter(button)) then self.uncounted = true end
 end
 
 -- What each kind of harm has, for the client: colours and pictures. `side`: that of the icon.
@@ -92,11 +138,20 @@ local ROWS = {
 	harmful = {
 		strip = "harmful", from = "LEFT", y = 0,
 		groups = function() return { { filter = "HARMFUL", kinds = true } } end,
-		dress = function(self, button)
-			local tone, sign = harm(button, plain)
-			local colours, signs = ofKinds(self.sides.harmful)
-			Client.AuraKind(button, tone, colours)
-			Client.AuraSign(button, sign, signs, { Theme.Colour("on-state") })
+		dress = function(self, button, look)
+			if look == "spells" then
+				local edge, icon, sign = real(button, plain)
+				local colours, signs = ofKinds(self.sides.harmful / 2)
+				Client.AuraKind(button, edge, colours)
+				button:SetIcon(icon)
+				Client.AuraSign(button, sign, signs, colours)
+			else
+				local tone, sign = harm(button, plain)
+				local colours, signs = ofKinds(self.sides.harmful)
+				Client.AuraKind(button, tone, colours)
+				Client.AuraSign(button, sign, signs, { Theme.Colour("on-state") })
+			end
+			count(self, button)
 		end,
 	},
 	helpful = {
@@ -106,7 +161,10 @@ local ROWS = {
 			if #heals == 0 then return { { filter = "HELPFUL" } } end
 			return { { filter = "HELPFUL|PLAYER", without = heals }, { filter = "HELPFUL|!PLAYER" } }
 		end,
-		dress = function(_, button) button:SetIcon(picture(button, plain)) end,
+		dress = function(self, button)
+			button:SetIcon(picture(button, plain))
+			count(self, button)
+		end,
 	},
 	heals = {
 		strip = "helpful", from = "RIGHT", y = 1,
@@ -120,6 +178,7 @@ local ROWS = {
 			self.unders[#self.unders + 1] = under
 			button:SetIcon(icon)
 			button:SetDurationCooldown(hand(button, icon))
+			count(self, button)
 		end,
 	},
 }
@@ -127,7 +186,8 @@ local ORDER = { "harmful", "helpful", "heals" }
 
 -- `all`: the frame that is faded; `strips`: { harmful, helpful }, frames of it.
 function EffectStrips.New(all, strips)
-	return Class.Object(EffectStrips, { all = all, strips = strips, told = { harmful = {}, helpful = {}, heals = {} }, live = {}, unders = {}, heals = {} })
+	return Class.Object(EffectStrips, { all = all, strips = strips, told = { harmful = {}, helpful = {}, heals = {} }, live = {}, spare = {},
+		unders = {}, heals = {} })
 end
 
 -- What remains of the strip under the last whole icon from the right: of an icon from the left as much is seen beside it.
@@ -161,6 +221,19 @@ local function settle(self, name)
 		if one then one.holder:Hide() end
 		return true
 	end
+	-- The other look of what harms: its own row, out of a fight. A button that is dressed is not dressed again.
+	local look, current = name == "harmful" and Theme.Now("harmIcons") or nil, true
+	if one and one.look ~= look then
+		if Client.AurasFree() then
+			one.holder:Hide()
+			self.spare[one.look] = one
+			one = self.spare[look]
+			self.spare[look], self.live[name] = nil, one
+			if one then one.row:Again() end
+		else
+			current = false
+		end
+	end
 	local fit, side = self:Fit(how.strip), self.sides[how.strip]
 	local key = table.concat({ side, fit, name ~= "harmful" and table.concat(self.heals, " ") or "" }, " ")
 	if not one then
@@ -168,7 +241,7 @@ local function settle(self, name)
 		local holder = CreateFrame("Frame", nil, self.strips[how.strip])
 		holder:SetClipsChildren(true)
 		if name == "heals" then holder:SetFrameLevel(holder:GetFrameLevel() + OVER.heals) end
-		one = { holder = holder, row = Client.AuraRow(holder, how.from, function(button) how.dress(self, button) end) }
+		one = { holder = holder, look = look, row = Client.AuraRow(holder, how.from, function(button) how.dress(self, button, look) end) }
 		if not one.row then
 			holder:Hide()
 			self.refused = true   -- this client has no such thing: nothing is shown, and it is not asked again
@@ -191,7 +264,7 @@ local function settle(self, name)
 	end
 	local placed = place(self, name)
 	one.holder:SetShown(one.where ~= nil)
-	return placed
+	return placed and current
 end
 
 -- Does what waited. Gives whether all is done.
@@ -218,11 +291,14 @@ function EffectStrips:Leave()
 	self:Settle()
 end
 
--- What the client said when the rows were asked: for a report. Gives how many are made, and how many buttons they have.
+-- What the client said when the rows were asked: for a report. Gives how many are made, how many buttons they have, whether it refused them, and
+-- whether it refused to count on one.
 function EffectStrips:Made()
 	local rows, buttons = 0, 0
-	for _, one in pairs(self.live) do rows, buttons = rows + 1, buttons + #one.row.buttons end
-	return rows, buttons, self.refused == true
+	for _, list in ipairs({ self.live, self.spare }) do
+		for _, one in pairs(list) do rows, buttons = rows + 1, buttons + #one.row.buttons end
+	end
+	return rows, buttons, self.refused == true, self.uncounted == true
 end
 
 -- --- what the options say ---------------------------------------------------------------------------------------------------------
@@ -232,9 +308,19 @@ local function told(self, name, i)
 	local list = self.told[name]
 	if not list[i] then
 		local frame = CreateFrame("Frame", nil, self.strips[ROWS[name].strip])
-		list[i] = { frame = frame }
-		if name == "harmful" then list[i].tone, list[i].sign = harm(frame, Theme.Fill) else list[i].icon = picture(frame, Theme.Fill) end
-		if name == "heals" then list[i].clock = hand(frame, list[i].icon) end
+		local square = { frame = frame }
+		list[i] = square
+		if name == "harmful" then   -- both looks, one of them seen
+			square.signs, square.spells = CreateFrame("Frame", nil, frame), CreateFrame("Frame", nil, frame)
+			square.signs:SetAllPoints()
+			square.spells:SetAllPoints()
+			square.tone, square.sign = harm(square.signs, Theme.Fill)
+			square.edge, square.icon, square.mark = real(square.spells, Theme.Fill)
+		else
+			square.icon = picture(frame, Theme.Fill)
+		end
+		if name == "heals" then square.clock = hand(frame, square.icon) end
+		square.count = counter(frame)
 	end
 	list[i].frame:Show()
 	return list[i]
@@ -305,27 +391,55 @@ local function lack(self, options)
 	if alert.pulses then Motion.Pulse(alert.square) else Motion.StopPulse(alert.square) end
 end
 
+-- One that is told: what it is, and of a table what else it says.
+local function parts(one, first)
+	if Client.IsSecret(one) or type(one) ~= "table" then return one end
+	return one[first], one.count, one.texture
+end
+
 -- `inner`: the width of the strips. `sides`: { harmful, helpful }, the side of an icon in each; nothing in a frame without strips.
 function EffectStrips:Draw(options, inner, sides)
-	self.inner, self.sides = inner, sides
+	self.options, self.inner, self.sides = options, inner, sides
 	lack(self, options)
-	tell(self, "harmful", options.harmful, sides and self:Fit("harmful") or 0, 0, function(square, kind)
+	local spells = Theme.Now("harmIcons") == "spells"
+	tell(self, "harmful", options.harmful, sides and self:Fit("harmful") or 0, 0, function(square, one)
+		local kind, times, file = parts(one, "kind")
 		local how = not Client.IsSecret(kind) and D.harms[kind]
 		if not how then return false end
-		Theme.Fill(square.tone, how[1])
-		Theme.Icon(square.sign, how[2], sides.harmful, true)
-		Theme.Tint(square.sign, "on-state")
+		square.signs:SetShown(not spells)
+		square.spells:SetShown(spells)
+		if spells then
+			Theme.Fill(square.edge, how[1])
+			if file == nil or not shown(square.icon, file) then shown(square.icon, Client.MISSING) end
+			Theme.Icon(square.mark, how[2], sides.harmful / 2, true)
+			Theme.Tint(square.mark, how[1])
+		else
+			Theme.Fill(square.tone, how[1])
+			Theme.Icon(square.sign, how[2], sides.harmful, true)
+			Theme.Tint(square.sign, "on-state")
+		end
+		write(square.count, times)
 		return true
 	end)
 	local first = self.lacking and 1 or 0
 	local room = sides and self:Fit("helpful") - first or 0
 	local heals = tell(self, "heals", options.heals, room, 0, function(square, one)
 		if type(one) ~= "table" or not shown(square.icon, one.texture) then return false end
+		write(square.count, one.count)
 		if one.duration == nil or not pcall(square.clock.SetCooldownFromDurationObject, square.clock, one.duration, true) then square.clock:Clear() end
 		return true
 	end)
-	tell(self, "helpful", options.helpful, room - heals, first, function(square, file) return shown(square.icon, file) end)
+	tell(self, "helpful", options.helpful, room - heals, first, function(square, one)
+		local file, times = parts(one, "texture")
+		write(square.count, times)
+		return shown(square.icon, file)
+	end)
 	self:Settle()
+end
+
+-- The player chose another look for what harms.
+function EffectStrips:Choose()
+	if self.options then self:Draw(self.options, self.inner, self.sides) end
 end
 
 -- Another one will have the frame.
@@ -339,5 +453,5 @@ function EffectStrips:Clear()
 		self.alert.pulses = nil
 		self.alert.frame:Hide()
 	end
-	self.lacking = nil
+	self.lacking, self.options = nil, nil
 end

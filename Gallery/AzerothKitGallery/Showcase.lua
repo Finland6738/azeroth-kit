@@ -251,23 +251,28 @@ local function units(parent)
 	local function picture(name) return "Interface\\Icons\\" .. name end
 	local mark, word = picture("Spell_Nature_Regeneration"), picture("Spell_Holy_WordFortitude")
 	local heals, util = {}, _G.C_DurationUtil
+	-- one that harms, with its picture for the other look, and how many times it is there
+	local pictures = { magic = "Spell_Frost_FrostNova", curse = "Spell_Shadow_CurseOfSargeras", poison = "Ability_Creature_Poison_02",
+		disease = "Spell_Shadow_CreepingPlague" }
+	local function sick(kind, count) return { kind = kind, count = count, texture = picture(pictures[kind]) } end
+	local magic, curse, poison, disease = sick("magic"), sick("curse"), sick("poison", 3), sick("disease")
 	for i, name in ipairs({ "Spell_Nature_Rejuvenation", "Spell_Holy_Renew" }) do
-		heals[i] = { texture = picture(name) }
+		heals[i] = { texture = picture(name), count = i == 1 and 3 or nil }
 		if util and util.CreateDuration then
 			heals[i].duration = util.CreateDuration()
 			heals[i].duration:SetTimeFromStart(GetTime() - (i - 1) * 40, 60)
 		end
 	end
-	group({ one({ value = 2600, resource = "mana", role = "healer", harmful = { "magic", "curse", "poison", "disease" }, helpful = { mark, word } }),
-		one({ value = 1900, resource = "energy", role = "damage", harmful = { "poison" }, helpful = { mark }, heals = heals, absorb = 500, incoming = 900 }),
+	group({ one({ value = 2600, resource = "mana", role = "healer", harmful = { magic, curse, poison, disease }, helpful = { { texture = mark, count = 5 }, word } }),
+		one({ value = 1900, resource = "energy", role = "damage", harmful = { poison }, helpful = { mark }, heals = heals, absorb = 500, incoming = 900 }),
 		one({ value = 3300, resource = "mana", role = "damage", helpful = { mark }, lacking = word }),
 		one({ value = 2600, resource = "rage", role = "tank", helpful = { mark }, heals = { heals[1] }, lacking = word, lackingEdge = true }),
 		one({ value = hide(2200), max = hide(4000), resource = "mana", absorb = hide(500), incoming = hide(700) }),
 		one({ value = 3600, resource = "mana", absorb = 500, incoming = 1500 }),
-		one({ value = 1400, resource = "mana", width = 82, height = 50, harmful = { "curse", "disease" }, helpful = { mark, word }, heals = { heals[2] },
+		one({ value = 1400, resource = "mana", width = 82, height = 50, harmful = { curse, sick("disease", 12) }, helpful = { mark, word }, heals = { heals[2] },
 			incoming = 900 }),
 		one({ variant = "main", power = "self", value = 2100, absorb = 300, incoming = 900, resource = "mana", who = "player", level = 60, ownLevel = 60,
-			harmful = { "magic", "poison" }, helpful = { mark }, heals = heals, lacking = word, lackingEdge = true }) })
+			harmful = { magic, poison }, helpful = { mark }, heals = heals, lacking = word, lackingEdge = true }) })
 	return column(parent, "md", things)
 end
 SHOWCASE.UnitFrame = units

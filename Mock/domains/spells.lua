@@ -11,7 +11,7 @@
 --                              secret = true: all of it is hidden, but whether it is a recipe. duration = false: the client has no duration
 --                              object for it; "secret": the object itself is hidden, and nothing takes it
 --   Mock.AuraRows()            the containers that were made; Mock.AuraButtons(row): the buttons of one that show an aura, { button, aura }, in order. Of an
---                              aura they look at isHarmful, sourceUnit ("player": yours), spellId, dispelName, icon and duration (in seconds)
+--                              aura they look at isHarmful, sourceUnit ("player": yours), spellId, dispelName, icon, applications and duration (in seconds)
 --   Mock.OnDuration(object)    what is left of a duration object, in seconds, whatever it hides
 local Mock, G, H = ...
 local lua = H.lua
@@ -317,6 +317,10 @@ end
 local function dress(record, aura)
 	local parts = record.parts
 	if parts.icon then parts.icon:SetTexture(secretNow() and aura.icon and Mock.Secret(aura.icon) or aura.icon) end
+	if parts.count then
+		local times = (aura.applications or 0) > 1 and lua.tostring(aura.applications) or ""
+		parts.count:SetText(secretNow() and Mock.Secret(times) or times)
+	end
 	for _, one in ipairs(parts.kinds) do
 		local colour = one.how.customDispelColorMap and one.how.customDispelColorMap[aura.dispelName]
 		local picture = one.how.customDispelAssetMap and one.how.customDispelAssetMap[aura.dispelName]
@@ -453,6 +457,12 @@ local function within(self, thing, kind, method)
 	return record.parts
 end
 function b.SetIcon(self, texture) within(self, texture, "Texture", "SetIcon").icon = texture end
+-- The client writes how many times an effect is there: from two on, or as the formatter says.
+function b.SetApplicationCount(self, text, options)
+	local parts = within(self, text, "FontString", "SetApplicationCount")
+	known(options, {}, "SetApplicationCount")
+	parts.count = text
+end
 function b.SetDurationCooldown(self, clock) within(self, clock, "Cooldown", "SetDurationCooldown").clock = clock end
 function b.AddDispelTypeTexture(self, texture, how)
 	local kinds = within(self, texture, "Texture", "AddDispelTypeTexture").kinds

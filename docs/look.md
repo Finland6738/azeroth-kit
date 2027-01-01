@@ -806,6 +806,8 @@ The component [UnitFrame](components.md#unitframe): a member of a group, the lar
 | poison | `harm-poison` | `water_drop` |
 | disease | `harm-disease` | `bug_report` |
 
+- **The player may see the pictures of the spells instead** (`harmIcons`, *proposed*): the picture of the game with a line of 1.5 points in the colour of the kind, and in its top left quarter the sign of the kind in that colour on a dark square, because a colour is never alone. In a fight the change waits for its end on a frame that follows a unit.
+- **An effect that is there more than once says how many**, from 2, at the bottom right of its square, harmful or not, also your heals: white, outlined, 10 points. The client writes it on what it draws.
 - **What helps** is in the strip under the resource, from the left, each with its picture of the game. **The heals you cast** are in the same strip from the right: a dark hand, `vital-back` at 66 % (`gone`), covers the part of their time that has passed, from the top and clockwise. Where there is no room the heals win. No number and no tooltip.
 - **What is lacking** (an effect you can give and they do not have) is before the others: its picture with a line in gold, `guard-full`, that pulses. With `lackingEdge` a gold line of 2 pixels goes around the whole frame too, under the line of the chosen one. It is said only when it is sure ([the rules](adr/0004-the-rules-of-the-look.md#the-effects-on-a-unit)).
 - **The heals on their way** follow the health on its bar, in the colour the health has now at 50 % (`incoming`; the owner, 2026-12-29), and are cut at the end of the bar. The white of a shield goes the other way from the same point, so the two touch where the health ends and never lie one on the other.
@@ -967,6 +969,10 @@ Words that are the same everywhere are not an option of each component: the kit 
 | `KIT_FONT_GAME` | the font `game` | Of the game | its value |
 | `KIT_FONT_READABLE` | the font `readable` | Easier to read | its value |
 | `KIT_SCALE` | the page of the look: the label of the scale | Size of the windows | no label |
+| `KIT_HARM_ICONS` | the page of the look: the label of `harmIcons` (*proposed*) | Harmful effects | no label |
+| `KIT_HARM_ICONS_NOTE` | under that label (*proposed*) | In a fight the change waits until it ends | no note |
+| `KIT_HARM_ICONS_SIGNS` | the value `signs` (*proposed*) | Signs | its value |
+| `KIT_HARM_ICONS_SPELLS` | the value `spells` (*proposed*) | Spell icons | its value |
 | `KIT_YES` | the yes of the page of the look | Yes | a tick, with a cross for no (both texts are needed) |
 | `KIT_NO` | its no | No | a cross, with a tick for yes |
 
@@ -986,6 +992,7 @@ The keys the kit asks to `get` and `set`. The values are in `choices` in the dat
 | `font` | `kit`, `game`, `readable` | `kit` |
 | `textSize` | 100, 115, 130 % | 100 |
 | `scale` | 80 to 150 %, by 10 | 100 |
+| `harmIcons` | `signs`, `spells`: what harms on [a unit](#the-frame-of-a-unit), its sign or the picture of the spell (*proposed*) | `signs` |
 | `window.<id>` | place and size of a window, as the player left it: `{ x, y, width, height }`, the last two only if the player pulled it ([ADR 0008](adr/0008-where-a-window-is.md)) | — |
 | `frame.<id>` | where the player put the frames of a unit: `{ x, y }`, the top left corner from the middle of the screen. The `id` is `player`, `target`, `focus`, `group` or `pets` | — |
 | `table.<id>` | the order the player chose in a table: `{ column, descending }`, the `id` of the column and yes or no | — |
