@@ -636,6 +636,45 @@ Each in a step of its own, before the release.
 - **Proposed:** the name `fontSize`; from 12 to 34 points, held with no error; the size of the text the player chose counts on it; the icons and the menu of a Select keep their sizes.
 - Not in this step, that Unspoken has: a button whose words go on more lines and that grows with them (its answers in the dialogues), and icon buttons that grow with the words.
 
+### K3.34 — Wider windows, and the colour of what is on
+- Depends on: K2.3. Asked by Threatwarden, by the owner's answers of 2027-01-01 (Q171 and Q172 there): its players keep what they have today
+- Scope, two things:
+  - **An addon may ask wider limits for the scale of the windows.** The kit has 80 to 150 % by 10, and that stays for who asks nothing. Threatwarden needs 50 to 200 % by 5. The form of the look and the windows follow the limits of
+    the addon. What happens to the least size of a drawn text (10 points, [the fonts](../look.md#fonts)) under 80 % is decided here, looked at on real windows at 50 %: no text may come out of its place.
+  - **The colour of what is on is a choice of the player**, in every addon: teal, as today and as the first value, or the colour of the theme. Every component follows it at once, and the page of the look has the row. Each colour of
+    the theme that takes its place is measured with the same rules as the teal; a pair that cannot pass is an exception with its name, its number and its reason, as in ADR 0032 of Threatwarden.
+- Proposed: Sonnet, high effort. Few lines in the engine, many pairs to measure.
+- Done when:
+  - [ ] An addon that asks nothing is as before, value by value.
+  - [ ] On the mock client, windows, tables and forms at 50, 75 and 200 %, in compact and in full style, have no text out of its place.
+  - [ ] In three themes, three palettes and high contrast, both choices pass the checks, or the exception is named in [ADR 0004](../adr/0004-the-rules-of-the-look.md).
+  - [ ] The gallery shows both.
+  - [ ] The owner saw it in the game.
+
+### K3.35 — The font follows the letters of a name
+- Depends on: K3.34, because it writes the same files. Asked by Threatwarden and Accord
+- Scope: a player can have a name in any alphabet, whatever the language of the interface. A text that holds a name takes a font that draws it, at the kind and size it was made with, and goes back to its own font when the row is used again
+  for a usual name. Today only `Media.SetAlphabetFont` does it, for who calls it. Start from `Core/TextScript.lua` and `Theme.SetNameText` of Threatwarden (its ADR 0035), with what Accord does better.
+- A secret value is never read, and never changes the font. A plain text costs almost nothing. Without the alphabets of the kit in the package, the font of the game draws them, as now.
+- Proposed: Opus, medium effort: three copies of the same rule to join, and the cost counts in a fight.
+- Done when:
+  - [ ] Names in Latin with all its letters, Greek, Cyrillic, kana, Hangul and Han are drawn by a font that has those letters; a test reads the fonts and fails when the table says otherwise.
+  - [ ] Text, Table, List, the frames of the units and the tooltips use it where a name can be.
+  - [ ] It follows a change of font, theme, size and scale while it is shown.
+  - [ ] The cost of a thousand usual names is measured and written.
+  - [ ] The gallery shows it, and the owner saw it in the game.
+
+### K3.36 — A family in a folder loaded when it is needed
+- Depends on: K3.33. Asked by Threatwarden, for the tables and the charts of its reports, and by Accord, for one chart
+- Scope: how an addon keeps the core in its main folder and a family in another folder of its own, loaded when it is opened: what each folder names, how the second receives the kit, where the media are found, what the packager and `kit.py`
+  need. Written in [ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md) and in `UI/README.md`, and proved, not only described. `LineChart` can be taken without the rest of the charts, as `Range`, `Chip` and `Progress` can.
+- Proposed: Sonnet, high effort.
+- Done when:
+  - [ ] A test builds an example addon of two folders with the real files of the kit: the second is loaded later, and a table and a chart in it follow the theme, the settings and Escape of the first.
+  - [ ] `kit.py fetch`, `check`, `check-addon` and `check-package` accept it, and refuse the wrong one.
+  - [ ] What `LineChart` alone weighs is measured and written.
+  - [ ] Not loaded in the game: said as such.
+
 ### K3.R — Release
 - Depends on: K1.10, K2.8, every step above
 - Scope: `v1.0.0`, the first tag, for K1 to K3 together. The owner's decision, 2027-01-01, with everything that is written in it.

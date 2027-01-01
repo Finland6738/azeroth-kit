@@ -115,6 +115,17 @@ built and was run once in the game: most answers are in, three lines are still t
     [written down](../mock-on-threatwarden.md).
   - [ ] The game answered lines 66 to 69 of [the checks](../client-facts.md#checks-for-the-game), and what differs is corrected.
 
+### K1.11 — The controls Threatwarden's tests ask
+- Depends on: K1.10. Needed by step M28.3 of Threatwarden ([K4](K4-addons.md#what-the-addons-ask-of-the-kit)); [Accord](../mock-on-accord.md) asks a part of it too.
+- Scope: in the mock client, a clock that moves without running the timers (`Mock.StepClock`), the list of who listens to an event (`Mock.Listeners`), the end of the animations at once
+  (`Mock.FinishAnimations`), and a way for the tests of an addon to add a method to every widget of a kind. The getters `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`, `GetMinMaxValues` and
+  `GetTextureSliceMargins`, each with its fact: what is not known of the game is said as such.
+- Not in it: a `/reload` that keeps the saved variables and several clients in one test. Finland Dragon Credit Points asks them, later.
+- Proposed: Sonnet, high effort. The names and their use are known; the care is in not making the mock client kinder than the game.
+- Done when:
+  - [ ] Each of them has tests, and one that shows the mistake it must still refuse.
+  - [ ] On a copy outside the repositories, the same 24 test files of Threatwarden run again, and [the page](../mock-on-threatwarden.md) says what changed, number by number.
+
 ### K1.R — First release of the kit
 - Depends on: K1.8
 - Not a release of its own: the owner chose one for K1 to K3, `v1.0.0` (2027-01-01). Its conditions are in [K3.R](K3-widgets.md#k3r--release).
