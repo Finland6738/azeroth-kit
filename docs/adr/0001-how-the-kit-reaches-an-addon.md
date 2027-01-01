@@ -2,6 +2,7 @@
 
 - Status: Accepted (the mechanism is not built yet: milestone K1 builds and proves it)
 - Amended by [ADR 0002](0002-one-look-for-the-whole-family.md): an addon no longer brings a theme or colours of its own
+- Points 13 to 15 added on 2027-01-01, a decision of the owner: a release goes into the addons every time
 - Date: 2026-12-27
 
 ## Context
@@ -82,6 +83,14 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
 12. A tag `vX.Y.Z` is published only with the owner's yes, and never moved. Milestone N is `v0.N.0`; corrections raise the last number. Before
     `v1.0.0` a new middle number can ask something of the addon, and the changelog says what. A last number never does.
 
+### After each release
+
+13. **Every release of the kit goes into every addon that already uses it**, also one that only raises the last number. The release is finished when each of them names the new tag on its `main`. An addon that
+    has not taken the kit yet is not touched: it enters in its turn ([K4](../roadmap/K4-addons.md)).
+14. The question to the owner for the tag names the addons that will take it, so one yes is enough for both. For each of them: one session, one pull request as in point 10. When a version of that addon is published for the
+    players is asked apart, as always.
+15. An addon whose tests or previews do not pass with the new tag stays on the old one, and that is said to the owner. What is wrong is corrected in the kit, with a new tag, which goes into all of them again.
+
 ## Alternatives considered
 
 - **The copy committed in each addon.** The tests need no network and the pull request shows every changed line. But the same files, about ten
@@ -97,7 +106,8 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
 
 ## Consequences
 
-- A correction reaches the players of an addon only when that addon raises its tag and is released. That is wanted.
+- A correction reaches the players of an addon only when that addon raises its tag and is released. That is wanted: the tag is raised at every release of the kit (point 13), and the owner decides when the addon is released.
+- A release costs one pull request for each addon that uses the kit. So small corrections wait for each other, unless one is urgent.
 - With several addons on, the kit is loaded once for each. **Measured at K2.3**, with the data, the ground, the media and the theme engine: about **225 KB** for the first copy, of which 126 are the data of the look
   before the measuring rules are let go (about 23), and about **175 KB** for each copy after it, because all the addons live in one Lua and share its texts. The six addons together: about 1.1 MB. How: Lua 5.1, 64-bit, on the
   computer (`Tests/measure_theme.py`), after a full collection of the garbage, and not in the game. The components of K3 come on top.

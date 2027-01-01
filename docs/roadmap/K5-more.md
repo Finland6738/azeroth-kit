@@ -71,3 +71,4 @@
 - Scope: `v1.1.0`, after the owner's yes.
 - Done when:
   - [ ] The owner said yes.
+  - [ ] Each addon that uses the kit names this tag on its `main`.

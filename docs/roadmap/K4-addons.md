@@ -31,6 +31,7 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 3. The addon's tests pass before and after. The look does change, for the one of the family: the owner sees the new previews first, and the
    change is in the addon's changelog. The theme and the palette the player had chosen become the nearest ones of the kit, and no other setting is lost.
 4. Something missing in the kit is added to the kit, with a new tag. It is not written in the addon as a copy.
+5. From its first pull request on, an addon takes every new tag of the kit ([ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md), points 13 to 15; the owner's decision, 2027-01-01).
 
 ### K4.1 — The gate
 - Depends on: K1.9, K3.R
@@ -78,3 +79,4 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 - Scope: the names are kept from here on. After the owner's yes.
 - Done when:
   - [ ] Three released addons use the kit, and the owner said yes.
+  - [ ] Each addon that uses the kit names this tag on its `main`.

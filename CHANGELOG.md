@@ -10,6 +10,7 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - Repository: licence (GPL-3.0), rules for the work, folders, documentation check with its tests, and the decision on how the kit reaches an
   addon ([ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md)). Nothing an addon can use yet.
 - Roadmap in four milestones, K1 to K4: the kit is completed and proved with its own gallery addon before any addon changes.
+- Every release of the kit goes into every addon that already uses it ([ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md), points 13 to 15).
 - Comparison of the five copies of the interface the addons have today: where each piece starts from, what to correct, what stays different.
 - One look for the whole family ([ADR 0002](docs/adr/0002-one-look-for-the-whole-family.md)) and how a component is described ([ADR 0003](docs/adr/0003-how-a-component-is-described.md)).
 - The third theme of the family is **Comet**, green, from the values of Threatwarden's *Warden*, measured against *Accord* ([measures](docs/comparison/theme-and-media.md#the-third-theme-accord-against-warden)).
