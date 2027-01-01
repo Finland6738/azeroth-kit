@@ -2,14 +2,14 @@
 
 ![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)
 ![Lua 5.1](https://img.shields.io/badge/Lua-5.1-000080)
-![Version: 1.0.0](https://img.shields.io/badge/version-1.0.0-brightgreen)
+![Version: 1.1.0](https://img.shields.io/badge/version-1.1.0-brightgreen)
 
 **The common base of the interface and of the development tools of one author's World of Warcraft addons:** Azeroth Accord,
 Azeroth Threatwarden, Azeroth Unspoken, Azeroth Prestige and Finland Dragon Credit Points, on the client WoW
 Forever.
 
 > [!IMPORTANT]
-> **The first version is `v1.0.0`.** It is proved by its tests on a mock client and only in part in the game:
+> **The newest version is `v1.1.0`.** It is proved by its tests on a mock client and only in part in the game:
 > [what was not seen there](docs/not-seen-in-the-game.md). The five addons have it in their repositories, and
 > the game does not load it there yet ([K4](docs/roadmap/K4-addons.md)).
 

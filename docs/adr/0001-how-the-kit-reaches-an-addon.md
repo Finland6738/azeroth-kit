@@ -25,7 +25,7 @@ reads it for the release, and the fetched files are not committed. Unspoken has 
    externals:
      <AddonFolder>/Libs/AzerothKit:
        url: https://github.com/Finland6738/azeroth-kit
-       tag: v1.0.0
+       tag: v1.1.0
    ```
 
 2. The copy is fetched, never committed and never edited. A correction is made in the kit. A release is always built from a clean fetch, so a

@@ -693,3 +693,4 @@ Each in a step of its own, before the release.
   - [x] The owner said yes.
   - [x] The whole suite passes on the commit of the tag, as the owner chose: 2,769 passed, 0 failed, 5 skipped (2027-01-01).
   - [x] The gallery is fetched from GitHub, tested and packaged with the tag in place of the local folder: 162 tests, the first real download of the kit (2027-01-01).
+- **After it, `v1.1.0`** (2027-01-02): K1.11 and K3.34 to K3.36, with the owner's yes, which names the five addons too. The whole suite passes on the commit of the tag; its numbers are in the pull request.

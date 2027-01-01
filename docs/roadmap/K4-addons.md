@@ -61,7 +61,7 @@ The refactor is still not started.
 
 ### What the addons ask of the kit
 
-Found while the plans were written. Each comes with a new tag, before the step that needs it. What Threatwarden needs comes first (the owner's choice, 2027-01-01), in four steps: [K1.11](K1-tools.md#k111--the-controls-threatwardens-tests-ask), [K3.34](K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on), [K3.35](K3-widgets.md#k335--the-font-follows-the-letters-of-a-name) and [K3.36](K3-widgets.md#k336--a-family-in-a-folder-loaded-when-it-is-needed). They are written (2027-01-01) and wait for a tag. The rest waits.
+Found while the plans were written. Each comes with a new tag, before the step that needs it. What Threatwarden needs comes first (the owner's choice, 2027-01-01), in four steps: [K1.11](K1-tools.md#k111--the-controls-threatwardens-tests-ask), [K3.34](K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on), [K3.35](K3-widgets.md#k335--the-font-follows-the-letters-of-a-name) and [K3.36](K3-widgets.md#k336--a-family-in-a-folder-loaded-when-it-is-needed). They are in `v1.1.0`. The rest waits.
 
 | What | Asked by | Step |
 |---|---|---|

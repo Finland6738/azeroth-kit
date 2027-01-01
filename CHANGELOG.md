@@ -4,7 +4,9 @@ Each version has a part **What an addon must do**: the steps for an addon that r
 
 ## Unreleased
 
-The kit is in the five addons at `v1.0.0`, not loaded by the game yet, and what they ask of it is written ([K4](docs/roadmap/K4-addons.md#the-first-round-is-done)).
+## v1.1.0 — 2027-01-02
+
+What Threatwarden needs before its refactor, and what the other addons asked with it ([K4](docs/roadmap/K4-addons.md#what-the-addons-ask-of-the-kit)). Nothing of it was seen in the game. Two names changed: `Charts.xml` wants `LineChart.xml` before it, and the lists `letters` and `lacks` of `UI/MediaData.lua` are gone. No addon loads the kit yet, so the owner chose `v1.1.0` and not a new first number.
 
 - **The colour of what is on** (K3.34) is a choice of the player, `activeColour`: teal, as before and still the first value, or the colour of the theme. Every component follows it at once, and `AppearanceForm` has the row. Its colours are measured ([ADR 0004](docs/adr/0004-the-rules-of-the-look.md#the-colour-of-what-is-on)); one pair is an exception: with the theme's colour, in Aurora with the red-green palette, what is on and `success` are 1.7 apart.
 - **The size of the windows** (K3.34): an addon may ask other limits than 80 to 150 % by 10, with `scale = { least, most, step }` in `ns.KitSettings`, within 50 and 200 ([how](docs/look.md#the-scale-an-addon-asks)). From 80 % up nothing changes; under 80 % a text shrinks with its window (*proposed*).
@@ -20,8 +22,6 @@ The kit is in the five addons at `v1.0.0`, not loaded by the game yet, and what 
   list of its own: 435 KB on the mock client, against 850 for all six and 115 for the table ([measured](docs/adr/0001-how-the-kit-reaches-an-addon.md#consequences)). `check-addon` and `check-package` know an addon of two folders. Not tried in the game, nor with the packager.
 - Two defects of the tools: `Mock.Slice` of the mock client gave as the height of a corner the right margin in place of the top one, and `Tests/measure_theme.py` stopped.
 - `EnableMouse` of the mock client now gives back the clicks taken away by `SetMouseClickEnabled(false)`, as the wiki says it does.
-
-Nothing of K3.34 to K3.36 was seen in the game.
 
 ### What an addon must do
 

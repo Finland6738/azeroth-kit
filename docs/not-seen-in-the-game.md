@@ -1,6 +1,6 @@
 # What was not seen in the game
 
-The first release, `v1.0.0`, is proved by the tests on the mock client, and only in part in the game. On 2027-01-01 the owner chose to take the rest as good, to release, and to correct later what turns out wrong.
+The first release, `v1.0.0`, is proved by the tests on the mock client, and only in part in the game. On 2027-01-01 the owner chose to take the rest as good, to release, and to correct later what turns out wrong. Of `v1.1.0` (2027-01-02) nothing that is new was seen in the game.
 This page says what that rest is. A line goes away when somebody saw the thing in the game, with the date in its step of [the roadmap](roadmap/README.md).
 
 ## Known defects, still open

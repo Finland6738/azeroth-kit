@@ -4,9 +4,9 @@ One file for each milestone. A step is one session, one branch and one pull requ
 
 | Milestone | File | Goal | Steps | State |
 |---|---|---|---|---|
-| **K1** | [K1-tools.md](K1-tools.md) | tools and mock client | 10 + R | released in `v1.0.0`; some answers of the game are missing |
+| **K1** | [K1-tools.md](K1-tools.md) | tools and mock client | 11 + R | released in `v1.0.0`, K1.11 in `v1.1.0`; some answers of the game are missing |
 | **K2** | [K2-look.md](K2-look.md) | rules of the look, page to approve, themes, media, motion, keys, bars | 8 + R | released in `v1.0.0` |
-| **K3** | [K3-widgets.md](K3-widgets.md) | the 55 components of the first version | 33 + R | released in `v1.0.0`; [not all seen in the game](../not-seen-in-the-game.md) |
+| **K3** | [K3-widgets.md](K3-widgets.md) | the 55 components of the first version | 36 + R | released in `v1.0.0`, K3.34 to K3.36 in `v1.1.0`; [not all seen in the game](../not-seen-in-the-game.md) |
 | **K4** | [K4-addons.md](K4-addons.md) | the gate, then the addons | 6 + R | the next |
 | **K5** | [K5-more.md](K5-more.md) | three extra themes and the next components | 3 + R | for the future |
 

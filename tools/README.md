@@ -208,7 +208,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    uses: Finland6738/azeroth-kit/.github/workflows/docs.yml@v1.0.0
+    uses: Finland6738/azeroth-kit/.github/workflows/docs.yml@v1.1.0
 ```
 
 ```yaml
@@ -224,7 +224,7 @@ jobs:
   wiki:
     permissions:
       contents: write
-    uses: Finland6738/azeroth-kit/.github/workflows/wiki.yml@v1.0.0
+    uses: Finland6738/azeroth-kit/.github/workflows/wiki.yml@v1.1.0
 ```
 
 ```yaml
@@ -244,7 +244,7 @@ jobs:
   release:
     permissions:
       contents: write
-    uses: Finland6738/azeroth-kit/.github/workflows/release.yml@v1.0.0
+    uses: Finland6738/azeroth-kit/.github/workflows/release.yml@v1.1.0
     with:
       draft-tag: ${{ inputs.draft_tag }}
     secrets:
