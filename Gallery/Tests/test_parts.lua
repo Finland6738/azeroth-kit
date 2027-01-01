@@ -124,7 +124,10 @@ local THERE = {
 		eq(#onScreen("LineChart"), 1)
 		truthy(onScreen("LineChart")[1].kit.ground.leftName[1]:IsShown())
 	end,
-	["typing chartcolumns"] = function() eq(#onScreen("BarChart"), 1) end,
+	["typing chartcolumns"] = function()
+		eq(#onScreen("BarChart"), 1)
+		truthy(onScreen("BarChart")[1].kit.bars.count > 0, "no column is drawn")
+	end,
 	["typing chartlines"] = function() eq(#onScreen("LineChart"), 5) end,   -- the three lines, and one small in each of four rows
 	["typing chartareas"] = function() eq(#onScreen("LineChart"), 2) end,
 	["typing chartround"] = function() eq(#onScreen("DonutChart"), 2) end,

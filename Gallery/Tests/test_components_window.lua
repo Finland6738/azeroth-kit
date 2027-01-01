@@ -110,6 +110,22 @@ describe("the window of the components", function()
 		end)
 	end
 
+	it("draws every case of the points: they have a place on both axes", function()
+		command("components ScatterPlot")
+		ns.Components.Finish()
+		local page, drawn = ns.Components.page, 0
+		for i, case in ipairs(page.cases) do
+			local chart = found(page.made[i], "ScatterPlot", nil, true)[1] or page.made[i]
+			local options = chart.kit.options
+			if not (options.loading or options.series[1] == nil) then
+				truthy(chart.kit.geometry, case.label)
+				drawn = drawn + 1
+			end
+		end
+		truthy(drawn > 30, drawn)
+		clean()
+	end)
+
 	it("makes a large page a few cells at a frame", function()
 		command("components Button")
 		local page = ns.Components.page

@@ -369,7 +369,7 @@ asked, with the id of the fact. G13 and G14 are asked by no line but by the step
 writes one report to copy, and only line 7 is left to paste. A picture of the chat is enough, without the name of the character. At the end, `/console scriptErrors 0` and `/reload`: line 4 may leave a ticker
 running.
 
-The third column is what the game answered on 2026-12-27 and 2026-12-28, and what the mock client answers where it can; the lines still to ask are 52, 64 and 65. J3 waits for a raid and G8 for a frame that is dragged: no line asks them so. A different answer is not a fault: it corrects the table, the mock client and the test, together.
+The third column is what the game answered on 2026-12-27 and 2026-12-28, and what the mock client answers where it can; the one line still without an answer is 52. J3 waits for a raid and G8 for a frame that is dragged: no line asks them so. A different answer is not a fault: it corrects the table, the mock client and the test, together.
 
 | No. | Line | Expected |
 |---|---|---|
@@ -489,6 +489,9 @@ empty. That is also so while an animal that you ran away from still fights. V6 a
 
 **Answered later on 2026-12-28**, V6, in a fight: your own armour is secret as that of a creature is, so the marks of armour are on nobody
 then; the resistance of a creature can be read. V7 is still to ask.
+
+**Answered on 2027-01-01**, with the gallery `kit-eb4b91d`: line 7 (E1, E10) as expected, and lines 64 (V14, on an ordinary creature) and 65 (V15) as expected. Line 52 (V7)
+raised `attempt to index local 'd' (a nil value)`: the game gave no control of the target. Which spell was used is not known, so nothing is said of V7.
 
 ## The measures of 2026-12-28
 

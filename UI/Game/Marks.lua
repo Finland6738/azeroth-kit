@@ -123,12 +123,15 @@ end
 
 -- --- a hidden one -----------------------------------------------------------------------------------------------------------
 
--- A StatusBar nobody sees, with the end of its fill to hang things on. `key`: whose health it holds.
+-- A StatusBar nobody sees, with the end of its fill to hang things on. `key`: whose health it holds. Its fill is transparent too: in the
+-- game these were seen as white boxes with the alpha of the frame alone.
 local function unseen(self)
 	local bar = CreateFrame("StatusBar", nil, self.frame)
 	bar:SetStatusBarTexture(Client.WHITE)
 	bar:SetAlpha(0)
-	return { bar = bar, fill = bar:GetStatusBarTexture() }
+	local fill = bar:GetStatusBarTexture()
+	Client.Colour(fill, 1, 1, 1, 0)
+	return { bar = bar, fill = fill }
 end
 
 local function cutting(parent)

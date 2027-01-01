@@ -267,6 +267,12 @@ describe("the frames of units", function()
 		command("units off")
 		truthy(AzerothKitGalleryOwn:IsVisible())
 		contains(said(), ns.L["FRAMES_OFF_FIGHT"])
+		-- in sight until then, so it goes on following the game
+		health = 900
+		me()
+		Mock.Fire("UNIT_HEALTH", "player")
+		eq(plain(mine():Get("value")), 900)
+		contains(table.concat(ns.UnitFrames.Lines(), "\n"), "changes of your health or resource heard: 1")
 		Mock.LeaveCombat()
 		falsy(AzerothKitGalleryOwn:IsShown())
 		clean()

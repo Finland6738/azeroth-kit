@@ -238,7 +238,8 @@ for _, case in ipairs(AREAS) do CASES[#CASES + 1] = case end
 local BARS = {
 	{ { "variant", "columns" }, function() return { series = both() } end },
 	{ { "variant", "bars" }, ranking },
-	{ { "stacked" }, function() return { series = series({ kinds() }, { "CHART_EXPLORING", { 3, 2, 4, 1, 5, 8, 6 } }), stacked = true } end },
+	{ { "stacked" }, function() local quests, kills = kinds()
+		return { series = series(quests, kills, { "CHART_EXPLORING", { 3, 2, 4, 1, 5, 8, 6 } }), stacked = true } end },
 	{ { "stacked", "group" }, function() return { series = groups(), stacked = true } end },
 	{ { "range" }, hours },
 	{ { "line" }, function()
@@ -395,7 +396,7 @@ end
 
 -- What only the game can say of a chart of columns: their round ends, and how they grow one after the other.
 function Showcase.NamedBars(parent)
-	return Widgets.BarChart(parent, { width = 460, height = 260, series = series({ kinds() }), stacked = true, values = true,
+	return Widgets.BarChart(parent, { width = 460, height = 260, series = series(kinds()), stacked = true, values = true,
 		text = L["CHART_TITLE_DONE"] })
 end
 

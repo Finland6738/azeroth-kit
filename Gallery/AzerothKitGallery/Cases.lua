@@ -71,6 +71,23 @@ local function series(words)
 	return { { text = words.text .. " 1", points = points }, { text = words.text .. " 2", points = { 50, 46, false, -12, 8 } } }
 end
 
+-- The points of a chart with two axes of numbers (ScatterPlot): the same two series, each point with its place across and a size.
+local function points(words)
+	local out = series(words)
+	for _, one in ipairs(out) do
+		for i, value in ipairs(one.points) do
+			local y = type(value) == "table" and value.y or value
+			one.points[i] = y and { x = i * 10, y = y, size = i, text = words.text:sub(1, 1) .. i } or false
+		end
+	end
+	return out
+end
+
+-- The series a component draws.
+local function drawn(component, words)
+	return (component.options.xScale and points or series)(words)
+end
+
 -- What a tooltip says: a title, a line and a line of a kind.
 local function lines(words) return { title = words.text, words.text, { text = words.text, token = "warning" } } end
 
@@ -78,7 +95,7 @@ local function lines(words) return { title = words.text, words.text, { text = wo
 local function samples(component, name, spec, words)
 	if NAMED[name] then return { NAMED[name] } end
 	if name == "choices" then return { choices(words), full(words) } end
-	if name == "series" then return { series(words), {} } end
+	if name == "series" then return { drawn(component, words), {} } end
 	if name == "zones" then
 		return { { x = 30, y = 20, topLeft = words.text, topRight = words.text, bottomLeft = words.text, bottomRight = words.text } }
 	end
@@ -139,7 +156,7 @@ function Cases.Of(component, words)
 	if component.options.seconds then needed.seconds = 0 end
 	-- what takes rows or choices shows some
 	if component.options.rows and component.options.choices then needed.choices = choices(words) end
-	if component.options.series then needed.series = series(words) end
+	if component.options.series then needed.series = drawn(component, words) end
 	-- a bar of a cast is empty when nobody casts
 	if component.options.casting then needed.casting, needed.value, needed.max = "cast", 1.7, 3 end
 	if component.options.columns then

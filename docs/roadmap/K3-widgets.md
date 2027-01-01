@@ -309,7 +309,7 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
 - Proposed: Opus, high effort. The container the client offers is new to the kit, and what it does in a fight is not known.
 - Done when:
   - [x] The common tests pass, and nothing is created or turned on in a fight. On the mock client, where either makes a test fail.
-  - [ ] The owner saw it in the game: one own effect put, expired and put again.
+  - [x] The owner saw it in the game: one own effect put, expired and put again (2027-01-01, `kit-eb4b91d`: it lacked twice and came back once).
 - Added to the scope, asked by the owner on 2026-12-29: the heals on their way, on the health, in its colour at 50 %. It is the option `incoming`, of a StatusBar too.
 - In the gallery with `/kitg units`: made-up effects of every kind, and your own on your frame; a fifth step of part 8 of the walk, and the report.
 - **Not seen in the game (2026-12-31), all of it.** First: whether an addon may make the rows of the client and hand its pictures to them (V25), and whether they go on in a fight (V26). Where they are refused the strips stay empty. Then what the game says of the heals on their way (V27), and whether the four signs are told apart at that size.
@@ -328,7 +328,7 @@ Approved on 2026-12-29 on a drawing the coordinating session made, which stays o
 - Proposed: Opus, high effort. The game orders protected frames by itself, and a mistake shows only in a fight.
 - Done when:
   - [x] Tests on the mock client: members who enter and leave, also in a fight; nothing protected is touched in a fight; the frames of the game come back.
-  - [ ] The owner moved, locked and reloaded in the game. **A real party and a real raid cannot be tried with one character**, and it is said.
+  - [x] The owner moved, locked and reloaded in the game (2027-01-01, `kit-eb4b91d`). **A real party and a real raid cannot be tried with one character**: they were not.
 - In the gallery with `/kitg groups`, off at every start: the five over the real units, a made-up party and a made-up raid of forty with their pets, in rows and in columns; a sixth step of part 8 of the walk, and the report.
 - **The cost of forty**, on the mock client: 493 ms and 33 MB in all, 5,225 frames of the client. One place for each frame of the game makes the longest 20 ms, so it is done so ([ADR 0006](../adr/0006-how-the-code-is-built.md), point 65). What it takes in the game is not known.
 - **Not seen in the game (2026-12-31), all of it.** With one character: whether the client's header makes the buttons for who is alone, whether the frames of the game go and come back (K17, K18), moving, and the place after a `/reload`. **Not with one character:** a real party and a real raid, who enters or leaves in a fight, and the pets of others. A pet of your own shows in the group of the pets for a class that has one.
@@ -596,6 +596,10 @@ Each in a step of its own, before the release.
 - [x] The step `copy` asked to paste in the note of the panel, and the owner pasted in the window, on the long CopyBox (2026-12-29). It now has a box to paste in, and the gallery looks there by itself. Tested on the mock client; the step is to be done again in the game.
 - [ ] A disabled button was white until the pointer went over it (2026-12-28, part 2 `tips`). The cause is not known: the kit writes nothing on its ground after the colour. Put again at the next frame, it was still white in the third check, 2026-12-29: at that frame the window is still entering. Now the opacity goes with a call of its own, the way that works for the
   layer of the pointer, and the colours are put again when the entry has ended (G14, a guess). To be tried in the game: part 5 `shapes`, a picture and the report, then part 2 `tips`.
+- [ ] White boxes over the frames of every unit whose greatest health is hidden (2027-01-01): the StatusBars of the marks, which are not to be seen, were seen with the alpha of their frame alone. Why is not known. Their fill is transparent too now, by `Client.Colour` (G14), on a likely cause. Tested on the mock client. To be tried in the game: part 5 `bars`, `/kitg units`.
+- [ ] The chart of columns of the step `chartcolumns` was empty, and almost every case of the ScatterPlot in the page of the components (2027-01-01): the gallery gave the first one series with no numbers, and the second points with no place across. Both are corrected. Tested on the mock client. To be tried in the game: part 4, `/kitg components ScatterPlot`.
+- [ ] The frame of `/kitg units` closed in a fight stayed in sight and no longer followed the game: it does until it goes. Found in the code. The owner also saw it still in the walk with the window open (2027-01-01, step 8.3), and saw it move later: that is not explained, and the report now counts the changes it heard.
+- [ ] Words could not be selected in a TextArea once something was written in it, still in `kit-eb4b91d` (2027-01-01, step `area`), while the plain box of the game could. The report says nothing was written on the box while the button was held. The cause is not known.
 
 ### K3.R — Release
 - Depends on: K3.10 to K3.19, and the corrections above. Whether K3.20 to K3.23, and the charts of K3.24 to K3.30, enter this version or the next is for the owner to say

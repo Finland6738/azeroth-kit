@@ -527,6 +527,18 @@ describe("the marks the game places", function()
 		end
 	end)
 
+	-- in the game the alpha of the frame alone left them as white boxes
+	it("are transparent in the fill too of the StatusBars that are not seen", function()
+		local one = put({ marks = true, max = Mock.Secret(9096), width = 200 })
+		settle()
+		for _, list in ipairs({ one.kit.marks.gates, one.kit.marks.rulers }) do
+			for _, its in pairs(list) do
+				eq(its.fill:GetAlpha(), 0)
+				eq(its.bar:GetAlpha(), 0)
+			end
+		end
+	end)
+
 	it("have their value again after new limits, for a client that keeps a value inside them", function()
 		local one = put({ marks = true, max = Mock.Secret(9096), width = 60 })
 		settle()

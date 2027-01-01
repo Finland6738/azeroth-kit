@@ -18,7 +18,7 @@ local PLACE = { x = -55, y = 20, width = 560, height = 520 }
 local LEFT, TOP = 640, 270   -- where the button is, from the middle of the screen: at the left of the window
 local MINE = "player"
 
-local saw = { clicks = {}, blocked = 0 }
+local saw = { clicks = {}, blocked = 0, feeds = 0 }
 local button, frame, window, listening
 local look = { colours = "relation", number = "both", casts = "on", lacking = "edge" }   -- what the buttons of the window chose
 
@@ -30,8 +30,9 @@ local function chosen() return Client.Plain((Client.Ask("UnitIsUnit", "target", 
 
 -- --- your own ------------------------------------------------------------------------------------------------------------------
 
+-- Also while it is off but still in sight: closed in a fight, the button stays until the fight ends.
 local function fill(what)
-	if not (frame and UnitFrames.on) then return end
+	if not (frame and (UnitFrames.on or button:IsShown())) then return end
 	if what == "feed" then
 		Units.Give(frame, MINE, "health")
 		Units.Give(frame, MINE, "resource")
@@ -150,7 +151,10 @@ local function listen()
 	if listening then return end
 	listening = true
 	Live.Listen(UnitFrames, function(what, unit)
-		if what ~= "aura" and (unit == nil or unit == MINE) then fill(what) end
+		if what ~= "aura" and (unit == nil or unit == MINE) then
+			if what == "feed" then saw.feeds = saw.feeds + 1 end
+			fill(what)
+		end
 	end)
 	Theme.Changed:Listen(UnitFrames, function()
 		if UnitFrames.on then named() end
@@ -214,6 +218,7 @@ function UnitFrames.Lines()
 			.. "; distance: " .. kind(far) .. ", measured: " .. (Client.IsSecret(measured) and "hidden" or tostring(measured))
 			.. "; seen: " .. kind((Client.Ask("UnitIsVisible", MINE))),
 		"actions the game blocked: " .. saw.blocked,
+		"changes of your health or resource heard: " .. saw.feeds,
 	}
 	for _, part in ipairs({ OwnEffects, CastBars }) do
 		for _, one in ipairs(part.Lines()) do out[#out + 1] = one end
