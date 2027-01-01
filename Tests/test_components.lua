@@ -178,9 +178,11 @@ for _, name in ipairs(names) do
 		end)
 
 		-- G13: a picture smaller than its file is drawn smaller, corners and lines too. Only what is round is made for that, at its own height.
+		-- The ring of a bubble is as wide as its data says, so no list of heights has it: it takes the nearest drawing, and stays a circle as long
+		-- as it is no larger than the file. Its line is then a little thinner or thicker, never more than an eighth thicker.
 		it("draws every shape as large as its file, or round at its own height, in every case", function()
 			local parent, wrong = window(), {}
-			local data, sides = Kit.MediaData, {}
+			local data, sides, free = Kit.MediaData, {}, {}
 			for _, disc in ipairs(data.discs) do sides[disc[2]] = disc[1] end
 			local function look(region, note)
 				local file = region:GetObjectType() == "Texture" and region:GetTexture()
@@ -190,7 +192,10 @@ for _, name in ipairs(names) do
 				local low = math.min(region:GetWidth(), region:GetHeight())
 				local height, radius = name:match("^round2?_(%d+)$"), name:match("^[fr]i[ln][lg]2?_(%d+)$")
 				local good
-				if height then
+				if height and free[region] then
+					local part = low / height
+					good = low <= 2 * cut[1] + 2 and part >= .7 and part <= 1.125 + 1e-6
+				elseif height then
 					good = math.abs(low - height) < 1.01
 				elseif radius then
 					good = low >= (tonumber(radius) <= 8 and 16 or tonumber(radius) <= 16 and 32 or 64) - .01
@@ -212,6 +217,7 @@ for _, name in ipairs(names) do
 					case.options.height = case.options.height and 120
 				end
 				local widget = made(component, case, parent)
+				for _, ring in ipairs(widget.kit.bubbles and widget.kit.bubbles.rings or {}) do free[ring] = true end
 				visit(widget, case.label)
 			end
 			deepEq(wrong, {})

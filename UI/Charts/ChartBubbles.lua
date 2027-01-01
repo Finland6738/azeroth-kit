@@ -9,6 +9,8 @@
 --   bubbles:Lit(one)                              a ring of the colour of the texts around the bubble `one`; nothing: none
 --   bubbles:Rest()                                all of it away
 --
+-- The ring takes the drawing of a round thing nearest to its side, which follows the data: a circle at every side a bubble has, its line of
+-- 1.4 to 2.25 points (docs/client-facts.md, G13).
 -- A disc has no frame of its own: the order is that of the layers and sublevels of the plot, two for each depth (the disc, then its ring), so the
 -- chart needs no more levels of frames than any other. MOST is how many depths there are: more bubbles lying on each other than that share the top.
 local _, ns = ...

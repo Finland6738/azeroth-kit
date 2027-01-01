@@ -8,6 +8,8 @@ Each version will have a part **What an addon must do**: the steps for an addon 
 - Corrected after the check in the game of 2027-01-01: the StatusBars of the marks, seen as white boxes where the greatest health is hidden, have a transparent fill too (a likely cause, not a proved one); in the gallery the
   chart of columns and the cases of the ScatterPlot were empty, and the frame of a unit closed in a fight no longer followed the game.
   **Not seen in the game.** Words still cannot be selected in a TextArea once written in.
+- The common tests allow the ring of a bubble of `ScatterPlot`, as wide as its data says, the nearest drawing of a round thing: one of them failed on it. The chart draws as before: at every size the ring is a
+  circle, its line 1.4 to 2.25 points instead of 2. A new test of the chart proves it on the mock client. **Not seen in the game.**
 - Repository: licence (GPL-3.0), rules for the work, folders, documentation check with its tests, and the decision on how the kit reaches an
   addon ([ADR 0001](docs/adr/0001-how-the-kit-reaches-an-addon.md)). Nothing an addon can use yet.
 - Roadmap in four milestones, K1 to K4: the kit is completed and proved with its own gallery addon before any addon changes.

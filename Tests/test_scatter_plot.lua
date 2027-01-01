@@ -254,6 +254,26 @@ describe("bubbles", function()
 		end
 	end)
 
+	-- G13: a drawing larger than the ring is made smaller whole, so the ring stays a circle; its line, 2 points on the height of the drawing, is
+	-- as much thinner or thicker as the ring is lower or higher than that height.
+	it("have a round ring of about 2 points at every size, from the least to the most", function()
+		local least, most = Kit.ThemeData.bubbles.least, Kit.ThemeData.bubbles.most
+		local points = {}
+		for half = 2 * least, 2 * most do
+			points[#points + 1] = { x = half, y = half, size = (half / (2 * most)) ^ 2 }
+		end
+		local one = chart({ variant = "bubbles", series = { { points = points } } })
+		eq(one.kit.bubbles.count, #points)
+		for i = 1, one.kit.bubbles.count do
+			local ring = one.kit.bubbles.rings[i]
+			local side, drawn = ring:GetWidth(), tonumber(ring:GetTexture():match("round2_(%d+)%.tga$"))
+			truthy(side <= 2 * Mock.Look(ring).sliceMargins[1] + 2, side .. ": larger than its drawing")
+			local line = 2 * side / drawn
+			truthy(line >= 1.4 and line <= 2.25 + 1e-6, side .. ": a line of " .. line)
+		end
+		deepEq(Mock.errors, {})
+	end)
+
 	it("lie the larger under the smaller, each with its ring over its own disc", function()
 		local one = chart({ variant = "bubbles", series = { { points = { { x = 5, y = 5, size = 100 }, { x = 5, y = 5, size = 4 }, { x = 5, y = 5, size = 25 } } } } })
 		local under = {}
