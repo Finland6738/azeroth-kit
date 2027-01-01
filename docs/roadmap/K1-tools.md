@@ -93,8 +93,8 @@ built and was run once in the game: most answers are in, three lines are still t
 
 ### K1.9 — The mock client: the domains
 - Depends on: K1.3. Not needed by K2 and K3; it is finished before the gate.
-- Scope: files an addon takes only if it needs them: guild, group, chat, encoding, units, items. What only one addon uses stays in that addon. Unspoken and
-  Chronicle have a mock client of their own, and take its facts.
+- Scope: files an addon takes only if it needs them: guild, group, chat, encoding, units, items. What only one addon uses stays in that addon. Unspoken
+  has a mock client of its own, and takes its facts.
 - Proposed: Sonnet, high effort.
 - Done when:
   - [x] Each file works without the others (`Tests/test_mock_take.lua`). Of the data in the tooltip only the name of an item is there: the rest is

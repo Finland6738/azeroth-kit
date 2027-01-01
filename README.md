@@ -5,7 +5,7 @@
 ![State: in preparation](https://img.shields.io/badge/state-in%20preparation-orange)
 
 **The common base of the interface and of the development tools of one author's World of Warcraft addons:** Azeroth Accord,
-Azeroth Threatwarden, Azeroth Unspoken, Azeroth Prestige, Finland Dragon Credit Points and Azeroth Chronicle, on the client WoW
+Azeroth Threatwarden, Azeroth Unspoken, Azeroth Prestige and Finland Dragon Credit Points, on the client WoW
 Forever.
 
 > [!IMPORTANT]

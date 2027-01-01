@@ -18,7 +18,6 @@ follows (the owner's decision, 2027-01-01); so Unspoken is the third.
 | 3 | **Unspoken** | tools, look, widgets | first a list of externals and a packager that reads it; its widgets have other names |
 | 4 | **Finland Dragon Credit Points** | tools, look, widgets | the oldest copy |
 | 4 | **Prestige** | tools, look, widgets | its own theme gives way to the common one; it opened with that, now with Nebula |
-| 4 | **Chronicle** | tools | no interface of the kit is planned |
 
 The first addon is the pilot: the next one starts when its release has been in the players' hands without a
 defect of the kit.
@@ -73,11 +72,6 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 - Depends on: K4.2 to K4.4
 - Done when:
   - [ ] No copy is left.
-
-### K4.7 — Chronicle
-- Depends on: K4.4
-- Done when:
-  - [ ] Its tools come from the kit.
 
 ### K4.R — `v1.0.0`
 - Depends on: K4.2 to K4.4

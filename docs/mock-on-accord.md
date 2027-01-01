@@ -64,7 +64,7 @@ or empty one (Y2). No test of Accord sees what its callers then do with it.
 ## What only one addon uses
 
 The count of 2026-12-28: each name in the code (not the tests, not the libraries) of the six addons at `origin/main`. A name that two or more use is
-in a domain. These are used by one only, so they stay in that addon's own mock. A Accord, T Threatwarden, U Unspoken, F FDCP, P Prestige, C Chronicle.
+in a domain. These are used by one only, so they stay in that addon's own mock. A Accord, T Threatwarden, U Unspoken, F FDCP, P Prestige, C one that is not public.
 
 | Domain | Whose, and what |
 |---|---|
