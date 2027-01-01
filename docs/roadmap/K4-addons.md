@@ -8,18 +8,19 @@
 
 ## Order
 
-First the addons that are released and in use, then the others (the owner's decision, 2026-12-27).
+First the addons that are released and in use, then the others (the owner's decision, 2026-12-27). Of the first three, Threatwarden opens and Accord
+follows (the owner's decision, 2027-01-01); so Unspoken is the third.
 
 | Turn | Addon | Takes | Notes |
 |---|---|---|---|
-| 1 | **Accord** | tools, look, widgets | the largest; most of the kit comes from it |
-| 1 | **Threatwarden** | tools, look, widgets | compact style |
-| 1 | **Unspoken** | tools, look, widgets | first a list of externals and a packager that reads it; its widgets have other names |
-| 2 | **Finland Dragon Credit Points** | tools, look, widgets | the oldest copy |
-| 2 | **Prestige** | tools, look, widgets | its own theme gives way to the common one; it opened with that, now with Nebula |
-| 2 | **Chronicle** | tools | no interface of the kit is planned |
+| 1 | **Threatwarden** | tools, look, widgets | the pilot; compact style |
+| 2 | **Accord** | tools, look, widgets | the largest; most of the kit comes from it |
+| 3 | **Unspoken** | tools, look, widgets | first a list of externals and a packager that reads it; its widgets have other names |
+| 4 | **Finland Dragon Credit Points** | tools, look, widgets | the oldest copy |
+| 4 | **Prestige** | tools, look, widgets | its own theme gives way to the common one; it opened with that, now with Nebula |
+| 4 | **Chronicle** | tools | no interface of the kit is planned |
 
-Which of the first three opens is decided at the gate. The first addon is the pilot: the next one starts when its release has been in the players' hands without a
+The first addon is the pilot: the next one starts when its release has been in the players' hands without a
 defect of the kit.
 
 The modules of `azeroth-lib` have a gate of their own, in that repository. An addon that takes both takes them in separate pull requests.
@@ -40,21 +41,25 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
   - [ ] Every check of the gallery passed in the game with the version to be used.
   - [ ] The gallery stayed on during normal play, a fight included, with no error in its report.
   - [ ] What is **not** proved is listed in plain words.
-  - [ ] The owner said yes, and chose the first addon.
+  - [ ] The owner said yes. The first addon is chosen: Threatwarden.
 
 ### K4.2 — Accord
-- Depends on: K4.1
+- Depends on: K4.3. The steps keep their numbers; the order is that of the table
 - To correct on the way: in its `.pkgmeta` the entry `assets` has a comment at the end of the line, so the packager does not leave that folder out (4 files, about 0.7 MB). Its published package was not opened to see it.
 - Done when:
   - [ ] No copy is left, and a release with the kit is out.
 
 ### K4.3 — Threatwarden
 - Depends on: K4.1
+- To do first: run its tests on the kit's mock client, as was done for Accord ([what came out](../mock-on-accord.md)): no run of it is written yet.
+- Also first, **proposed**: the kit takes its fifth badge of a state, `WARD`, for a tank that holds the mob. Its values are final in Threatwarden; the kit has the other four.
 - Done when:
   - [ ] No copy is left, and a release with the kit is out.
 
 ### K4.4 — Unspoken
-- Depends on: K4.1
+- Depends on: K4.2
+- Asked of the kit by its session on 2027-01-01, **not agreed yet**: a text at a size in points that the player chooses (12 to 28), painted again when the font or the theme changes, also in an edit box.
+  `Theme.Font` has only the sizes of its kinds. A box that is free on the screen and goes over the windows for a while needs nothing new: the strata `DIALOG`, as the toasts.
 - Done when:
   - [ ] Its package takes the kit from a tag.
   - [ ] No copy is left, and a release with the kit is out.

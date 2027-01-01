@@ -11,7 +11,7 @@ short and plain.
 ## Rules
 
 1. **The kit first, complete and proved; then the addons.** No addon is changed before the kit is finished, checked in the game and
-   approved by the owner. Then Accord, Threatwarden and Unspoken, which are released and in use; FDCP and Prestige after them. Until then
+   approved by the owner. Then Threatwarden, Accord and Unspoken, in this order, which are released and in use; FDCP and Prestige after them. Until then
    the kit is proved with its own gallery addon.
 2. **One new session for each step**, and never two that write the same files. The coordinating session reads the diff and the results of
    the tests, not only the report, keeps the roadmap up to date, and does not write the code of the modules.
