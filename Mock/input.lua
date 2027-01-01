@@ -1,8 +1,8 @@
 -- Part 16: the mouse and the keyboard, given by the test.
 --
--- Imitates: EnableMouse, EnableMouseWheel, SetMouseClickEnabled, IsMouseOver, EnableKeyboard, SetPropagateKeyboardInput, IsKeyboardEnabled,
--- GetPropagateKeyboardInput, IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown, IsMouseButtonDown, GLOBAL_MOUSE_DOWN,
--- UISpecialFrames. Facts I1 to I16, I19 to I21 and I24 of docs/client-facts.md.
+-- Imitates: EnableMouse, EnableMouseWheel, SetMouseClickEnabled, IsMouseEnabled, IsMouseOver, EnableKeyboard,
+-- SetPropagateKeyboardInput, IsKeyboardEnabled, GetPropagateKeyboardInput, IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown,
+-- IsMouseButtonDown, GLOBAL_MOUSE_DOWN, UISpecialFrames. Facts I1 to I16, I19 to I21, I24 and I25 of docs/client-facts.md.
 --
 -- For the tests: Mock.Hover, Mock.Unhover, Mock.MouseDown, Mock.MouseUp, Mock.Click, Mock.MoveMouse, Mock.Drag, Mock.Wheel,
 -- Mock.Slide, Mock.PressAt, Mock.Select, Mock.Key, Mock.Type, Mock.Link, Mock.Modifiers, Mock.Under. A helper that acts on a widget the player could not reach
@@ -26,13 +26,33 @@ local function switch(kind, method, field)
 		record[field] = ui.boolean(on)
 	end
 end
-switch(ui.ScriptRegion, "EnableMouse", "mouse")
+-- I25: EnableMouse sets the clicks and the movements both.
+function ui.ScriptRegion.methods.EnableMouse(self, on)
+	local record = ui.rec(self, "EnableMouse")
+	if ui.blocked(record, "EnableMouse") then return end
+	record.mouse, record.noClicks, record.mouseScript = ui.boolean(on), nil, nil
+end
 switch(ui.ScriptRegion, "EnableMouseWheel", "wheel")
 -- I24: without its clicks a frame still hears the pointer come and go, and a press is for what is under it.
 function ui.ScriptRegion.methods.SetMouseClickEnabled(self, on)
 	local record = ui.rec(self, "SetMouseClickEnabled")
 	if ui.blocked(record, "SetMouseClickEnabled") then return end
 	record.noClicks = not ui.boolean(on) or nil
+end
+-- I25: true when the clicks and the movements are both on. A script for the mouse may turn it on in the client, and that was not
+-- seen: without EnableMouse nobody knows the answer.
+local MOUSE_SCRIPTS = { OnEnter = true, OnLeave = true, OnMouseDown = true, OnMouseUp = true }
+ui.watchers[#ui.watchers + 1] = function(record, name)
+	if MOUSE_SCRIPTS[name] and record.scripts[name] then record.mouseScript = true end
+end
+function ui.ScriptRegion.methods.IsMouseEnabled(self)
+	local record = ui.rec(self, "IsMouseEnabled")
+	if record.noClicks then return false end
+	if record.mouseScript and not record.mouse then
+		error("IsMouseEnabled: the " .. record.kind.name .. " has a script for the mouse and no EnableMouse after it, and whether the "
+			.. "script turns the mouse on is not known (I25)", 2)
+	end
+	return record.mouse or false
 end
 switch(ui.Frame, "EnableKeyboard", "keyboard")
 switch(ui.Frame, "SetPropagateKeyboardInput", "propagate")

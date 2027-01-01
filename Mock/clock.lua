@@ -9,6 +9,9 @@
 --   Mock.Work(ms)                 work inside the frame of now: debugprofilestop sees it, GetTime does not, and the next frame comes
 --                                 as late as the work was long
 --   Mock.SetServerTime(epoch)     moves the date, not GetTime
+--   Mock.StepClock(seconds)       moves GetTime and the date, and no frame goes by: no timer runs, no OnUpdate, no animation moves.
+--                                 The timers whose time came run at the next frame. The game has no such jump: it is for a test of
+--                                 what reads the time by itself. From Azeroth Accord (Tests/mock/10_clock.lua), same owner, GPL-3.0.
 -- And the other parts:
 --   Mock.OnFrame(fn)              fn(elapsed) runs at every frame, in the order they were given: the timers, then OnUpdate (K1.4)
 --
@@ -44,6 +47,7 @@ function Mock.SetServerTime(to)
 	epoch = to - now / MICRO
 end
 function Mock.Work(ms) worked = worked + micro(ms / 1000, "Mock.Work") end
+function Mock.StepClock(seconds) now = now + micro(seconds, "Mock.StepClock") end
 
 -- Frames ----------------------------------------------------------------------------------------------------------------
 

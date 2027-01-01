@@ -6,7 +6,7 @@
 No addon is touched.
 
 *State (2026-12-27): K1.1 to K1.7 done (nothing of K1.3 and K1.4 was tried in the game; the tools of K1.5 were tried only on temporary folders; the package of K1.6 was made with local copies in place of GitHub and not loaded in the game; the workflows of K1.7 published nothing). K1.8 is
-built and was run once in the game: most answers are in, three lines are still to ask (52, 64 and 65). The fonts of the kit did not load in that run, and were seen later the same day (K2.7). K1.9 is written. K1.10 is written (2027-01-01); its four lines for the game, 66 to 69, were not asked.*
+built and was run once in the game: most answers are in, three lines are still to ask (52, 64 and 65). The fonts of the kit did not load in that run, and were seen later the same day (K2.7). K1.9 is written. K1.10 is written (2027-01-01); its four lines for the game, 66 to 69, were not asked. K1.11 is written (2027-01-01): nothing of it was seen in the game.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -123,8 +123,8 @@ built and was run once in the game: most answers are in, three lines are still t
 - Not in it: a `/reload` that keeps the saved variables and several clients in one test. Finland Dragon Credit Points asks them, later.
 - Proposed: Sonnet, high effort. The names and their use are known; the care is in not making the mock client kinder than the game.
 - Done when:
-  - [ ] Each of them has tests, and one that shows the mistake it must still refuse.
-  - [ ] On a copy outside the repositories, the same 24 test files of Threatwarden run again, and [the page](../mock-on-threatwarden.md) says what changed, number by number.
+  - [x] Each of them has tests, and one that shows the mistake it must still refuse.
+  - [x] On a copy outside the repositories, the same 24 test files of Threatwarden run again, and [the page](../mock-on-threatwarden.md) says what changed, number by number.
 
 ### K1.R — First release of the kit
 - Depends on: K1.8

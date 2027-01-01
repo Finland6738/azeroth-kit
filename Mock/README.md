@@ -31,7 +31,11 @@ the real client does not have is an error here too, and what nobody knows is ref
 | `tests.lua` | not the client: `describe`, `it` and the assertions |
 
 **The widgets have what the five interfaces use, and no more.** A method that the client has and the mock client does not is an error that names it: add it here, with its source
-and a test. A field the client does not have answers `nil`, as in the game.
+and a test. A field the client does not have answers `nil`, as in the game. A test of an addon that needs one sooner adds it with `Mock.AddMethod` ([below](#a-test)): it answers
+for itself, and the mock client stays strict for every other name.
+
+Five getters are there for tests to ask: `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`, `GetMinMaxValues` and `GetTextureSliceMargins`. Where nobody knows what the client
+answers, as on a widget that was never told, they refuse ([W21, W22, G18, I25, I26](../docs/client-facts.md)).
 
 The functions of the game that are neither widgets nor in a domain are not here yet. The template `CommunitiesFrameTabTemplate` of the
 game is not here: Accord makes a plain button when it is missing.
@@ -92,6 +96,10 @@ end)
 | load a family of the kit after those it needs, but for what is loaded already | `Mock.LoadFamily(path, name, ns)` |
 | do as in the game with a wrong use of the kit | `_G.KIT_TESTS = nil`: the mock client sets it, and with it the kit raises an error instead of writing one line in its report |
 | let time pass | `Mock.Advance(seconds)`, `Mock.NextFrame()`, `Mock.Work(ms)` for work inside a frame, `Mock.SetServerTime(epoch)` |
+| move the clock and run no timer | `Mock.StepClock(seconds)`: no frame goes by, so no `OnUpdate` and no animation either; what is due runs at the next frame |
+| end the animations that play | `Mock.FinishAnimations()`: their `OnFinished`, the earliest first, then that of the group; one that is paused or repeats for ever is left, and what a script starts goes on |
+| see who listens to an event | `Mock.Listeners(event)`: how many frames registered it, and then the frames; an event the mock client does not know is an error |
+| add a method the mock client does not have | `Mock.AddMethod("Texture", "SetSVG", fn)`: every widget of the type and of those made of it, for the client of that test. A name the client does not have on that type, or one that is there already, is refused |
 | make and read a secret | `Mock.Secret(value)`, `Mock.Reveal(secret)` |
 | look at what happened | `Mock.errors` and `Mock.ClearErrors()`, `Mock.output` (the lines of `print`), `Mock.PendingTimers()` |
 | allow a name to be missing, or take one away | `Mock.MayAsk("Name")`, `Mock.Remove("C_Timer.NewTicker")` |

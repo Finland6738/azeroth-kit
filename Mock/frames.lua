@@ -9,6 +9,8 @@
 -- Gives the tests:
 --   Mock.Fire(event, ...)          a game event, to the frames that registered it, in the order they registered (W9)
 --   Mock.KnowEvent(name, ...)      the event exists; for an event nobody needed here yet
+--   Mock.Listeners(event)          how many frames are registered for the event, seen or not, and then those frames in the order
+--                                  they registered. From Azeroth Threatwarden (Tests/mock/20_frames.lua), same owner, GPL-3.0.
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, ipairs, pairs, tostring, floor, max, min = lua.type, lua.error, lua.ipairs, lua.pairs, lua.tostring,
@@ -293,6 +295,15 @@ ui.keep(frame, "SetHyperlinksEnabled", "hyperlinks", ui.check.flag)
 ui.keep(frame, "SetToplevel", "toplevel", ui.check.flag)
 ui.keep(frame, "SetDontSavePosition", "dontSavePosition", ui.check.flag)
 ui.keep(frame, "SetClampedToScreen", "clampedToScreen", ui.check.flag)
+-- W21: only what SetClampedToScreen was told is known.
+function f.IsClampedToScreen(self)
+	local told = ui.rec(self, "IsClampedToScreen").look.clampedToScreen
+	if told == nil then
+		error("IsClampedToScreen: SetClampedToScreen was not called, and what the client or a template of the game answers then is "
+			.. "not known (W21)", 2)
+	end
+	return told
+end
 ui.keep(frame, "SetClampRectInsets", "clampInsets", ui.check.numbers(4))
 ui.keep(frame, "SetHitRectInsets", "hitInsets", ui.check.numbers(4))
 
@@ -462,15 +473,27 @@ function f.UnregisterEvent(self, event) ui.rec(self, "UnregisterEvent").events[e
 function f.UnregisterAllEvents(self) ui.rec(self, "UnregisterAllEvents").events = {} end
 function f.IsEventRegistered(self, event) return ui.rec(self, "IsEventRegistered").events[event] ~= nil end
 
-function Mock.Fire(event, ...)
-	if not events[event] then error('Mock.Fire: "' .. tostring(event) .. '" is not an event the mock client knows', 2) end
-	local unit = ...
+-- The frames registered for an event, in the order they registered it (W9).
+local function listeners(event)
 	local heard = {}
 	for _, widget in ipairs(frames) do
 		if records[widget].events[event] then heard[#heard + 1] = widget end
 	end
 	lua.table.sort(heard, function(a, b) return records[a].turns[event] < records[b].turns[event] end)
-	for _, widget in ipairs(heard) do
+	return heard
+end
+
+-- An event the mock client does not know is refused: a wrong name would have no listener, and pass.
+function Mock.Listeners(event)
+	if not events[event] then error('Mock.Listeners: "' .. tostring(event) .. '" is not an event the mock client knows', 2) end
+	local heard = listeners(event)
+	return #heard, heard
+end
+
+function Mock.Fire(event, ...)
+	if not events[event] then error('Mock.Fire: "' .. tostring(event) .. '" is not an event the mock client knows', 2) end
+	local unit = ...
+	for _, widget in ipairs(listeners(event)) do
 		local registered = records[widget].events[event]   -- a handler before this one may have taken it away
 		if registered == true or (registered and registered[unit]) then ui.run(widget, "OnEvent", event, ...) end
 	end

@@ -12,6 +12,9 @@
 --
 -- Gives the tests:
 --   Mock.Look(widget)    what was set on it that only the eye sees: a copy, with a field for each setting (colour, texture, ...)
+--   Mock.AddMethod(type, name, fn)   a method the client has and the mock client does not, on every widget of a type and of the
+--                                    types made of it ("Region", "Texture", "Frame", ...), for the client of this test only. A name
+--                                    the client does not have on that type, or one that is there already, is refused.
 --   Mock.ui              for the parts of the mock client, not for tests
 local Mock, G, H = ...
 local lua = H.lua
@@ -23,6 +26,7 @@ Mock.ui = ui
 
 local records = setmetatable({}, { __mode = "k" })   -- widget -> what the mock client holds of it
 ui.records = records
+ui.kinds = {}   -- name -> type of widget
 
 -- Types ---------------------------------------------------------------------------------------------------------------
 
@@ -56,6 +60,7 @@ function ui.kind(name, bases, client)
 		end
 		return nil
 	end }
+	ui.kinds[name] = kind
 	return kind
 end
 
@@ -129,6 +134,24 @@ function Mock.Look(widget)
 	local out = {}
 	for key, value in pairs(record.look) do out[key] = value end
 	return out
+end
+
+-- What a test adds is the test's own answer: the mock client gives none. It is protected in combat as the client protects it.
+function Mock.AddMethod(typeName, method, fn)
+	local kind = ui.kinds[typeName]
+	if not kind then
+		error("Mock.AddMethod: no type of widget '" .. tostring(typeName) .. "' (those of a domain are there after Mock.Use)", 2)
+	end
+	if type(method) ~= "string" or type(fn) ~= "function" then error("Mock.AddMethod: a type, the name of a method and a function", 2) end
+	if look(kind, "methods", method) then
+		error("Mock.AddMethod: a " .. typeName .. " has '" .. method .. "' already: a test adds a method, it does not replace one", 2)
+	end
+	if not clientHas(kind, method) then error("Mock.AddMethod: the client has no '" .. method .. "' on a " .. typeName, 2) end
+	kind.methods[method] = function(self, ...)
+		local record = ui.rec(self, method)
+		if ui.blocked(record, method) then return end
+		return fn(self, ...)
+	end
 end
 
 -- Methods that only keep what the eye would see: a kind, a method, the field of Mock.Look, and how the arguments are checked.

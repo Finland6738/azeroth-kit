@@ -1,7 +1,8 @@
 -- Part 13: the types of frame that do something: buttons, edit box, slider, status bar, scroll frame.
 --
 -- Imitates: Button, CheckButton, EditBox, Slider, StatusBar, ScrollFrame and the template UIPanelScrollFrameTemplate (as a
--- plain scroll frame: what the template adds in the game is not here). Facts I1 to I5, I10, I22, I23 and W15 of docs/client-facts.md.
+-- plain scroll frame: what the template adds in the game is not here). Facts I1 to I5, I10, I22, I23, W15 and W22 of
+-- docs/client-facts.md.
 --
 -- Gives the parts after it: ui.click(record, button, down) and ui.insert(record, text) for what the player does,
 -- ui.selectTo(record, from, to) and ui.disturb(record) for a selection with the mouse.
@@ -207,6 +208,18 @@ function e.ClearHistory(self) ui.rec(self, "ClearHistory") end
 
 -- Slider and status bar ---------------------------------------------------------------------------------------------------
 
+-- W22: only what SetMinMaxValues was told is known; a hidden limit comes back hidden (W15).
+local function givesLimits(m)
+	function m.GetMinMaxValues(self)
+		local record = ui.rec(self, "GetMinMaxValues")
+		if not record.limited then
+			error("GetMinMaxValues: SetMinMaxValues was not called, and what a new " .. record.kind.name .. " answers is not known "
+				.. "(W22)", 2)
+		end
+		return record.minimum, record.maximum
+	end
+end
+
 local slider, s = type_("Slider", nil, function(record)
 	record.mouse, record.minimum, record.maximum, record.value = true, 0, 0, 0
 end)
@@ -231,8 +244,10 @@ end
 function s.SetMinMaxValues(self, low, high)
 	local record = ui.rec(self, "SetMinMaxValues")
 	limits(record, low, high, "SetMinMaxValues")
+	record.limited = true
 	setValue(record, record.value, false)
 end
+givesLimits(s)
 function s.SetValue(self, value) setValue(ui.rec(self, "SetValue"), ui.number(value, "SetValue"), false) end
 function s.GetValue(self) return ui.rec(self, "GetValue").value end
 function s.SetValueStep(self, step) ui.rec(self, "SetValueStep").step = ui.number(step, "SetValueStep") end
@@ -272,8 +287,9 @@ function sb.SetMinMaxValues(self, low, high)
 	else
 		limits(record, low, high, "SetMinMaxValues")
 	end
-	record.look.limits = { low, high }
+	record.limited, record.look.limits = true, { low, high }
 end
+givesLimits(sb)
 function sb.SetValue(self, value)
 	local record = ui.rec(self, "SetValue")
 	if not secretNumber(value) then ui.number(value, "SetValue") end

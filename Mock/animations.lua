@@ -5,6 +5,12 @@
 --
 -- An animation changes no value a script can read (N4): only its time and its scripts are here. A group runs its animations
 -- order by order, also when its region is not seen (N3). Finish lets the pass that runs get to its end (N2).
+--
+-- Gives the tests: Mock.FinishAnimations()   the groups that play now end at once, with the scripts the client would run at their
+--                                            end: OnFinished of each animation, the earliest first, then of the group. No time
+--                                            goes by. A group that is paused, or that repeats for ever, is left: it has no end.
+--                                            What a script starts goes on playing. The name is that of the mock client of Azeroth
+--                                            Threatwarden (Tests/mock/20_frames.lua), same owner, GPL-3.0.
 local Mock, G, H = ...
 local lua = H.lua
 local type, error, ipairs, pairs, tostring, floor, max = lua.type, lua.error, lua.ipairs, lua.pairs, lua.tostring,
@@ -74,9 +80,11 @@ local function plan(record)
 	return start, at
 end
 
-local function finishEach(record, upTo)
+-- `still`, when given, says whether the pass is the one that was being ended: a script may stop it or play it again.
+local function finishEach(record, upTo, still)
 	local start = plan(record)
 	for _, one in ipairs(record.animations) do
+		if still and not still() then return end
 		if not one.done and start[one.order] + one.delay + one.duration <= upTo + TIGHT then
 			one.done = true
 			ui.run(one.object, "OnFinished", false)
@@ -97,7 +105,7 @@ function m.Play(self)
 	end
 	if record.playing then return end
 	rewind(record)
-	record.playing = true
+	record.playing, record.run = true, (record.run or 0) + 1
 	ui.run(self, "OnPlay")
 end
 function m.Pause(self)
@@ -125,6 +133,11 @@ end
 ui.keep(group, "SetLooping", "looping", ui.check.one("NONE REPEAT BOUNCE"))
 ui.keep(group, "SetToFinalAlpha", "toFinalAlpha", ui.check.flag)   -- kept only (N4): LibDBIcon sets it
 
+local function forEver(record, length)
+	local looping = record.look.looping
+	return looping ~= nil and looping ~= "NONE" and length > 0 and not record.finishing
+end
+
 function ui.animate(elapsed)
 	for _, record in ipairs({ lua.unpack(made) }) do
 		if record.playing and not record.paused then   -- N3: seen or not
@@ -132,7 +145,7 @@ function ui.animate(elapsed)
 			local _, length = plan(record)
 			finishEach(record, record.time)
 			if record.playing and record.time + TIGHT >= length then
-				if record.look.looping and record.look.looping ~= "NONE" and length > 0 and not record.finishing then
+				if forEver(record, length) then
 					local over = max(0, record.time - length) % length
 					rewind(record)
 					record.time = over
@@ -143,6 +156,35 @@ function ui.animate(elapsed)
 			end
 		end
 	end
+end
+
+local function endNow(record, run)
+	local function still() return record.playing and not record.paused and record.run == run end
+	if not still() then return end   -- a script of one ended before it stopped it, or played it again
+	local start, ends = plan(record), {}
+	for _, one in ipairs(record.animations) do ends[#ends + 1] = start[one.order] + one.delay + one.duration end
+	lua.table.sort(ends)
+	for _, at in ipairs(ends) do
+		if still() then
+			record.time = max(record.time, at)
+			finishEach(record, record.time, still)
+		end
+	end
+	if still() then
+		record.playing = false
+		ui.run(record.object, "OnFinished", record.finishing or false)
+	end
+end
+
+function Mock.FinishAnimations()
+	local playing = {}
+	for _, record in ipairs(made) do
+		local _, length = plan(record)
+		if record.playing and not record.paused and not forEver(record, length) then
+			playing[#playing + 1] = { record, record.run }
+		end
+	end
+	for _, one in ipairs(playing) do endNow(one[1], one[2]) end
 end
 
 -- N5: how far an animation of a group that plays has got: the share of its time, and after the curve of its smoothing. Only the

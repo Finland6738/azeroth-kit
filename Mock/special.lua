@@ -137,7 +137,7 @@ local t = tooltip.methods
 ui.scripts(tooltip, "OnTooltipCleared")
 
 local function clear(record)
-	record.lines = {}
+	record.lines, record.ofGame, record.left = {}, nil, nil
 	record.look.lines = record.lines
 	ui.run(record.object, "OnTooltipCleared")
 end
@@ -176,6 +176,7 @@ local function asked(method, field, check)
 		clear(record)
 		record.look.item, record.look.spell, record.look.link = nil, nil, nil
 		record.look[field] = check(value, method)
+		record.ofGame = true
 		if ui.tooltipData then ui.tooltipData(self, field, record.look[field]) end
 	end
 end
@@ -183,6 +184,22 @@ asked("SetItemByID", "item", ui.number)
 asked("SetSpellByID", "spell", ui.number)
 asked("SetHyperlink", "link", ui.text)
 function t.GetUnit(self) ui.rec(self, "GetUnit") end
+
+-- I26: the lines the addon or the test wrote; 0 for an empty one. How many an item, a spell or a link has is the game's data, and
+-- whether leaving the screen empties a tooltip is not known.
+ui.hidden[#ui.hidden + 1] = function(record)
+	if record.kind == tooltip and record.lines and #record.lines > 0 then record.left = true end
+end
+function t.NumLines(self)
+	local record = ui.rec(self, "NumLines")
+	if record.ofGame then
+		error("NumLines: how many lines the game makes of an item, a spell or a link is not known (I26)", 2)
+	end
+	if record.left then
+		error("NumLines: the tooltip left the screen, and whether that empties it is not known (I26)", 2)
+	end
+	return #record.lines
+end
 
 -- A tooltip is hidden until it is shown, above everything. The game's is one; a library makes its own (LibDBIcon).
 local function hidden(record)

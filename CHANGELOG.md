@@ -4,11 +4,17 @@ Each version has a part **What an addon must do**: the steps for an addon that r
 
 ## Unreleased
 
-Only documents: the kit is in the five addons at `v1.0.0`, not loaded by the game yet, and what they ask of it is written ([K4](docs/roadmap/K4-addons.md#the-first-round-is-done)).
+The kit is in the five addons at `v1.0.0`, not loaded by the game yet, and what they ask of it is written ([K4](docs/roadmap/K4-addons.md#the-first-round-is-done)).
+
+- **Mock client, the controls Threatwarden's tests ask** ([K1.11](docs/roadmap/K1-tools.md#k111--the-controls-threatwardens-tests-ask)): `Mock.StepClock` moves the clock and runs no timer,
+  `Mock.Listeners` says who listens to an event, `Mock.FinishAnimations` ends the running animations at once, and `Mock.AddMethod` adds to every widget of a type a method the client has
+  and the mock client does not. The getters `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`, `GetMinMaxValues` and `GetTextureSliceMargins`: where nobody knows what the client answers,
+  they refuse ([facts W21, W22, G18, I25, I26](docs/client-facts.md)). Nothing of it was tried in the game.
+- `EnableMouse` of the mock client now gives back the clicks taken away by `SetMouseClickEnabled(false)`, as the wiki says it does.
 
 ### What an addon must do
 
-Nothing.
+Nothing. A test of an addon that counted on clicks staying off after `EnableMouse` has to turn them off again.
 
 ## v1.0.0 — 2027-01-01
 

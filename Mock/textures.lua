@@ -1,7 +1,7 @@
 -- Part 11: textures, lines, masks and colours.
 --
--- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Facts G9, G11, G13, G15, G16
--- and V1 of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
+-- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Facts G9, G11, G13, G15, G16,
+-- G18 and V1 of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
 --
 -- Gives the tests:
 --   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture answers true and keeps nothing (G11),
@@ -74,6 +74,7 @@ function t.SetAtlas(self, atlas, useAtlasSize)
 	atlas = ui.text(atlas, "SetAtlas")
 	if missing[atlas] then return false end
 	look.atlas, look.texture, look.color, look.useAtlasSize = atlas, nil, nil, ui.boolean(useAtlasSize)
+	records[self].cutByAtlas = true   -- G18
 	return true
 end
 function t.GetAtlas(self) return ui.rec(self, "GetAtlas").look.atlas end
@@ -114,7 +115,22 @@ ui.keep(base, "SetHorizTile", "horizTile", ui.check.flag)
 ui.keep(base, "SetRotation", "rotation", ui.check.number)
 ui.keep(base, "SetSnapToPixelGrid", "snapToPixelGrid", ui.check.flag)
 ui.keep(base, "SetTexelSnappingBias", "texelSnappingBias", ui.check.number)
-ui.keep(base, "SetTextureSliceMargins", "sliceMargins", ui.check.numbers(4))
+function t.SetTextureSliceMargins(self, left, top, right, bottom)
+	local record = ui.rec(self, "SetTextureSliceMargins")
+	record.look.sliceMargins = { ui.number(left, "SetTextureSliceMargins"), ui.number(top, "SetTextureSliceMargins"),
+		ui.number(right, "SetTextureSliceMargins"), ui.number(bottom, "SetTextureSliceMargins") }
+	record.cutByAtlas = nil
+end
+-- G18: only what SetTextureSliceMargins was told is known.
+function t.GetTextureSliceMargins(self)
+	local record = ui.rec(self, "GetTextureSliceMargins")
+	local cut = record.look.sliceMargins
+	if not cut or record.cutByAtlas then
+		error("GetTextureSliceMargins: SetTextureSliceMargins was not called (or SetAtlas came after it), and what the client answers "
+			.. "then is not known (G18)", 2)
+	end
+	return cut[1], cut[2], cut[3], cut[4]
+end
 ui.keep(base, "SetTextureSliceMode", "sliceMode", ui.check.number)
 -- The modes of a slice. Here for every client, so that a domain that fills `Enum` does not change what is found in it.
 Mock.Into("Enum", { UITextureSliceMode = Mock.Namespace("Enum.UITextureSliceMode", { Stretched = 0, Tiled = 1 }) })
