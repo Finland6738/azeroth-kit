@@ -46,12 +46,27 @@ test, which counts in another way, the same core is 632 KB. Threatwarden made ro
 - In each one a check fails if the kit is loaded or shipped. The first step that loads it takes that check away.
 - Nothing was looked at in the game, because nothing changes there. No addon was released for it. Each pull request says which tests were run.
 
+### What the owner answered
+
+The questions of the plans were answered on 2027-01-01, and each answer is in the plan of its addon. Those that count for more than one:
+
+- More memory and larger files are accepted, with the numbers written at each step. Threatwarden never goes over 5,400 KB; Accord stops and asks above 2,500 KB more.
+- High contrast, the size of the text and the readable font are shown to the player, at first as today.
+- The colours of the bars are those of the kit, in Threatwarden too: you yellow, a friend blue, an enemy red, a neutral one orange, a boss violet.
+- The signs beside the colours show for everybody, in Accord too.
+- Accord may start its tools and tests before Threatwarden's release. Its look comes after.
+- Finland Dragon Credit Points is not released before its new look.
+
+The refactor is still not started.
+
 ### What the addons ask of the kit
 
 Found while the plans were written. Each comes with a new tag, before the step that needs it. None is started.
 
 | What | Asked by |
 |---|---|
+| Windows from 50 to 200 % by 5, where an addon asks for it: today 80 to 150 % by 10 (the owner's answer, 2027-01-01) | Threatwarden |
+| The colour of what is on as a choice of the player: that of the theme, or teal as today (the owner's answer, 2027-01-01) | Threatwarden |
 | The font chosen by the alphabet of a text, name by name | Threatwarden, Accord |
 | The mock client: a clock that moves without timers, the list of the listeners, the end of the animations, a `/reload` that keeps the saved variables, several clients in one test, a method added to every widget | Threatwarden, Accord, Finland Dragon Credit Points |
 | How an addon loads a family from a folder loaded on demand, and `LineChart` without the rest of its family | Threatwarden, Accord |
