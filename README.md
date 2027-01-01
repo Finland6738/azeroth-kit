@@ -10,8 +10,8 @@ Forever.
 
 > [!IMPORTANT]
 > **The first version is `v1.0.0`.** It is proved by its tests on a mock client and only in part in the game:
-> [what was not seen there](docs/not-seen-in-the-game.md). No addon uses the kit yet; they take it one after the other
-> ([K4](docs/roadmap/K4-addons.md)).
+> [what was not seen there](docs/not-seen-in-the-game.md). The five addons have it in their repositories, and
+> the game does not load it there yet ([K4](docs/roadmap/K4-addons.md)).
 
 ## What it holds
 

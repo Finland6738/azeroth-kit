@@ -4,7 +4,8 @@
 
 **Exit criterion:** no copy of the files of the kit is left in the addons.
 
-*State (2027-01-01): the owner opened it with `v1.0.0`. No addon is changed yet.*
+*State (2027-01-01): the kit is in all five addons at `v1.0.0`, fetched and checked, not loaded by the game and not in their packages. Nothing changed for the player. The refactor is planned in each addon and not started:
+the owner opens it.*
 
 ## Order
 
@@ -15,19 +16,50 @@ follows (the owner's decision, 2027-01-01); so Unspoken is the third.
 |---|---|---|---|
 | 1 | **Threatwarden** | tools, look, widgets | the pilot; compact style |
 | 2 | **Accord** | tools, look, widgets | the largest; most of the kit comes from it |
-| 3 | **Unspoken** | tools, look, widgets | first a list of externals and a packager that reads it; its widgets have other names |
+| 3 | **Unspoken** | tools, look, widgets | its own packager, which reads no list of externals, so the kit is in `vendor/`; its widgets have other names |
 | 4 | **Finland Dragon Credit Points** | tools, look, widgets | the oldest copy |
 | 4 | **Prestige** | tools, look, widgets | its own theme gives way to the common one; it opened with that, now with Nebula |
 
 **Two rounds** (the owner's decision, 2027-01-01):
 
 1. **The kit enters every addon**, in this order: its entry in `.pkgmeta` at the tag, `tools/kit.py`, `kit.toml`, and the check that the copy is the right one. The look and what the addon
-   does stay as they are.
-2. **Then, for each addon, what to make again with the kit** where it is needed or was never done: its tools, its look, its widgets. The steps are written when the first round is done.
+   does stay as they are. **Done on 2027-01-01**, in all five at once ([below](#the-first-round-is-done)).
+2. **Then, for each addon, what to make again with the kit** where it is needed or was never done: its tools, its look, its widgets. The steps are written in the roadmap of each addon. **Not started.**
 
-In the first round the game does not load the kit yet (*proposed*): loaded and not used it would only weigh. Once loaded, its core takes about 1.2 MB, and about 4 MB with every component
-(measured on the mock client, 2027-01-01); an addon names only the families it uses. **Threatwarden has about 4 KB left** under the limit of its own test (5,221 of 5,225): room has to be made there first, by
-taking away its copies and by loading the reports, the replay and the charts only when they are opened. Its own sessions began that the same day, with the reports (M27 of its roadmap); to be measured again before the kit is loaded there.
+In the first round the game does not load the kit: loaded and not used it would only weigh. Once loaded, its core takes about 1.2 MB, and about 4 MB with every component
+(measured on the mock client, 2027-01-01); an addon names only the families it uses. Measured inside Threatwarden's own
+test, which counts in another way, the same core is 632 KB. Threatwarden made room first, by loading its reports only when they are opened: it is at 4,232 KB, and its plan ends at about 5,330 of the 5,400 the owner allows.
+
+### The first round is done
+
+| Addon | Pull request | The plan of the refactor | Steps left |
+|---|---|---|---|
+| Threatwarden | [334](https://github.com/Finland6738/azeroth-threatwarden/pull/334), [335](https://github.com/Finland6738/azeroth-threatwarden/pull/335) | [M28](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M28-the-kit.md) | 9 |
+| Accord | [1026](https://github.com/Finland6738/azeroth-accord/pull/1026) | [M43](https://github.com/Finland6738/azeroth-accord/blob/main/docs/roadmap/M43-the-kit.md) | 14 |
+| Unspoken | [597](https://github.com/Finland6738/azeroth-unspoken/pull/597) | [KIT-1 to KIT-13](https://github.com/Finland6738/azeroth-unspoken/blob/main/docs/roadmap-kit.md) | 13 |
+| Finland Dragon Credit Points | [255](https://github.com/Finland6738/finland-dragon-credit-points/pull/255) | [M10](https://github.com/Finland6738/finland-dragon-credit-points/blob/main/docs/roadmap/M10-the-kit.md) | 8 |
+| Prestige | [221](https://github.com/Finland6738/azeroth-prestige/pull/221) | [K](https://github.com/Finland6738/azeroth-prestige/blob/main/docs/roadmap/K-azeroth-kit.md) | 9 |
+
+- In four of them the kit is an external of `.pkgmeta`, in `Libs/AzerothKit`, and an entry of `ignore:` keeps it out of the package. Their `tools/fetch_libs.py` hands its work to `tools/kit.py fetch`, because two
+  programs that download would each delete what the other put there.
+- Unspoken makes its package from what git tracks, so there the kit is in `vendor/`, outside the folders of the addon.
+- In each one a check fails if the kit is loaded or shipped. The first step that loads it takes that check away.
+- Nothing was looked at in the game, because nothing changes there. No addon was released for it. Each pull request says which tests were run.
+
+### What the addons ask of the kit
+
+Found while the plans were written. Each comes with a new tag, before the step that needs it. None is started.
+
+| What | Asked by |
+|---|---|
+| The font chosen by the alphabet of a text, name by name | Threatwarden, Accord |
+| The mock client: a clock that moves without timers, the list of the listeners, the end of the animations, a `/reload` that keeps the saved variables, several clients in one test, a method added to every widget | Threatwarden, Accord, Finland Dragon Credit Points |
+| How an addon loads a family from a folder loaded on demand, and `LineChart` without the rest of its family | Threatwarden, Accord |
+| The icons `add_circle`, `bow`, `wand_stars`; a chip in a colour of its own; a sign beside a colour inside a text | Accord |
+| `Nav` with categories that close; `Toast` that is dragged, silenced by kind and holds more rows; `Table` with rows asked one at a time and a tooltip on a cell | Accord, Finland Dragon Credit Points |
+| A button with words on more lines, an icon button that grows with the text, a button in the colour `voice-romance`, a page of text with buttons in its lines | Unspoken |
+| `Text` that cuts a name and keeps its surname | Finland Dragon Credit Points |
+| The tools: links and words an addon is allowed in `check-addon`, a folder with a package of its own in `kit.toml`, links between pages of a wiki in `check-docs`, `install-addon --link` | Accord, Unspoken, Finland Dragon Credit Points |
 
 The modules of `azeroth-lib` have a gate of their own, in that repository. An addon that takes both takes them in separate pull requests.
 
@@ -51,7 +83,7 @@ The modules of `azeroth-lib` have a gate of their own, in that repository. An ad
 
 ### K4.2 — Accord
 - Depends on: K4.3. The steps keep their numbers; the order is that of the table
-- To correct on the way: in its `.pkgmeta` the entry `assets` has a comment at the end of the line, so the packager does not leave that folder out (4 files, about 0.7 MB). Its published package was not opened to see it.
+- Corrected with the first round: in its `.pkgmeta` the entry `assets` had a comment at the end of the line, so the packager did not leave that folder out (5 files, 1.2 MB). Its next package does not have it.
 - Done when:
   - [ ] No copy is left, and a release with the kit is out.
 

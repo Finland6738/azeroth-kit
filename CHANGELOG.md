@@ -4,7 +4,11 @@ Each version has a part **What an addon must do**: the steps for an addon that r
 
 ## Unreleased
 
-Nothing yet.
+Only documents: the kit is in the five addons at `v1.0.0`, not loaded by the game yet, and what they ask of it is written ([K4](docs/roadmap/K4-addons.md#the-first-round-is-done)).
+
+### What an addon must do
+
+Nothing.
 
 ## v1.0.0 — 2027-01-01
 

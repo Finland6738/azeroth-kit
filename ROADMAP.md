@@ -54,7 +54,8 @@ each milestone.
 - **Written, not seen in the game:** a text at a size in points that the player chooses, also in a button, a badge, a select and a box to write in, asked by Unspoken ([K3.33](docs/roadmap/K3-widgets.md#k333--a-text-at-a-size-of-its-own)).
 - **Released:** `v1.0.0`, the first tag, with the milestones K1 to K3 in it (the owner's decision, 2027-01-01: one release in place of `v0.1.0`, `v0.2.0` and `v0.3.0`, and no more checks in the game before it).
   [What was not seen in the game](docs/not-seen-in-the-game.md) is written, and is corrected when somebody finds it wrong.
-- **Next:** the kit enters the addons, Threatwarden first ([K4](docs/roadmap/K4-addons.md)); then, for each of them, what to make again with its pieces.
+- **In the five addons** since 2027-01-01, fetched and checked, not loaded by the game and not in their packages ([K4](docs/roadmap/K4-addons.md#the-first-round-is-done)).
+- **Next, when the owner opens it:** in each addon, Threatwarden first, what is made again with the pieces of the kit. The steps are in the roadmap of each one, and [what they ask of the kit](docs/roadmap/K4-addons.md#what-the-addons-ask-of-the-kit) comes before.
 - **Everything else is proposed.** Order and content may change until a step starts. Most of the [65 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 52, nor the new 64 and 65). The owner has walked through the widgets there, on 2026-12-28 and 2026-12-29: what was not right is in [the corrections](docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again.
 
 ## Milestones

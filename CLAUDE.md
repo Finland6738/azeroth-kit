@@ -12,7 +12,7 @@ short and plain.
 
 1. **The kit first, then the addons.** The kit is finished with `v1.0.0`; the owner left out the last checks in the game on 2027-01-01, and what was not
    seen there is in [a page of its own](docs/not-seen-in-the-game.md). Then the addons, in this order: Threatwarden, Accord and Unspoken, which are released
-   and in use, FDCP and Prestige. First the kit enters each of them, then what to make again with it is decided for each one ([K4](docs/roadmap/K4-addons.md)).
+   and in use, FDCP and Prestige. The kit is in each of them since 2027-01-01, not loaded yet; what to make again with it is planned in each one and the owner opens it ([K4](docs/roadmap/K4-addons.md)).
 2. **One new session for each step**, and never two that write the same files. The coordinating session reads the diff and the results of
    the tests, not only the report, keeps the roadmap up to date, and does not write the code of the modules.
 3. **Model and effort are chosen for each step**, for the best balance of quality, time and cost, with one line of reason. Sonnet for clear
