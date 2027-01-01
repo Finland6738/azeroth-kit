@@ -3,8 +3,8 @@
 local KIT = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKit\\"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- The order of Kit.xml: test_ui_files.py compares the two.
-local FILES = { "UI/ThemeData.lua", "UI/ThemeCheck.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/Class.lua", "UI/Signal.lua",
-	"UI/Client.lua", "UI/ClientAuras.lua", "UI/ClientSecure.lua", "UI/Settings.lua", "UI/Media.lua", "UI/Painter.lua", "UI/Theme.lua", "UI/ThemeShape.lua", "UI/ThemeText.lua",
+local FILES = { "UI/ThemeData.lua", "UI/ThemeCheck.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/LetterData.lua", "UI/Class.lua", "UI/Signal.lua",
+	"UI/Client.lua", "UI/ClientAuras.lua", "UI/ClientSecure.lua", "UI/Settings.lua", "UI/Media.lua", "UI/Letters.lua", "UI/Painter.lua", "UI/Theme.lua", "UI/ThemeShape.lua", "UI/ThemeText.lua",
 	"UI/Keys.lua", "UI/Motion.lua", "UI/MotionWipe.lua", "UI/Pool.lua", "UI/Options.lua", "UI/States.lua", "UI/Drag.lua", "UI/Scroll.lua", "UI/Rows.lua",
 	"UI/Behaviours.lua", "UI/Field.lua", "UI/Place.lua", "UI/Tip.lua", "UI/MenuPanel.lua", "UI/Popup.lua", "UI/Slices.lua",
 	"UI/RoundSheet.lua", "UI/Registry.lua" }
@@ -798,7 +798,7 @@ describe("a title", function()
 		local Kit = load()
 		local text = title(Kit)
 		for words, file in pairs({ Accord = ORBITRON, ["Qualità"] = ORBITRON, ["Žena"] = ORBITRON, ["Światło"] = OUTFIT, ["Ærø"] = OUTFIT,
-			["A · B"] = OUTFIT, ["2^3"] = OUTFIT, ["Ayarlar ğ"] = OUTFIT, ["Привет"] = OUTFIT, ["A → B"] = OUTFIT }) do
+			["A · B"] = OUTFIT, ["2^3"] = OUTFIT, ["Ayarlar ğ"] = OUTFIT, ["Привет"] = "Fonts\\FRIZQT__.TTF", ["A → B"] = OUTFIT }) do
 			Kit.Theme.SetText(text, words)
 			eq((text:GetFont()), file, words)
 			eq(select(2, text:GetFont()), 22)
@@ -952,8 +952,10 @@ describe("a font that is easier to read, and a narrow one", function()
 		local cell, number = text(Kit, "body-medium", "sm", true), text(Kit, "number", "sm", true)
 		Kit.Theme.SetText(cell, "▲ 3")
 		Kit.Theme.SetText(number, "▲ 3")
-		eq(file(cell), ttf("Outfit-Regular"))
+		eq(file(cell), GAME, "no text font of the kit has it, and this addon has no other alphabet")
 		eq(file(number), ttf("JetBrainsMono-Medium"))
+		Kit.Theme.SetText(cell, "→ 3")
+		eq(file(cell), ttf("Outfit-Regular"))
 		Kit.Theme.SetText(cell, "3")
 		Kit.Theme.SetText(number, "3")
 		eq(file(cell), ttf("RobotoCondensed-Regular"))

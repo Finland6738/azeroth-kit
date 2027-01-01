@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 
 import make_fonts
 import make_icons
+import make_letters
 import make_shapes
 import media_sources
 import own_glyphs
@@ -241,13 +242,6 @@ def font_specs():
     return [spec for field in ("fonts", "readableFonts", "narrowFonts") for spec in THEME_DATA[field].values()]
 
 
-def characters(file):
-    """What the font `file` of Media/Fonts draws, without the characters for private use."""
-    from fontTools.ttLib import TTFont
-    with TTFont(os.path.join(MEDIA, "Fonts", file + ".ttf")) as font:
-        return {chr(code) for code in font.getBestCmap() if code >= 32 and not 0xE000 <= code <= 0xF8FF}
-
-
 class Fonts(unittest.TestCase):
     def test_every_font_of_the_look_and_of_the_alphabets_has_its_file_and_no_other_is_there(self):
         wanted = {f"Fonts/{spec['file']}.ttf" for spec in font_specs()}
@@ -285,18 +279,6 @@ class Fonts(unittest.TestCase):
                 cmap, widths = font.getBestCmap(), font["hmtx"]
                 self.assertEqual(len({widths[cmap[ord(digit)]][0] for digit in "0123456789"}), 1, file)
 
-    def test_what_a_font_in_the_place_of_another_lacks_is_listed(self):
-        if not importlib.util.find_spec("fontTools"):
-            self.skipTest("the Python package fontTools is not installed")
-        replaced = {}
-        for field in ("readableFonts", "narrowFonts"):
-            for font, spec in THEME_DATA[field].items():
-                if font != "title":   # a title with a lacking letter is written in text-strong: that is its list
-                    replaced.setdefault(spec["file"], set()).add(THEME_DATA["fonts"][font]["file"])
-        lacks = {file: "".join(sorted(set().union(*map(characters, usual)) - characters(file))) for file, usual in replaced.items()}
-        self.assertEqual({file: "".join(sorted(listed)) for file, listed in MEDIA_DATA["lacks"].items()},
-                         {file: missing for file, missing in lacks.items() if missing})
-
     def test_the_icons_have_their_licence(self):
         licence = read("Media", "Icons", make_icons.LICENCE)
         self.assertIn(b"Apache License", licence)
@@ -308,22 +290,96 @@ class Fonts(unittest.TestCase):
                          media_sources.SOURCES["Orbitron"][3])
 
 
+def letters_of(font):
+    """What a font of Media/, open, draws, without the characters for private use."""
+    return {code for code in font.getBestCmap() if code >= 32 and not 0xE000 <= code <= 0xF8FF}
+
+
+@unittest.skipUnless(importlib.util.find_spec("fontTools"), "the Python package fontTools is not installed")
 class Letters(unittest.TestCase):
-    """The lists the theme engine looks at before it writes a title: the game cannot say which letters a font has."""
+    """What UI/Letters.lua says of a letter is what the files draw: the game cannot say it. It is the code of the kit that is asked."""
 
-    def test_every_font_of_a_title_has_a_list(self):
-        titles = {spec["font"] for spec in THEME_DATA["type"].values() if spec.get("capitals")}
-        self.assertEqual({THEME_DATA["fonts"][font]["file"] for font in titles}, set(MEDIA_DATA["letters"]))
-
-    def test_the_list_is_what_the_font_draws(self):
-        if not importlib.util.find_spec("fontTools"):
-            self.skipTest("the Python package fontTools is not installed")
+    @classmethod
+    def setUpClass(cls):
         from fontTools.ttLib import TTFont
-        for file, letters in MEDIA_DATA["letters"].items():
-            with TTFont(os.path.join(MEDIA, "Fonts", file + ".ttf")) as font:
-                drawn = "".join(chr(code) for code in sorted(font.getBestCmap()) if code >= 32)
-            drawn = re.sub("[\ue000-\uf8ff]", "", drawn)   # the private characters of the font: nobody writes them
-            self.assertEqual("".join(sorted(letters)), drawn, file)
+        cls.fonts, cls.metrics, cls.ink = {}, {}, {}
+        for file in (f for f in files_of_media() if f.endswith(".ttf")):
+            with TTFont(os.path.join(MEDIA, file)) as font:
+                name, unit = file.split("/")[1][:-len(".ttf")], font["head"].unitsPerEm
+                cls.fonts[name] = letters_of(font)
+                cls.metrics[name] = font["hhea"].ascent / unit, font["hhea"].descent / unit
+                cmap, glyphs = font.getBestCmap(), font["glyf"]
+                # the letters of a name: not the signs, nor the forms one above the other of Vietnamese capitals
+                cls.ink[name] = [(getattr(glyphs[cmap[c]], "yMax", 0) / unit, getattr(glyphs[cmap[c]], "yMin", 0) / unit)
+                                 for c in cmap if 0x30 <= c <= 0x24F or 0x370 <= c <= 0x52F or 0x3041 <= c <= 0x30FF or 0x4E00 <= c <= 0xD7A3]
+        lua = lua51.LuaRuntime(encoding=None)
+        ns = lua.eval(b"""{ Kit = { Client = { Locale = function() return "enUS" end } } }""")
+        for name in ("ThemeData", "MediaData", "LetterData", "Letters"):
+            lua.eval(b"function(s, ns, chunk) assert(loadstring(s, chunk))('AnyAddon', ns) end")(read("UI", name + ".lua"), ns, b"@" + name.encode())
+        # nil when every font draws it, or no font does; else the fonts that do, of those asked, and the alphabet chosen
+        cls.ask = staticmethod(lua.eval(b"""function(ns, files)
+            local Letters, names = ns.Kit.Letters, {}
+            for name in files:gmatch("%S+") do names[#names + 1] = name end
+            return function(text)
+                local state = Letters.Of(text)
+                if not state then return "" end
+                local out = {}
+                for _, name in ipairs(names) do if Letters.Draws(state, name) then out[#out + 1] = name end end
+                return table.concat(out, " ") .. "|" .. Letters.Alphabet(state)
+            end
+        end""")(ns, " ".join(cls.fonts).encode()))
+
+    def said(self, text):
+        """(the files that draw `text`, the file it is written in when a usual one does not), or (None, None)."""
+        answer = self.ask(text.encode("utf-8")).decode()
+        if not answer:
+            return None, None
+        files, alphabet = answer.split("|")
+        return set(files.split()), MEDIA_DATA["alphabets"][alphabet]
+
+    def test_the_table_is_what_the_tool_makes(self):
+        self.assertEqual(read("UI", "LetterData.lua"), make_letters.table_text().encode("utf-8"))
+
+    def test_every_letter_of_every_font_is_said_to_be_in_the_fonts_that_have_it_and_in_no_other(self):
+        wrong = []
+        for code in sorted(set().union(*self.fonts.values())):
+            there = {name for name, codes in self.fonts.items() if code in codes}
+            files, chosen = self.said(chr(code))
+            if files is None:
+                # nothing is said of a letter all have, and of a mark nobody sees
+                if there != set(self.fonts) and code not in make_letters.UNSEEN:
+                    wrong.append(f"U+{code:04X}: nothing is said, and only {len(there)} fonts have it")
+            elif files != there:
+                wrong.append(f"U+{code:04X}: said {sorted(files ^ there)}")
+            elif chosen not in there and not any(name.startswith(("Outfit", "JetBrains")) for name in there) \
+                    and there & set(MEDIA_DATA["alphabets"].values()):
+                wrong.append(f"U+{code:04X}: written in {chosen}, which has it not")
+        self.assertEqual(wrong[:20], [], f"{len(wrong)} letters")
+
+    def test_the_font_of_a_title_is_one_with_few_letters(self):
+        titles = {spec["font"] for spec in THEME_DATA["type"].values() if spec.get("capitals")}
+        self.assertEqual({THEME_DATA["fonts"][font]["file"].split("-")[0] for font in titles}, set(make_letters.FEW))
+
+    def test_a_letter_that_is_in_no_font_says_nothing(self):
+        every = set().union(*self.fonts.values())
+        codes = [c for c in range(0x80, 0x30000) if c not in every and not 0xD800 <= c <= 0xF8FF]
+        wrong = [f"U+{c:04X}" for c in codes if self.ask(chr(c).encode("utf-8"))]
+        self.assertEqual(wrong[:20], [], f"{len(wrong)} letters")
+
+    def test_a_name_is_written_in_a_font_that_has_it_whole(self):
+        for name in ("Łucjożółw", "Ĝojĉuo", "Ngọcbảo", "Ελπινίκος", "Мирослад", "Ґалїєна", "가온누리", "さくらんぼ", "カーミラ", "桜ノ宮の騎士",
+                     "龙骑风", "龍騎風", "Lv 60 가온누리", "Мирослад (60)", "Zoë 龙骑风"):
+            _, chosen = self.said(name)
+            self.assertEqual({c for c in name if ord(c) not in self.fonts[chosen]}, set(), f"{name} in {chosen}")
+
+    def test_a_name_in_another_alphabet_stays_in_the_line_of_a_usual_text(self):
+        # The line of these fonts is higher (1.45 of the size, Outfit 1.26). In the middle of a row what is seen must take no more room.
+        usual = min(above - below for above, below in (self.metrics[spec["file"]] for spec in THEME_DATA["fonts"].values() if spec["file"] != "Orbitron-Bold"))
+        for name in set(MEDIA_DATA["alphabets"].values()):
+            above, below = self.metrics[name]
+            middle = (above + below) / 2
+            out = [ink for ink in self.ink[name] if ink[0] - middle > usual / 2 or middle - ink[1] > usual / 2]
+            self.assertLessEqual(len(out), len(self.ink[name]) * 0.02, f"{name}: {len(out)} of {len(self.ink[name])}")
 
 
 class Package(unittest.TestCase):

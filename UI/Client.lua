@@ -54,6 +54,9 @@ function Client.After(seconds, fn) C_Timer.After(seconds, fn) end
 -- A value the client gives and does not let anybody read. To ask before a comparison, a condition or a key.
 function Client.IsSecret(value) return _G.issecretvalue ~= nil and _G.issecretvalue(value) end
 
+-- The language of the client, as "koKR"; an empty text where the game does not say it.
+function Client.Locale() return _G.GetLocale and _G.GetLocale() or "" end
+
 -- `value` when it can be read, otherwise `other`.
 function Client.Plain(value, other)
 	if Client.IsSecret(value) then return other end

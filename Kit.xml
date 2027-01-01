@@ -7,6 +7,7 @@
 	<Script file="UI\ThemeCheck.lua"/>
 	<Script file="UI\IconData.lua"/>
 	<Script file="UI\MediaData.lua"/>
+	<Script file="UI\LetterData.lua"/>
 	<!-- ground -->
 	<Script file="UI\Class.lua"/>
 	<Script file="UI\Signal.lua"/>
@@ -16,6 +17,7 @@
 	<Script file="UI\Settings.lua"/>
 	<!-- services -->
 	<Script file="UI\Media.lua"/>
+	<Script file="UI\Letters.lua"/>
 	<Script file="UI\Painter.lua"/>
 	<Script file="UI\Theme.lua"/>
 	<Script file="UI\ThemeShape.lua"/>

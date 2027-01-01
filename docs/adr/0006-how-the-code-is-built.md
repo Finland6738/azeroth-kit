@@ -308,6 +308,24 @@ How else a slice could be drawn, and why not:
 
 What is lost if the guess is wrong (G16, G17 of [the facts](../client-facts.md)): a thin line where two pieces meet, once in each part and at each eighth of a turn. The chart can still be read, and only `Slices.lua` changes.
 
+### What K3.35 taught
+
+97. **What a file of the media holds is a table made by a tool, and the test asks the code, not the table.** `tools/make_letters.py` reads the fonts and writes `LetterData.lua`; `Letters.lua` answers which fonts draw a text. The test reads the fonts again and asks `Letters.lua` of every letter of each, and of every letter that none has: a wrong table
+    and a wrong reader both fail. The two lists written by hand, `letters` and `lacks` of `MediaData.lua`, are gone.
+98. **What was found while a text is read is one of a few shared tables** (the Flyweight of the table above): the fonts that draw all of it so far and the alphabet that wins. A letter leads from one to the next, and the way is kept. So no text is remembered, and no cache has to be emptied: a reading makes nothing once its kinds of letters were met.
+99. **The cost of the font of a name**, 1,000 names of 6 to 9 letters in 20 texts, in ms, on the owner's computer with other programs running (`Tests/measure_letters.py`, the least of many turns, Lua alone: a text of the client costs nothing here, so **they are not the times of the game**):
+
+    | Names | First time | Again | Of it, the reading |
+    |---|---|---|---|
+    | usual, plain | 0.9 | 0.9 | 0.5 |
+    | usual, accents | 5.8 | 4.3 | 3.6 |
+    | Cyrillic | 5.3 | 3.9 | 2.8 |
+    | Korean | 3.4 | 2.0 | 0.9 |
+    | Japanese, kana | 5.8 | 4.2 | 3.1 |
+    | Chinese | 7.6 | 5.6 | 4.6 |
+
+    `SetText` alone is 0.06. A table that shows 20 names writes them in about 0.1 ms in Cyrillic. The first text that is not plain makes the lists of the letters, about 40 KB and 2 ms, once. The table and its reader are 38 KB of Lua.
+
 ## Alternatives considered
 
 - **A tree of classes** (a base widget, a button, an icon button…). Familiar, but in five addons the differences are across the tree: a tab is pressable and selectable, a row too. A change at the root would touch everything.

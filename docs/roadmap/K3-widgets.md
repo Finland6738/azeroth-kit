@@ -661,11 +661,15 @@ Each in a step of its own, before the release.
 - A secret value is never read, and never changes the font. A plain text costs almost nothing. Without the alphabets of the kit in the package, the font of the game draws them, as now.
 - Proposed: Opus, medium effort: three copies of the same rule to join, and the cost counts in a fight.
 - Done when:
-  - [ ] Names in Latin with all its letters, Greek, Cyrillic, kana, Hangul and Han are drawn by a font that has those letters; a test reads the fonts and fails when the table says otherwise.
-  - [ ] Text, Table, List, the frames of the units and the tooltips use it where a name can be.
-  - [ ] It follows a change of font, theme, size and scale while it is shown.
-  - [ ] The cost of a thousand usual names is measured and written.
-  - [ ] The gallery shows it, and the owner saw it in the game.
+  - [x] Names in Latin with all its letters, Greek, Cyrillic, kana, Hangul and Han are drawn by a font that has those letters; a test reads the fonts and fails when the table says otherwise.
+  - [x] Text, Table, List, the frames of the units and the tooltips use it where a name can be.
+  - [x] It follows a change of font, theme, size and scale while it is shown.
+  - [x] The cost of a thousand usual names is measured and written.
+  - [ ] The gallery shows it, and the owner saw it in the game. It shows it: `/kitg look texts`, the names and the list under the alphabets.
+- **Done (2027-01-01):** every text written with `Theme.SetText` looks at its letters, so every component does it and none has to say so ([the rules](../look.md#a-name-in-any-alphabet), [why](../adr/0004-the-rules-of-the-look.md#the-font-of-a-name), [the cost](../adr/0006-how-the-code-is-built.md#what-k335-taught)).
+- **Proposed:** with the player's choice `game`, an alphabet that font is not made for is in the font of the kit.
+- **Left out:** what the player is writing in a box (TextBox, TextArea, the search) keeps its font. Nobody saw what another font does to the cursor and to the keyboard of Korean and Chinese.
+- **Not seen in the game (2027-01-01), all of it.** A hidden name in another alphabet is boxes: nobody can read it.
 
 ### K3.36 — A family in a folder loaded when it is needed
 - Depends on: K3.33. Asked by Threatwarden, for the tables and the charts of its reports, and by Accord, for one chart

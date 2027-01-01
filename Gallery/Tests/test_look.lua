@@ -181,6 +181,26 @@ describe("what the pages show", function()
 		command("look texts")
 		local seen = texts(ns.Look.pages.texts.content)
 		for _, script in ipairs(ns.Alphabets) do truthy(seen[ns.L["SCRIPT_" .. script]], script) end
+		for _, who in ipairs(ns.Named) do
+			truthy(seen[ns.L["NAME_" .. who]], who)
+			truthy(seen[ns.L["NAME_IN_WORDS"]:format(ns.L["NAME_" .. who])], who)
+		end
+	end)
+
+	it("a name of a player in a font that has its letters", function()
+		local font = { plain = "Outfit", latin = "Outfit", vietnamese = "NotoSans-", greek = "NotoSans-", cyrillic = "NotoSans-", hangul = "NotoSansKR",
+			hans = "NotoSansSC", hant = "NotoSansTC", japanese = "NotoSansJP", kanji = "NotoSansJP" }
+		command("look texts")
+		local found = 0
+		for _, region in ipairs({ ns.Look.pages.texts.content:GetRegions() }) do
+			for who, name in pairs(font) do
+				if region:GetObjectType() == "FontString" and region:GetText() == ns.L["NAME_" .. who] and select(2, region:GetFont()) == 13 then
+					contains((region:GetFont()), name, who)
+					found = found + 1
+				end
+			end
+		end
+		eq(found, #ns.Named)
 	end)
 
 	it("every icon of the atlas", function()

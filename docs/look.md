@@ -232,7 +232,7 @@ points of the interface. The table has the measures that components share, and t
 |---|---|---|
 | `text`, `text-medium`, `text-strong` | Outfit Regular, Medium, SemiBold | texts, labels, titles of a part |
 | `number`, `number-medium` | JetBrains Mono Regular, Medium | numbers in columns, times, percentages: the digits have one width |
-| `title` | Orbitron Bold | title of a window or a page and big words, in capitals. It lacks some signs, like the middle dot and the arrows, and other alphabets: there `text-strong` takes its place |
+| `title` | Orbitron Bold | title of a window or a page and big words, in capitals. It lacks some signs, like the middle dot and the arrows: there `text-strong` takes its place |
 
 Two other sets of fonts take the place of some of those above, in every theme (`readableFonts` and `narrowFonts` in the data):
 
@@ -247,11 +247,12 @@ Two other sets of fonts take the place of some of those above, in every theme (`
 - **Easier to read** (`readable`) is a choice of the player: letters that are hard to mistake for one another. Numbers stay in JetBrains Mono, because the digits of Atkinson Hyperlegible Next do not have one width. The sizes are the same.
 - **Narrow** is not a choice: a table in the size `sm` writes its titles and its cells in it, so that more fits in a column. With the font of the game or the readable one, those win.
 - **A letter a font lacks:** the whole text is written in the usual font (a title in `text-strong`), never one letter alone. A secret, whose letters nobody can read, stays in the font it has, except in a title. The readable font lacks some rare Latin letters and the arrows, the narrow one the arrows and the triangles.
+- **A letter the usual font lacks too**, as in a name in Korean or in Russian: the whole text is written in the font of [its alphabet](#a-name-in-any-alphabet).
 - An arrow or a triangle is **an icon** in the kit, never a letter.
 
 *Approved by the owner, 2026-12-28 (K3.16): the name `readable` and its text `KIT_FONT_READABLE`; titles in the readable font too; numbers kept; the narrow font in the size `sm` of a Table, with no new option.*
 
-Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/0002-one-look-for-the-whole-family.md)). With the font of the game, sizes stay the same. The files enter with K2.4.
+Other alphabets use Noto Sans, in one weight, in a part an addon may leave out ([ADR 0002](adr/0002-one-look-for-the-whole-family.md)). With the font of the game, sizes stay the same.
 
 | Text | Font | Points | In `sm` |
 |---|---|---|---|
@@ -280,6 +281,37 @@ Other alphabets use Noto Sans, in a part an addon may leave out ([ADR 0002](adr/
 
 - Least size: **12**, and **10** in `sm`. One exception, chosen by the owner: `bar-number`, the numbers under your bar and your target's, is 11. After the size of the text and the scale of the window are counted, nothing is drawn under 10: it is drawn at 10. **This holds from a scale of 80 % up** (`leastText.from`). Under it, which only an addon with [wider limits](#what-an-addon-gives-kitsettings) has, a text shrinks with its window: a window at 50 % is the window of 100 % drawn half as large, every text in its place (*proposed*, [why](adr/0004-the-rules-of-the-look.md#the-scale-of-the-windows)).
 - A text that does not fit is cut with "…" and shows whole in a tooltip. It never shrinks.
+
+### A name in any alphabet
+
+A player can have a name in any alphabet, whatever the language of the interface. **Every text written with `Theme.SetText` takes a font that draws it**, at the size, with the outline and in the colour of its kind, and goes back to its own font at the next usual text.
+No component and no addon says that a text may hold a name ([why](adr/0004-the-rules-of-the-look.md#the-font-of-a-name)).
+
+The font is the first that draws the whole text: the one of the kind, the usual one, then that of the alphabet:
+
+| The text has | Font |
+|---|---|
+| Latin letters: English, German, Polish, Czech, Hungarian, Turkish, Romanian and the like | that of its kind |
+| Vietnamese and rarer Latin letters, Greek, Cyrillic | Noto Sans |
+| Hangul | Noto Sans KR |
+| kana, alone or with Han characters | Noto Sans JP; SC when only that one has them all |
+| Han characters | Noto Sans SC; TC, then JP, when SC lacks one. On a Traditional Chinese client TC is first |
+
+- **A mixed text** ("60 가온누리 (12)", a title with a name inside) is in one font, whole. When no font draws all of it, the alphabet that wins is, in this order, Hangul, kana, Han, Cyrillic, Greek, Latin; the letters that font lacks are boxes. So `Łucja 가온` has a box for the `Ł`, and Hangul with Han characters has one for each of these.
+- **Not drawn by any font of the kit:** Arabic, Hebrew, Thai, emoji, and the Han characters outside the lists of everyday use (6,763 simplified, 5,403 traditional, 6,358 Japanese). They do not change the font.
+- **The player's choice of the font:** `kit` and `readable` as above. With `game`, Latin letters are in the font of the game, and so is the alphabet of a client in Russian, Korean or Chinese; any other alphabet is in the kit's, because the game's font was seen to draw boxes there (*proposed*).
+- **Without the alphabets in the addon**, the font of the game draws them, as well as it can, and nothing is said of it in the report.
+- **A hidden name** (a secret) is never read. It has the font of its kind, whatever was written there before, and `text-strong` in a title. So a hidden name in Korean is boxes: nobody can know that it is Korean.
+- **Size:** the same points. The line of these fonts is higher (1.45 of the size, Outfit 1.26), and a letter of Hangul or Han is as wide as high, so a name can be wider: it is measured after it has its font, and is cut with "…" as any text. What is seen of the letters stays in the line of a usual text, but for some accents that pass it by a tenth of the size at most.
+
+| Where | Does it do it? |
+|---|---|
+| Text, Button, Badge, Chip, Checkbox, Tabs, Nav, Select, Table, List, the menus, the tooltips, windows and messages, the legend and the words of a chart, UnitFrame, CastBar | yes, each text by itself |
+| What the player writes: TextBox, TextArea, CopyBox, the search of a menu | **no**, the box keeps its font: nobody saw what another font does to the cursor, or to the keyboard of Korean and Chinese, while somebody writes |
+| The numbers the kit writes: seconds of a cast, how many, the worth of a mark | no need: only figures |
+| A text an addon writes with `SetText` or `SetFormattedText` of the client | no: nothing tells the kit. Write it with `Theme.SetText` |
+
+*Not seen in the game.*
 
 ### A size of its own
 
@@ -956,7 +988,7 @@ The addon writes one table, `ns.KitSettings`, before it loads the kit ([ADR 0001
 | `text(key)` | [the text the kit asks](#the-texts-the-kit-asks), in the language of the player, or nothing | yes |
 | `style` | `"full"` (as when it is missing) or `"compact"`: the size `md` or `sm` when a component does not say its own | no |
 | `logo` | path of the logo for the title of the window | no |
-| `alphabets` | folder of the fonts of the other alphabets | no |
+| `alphabets` | folder of the fonts of the other alphabets: without it [a name in Korean](#a-name-in-any-alphabet) is in the font of the game, which may draw boxes | no |
 | `scale` | the limits of [the scale of the windows](#the-scale-an-addon-asks): `{ least = 50, most = 200, step = 5 }` (*proposed*) | no |
 
 The message names all that is wrong at once. An addon gives no theme, colour, font or icon.

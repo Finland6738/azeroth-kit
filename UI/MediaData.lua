@@ -14,23 +14,13 @@ ns.Kit.MediaData = {
 		japanese = "NotoSansJP-Regular",
 	},
 
+	-- The alphabets the game's own font is made for, by the language of the client. On the others it draws Latin letters, and it was seen to
+	-- draw boxes for the rest.
+	gameAlphabets = { ruRU = { cyrillic = true }, koKR = { hangul = true }, zhCN = { hans = true, hant = true },
+		zhTW = { hans = true, hant = true } },
+
 	-- The last font: when not even the game says where its own is.
 	lastFont = "Fonts\\FRIZQT__.TTF",
-
-	-- The characters a font draws, for a font that has few: a text with another one is written in another font (ThemeText.lua). The space
-	-- that does not break is \194\160. A theme with a title font of its own adds it here. Tests/test_media.py reads the file and compares.
-	letters = {
-		["Orbitron-Bold"] = " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]_`abcdefghijklmnopqrstuvwxyz{|}~\194\160"
-			.. "¡¢£¨°´¶¸¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÑÒÓÔÕÖ×ÙÚÛÜÝßàáâãäåæçèéêëìíîïñòóôõö÷ùúûüýÿıŒœŠšŸŽžˆˇ˘˙˚˜–—‘’“”•…€−",
-	},
-
-	-- The characters the usual fonts of the kit draw and these do not: those that take their place with ThemeData.readableFonts and
-	-- narrowFonts. A text with one of them is written in the usual font (ThemeText.lua). Tests/test_media.py compares with the files.
-	lacks = {
-		["AtkinsonHyperlegibleNext-Regular"] = "µŊŋŌōŖŗŬŭ←↑→↓", ["AtkinsonHyperlegibleNext-Medium"] = "µŊŋŌōŖŗŬŭ←↑→↓",
-		["AtkinsonHyperlegibleNext-SemiBold"] = "µŊŋŌōŖŗŬŭ←↑→↓",
-		["RobotoCondensed-Regular"] = "←↑→↓▲▼", ["RobotoCondensed-Medium"] = "←↑→↓▲▼",
-	},
 
 	-- The shapes cut in nine of which there is one file for each radius (fill_8, ring_8, ring2_8), and where each is cut (`margins`). The
 	-- client makes a picture smaller than its file whole, corners too (docs/client-facts.md, G13): each file is as small as its corners let it

@@ -152,7 +152,7 @@ everything is painted again at once.
 | Page | What it shows |
 |---|---|
 | Colours | each token of each group, on the surfaces where it may lie, with its name; the pointer on a square says the pair |
-| Texts | every style in the fonts of the kit, with the font of the game beside it, a title whose font lacks a letter, a line in each other alphabet, and the readable and the narrow fonts beside the usual ones |
+| Texts | every style in the fonts of the kit, with the font of the game beside it, a title whose font lacks a letter, a line in each other alphabet, names of players in every alphabet with a list of them to scroll, and the readable and the narrow fonts beside the usual ones |
 | Icons | every icon at its two sizes and in its forms, on `surface-1` |
 | Shapes | radii with what has them, edges of one and two pixels, lines, the shadow, the glows, the gradients |
 | Bars | the bars of who is on the screen, large and small, with every relation, sign and control, on a dark, a light and a snowy ground |

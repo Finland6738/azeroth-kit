@@ -8,13 +8,16 @@ The kit is in the five addons at `v1.0.0`, not loaded by the game yet, and what 
 
 - **The colour of what is on** (K3.34) is a choice of the player, `activeColour`: teal, as before and still the first value, or the colour of the theme. Every component follows it at once, and `AppearanceForm` has the row. Its colours are measured ([ADR 0004](docs/adr/0004-the-rules-of-the-look.md#the-colour-of-what-is-on)); one pair is an exception: with the theme's colour, in Aurora with the red-green palette, what is on and `success` are 1.7 apart.
 - **The size of the windows** (K3.34): an addon may ask other limits than 80 to 150 % by 10, with `scale = { least, most, step }` in `ns.KitSettings`, within 50 and 200 ([how](docs/look.md#the-scale-an-addon-asks)). From 80 % up nothing changes; under 80 % a text shrinks with its window (*proposed*).
+- **The font follows the letters of a name** (K3.35): a text with a name in Korean, Chinese, Japanese, Russian, Greek or Vietnamese takes a font that draws it, at the size and in the colour it has, and goes back to its own at the next usual text. Every text written with `Theme.SetText` does it, so every component does
+  ([the rules](docs/look.md#a-name-in-any-alphabet)). Which letters a font has is read from the files: `UI/LetterData.lua`, made by `tools/make_letters.py`, in place of the lists `letters` and `lacks` of `UI/MediaData.lua`. A hidden name keeps the font of its kind, and a box where the player writes keeps its own.
+  With the choice *font of the game*, an alphabet that font is not made for is in the kit's (*proposed*).
 - **Mock client, the controls Threatwarden's tests ask** ([K1.11](docs/roadmap/K1-tools.md#k111--the-controls-threatwardens-tests-ask)): `Mock.StepClock` moves the clock and runs no timer,
   `Mock.Listeners` says who listens to an event, `Mock.FinishAnimations` ends the running animations at once, and `Mock.AddMethod` adds to every widget of a type a method the client has
   and the mock client does not. The getters `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`, `GetMinMaxValues` and `GetTextureSliceMargins`: where nobody knows what the client answers,
   they refuse ([facts W21, W22, G18, I25, I26](docs/client-facts.md)). Nothing of it was tried in the game.
 - `EnableMouse` of the mock client now gives back the clicks taken away by `SetMouseClickEnabled(false)`, as the wiki says it does.
 
-Nothing of K3.34 was seen in the game.
+Nothing of K3.34 and K3.35 was seen in the game.
 
 ### What an addon must do
 
@@ -22,6 +25,9 @@ Nothing of K3.34 was seen in the game.
 - **An addon that had its own choice between the theme's colour and teal** gives it under `activeColour` with the values `theme` and `teal`. Where its first value was the theme's, its `get` answers `theme` while nothing is saved. Tabs and marks are then teal too with `teal`.
 - **An addon whose players have other sizes** of the windows asks its limits with `scale`, and converts its saved value before it gives it: a whole percent (1.25 is 125), on the nearest step, inside the limits. A value that is not on a step, or outside, counts as 100 %.
 - An addon that asks no limits changes nothing for the scale.
+- **An addon that shows names of players** takes the fonts of the other alphabets as one more external and names their folder in `alphabets` ([how](Media/README.md#the-other-alphabets-in-an-addon)): 9.1 MB, 5.0 in the download. Without them nothing breaks: the font of the game draws those names, and may draw boxes.
+- **A name is written with `Theme.SetText`**, also in a text of the addon's own, after `Theme.Font`. Then a function of the addon that chose the font of a name can go. Do not write the same text once with `Theme.SetText` and once with `SetText` of the client: at a change of the look the kit writes again what it was given last, now also in the kinds for numbers.
+- **Measure a text after it is written:** a name in another font has another width and a higher line.
 - **Tests on the mock client:** one that counted on clicks staying off after `EnableMouse` has to turn them off again (K1.11).
 
 ## v1.0.0 — 2027-01-01

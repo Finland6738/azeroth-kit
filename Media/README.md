@@ -71,12 +71,12 @@ sign comes from other games, League of Legends first; no drawing of theirs was c
 ## To know before using them
 
 - **Atkinson Hyperlegible Next** (the font `readable`) has no `µ Ŋ ŋ Ō ō Ŗ ŗ Ŭ ŭ ← ↑ → ↓`, **Roboto Condensed** (tables in the size
-  `sm`) no `← ↑ → ↓ ▲ ▼`: a text with one of them is written in the usual font (`lacks` of `UI/MediaData.lua`, which a test compares with
-  the files). The digits of Atkinson have no single width, so numbers stay in JetBrains Mono; those of Roboto Condensed have one.
+  `sm`) no `← ↑ → ↓ ▲ ▼`: a text with one of them is written in the usual font. The digits of Atkinson have no single width, so numbers stay in JetBrains Mono; those of Roboto Condensed have one.
 - **Orbitron** has no `ø č ł ő ű Ğ ğ İ ş Ș ț Ț · « »`, arrows or triangles: a title with one of them is written in `text-strong` (Polish,
-  Czech, Hungarian, Turkish and Romanian among others). The theme engine does it: what the font draws is the list `letters` of `UI/MediaData.lua`, which a test compares
-  with the file. Its licence does not let the file be cut or filled in. **Outfit** has no `▲ ▼`:
+  Czech, Hungarian, Turkish and Romanian among others). Its licence does not let the file be cut or filled in. **Outfit** has no `▲ ▼`:
   use an icon.
+- **Which letters each font draws** is in `UI/LetterData.lua`, made from the files by `tools/make_letters.py` and compared with them by a test. The theme engine asks it for every text, and gives
+  [a name in another alphabet](../docs/look.md#a-name-in-any-alphabet) its font. After a change of a font, run the tool again.
 - **Icons.** The sheet of 24 px cells serves up to 28 pixels of the screen, the other above. A cell is the square of the symbol; an empty
   line is between two cells. Each sheet is twice as high as wide: 430 cells of 800 are used. Above 48 pixels of the screen (an icon of 24 points at 150 % on a 1440p screen,
   say) the large sheet is stretched and looks softer: a third sheet, 8 MB more, was not made.

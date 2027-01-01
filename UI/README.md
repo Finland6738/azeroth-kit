@@ -8,7 +8,8 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | 0, data | `ThemeData.lua` | the look as data: colours, states, sizes, shapes, fonts, choices ([the rules of the look](../docs/look.md)) |
 | | `ThemeCheck.lua` | runs once: a theme that is not whole stops the loading, with the names of theme, palette and token |
 | | `IconData.lua` | the place of each icon in the two sheets. Made by `tools/make_icons.py`, not edited |
-| | `MediaData.lua` | the folders of the [media](../Media/README.md), the fonts of the other alphabets, the shapes there are, the letters of the font of the titles |
+| | `MediaData.lua` | the folders of the [media](../Media/README.md), the fonts of the other alphabets, the shapes there are |
+| | `LetterData.lua` | which letters each font draws. Made by `tools/make_letters.py`, not edited |
 | 1, ground | `Class.lua` | `ns.Kit.Class`: a class with its behaviours, given to a frame (`Put`) or to a table (`Object`) |
 | | `Signal.lua` | `ns.Kit.Signal`: who listens is held weakly, and an error of one stops nobody else |
 | | `Client.lua` | `ns.Kit.Client`: what differs between versions or may be missing in the game: events, safe calls, real pixels, fonts that load |
@@ -17,6 +18,7 @@ The Lua files an addon loads: theme, media, motion, keyboard, components. An add
 | | `Settings.lua` | `ns.Kit.Settings`: `ns.KitSettings` checked (with [the limits of the scale](../docs/look.md#the-scale-an-addon-asks) the addon asks), and the choices of the player with their first values |
 | 2, services | `Media.lua` | `ns.Kit.Media`: sets a font, gives an icon or a shape, from `ns.KitSettings.path` |
 | | `Painter.lua` | `ns.Kit.Painter`: remembers how each object was painted, without keeping it alive |
+| | `Letters.lua` | `ns.Kit.Letters`: which fonts draw a text, and in which alphabet it is; only `ThemeText.lua` asks it |
 | | `Theme.lua`, `ThemeShape.lua`, `ThemeText.lua` | `ns.Kit.Theme`, the theme engine: colours; corners, edges, glow and lines; texts |
 | | `Keys.lua` | `ns.Kit.Keys`: one Escape for one thing, Tab and Enter in a form, in a fight too |
 | | `Motion.lua` | `ns.Kit.Motion`: how things come, go and [move](#moving) |
@@ -320,7 +322,8 @@ A component asks by token and paints through `ns.Kit.Theme`. Then it has nothing
 - An edge with square corners is of real pixels; a round one is a drawn ring, of 1 or 2 points.
 - A shape needs room for its file, or the client draws it smaller with its corners ([facts](../docs/client-facts.md), G13): 16 points for the radii 4 and 8, 32 for 12 and 16, 64 for 28. *Full* has a drawing for each height, and is for what is at least as wide as high.
 - An opacity goes to the client by `Client.Colour(texture, r, g, b, opacity)`, never as the fourth value of `SetVertexColor`, which can be lost while a window enters (G14).
-- A text in another alphabet (Korean, Chinese, Russian…) is not given another font by the engine yet: `Media.SetAlphabetFont` does it, for who calls it.
+- **A name in another alphabet** (Korean, Chinese, Russian…) is given a font that draws it by the same `Theme.SetText`, and the next usual text has its own font again ([the rules](../docs/look.md#a-name-in-any-alphabet)). So measure a text after it is written, and always write a text in the same way:
+  the engine writes again what it was given last when the player changes the font. `Media.SetAlphabetFont` is for a text whose alphabet is known beforehand, as a sample of a language.
 - An object that will show a picture of the game: `Theme.Forget(texture)` first.
 
 ## On a frame that is not of the kit

@@ -61,7 +61,7 @@ class Files(unittest.TestCase):
             for folder, _, names in os.walk(os.path.join(ROOT, top)):
                 for name in names:
                     path = os.path.relpath(os.path.join(folder, name), ROOT).replace(os.sep, "/")
-                    if name.endswith(".lua") and path != "UI/MediaData.lua":   # the list of what a font lacks
+                    if name.endswith(".lua"):
                         self.assertNotRegex(read(path), "[\u2190-\u2193\u25b2\u25bc]", path)
 
     def test_loading_asks_nothing_of_the_game_and_writes_only_in_the_kit(self):

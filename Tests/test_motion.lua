@@ -1,8 +1,8 @@
 -- Motion: UI/Motion.lua, on the mock client. An animation of the mock changes no value a script can read (fact N4), so a test looks at what
 -- is shown, where, how opaque, and which groups play.
 local KIT = "Interface\\AddOns\\ExampleAddon\\Libs\\AzerothKit\\"
-local FILES = { "UI/ThemeData.lua", "UI/ThemeCheck.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/Class.lua", "UI/Signal.lua",
-	"UI/Client.lua", "UI/Settings.lua", "UI/Media.lua", "UI/Painter.lua", "UI/Theme.lua", "UI/ThemeShape.lua", "UI/ThemeText.lua",
+local FILES = { "UI/ThemeData.lua", "UI/ThemeCheck.lua", "UI/IconData.lua", "UI/MediaData.lua", "UI/LetterData.lua", "UI/Class.lua", "UI/Signal.lua",
+	"UI/Client.lua", "UI/Settings.lua", "UI/Media.lua", "UI/Letters.lua", "UI/Painter.lua", "UI/Theme.lua", "UI/ThemeShape.lua", "UI/ThemeText.lua",
 	"UI/Motion.lua" }
 
 -- Gives ns.Kit, `choose(key, value)`, which is the player, and the settings' own callback.

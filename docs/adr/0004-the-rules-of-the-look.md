@@ -320,6 +320,17 @@ The owner chose two more families on 2026-12-28 ([K3.16](../roadmap/K3-widgets.m
 25. **A text with a letter its font lacks is written whole in the usual font**, never one letter alone. It is decided where the text is set (`ThemeText.lua`), from lists a test compares with the files, so no component and no
     addon has to think of it. A secret, which nobody can read, keeps its font, except in a title. An arrow or a triangle is an icon, never a letter.
 
+### The font of a name
+
+K3.35. Asked by Threatwarden, whose players saw boxes in place of names, and by Accord.
+
+63. **Every text looks at its own letters**, in `Theme.SetText`, and nobody says that one may hold a name. A name comes into a button, a menu, a tooltip or a title without the one who wrote it thinking of it, and Threatwarden, where each place calls a function of its own, needs three files of tests to
+    find a forgotten one. It costs a usual text one search, about a microsecond with the rest of the call ([measures](0006-how-the-code-is-built.md#what-k335-taught)).
+64. **The first font that draws the whole text wins**: that of the kind, the usual one, then that of the alphabet. What each font draws is read from the files by a tool, Han characters one by one, so a name in traditional characters takes the traditional font. The order of the alphabets in a text no font draws whole is that of Threatwarden.
+65. **With the player's choice `game`**, the alphabets the font of the game is not made for are in the fonts of the kit (*proposed*). The player chose how letters look, not boxes: Accord saw the game's own fonts draw them on a client in a Latin language. In a client of that language the choice holds for its alphabet too.
+66. **A secret has the font of its kind**, always the same one. Keeping the font of the text before, as Threatwarden does, would draw two equal rows in two ways. It is not put in the font of an alphabet either: none has them all, and a usual name would change for nothing.
+67. **Not a font of several files** (`CreateFontFamily`, as in Accord, its ADR 0050). It would choose letter by letter, hidden names too, and need none of this. But nobody has seen that this client does it, the names of its alphabets are guessed, and there is none for kana or Greek. If the game shows that it works, it can take the place of points 63 to 66 inside `ThemeText.lua` without a change in the addons.
+
 ### What an addon gives
 
 11. The names of `ns.KitSettings` are fixed in [the rules of the look](../look.md#what-an-addon-gives-kitsettings). It gives no colour, font or icon.

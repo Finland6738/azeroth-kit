@@ -1,6 +1,7 @@
 -- Every style of text in the fonts of the kit, with the font of the game beside it, then a line for each other alphabet. A title whose
 -- font lacks a sign is written in the strong text font, and the last title shows it. At the end, the fonts that take the place of the
--- kit's (the readable one, the one of narrow tables), each beside the usual one.
+-- kit's (the readable one, the one of narrow tables), each beside the usual one. Between them, names of players in each alphabet, which
+-- take their font by themselves, and a list of them: its rows are used again for other names while it is scrolled.
 local _, ns = ...
 local Theme, Media, Kit = ns.Kit.Theme, ns.Kit.Media, ns.Kit
 local Parts, Look, L = ns.Parts, ns.Look, ns.L
@@ -9,6 +10,8 @@ local Parts, Look, L = ns.Parts, ns.Look, ns.L
 ns.TextKinds = { "big-word", "display-large", "display", "display-medium", "display-small", "title-large", "title-medium",
 	"title-small", "tab", "level-number", "body-large", "body-medium", "body-small", "label-large", "label-medium", "label-small",
 	"number", "number-small", "worth-number", "bar-number", "unit-name", "unit-level" }
+-- Of the players of the sample, invented: a name for each, L["NAME_<alphabet>"].
+ns.Named = { "plain", "latin", "vietnamese", "greek", "cyrillic", "hangul", "hans", "hant", "japanese", "kanji" }
 ns.Alphabets = { "latin", "greek", "cyrillic", "hangul", "hans", "hant", "japanese" }
 
 local KIT_X, GAME_X = 150, 500
@@ -91,6 +94,45 @@ local function lines(content)
 	return out
 end
 
+-- The names, each as a text, as a title, as on the bar of a unit and in the middle of other words; then the list. What it gives places them
+-- from `y` down and says where they end.
+local function names(content)
+	local head = Parts.label(content, "label-medium", "accent-text")
+	head:SetText(L["NAMES"])
+	local out, rows = {}, {}
+	for i, who in ipairs(ns.Named) do
+		local said = L["NAME_" .. who]
+		local one = { Parts.label(content, "label-small", "text-3", 140) }
+		one[1]:SetText(who)
+		for k, kind in ipairs({ "body-medium", "display-small", "unit-name" }) do
+			one[k + 1] = Parts.label(content, kind, "text-1")
+			Theme.SetText(one[k + 1], k == 3 and L["NAME_IN_WORDS"]:format(said) or said)
+		end
+		out[i] = one
+	end
+	for i = 1, 40 do
+		local said = L["NAME_" .. ns.Named[(i * 3) % #ns.Named + 1]]
+		rows[i] = { text = said, note = L["NAME_IN_WORDS"]:format(said), badge = i }
+	end
+	local list = Kit.Widgets.List(content, { rows = rows, width = 320, visibleRows = 4 })
+	return function(y)
+		head:ClearAllPoints()
+		head:SetPoint("TOPLEFT", KIT_X, -y)
+		y = y + 20
+		local high = math.floor(Parts.points("display-small") * 1.45) + 8
+		for _, one in ipairs(out) do
+			for k, text in ipairs(one) do
+				text:ClearAllPoints()
+				text:SetPoint("TOPLEFT", ({ 0, KIT_X, 300, GAME_X })[k], -y)
+			end
+			y = y + high
+		end
+		list:ClearAllPoints()
+		list:SetPoint("TOPLEFT", KIT_X, -y - 4)
+		return y + list:GetHeight() + 20
+	end
+end
+
 Look.Add("texts", function(content)
 	local heads = { Parts.label(content, "label-medium", "accent-text"), Parts.label(content, "label-medium", "accent-text") }
 	heads[1]:SetPoint("TOPLEFT", KIT_X, -4)
@@ -114,6 +156,7 @@ Look.Add("texts", function(content)
 		Theme.Text(text, "text-1")
 		alphabets[i] = { script = script, name = name, text = text }
 	end
+	local players = names(content)
 	local swapped = {}
 	for i, group in ipairs(OTHERS) do swapped[i] = others(content, group) end
 
@@ -146,7 +189,7 @@ Look.Add("texts", function(content)
 			one.text:SetPoint("TOPLEFT", KIT_X, -y)
 			y = y + math.floor(points * 1.4) + 10
 		end
-		y = y + 8
+		y = players(y + 8)
 		for _, place in ipairs(swapped) do y = place(y) end
 		return y
 	end
