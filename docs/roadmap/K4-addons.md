@@ -4,8 +4,8 @@
 
 **Exit criterion:** no copy of the files of the kit is left in the addons.
 
-*State (2027-01-02): the kit is in all five addons at `v1.1.0`, fetched and checked, not loaded by the game and not in their packages. Nothing changed for the player. The refactor is planned in each addon and not started:
-the owner opens it.*
+*State (2027-01-02): the kit is in all five addons at `v1.2.0`, fetched and checked, not loaded by the game and not in their packages. Nothing changed for the player. The refactor is
+open in Threatwarden since 2027-01-02, tools and tests first. In the others it is planned, and the owner opens it.*
 
 ## Order
 
@@ -57,7 +57,7 @@ The questions of the plans were answered on 2027-01-01, and each answer is in th
 - Accord may start its tools and tests before Threatwarden's release. Its look comes after.
 - Finland Dragon Credit Points is not released before its new look.
 
-The refactor of the interface is still not started. Accord began its tools on 2027-01-02, as the owner allowed: four of them are the kit's, at work outside the game ([its M43.2](https://github.com/Finland6738/azeroth-accord/blob/main/docs/roadmap/M43-the-kit.md)).
+On 2027-01-02 Threatwarden opened its refactor: its tools are the kit's ([M28.2](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M28-the-kit.md)), then come the tests and, with M28.4, the look. Accord began its tools and tests the same day, as the owner allowed: four tools are the kit's, and the tests start on its mock client ([M43.2 and M43.3](https://github.com/Finland6738/azeroth-accord/blob/main/docs/roadmap/M43-the-kit.md)). The game loads the kit in none of them yet.
 
 ### The tag in the addons
 
@@ -66,6 +66,9 @@ Each release of the kit goes into the five addons ([ADR 0001](../adr/0001-how-th
 | Tag | Threatwarden | Accord | Unspoken | Finland Dragon Credit Points | Prestige |
 |---|---|---|---|---|---|
 | `v1.1.0`, 2027-01-02 | [342](https://github.com/Finland6738/azeroth-threatwarden/pull/342) | [1030](https://github.com/Finland6738/azeroth-accord/pull/1030) | [601](https://github.com/Finland6738/azeroth-unspoken/pull/601) | [261](https://github.com/Finland6738/finland-dragon-credit-points/pull/261) | [239](https://github.com/Finland6738/azeroth-prestige/pull/239) |
+| `v1.2.0`, 2027-01-02 | [346](https://github.com/Finland6738/azeroth-threatwarden/pull/346) | [1032](https://github.com/Finland6738/azeroth-accord/pull/1032) | [604](https://github.com/Finland6738/azeroth-unspoken/pull/604) | [264](https://github.com/Finland6738/finland-dragon-credit-points/pull/264) | [247](https://github.com/Finland6738/azeroth-prestige/pull/247) |
+
+The colours of a level of `v1.2.0` are for Threatwarden, which takes them in its step M28.4. The others draw no level of a unit in a colour today.
 
 ### What the addons ask of the kit
 
@@ -84,6 +87,8 @@ Found while the plans were written. Each comes with a new tag, before the step t
 | A button with words on more lines, an icon button that grows with the text, a button in the colour `voice-romance`, a page of text with buttons in its lines | Unspoken | |
 | `Text` that cuts a name and keeps its surname | Finland Dragon Credit Points | |
 | The tools: links and words an addon is allowed in `check-addon`, a folder with a package of its own in `kit.toml`, links between pages of a wiki in `check-docs`, `install-addon --link` | Accord, Unspoken, Finland Dragon Credit Points | |
+| The tools, found at work on 2027-01-02: a place for the rules and the checks of the addon itself in the checks, in `ship-step` and in the release; an external that is fetched and held back; its own harness in the test runner ([the table](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M28-the-kit.md#m282--the-tools)) | Threatwarden | |
+| **A defect of the mock client**: at a scale that is not 1, `IsMouseOver` after `Mock.MoveMouse`, and `Mock.Hover`, look at another point (`Mock/input.lua`; read, not yet tried here). With it a signed `bit`, `GetResizeBounds`, `CanWordWrap` and the lines of a tooltip ([the table](https://github.com/Finland6738/azeroth-accord/blob/main/docs/roadmap/M43-the-kit.md)) | Accord | |
 
 The modules of `azeroth-lib` have a gate of their own, in that repository. An addon that takes both takes them in separate pull requests.
 
