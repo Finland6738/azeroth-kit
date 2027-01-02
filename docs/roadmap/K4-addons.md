@@ -72,7 +72,7 @@ The colours of a level of `v1.2.0` are for Threatwarden, which takes them in its
 
 ### What the addons ask of the kit
 
-Found while the plans were written. Each comes with a new tag, before the step that needs it. What Threatwarden needs comes first (the owner's choice, 2027-01-01), in four steps: [K1.11](K1-tools.md#k111--the-controls-threatwardens-tests-ask), [K3.34](K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on), [K3.35](K3-widgets.md#k335--the-font-follows-the-letters-of-a-name) and [K3.36](K3-widgets.md#k336--a-family-in-a-folder-loaded-when-it-is-needed). They are in `v1.1.0`. The rest waits.
+Found while the plans were written. Each comes with a new tag, before the step that needs it. What Threatwarden needs comes first (the owner's choice, 2027-01-01), in four steps: [K1.11](K1-tools.md#k111--the-controls-threatwardens-tests-ask), [K3.34](K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on), [K3.35](K3-widgets.md#k335--the-font-follows-the-letters-of-a-name) and [K3.36](K3-widgets.md#k336--a-family-in-a-folder-loaded-when-it-is-needed). They are in `v1.1.0`. What Threatwarden and Accord ask of the tools and of the mock client is open since 2027-01-02 (the owner's choice), in five steps, [K1.12 to K1.16](K1-tools.md#k112--the-pointer-and-the-names-that-are-missing). The rest waits.
 
 | What | Asked by | Step |
 |---|---|---|
@@ -86,9 +86,13 @@ Found while the plans were written. Each comes with a new tag, before the step t
 | `Nav` with categories that close; `Toast` that is dragged, silenced by kind and holds more rows; `Table` with rows asked one at a time and a tooltip on a cell | Accord, Finland Dragon Credit Points | |
 | A button with words on more lines, an icon button that grows with the text, a button in the colour `voice-romance`, a page of text with buttons in its lines | Unspoken | |
 | `Text` that cuts a name and keeps its surname | Finland Dragon Credit Points | |
-| The tools: links and words an addon is allowed in `check-addon`, a folder with a package of its own in `kit.toml`, links between pages of a wiki in `check-docs`, `install-addon --link` | Accord, Unspoken, Finland Dragon Credit Points | |
-| The tools, found at work on 2027-01-02: a place for the rules and the checks of the addon itself in the checks, in `ship-step` and in the release; an external that is fetched and held back; its own harness in the test runner ([the table](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M28-the-kit.md#m282--the-tools)) | Threatwarden | |
-| **A defect of the mock client**: at a scale that is not 1, `IsMouseOver` after `Mock.MoveMouse`, and `Mock.Hover`, look at another point (`Mock/input.lua`; read, not yet tried here). With it a signed `bit`, `GetResizeBounds`, `CanWordWrap` and the lines of a tooltip ([the table](https://github.com/Finland6738/azeroth-accord/blob/main/docs/roadmap/M43-the-kit.md)) | Accord | |
+| `check-addon`: the links and the words an addon is allowed; `check-docs`: a link from a page of the wiki to another | Accord | K1.14 |
+| A folder with a package of its own in `kit.toml`; `install-addon --link` | Unspoken, Finland Dragon Credit Points | |
+| A place for the rules of the addon itself in the checks, and an external that is fetched and held back ([the table](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M28-the-kit.md#m282--the-tools)) | Threatwarden, Accord | K1.14 |
+| The same place in `ship-step` and in the release | Threatwarden | K1.15 |
+| Its own harness in the test runner | Threatwarden, Accord | K1.16 |
+| **A defect of the mock client**: at a scale that is not 1, `IsMouseOver` after `Mock.MoveMouse`, and `Mock.Hover`, look at another point; with it the names their tests had to write for themselves ([the table](https://github.com/Finland6738/azeroth-accord/blob/main/docs/roadmap/M43-the-kit.md)) | Accord, Threatwarden | K1.12 |
+| The mock client with settings for the tests of an addon: secrets that raise, the widths of its fonts, a client without an alphabet, a screen of another size | Threatwarden, Accord | K1.13 |
 
 The modules of `azeroth-lib` have a gate of their own, in that repository. An addon that takes both takes them in separate pull requests.
 

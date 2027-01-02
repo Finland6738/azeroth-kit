@@ -6,7 +6,7 @@
 No addon is touched.
 
 *State (2026-12-27): K1.1 to K1.7 done (nothing of K1.3 and K1.4 was tried in the game; the tools of K1.5 were tried only on temporary folders; the package of K1.6 was made with local copies in place of GitHub and not loaded in the game; the workflows of K1.7 published nothing). K1.8 is
-built and was run once in the game: most answers are in, three lines are still to ask (52, 64 and 65). The fonts of the kit did not load in that run, and were seen later the same day (K2.7). K1.9 is written. K1.10 is written (2027-01-01); its four lines for the game, 66 to 69, were not asked. K1.11 is written (2027-01-01): nothing of it was seen in the game.*
+built and was run once in the game: most answers are in, three lines are still to ask (52, 64 and 65). The fonts of the kit did not load in that run, and were seen later the same day (K2.7). K1.9 is written. K1.10 is written (2027-01-01); its four lines for the game, 66 to 69, were not asked. K1.11 is written (2027-01-01): nothing of it was seen in the game. K1.12 to K1.16 are open since 2027-01-02 (the owner's choice): what Threatwarden and Accord found missing in the tools, one step at a time.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -125,6 +125,59 @@ built and was run once in the game: most answers are in, three lines are still t
 - Done when:
   - [x] Each of them has tests, and one that shows the mistake it must still refuse.
   - [x] On a copy outside the repositories, the same 24 test files of Threatwarden run again, and [the page](../mock-on-threatwarden.md) says what changed, number by number.
+
+### K1.12 — The pointer, and the names that are missing
+- Depends on: K1.11. Asked by [Accord](https://github.com/Finland6738/azeroth-accord/blob/main/docs/roadmap/M43-the-kit.md) and [Threatwarden](https://github.com/Finland6738/azeroth-threatwarden/blob/main/docs/roadmap/M28-the-kit.md) while their tests moved to this mock client (2027-01-02).
+- Scope: **the defect first**: at a scale that is not 1, `IsMouseOver` after `Mock.MoveMouse`, and `Mock.Hover`, look at another point (`Mock/input.lua`). `ui.rect` is in points of the
+  screen already. Then the names the two addons had to write for themselves: a signed `bit`, `GetResizeBounds`, `CanWordWrap`, `GetThickness` and the other getters of a line, `GetPushedTexture`,
+  `OnKeyUp`, `GetTexCoord`, `GetDrawLayer`, `GetHitRectInsets`, `IsMouseWheelEnabled`, `IsSnappingToPixelGrid`, the template of a frame and the clicks it registered, `GetBuildInfo` with
+  6 values, a size given as a text, the lines of a tooltip and the calls of `TooltipDataProcessor`, the level of a frame whose holder moves to another parent.
+- Each name with its fact: what is not known of the game is said as such, or refused.
+- Proposed: Sonnet, high effort. The list is known; the care is in not making the mock client kinder than the game.
+- Done when:
+  - [ ] A test at a scale that is not 1 fails without the correction, for `IsMouseOver` and for `Mock.Hover`.
+  - [ ] Each name has its fact and a test, or a line that says why it is not there.
+
+### K1.13 — The mock client, as the tests of an addon need it
+- Depends on: K1.12 (the same files).
+- Scope: settings a test asks for, each off as long as nobody asks: secret values that raise on every use, `OnSizeChanged` while a size is read, animations that wait, a screen of another size,
+  a `/reload` that keeps the clock, a `debugprofilestop` that moves at each call; the widths of the fonts of an addon, a client without an alphabet or without families of fonts, a file one client
+  has and another has not, a letter a font has not. Always: a timer that is over keeps nothing of what it held, the mock client keeps its own reference to the functions a test may take away, and the calls
+  made most often leave no table behind.
+- Not in it: several clients in one test, and a `/reload` that keeps the saved variables (Finland Dragon Credit Points asks them, later).
+- Proposed: Opus, high effort. The line between a setting and a second client that says other things is a judgement, and a wrong one spoils the tests of every addon.
+- Done when:
+  - [ ] With no setting asked, the tests of the kit give the same answers as before.
+  - [ ] Each setting has a test, and [the page of the mock client](../../Mock/README.md) says what it changes and when it is wrong to use it.
+
+### K1.14 — The rules of an addon in the checks
+- Depends on: K1.6. After K1.13, because both write the changelog.
+- Scope: one place where an addon puts its own rules, which `check-docs`, `check-addon` and `check-package` run after those of the kit: today Threatwarden and Accord each load the tools of the kit from files of
+  theirs, in two ways. With it, in `kit.toml` or in that place: the links and the words an addon is allowed; an exemption for one line of colour; a language that may be partial; texts that are diagnostics; an old
+  commit and a licence text outside `Media/` that the privacy check lets through; a link from a page of the wiki to another; an external that is fetched and **held back**, in the
+  package and in `install-addon`; in `build-package`, the `--@debug@` blocks closed as the packager closes them.
+- Proposed: Opus, high effort. It is a design that five addons will lean on, and an exemption made too wide hides a defect.
+- Done when:
+  - [ ] An ADR, or a point of [ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md), says where the rules of an addon are and what they receive.
+  - [ ] For each exemption, a test shows what it lets through and one what it still refuses.
+  - [ ] On copies outside the repositories, the rules Threatwarden and Accord have today run from that place, with the same verdict.
+
+### K1.15 — The rules of an addon in shipping and in the release
+- Depends on: K1.14.
+- Scope: `ship-step`: a place for the local checks of the addon, «no checks on GitHub» and the command it prints as settings, the title on a step of one commit, `main` moved in the same call where the addon
+  asks for it (off as long as it does not; the kit itself keeps the two calls). `release-notes`: a check of the addon before `--promote`. The release workflow: the checks of the addon before it publishes.
+- Proposed: Sonnet, high effort. K1.14 decides the shape; here it is used.
+- Done when:
+  - [ ] A check of the addon that fails stops the step, the promotion and the release, each with a test.
+  - [ ] The identity of the commit and its parent are checked in both ways of moving `main`.
+
+### K1.16 — The runner of an addon with a harness of its own
+- Depends on: K1.13, K1.14.
+- Scope: `run-tests` takes the harness and the mock files an addon names in `kit.toml`, loads the addon as its `.toc` does, and knows the tests that are long and run only when asked. What it does for the kit does not change.
+- Proposed: Sonnet, high effort. Two runners, of Threatwarden and of Accord, say what is needed.
+- Done when:
+  - [ ] On copies outside the repositories, a sample of the tests of Threatwarden and of Accord runs with it, and gives what their own runners give.
+  - [ ] What neither needs is not added; what it cannot do is written in [the tools](../../tools/README.md).
 
 ### K1.R — First release of the kit
 - Depends on: K1.8
