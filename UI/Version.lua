@@ -4,4 +4,4 @@
 -- `release_notes.py --promote` writes the new number in all of them. Written for the kit.
 local _, ns = ...
 ns.Kit = ns.Kit or {}
-ns.Kit.version = "1.1.0"
+ns.Kit.version = "1.2.0"

@@ -4,9 +4,13 @@ Each version has a part **What an addon must do**: the steps for an addon that r
 
 ## Unreleased
 
+## v1.2.0 — 2027-01-02
+
+The colours of a level as the owner decided them again, the same in every addon. No name changes. Nothing of it was seen in the game. The whole suite was not run for this version, by the owner's choice: only the tests of what changed.
+
 - **Other limits for the colours of a level, and a boss is always violet** (K3.37), decided by the owner on 2027-01-02. The unit's level less yours: grey at -7 and less, **green -6 to -3** (was -6 to 0), **yellow -2 to +2** (was +1 and +2); orange, red and violet as before.
   A boss is violet whatever its level, also in a dungeon where the game gives a number, and also when a level cannot be read. Your own number stays yellow. `LevelScale.Tokens` and `Step` take an optional last argument, `isBoss`; the calls of before work as they did.
-  A `UnitFrame` followed by `Units` asks who it is again together with what it is to you, and keeps the options of `without` away then too. Not seen in the game.
+  A `UnitFrame` followed by `Units` asks who it is again together with what it is to you, and keeps the options of `without` away then too.
 
 ### What an addon must do
 

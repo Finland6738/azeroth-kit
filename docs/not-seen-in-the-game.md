@@ -20,7 +20,7 @@ Each is in [the corrections](roadmap/K3-widgets.md#corrections-from-the-check-in
 | What | Where it is tried |
 |---|---|
 | The violet of a boss, the white of a shield, the colours of a level ([K3.18, K3.19](roadmap/K3-widgets.md)) | [the gallery](../Gallery/README.md#a-boss-and-a-shield) |
-| The [limits of a level and the violet of a boss](look.md#the-bars-of-who-is-on-the-screen) decided on 2027-01-02 ([K3.37](roadmap/K3-widgets.md#k337--other-limits-of-a-level-and-a-boss-always-violet)), not released yet | [the gallery](../Gallery/README.md#the-level-beside-yours) |
+| The [limits of a level and the violet of a boss](look.md#the-bars-of-who-is-on-the-screen) decided on 2027-01-02 ([K3.37](roadmap/K3-widgets.md#k337--other-limits-of-a-level-and-a-boss-always-violet)), in `v1.2.0` | [the gallery](../Gallery/README.md#the-level-beside-yours) |
 | The frames of a party, a raid and the pets with real players ([K3.20, K3.23](roadmap/K3-widgets.md)) | `/kitg units` |
 | The effects on a unit, how many times they are there, the pictures of the spells ([K3.22, K3.31](roadmap/K3-widgets.md)) | `/kitg units` |
 | The charts, but for the columns, seen on 2027-01-01 ([K3.24 to K3.30](roadmap/K3-widgets.md)) | `/kitg part 4`, `/kitg components` |

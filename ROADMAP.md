@@ -56,8 +56,9 @@ each milestone.
   [What was not seen in the game](docs/not-seen-in-the-game.md) is written, and is corrected when somebody finds it wrong.
 - **In the five addons** since 2027-01-01, fetched and checked, not loaded by the game and not in their packages ([K4](docs/roadmap/K4-addons.md#the-first-round-is-done)).
 - **Released:** `v1.1.0` (2027-01-02), what Threatwarden needs of the kit before its refactor: [K1.11](docs/roadmap/K1-tools.md#k111--the-controls-threatwardens-tests-ask) and [K3.34 to K3.36](docs/roadmap/K3-widgets.md#k334--wider-windows-and-the-colour-of-what-is-on). Nothing of it was seen in the game.
-- **Written, not released, not seen in the game:** other limits for the colours of a level, and a boss is always violet ([K3.37](docs/roadmap/K3-widgets.md#k337--other-limits-of-a-level-and-a-boss-always-violet)), decided by the owner on 2027-01-02.
   It is in the five addons since the same day, [one pull request each](docs/roadmap/K4-addons.md#the-tag-in-the-addons), not loaded by the game as before.
+- **Released:** `v1.2.0` (2027-01-02), other limits for the colours of a level, and a boss is always violet ([K3.37](docs/roadmap/K3-widgets.md#k337--other-limits-of-a-level-and-a-boss-always-violet)), decided by the owner. Not seen in the game.
+  It goes into the five addons, one pull request each, not loaded by the game as before.
 - **Now, when the owner opens it:** in each addon, Threatwarden first, what is made again with the pieces of the kit. The steps are in the roadmap of each one, and [what they ask of the kit](docs/roadmap/K4-addons.md#what-the-addons-ask-of-the-kit) comes before.
 - **Everything else is proposed.** Order and content may change until a step starts. Most of the [65 short checks](docs/client-facts.md#checks-for-the-game) were answered in the game (not 52, nor the new 64 and 65). The owner has walked through the widgets there, on 2026-12-28 and 2026-12-29: what was not right is in [the corrections](docs/roadmap/K3-widgets.md#corrections-from-the-check-in-the-game), some still to be looked at again.
 
