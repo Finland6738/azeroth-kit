@@ -4,7 +4,7 @@
 
 **Exit criterion:** no copy of the files of the kit is left in the addons.
 
-*State (2027-01-01): the kit is in all five addons at `v1.0.0`, fetched and checked, not loaded by the game and not in their packages. Nothing changed for the player. The refactor is planned in each addon and not started:
+*State (2027-01-02): the kit is in all five addons at `v1.1.0`, fetched and checked, not loaded by the game and not in their packages. Nothing changed for the player. The refactor is planned in each addon and not started:
 the owner opens it.*
 
 ## Order
@@ -57,7 +57,15 @@ The questions of the plans were answered on 2027-01-01, and each answer is in th
 - Accord may start its tools and tests before Threatwarden's release. Its look comes after.
 - Finland Dragon Credit Points is not released before its new look.
 
-The refactor is still not started.
+The refactor of the interface is still not started. Accord began its tools on 2027-01-02, as the owner allowed: four of them are the kit's, at work outside the game ([its M43.2](https://github.com/Finland6738/azeroth-accord/blob/main/docs/roadmap/M43-the-kit.md)).
+
+### The tag in the addons
+
+Each release of the kit goes into the five addons ([ADR 0001](../adr/0001-how-the-kit-reaches-an-addon.md), points 13 to 15). Only the tag and the documents change.
+
+| Tag | Threatwarden | Accord | Unspoken | Finland Dragon Credit Points | Prestige |
+|---|---|---|---|---|---|
+| `v1.1.0`, 2027-01-02 | [342](https://github.com/Finland6738/azeroth-threatwarden/pull/342) | [1030](https://github.com/Finland6738/azeroth-accord/pull/1030) | [601](https://github.com/Finland6738/azeroth-unspoken/pull/601) | [261](https://github.com/Finland6738/finland-dragon-credit-points/pull/261) | [239](https://github.com/Finland6738/azeroth-prestige/pull/239) |
 
 ### What the addons ask of the kit
 
