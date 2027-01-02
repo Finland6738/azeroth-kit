@@ -127,13 +127,14 @@ def who_there_is():
 
 
 def levels():
-    """An enemy on both sides of each limit, then others at the same level, and the two cases without a number."""
+    """An enemy on both sides of each limit, then others at the same level, the two cases without a number, and a boss."""
     def beside(over, note, bar=BEAST):
         words = "Al tuo livello" if not over else f"{abs(over)} {'livello' if abs(over) == 1 else 'livelli'} {'sopra' if over > 0 else 'sotto'} di te"
         return words, replace(bar, level=str(OWN + over)), note
-    return (beside(-7, "grigio, e così più in basso"), beside(-6, "verde"), beside(0, "verde"), beside(1, "giallo"), beside(2, "giallo"), beside(3, "arancione"), beside(4, "arancione"),
+    return (beside(-7, "grigio, e così più in basso"), beside(-6, "verde"), beside(-3, "verde"), beside(-2, "giallo"), beside(0, "giallo"), beside(2, "giallo"), beside(3, "arancione"), beside(4, "arancione"),
             beside(5, "rosso"), beside(6, "rosso"), beside(7, "viola, e così più in alto"),
             ("Il gioco non dice il livello", replace(BEAST, level="??"), "viola: è il caso di un boss del mondo"), ("Il livello non si può leggere", replace(BEAST, level="??", known=False), "nessun colore dei sei"),
+            beside(-7, "viola: un boss lo è sempre, qualunque livello abbia", replace(BEAST, who="boss", tone="boss", greatest=45000)),
             beside(3, "la stessa regola per un amico", FRIEND), beside(-7, "e per un giocatore nemico", ENEMY), beside(5, "e per chi è neutrale", NEUTRAL), ("Tu", YOU, "sempre giallo"),
             beside(5, "con uno scudo magico cambia solo l'interno", replace(FRIEND, shape="magic")), beside(-7, "lo stesso per un invulnerabile", replace(ENEMY, shape="full")))
 

@@ -238,7 +238,7 @@ They enter in a step of its own, K3.16. Nothing was put in the kit here.
 
 ### K3.19 — The colours of a level
 - Depends on: K3.18. Not together with another step that writes the gallery or the page of the bars
-- Scope: asked by the owner on 2026-12-29. The number of the level and the inside of its square say how many levels are between you and them, on the scale of six steps, and no more who it is. The limits are the owner's: -7 grey, -6 to 0 green, +1 and +2 yellow, +3 and +4 orange, +5 and +6 red, +7 violet.
+- Scope: asked by the owner on 2026-12-29. The number of the level and the inside of its square say how many levels are between you and them, on the scale of six steps, and no more who it is. The limits are the owner's: -7 grey, -6 to 0 green, +1 and +2 yellow, +3 and +4 orange, +5 and +6 red, +7 violet. The limits changed on 2027-01-02, and a boss is violet: [K3.37](#k337--other-limits-of-a-level-and-a-boss-always-violet).
 - Not here: `UnitFrame`, which will draw the square, and any addon. Threatwarden keeps its own limits until K4.
 - Proposed: Opus. The rule is given; the care is in what must not change.
 - Done when:
@@ -683,6 +683,17 @@ Each in a step of its own, before the release.
   - [x] Not loaded in the game: said as such.
 - **The cost**, `python -X utf8 Tests/measure_families.py`, on the mock client, files loaded and nothing made: `LineChart.xml` 435 KB, all the charts 850 KB, `Data.xml` 115 KB ([with what they need](../adr/0001-how-the-kit-reaches-an-addon.md#consequences)).
 - **Not known:** whether the client lets an addon load a folder in a fight. Nothing of the step was tried in the game, nor with the packager.
+
+### K3.37 — Other limits of a level, and a boss always violet
+- Depends on: K3.36. Decided by the owner on 2027-01-02, in place of the limits of K3.19. Threatwarden takes it from its step M28.4
+- Scope: the unit's level less yours: -7 and less grey, -6 to -3 green, -2 to +2 yellow, +3 and +4 orange, +5 and +6 red, +7 and more and "??" violet. A boss is violet whatever its level, also when a level cannot be read. Your own stays yellow. Tokens, tints and the health bar do not change.
+- Not here: any addon, and the release.
+- Proposed: Sonnet, medium effort. The rule is given; the care is in every place that draws a level.
+- Done when:
+  - [x] Tests: each limit on both sides; a boss below, equal to and above you, with a hidden and an unknown level, with yours hidden, and a hidden answer about the boss; the friendly, the taken and the dungeon boss on a real `UnitFrame` that follows them.
+  - [x] The page of the bars and the gallery show both sides of each new limit and a boss under your level.
+  - [ ] The owner saw it in the game: [where, and what it needs](../../Gallery/README.md#the-level-beside-yours).
+- **Not seen in the game**, all of it.
 
 ### K3.R — Release
 - Depends on: K1.10, K2.8, every step above

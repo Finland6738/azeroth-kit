@@ -815,11 +815,12 @@ D.harms = {
 
 -- The level in the square beside the player's own: the number and the inside of the square say how many levels are between them, and not who it is.
 -- `upTo`: the last difference (the level less the player's) of each step but the last, which has no end; a level the game says is unknown is
--- there. `steps`: the number and the ground of each. `hidden`: those of a level that cannot be read, or beside a player's that cannot. `own`: those
+-- there, and so is a boss, whatever its level. `steps`: the number and the ground of each. `hidden`: those of a level that cannot be read, or beside a player's that cannot. `own`: those
 -- of the player's own level, yellow whatever the steps say.
--- The limits are the owner's, 2026-12-29, for every addon; read them with Kit.LevelScale (UI/Game/LevelScale.lua).
+-- The limits are the owner's, 2027-01-02, for every addon: grey to -7, green -6 to -3, yellow -2 to +2, orange +3 and +4, red +5 and +6, violet
+-- from +7, and for a boss always. Read them with Kit.LevelScale (UI/Game/LevelScale.lua).
 D.levelScale = {
-	upTo = { -7, 0, 2, 4, 6 },
+	upTo = { -7, -3, 2, 4, 6 },
 	steps = {
 		{ "plate-level-1", "plate-level-1-back" }, { "plate-level-2", "plate-level-2-back" }, { "plate-level-3", "plate-level-3-back" },
 		{ "plate-level-4", "plate-level-4-back" }, { "plate-level-5", "plate-level-5-back" }, { "plate-level-6", "plate-level-6-back" },

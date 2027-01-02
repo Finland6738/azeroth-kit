@@ -226,8 +226,8 @@ The number of the level and the inside of its square say how many levels are bet
 
 | Where | What is seen | It needs |
 |---|---|---|
-| `/kitg plates` | the same enemy at -7, -6, 0, +1 to +7, then "??" and a level that cannot be read. On top yourself, always yellow, and your target | nothing |
-| `/kitg plates on` | the real units: grey, green or yellow beside creatures of your zone, and your own number yellow | creatures of more than one level |
+| `/kitg plates` | the same enemy at -7, -6, -3, -2, 0, +2 to +7, then "??", a level that cannot be read and a boss under your level, violet. On top yourself, always yellow, and your target | nothing |
+| `/kitg plates on` | the real units: grey, green or yellow beside creatures of your zone, a boss violet whatever its number, and your own number yellow | creatures of more than one level; a boss for the violet |
 | the same, at a level up | every number changes at once | a level gained with the new bars on |
 
 ## Frames that are not of the kit

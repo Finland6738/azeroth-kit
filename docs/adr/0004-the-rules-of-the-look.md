@@ -195,10 +195,10 @@ The owner asked for both on 2026-12-29, and chose from a drawing the first of th
 26. **A boss that can be fought is violet**: `plate-boss`, `#9D60F2`, and `#C0599F` for red-green, where the cold one is too near the blue of a friend; `plate-boss-back`, `#170A24`, inside the square. It does not break the rule above: the colour still says
     **who it is**, and a boss is a kind of who, as you or a friend are. It says nothing of a state. The skull stays, so nobody has to tell it by the colour. **Proposed, not decided:**
     - it is violet when it is hostile **or neutral**, before the fight and in it;
-    - a friendly boss stays blue: there is nothing to fight;
+    - a friendly boss stays blue: there is nothing to fight (the bar; the number of its level is violet, point 33);
     - one taken by others stays grey, as every enemy: that you get nothing from it matters more.
 27. **Who is a boss is asked once, and the colour and the skull come from the same answer**, so they never disagree. It is one when its classification is `worldboss`, else when `UnitIsBossMob` says a plain `true`: a boss of a dungeon is only `elite` for the first.
-    A client without that function, one that raises or a secret answer is "not known", and the classification decides ([facts](../client-facts.md), V14). A boss of a dungeon keeps its level as a number, when the game gives one.
+    A client without that function, one that raises or a secret answer is "not known", and the classification decides ([facts](../client-facts.md), V14). A boss of a dungeon keeps its level as a number, when the game gives one, and since 2027-01-02 in violet as every boss (point 33): the number comes from the same answer too, and a change of what the unit is to you asks who it is again.
     So a boss of a dungeon has the skull too, where it had the star of an elite. The function is `ns.Kit.Units.IsBoss`, and `Units.Power` puts it together with point 15 (point 43).
 28. **The end of the health is white for as much as a shield can still absorb.** It covers the health that is there and nothing else: a shield larger than the health makes all of it white, and nothing is drawn on the empty part or outside the bar. The marks stay over it,
     the numbers do not change. What protects from magic, from blows or from everything keeps its square, its edge and its sign, and can be there together with the white. **The white is solid**, and not a veil
@@ -214,18 +214,20 @@ The owner asked for both on 2026-12-29, and chose from a drawing the first of th
 
 ### The level beside yours
 
-Decided by the owner on 2026-12-29 ([K3.19](../roadmap/K3-widgets.md#k319--the-colours-of-a-level)), correcting what was approved with K2.8: the number of the level and the inside of its square had the colour of who it is, which the bar beside them already says.
+Decided by the owner on 2026-12-29 ([K3.19](../roadmap/K3-widgets.md#k319--the-colours-of-a-level)), correcting what was approved with K2.8: the number of the level and the inside of its square had the colour of who it is, which the bar beside them already says. The limits and the rule of a boss were decided again by the owner on 2027-01-02
+([K3.37](../roadmap/K3-widgets.md#k337--other-limits-of-a-level-and-a-boss-always-violet)): points 33, 34 and 37 say what holds now.
 
-33. **The number of the level and the inside of the square say how many levels are between you and them**, on the six steps of point 4. The limits are the owner's, the unit's level less yours: -7 and less grey, -6 to 0 green, +1 and +2 yellow, +3 and +4 orange, +5 and +6 red, +7 and more violet.
+33. **The number of the level and the inside of the square say how many levels are between you and them**, on the six steps of point 4. The limits are the owner's (2027-01-02), the unit's level less yours: -7 and less grey, -6 to -3 green, -2 to +2 yellow, +3 and +4 orange, +5 and +6 red, +7 and more violet.
+    **A boss is always violet**, whatever its level, also in a dungeon where the game gives a number, and also when its level or yours cannot be read (the owner, 2027-01-02). It holds for a friendly boss and one taken by others: their bar keeps its colour (point 26).
     The inside is a dark form of the same colour. **What says who it is does not change**: the health bar, the sign on the bottom edge with its small disc, the violet of a boss (point 26), the white of a shield (28), the health of who is invulnerable (32). `guard_magic` and `guard_full` keep their edge, and only
     their inside is of the level.
-34. **These are not the limits of Threatwarden**, where the rule comes from (`Data/LevelColour.lua`, decided there on 2026-12-21): there yellow is -2 to +2, green is under it, and grey begins where the game says that an enemy gives nothing, a number that changes with your level. Here the numbers are fixed, equal is green, and nothing is asked of the game.
-    When Threatwarden takes the kit it takes these. Orange, red and violet are the same in both.
+34. **They are the limits of Threatwarden too**, where the rule comes from (`Data/LevelColour.lua`): the owner wants the same ones in every addon (2027-01-02, in place of those of 2026-12-29, where equal was green). The one difference left is the grey: there it began where the game says that an enemy gives nothing, a number that changes with your level.
+    It is now fixed here and there, at -7 and less, and nothing is asked of the game. Threatwarden takes them with the kit.
 35. **Twelve tokens of their own**, `plate-level-1` to `plate-level-6` and their `-back`, in the group `plate`. The `level` ones change with the theme, and those of Aurora are dark, for a light page: a bar is on a dark ground and has the same colours in every theme (point 3). The numbers have the values of Nebula in each palette;
     the inside is 22 % of the number over `vital-back`. On it each number has 4.9 at the least, 4.5 asked.
-36. **One pure function has the rule**, `ns.Kit.LevelScale`, and its limits are data, `levelScale`, so every addon says the same of the same enemy. It is given both levels and asks the game nothing. Your own is read once for each change and not for each bar: at the entry in the world and at `PLAYER_LEVEL_CHANGED`,
+36. **One pure function has the rule**, `ns.Kit.LevelScale`, and its limits are data, `levelScale`, so every addon says the same of the same enemy. It is given both levels, and whether the unit is a boss (a plain `true`; a hidden answer or none says nothing and the level decides), and asks the game nothing. The frame of a unit takes the boss from `who`, or from a `power` of `boss` when it is told only that. Your own is read once for each change and not for each bar: at the entry in the world and at `PLAYER_LEVEL_CHANGED`,
     whose second value is the new level, because `UnitLevel` may still say the old one. Then every bar is drawn again.
-37. **Your own number is always yellow**, `health-self`, on every bar and frame: decided by the owner on 2026-12-29, in place of the green the steps would give. You are never above or below yourself, so the steps say nothing there, and yellow is you. It is `levelScale.own` in the data. **Proposed, not decided:**
+37. **Your own number is always yellow**, `health-self`, on every bar and frame: decided by the owner on 2026-12-29, in place of the green the steps of that day would give; the steps now give yellow for your level too, and your own stays yellow also were you told to be a boss. You are never above or below yourself, so the steps say nothing there, and yellow is you. It is `levelScale.own` in the data. **Proposed, not decided:**
     - the inside of your own square is `health-self-back`, a dark form of the same yellow;
     - the steps hold for everybody else, friends and players too;
     - a level the game says is unknown, -1 or a `worldboss`, shown "??", is violet, as in Threatwarden, also when yours is not known;

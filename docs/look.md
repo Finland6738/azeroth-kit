@@ -713,21 +713,24 @@ every case in `build/bars.html`. The components are StatusBar and, for a member 
 | An enemy taken by others | `plate-tapped` | `plate-other-back` |
 | Not known | `plate-unknown` | `plate-other-back` |
 
-**The number of the level and the inside of the square** say another thing: how many levels are between you and them (`levelScale`; the owner, 2026-12-29, [why](adr/0004-the-rules-of-the-look.md#the-level-beside-yours)).
+**The number of the level and the inside of the square** say another thing: how many levels are between you and them (`levelScale`; the owner, 2026-12-29, with the limits of 2027-01-02, [why](adr/0004-the-rules-of-the-look.md#the-level-beside-yours)).
 
 | Their level less yours | Colour, in the normal colours | Number | Inside of the square |
 |---|---|---|---|
 | -7 and less | grey | `plate-level-1` | `plate-level-1-back` |
-| -6 to 0 | green | `plate-level-2` | `plate-level-2-back` |
-| +1, +2 | yellow | `plate-level-3` | `plate-level-3-back` |
+| -6 to -3 | green | `plate-level-2` | `plate-level-2-back` |
+| -2 to +2 | yellow | `plate-level-3` | `plate-level-3-back` |
 | +3, +4 | orange | `plate-level-4` | `plate-level-4-back` |
 | +5, +6 | red | `plate-level-5` | `plate-level-5-back` |
-| +7 and more; "??", when the game does not tell it (*proposed*) | violet | `plate-level-6` | `plate-level-6-back` |
+| +7 and more; "??", when the game does not tell it (*proposed*); **a boss, always** | violet | `plate-level-6` | `plate-level-6-back` |
 | It cannot be read, or yours cannot (*proposed*) | grey-blue | `plate-unknown` | `plate-other-back` |
+
+**A boss is always violet** (the owner, 2027-01-02): whatever its level, also a boss of a dungeon that has a number, which stays written, and also when its level or yours cannot be read. A friendly boss and one taken by others too: the bar says what they are to you, the number that they are a boss.
+A dead unit keeps the neutral number it has on its [frame](#the-frame-of-a-unit).
 
 It is so for everybody else, friends and players too (*proposed*). **Your own number is always yellow**, `health-self`, here and on every bar (the owner, 2026-12-29), on `health-self-back` (*proposed*). When your level changes, every bar is drawn again. `ns.Kit.LevelScale` ([the file](../UI/Game/LevelScale.lua)) gives the answer, the same in every addon.
 
-- **A boss** is who the game calls so, also in a dungeon, and has the skull in the same moment as the violet. A friendly one is blue and one taken by others grey, with the skull ([why](adr/0004-the-rules-of-the-look.md#a-boss-and-a-shield-that-absorbs); the three cases are *proposed*).
+- **A boss** is who the game calls so, also in a dungeon, and has the skull in the same moment as the violet. The bar of a friendly one is blue and that of one taken by others grey, with the skull and a violet number ([why](adr/0004-the-rules-of-the-look.md#a-boss-and-a-shield-that-absorbs); the three cases are *proposed*).
 - **The square** with the level touches the bars at their left and is centred on their height; an edge of 1 point in `health-edge` is around both. An unknown level, or a boss, is "??". The bar of the resource touches the health from below, with
   a line of 1 point in `vital-back` between them. Without a resource the square is centred on the health.
 - **On the bottom edge** of the square, who it is: a player `person`, a player flagged for PvP `pvp` in its place, every rare `rare`, also an elite one, an elite `star`, every boss `skull`, also in a raid; a normal or an unknown one nothing. The filled form, with the edge open around it. A sign for who carries the flag of a battleground, if a bar ever shows it, must not look like `pvp`.

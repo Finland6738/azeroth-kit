@@ -541,7 +541,7 @@ class Colours(unittest.TestCase):
     def test_the_level_beside_the_players_own(self):
         """Six numbers, each on a dark form of its own colour: the same in every theme, those of the dark theme they come from."""
         rule = LOOK["levelScale"]
-        self.assertEqual(rule["upTo"], [-7, 0, 2, 4, 6])
+        self.assertEqual(rule["upTo"], [-7, -3, 2, 4, 6])
         self.assertEqual(rule["steps"], [[f"plate-level-{i}", f"plate-level-{i}-back"] for i in range(1, 7)])
         self.assertEqual(rule["hidden"], ["plate-unknown", "plate-other-back"])
         texts = {(t, on) for r in LOOK["contrast"] if r["least"] == 4.5 and "kind" not in r for t in r["text"] for on in r["on"]}

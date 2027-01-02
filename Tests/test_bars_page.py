@@ -75,13 +75,13 @@ class Drawn(unittest.TestCase):
             for tone, (fill, _) in bars.TONES.items():
                 plain, guarded = (re.findall(r'<rect [^>]*fill:var\(--c-([\w-]+)\)', artist.bar(bars.Bar(tone, shape=s, absorb=.2))) for s in ("", shape))
                 self.assertEqual(guarded[:4], [edge, "vital-back", fill, "vital-back"], (shape, tone))
-                self.assertEqual(guarded[1:], [t for t in plain[1:] if t not in ("health-edge", "health-self-back" if tone == "self" else "plate-level-2-back")], (shape, tone))
+                self.assertEqual(guarded[1:], [t for t in plain[1:] if t not in ("health-edge", "health-self-back" if tone == "self" else "plate-level-6-back" if tone == "boss" else "plate-level-3-back")], (shape, tone))
                 self.assertIn("health-absorb", guarded, "an amount is still said")
         shown = {bar.tone for _, bar, _ in bars_page.specials() if bar.shape == "full"}
         self.assertEqual(shown, {"self", "ally", "hostile"}, "on your yellow bar alone it would look made by the protection")
 
-    # (the number of the level, the least and the greatest difference drawn with it): the owner, 2026-12-29
-    STEPS = (("plate-level-1", -59, -7), ("plate-level-2", -6, 0), ("plate-level-3", 1, 2), ("plate-level-4", 3, 4), ("plate-level-5", 5, 6), ("plate-level-6", 7, 40))
+    # (the number of the level, the least and the greatest difference drawn with it): the owner, 2027-01-02
+    STEPS = (("plate-level-1", -59, -7), ("plate-level-2", -6, -3), ("plate-level-3", -2, 2), ("plate-level-4", 3, 4), ("plate-level-5", 5, 6), ("plate-level-6", 7, 40))
 
     def drawn_level(self, bar):
         """(number, ground of the square, health, sign under the square, its disc) as tokens."""
@@ -96,20 +96,33 @@ class Drawn(unittest.TestCase):
         for tone, (fill, disc) in bars.TONES.items():
             for shape in ("", *SIGNS["shape"]):
                 bar = bars.Bar(tone, who="elite", shape=shape)
-                for token, least, most in (("health-self", -59, 40),) if tone == "self" else self.STEPS:
+                steps = (("plate-level-6", -59, 40),) if tone == "boss" else self.STEPS   # a boss is violet whatever its level
+                for token, least, most in (("health-self", -59, 40),) if tone == "self" else steps:
                     for over in (least, most):
                         self.assertEqual(self.drawn_level(bars.replace(bar, level=str(bars.OWN + over))), (token, token + "-back", fill, fill, disc), (tone, shape, over))
                 if tone == "self":   # always yellow, the owner, 2026-12-29
                     continue
                 self.assertEqual(self.drawn_level(bars.replace(bar, level="??"))[:2], ("plate-level-6", "plate-level-6-back"), (tone, shape))
-                self.assertEqual(self.drawn_level(bars.replace(bar, level="??", known=False)), ("plate-unknown", "plate-other-back", fill, fill, disc), (tone, shape))
+                hidden = ("plate-level-6", "plate-level-6-back") if tone == "boss" else ("plate-unknown", "plate-other-back")
+                self.assertEqual(self.drawn_level(bars.replace(bar, level="??", known=False)), (*hidden, fill, fill, disc), (tone, shape))
 
     def test_both_sides_of_each_limit_are_shown(self):
         part = section("livelli")
-        self.assertEqual([bars.difference(bar) for _, bar, _ in bars_page.levels()][:12], [-7, -6, 0, 1, 2, 3, 4, 5, 6, 7, math.inf, None])
+        self.assertEqual([bars.difference(bar) for _, bar, _ in bars_page.levels()][:14], [-7, -6, -3, -2, 0, 2, 3, 4, 5, 6, 7, math.inf, None, -7])
         for token in [t for t, _, _ in self.STEPS] + ["plate-unknown"]:
             self.assertRegex(part, rf'class="level"[^>]*--c-{token}\)', token)
-        self.assertEqual({t for t in re.findall(r'data-tone="(\w+)"', part)}, {"hostile", "ally", "neutral", "self"})
+        self.assertEqual({t for t in re.findall(r'data-tone="(\w+)"', part)}, {"hostile", "ally", "neutral", "self", "boss"})
+
+    def test_a_boss_is_violet_whatever_its_level(self):
+        """The owner, 2027-01-02: the friendly one and the one taken by others too, told by the skull; the player's own stays yellow."""
+        violet = ("plate-level-6", "plate-level-6-back")
+        for tone in ("boss", "ally", "tapped", "hostile"):
+            bar = bars.Bar(tone, who="boss")
+            for changes in ({"level": str(bars.OWN - 20)}, {"level": str(bars.OWN)}, {"level": str(bars.OWN + 20)}, {"level": "??"}, {"level": "??", "known": False}):
+                number = re.findall(r'class="level"[^>]*color:var\(--c-([\w-]+)\)', bars.Artist(LOOK).bar(bars.replace(bar, **changes)))
+                self.assertEqual(number, [violet[0]], (tone, changes))
+        self.assertEqual(bars.level_tokens(LOOK["levelScale"], None, boss=True), violet)
+        self.assertEqual(bars.level_tokens(LOOK["levelScale"], 0, player=True, boss=True), tuple(LOOK["levelScale"]["own"]))
 
     def absorbed(self, health, absorb):
         """(where the white starts, how long it is, where the line starts) in parts of the bar."""

@@ -515,7 +515,7 @@ Lines 45 to 52, 64 and 65 can be pasted alone, in less than six minutes, with on
 | Of V8 | the kit has nothing to do but follow the reaction | the kit turns it red from V5, and orange when the list is empty |
 | Of V9 | the sign of a flagged player is drawn at once, and changes at the event seen | when the flag of a player is hidden, both signs lie one over the other and the game shows one (`SetAlphaFromBoolean`); with no event, the sign changes at the next redraw |
 | Of V11 | your bar and your target's have the health and the resource as numbers ([K2.8](roadmap/K2-look.md)) | no numbers there: nothing is guessed |
-| Of V14 | a boss of a dungeon that can be fought is violet with the skull too, as one of the world | only who is `worldboss` has the violet and the skull; the others of a dungeon keep the star and the red |
+| Of V14 | a boss of a dungeon that can be fought is violet with the skull too, as one of the world, and the number of its level is violet whatever it says | only who is `worldboss` has the violet and the skull; the others of a dungeon keep the star, the red and the colour of their level |
 | Of V15 | the end of the health is white for as much, with nothing read; a secret 0 draws nothing | a value that can be read, or `nil`, is drawn by the same way: the kit has nothing to change |
 
 **Answered on 2026-12-27**, on the right of the table for V1: every control has one sign, the chain, with the icon of the spell. Whether `SetTexture` takes a secret number, as that icon may be, was not asked.

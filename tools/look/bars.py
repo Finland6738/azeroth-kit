@@ -59,10 +59,13 @@ def difference(bar):
     return math.inf if bar.level == "??" else int(bar.level) - OWN
 
 
-def level_tokens(rule, over, player=False):
-    """(the number of the level, the ground under it) for a difference, from the data. The `player`'s own is always yellow, by the owner's rule."""
+def level_tokens(rule, over, player=False, boss=False):
+    """(the number of the level, the ground under it) for a difference, from the data. The `player`'s own is always yellow and a `boss` has the
+    last step whatever its level, by the owner's rules."""
     if player:
         return tuple(rule["own"])
+    if boss:
+        return tuple(rule["steps"][-1])
     if over is None:
         return tuple(rule["hidden"])
     return tuple(rule["steps"][next((i for i, limit in enumerate(rule["upTo"]) if over <= limit), len(rule["upTo"]))])
@@ -159,7 +162,7 @@ class Artist:
         """`over`: points kept free above the square, so that bars in a row stand at the same height."""
         m, bar = self.look["sizes"]["healthBar"][size], replace(bar, resource=() if "resource" in bar.without else bar.resource)
         tone, inside = TONES[bar.tone]
-        number, ground = level_tokens(self.look["levelScale"], difference(bar), bar.tone == "self")
+        number, ground = level_tokens(self.look["levelScale"], difference(bar), bar.tone == "self", "boss" in (bar.who, bar.tone))
         number, ground, other = bar.number or number, bar.inside or ground, dict(bar.signs)
         side, width = m["square"], m["width"]
         above = over if over is not None else m["mark"] * 1.2 if bar.marks and "mark" not in bar.without else m["above"] / 2 if bar.above else 4

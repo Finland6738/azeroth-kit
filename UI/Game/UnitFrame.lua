@@ -25,7 +25,8 @@
 -- What is missing is computed when the health can be read; else it is `missing`, as the game gives it. `format(amount)` writes an amount, else the
 -- client shortens it. `inRange` false, or hidden and false, fades the frame; `dead` makes it grey and faded, and wins. `flagged`: whether the
 -- player is flagged for PvP, where the game hides it: then both signs are there, and the game shows one. The sign of the `role` is white and
--- filled, and only its outline for who is dead or `away`, farther than 100 yards (the owner, 2026-12-29).
+-- filled, and only its outline for who is dead or `away`, farther than 100 yards (the owner, 2026-12-29). A boss, told by `who` or by `power`, has
+-- its level in violet whatever the number (the owner, 2027-01-02).
 local _, ns = ...
 local Kit = ns.Kit
 local D, Client, EffectStrips, LevelScale, Registry = Kit.ThemeData, Kit.Client, Kit.EffectStrips, Kit.LevelScale, Kit.Registry
@@ -127,8 +128,8 @@ local function dye(self)
 	health:Dye()
 end
 
--- The square: who it is, and the level, in the colour of the steps; that of the player is always yellow. Where a level cannot be judged its number
--- is a light grey: the grey it has over a unit cannot be read on every ground of here.
+-- The square: who it is, and the level, in the colour of the steps; that of the player is always yellow, and that of a boss violet. Where a level
+-- cannot be judged its number is a light grey: the grey it has over a unit cannot be read on every ground of here.
 local function paintSquare(self)
 	local kit = self.kit
 	local options, square = kit.options, kit.square
@@ -141,7 +142,9 @@ local function paintSquare(self)
 		square.who:SetAlphaFromBoolean(options.flagged, 0, 1)
 		square.pvp:SetAlphaFromBoolean(options.flagged, 1, 0)
 	end
-	local token = LevelScale.Tokens(LevelScale.Difference(options.level, options.ownLevel), options.power == "self")
+	-- `who` says a boss whatever it is to the player; `power` only one that can be fought, and is enough for who is told no `who`
+	local boss = options.who == "boss" or options.power == "boss"
+	local token = LevelScale.Tokens(LevelScale.Difference(options.level, options.ownLevel), options.power == "self", boss)
 	if options.dead or token == D.levelScale.hidden[1] then token = "health-worth" end
 	Theme.Text(square.level, token)
 end

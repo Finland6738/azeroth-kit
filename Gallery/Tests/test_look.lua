@@ -289,7 +289,7 @@ describe("what the pages show", function()
 			hostile = { "plate-hostile", "plate-hostile-back" }, boss = { "plate-boss", "plate-boss-back" },
 			neutral = { "plate-neutral", "plate-neutral-back" }, tapped = { "plate-tapped", "plate-other-back" },
 			unknown = { "plate-unknown", "plate-other-back" } }
-		local steps = { { -7, 1 }, { -6, 2 }, { 0, 2 }, { 1, 3 }, { 2, 3 }, { 3, 4 }, { 4, 4 }, { 5, 5 }, { 6, 5 }, { 7, 6 }, { math.huge, 6 }, {} }
+		local steps = { { -7, 1 }, { -6, 2 }, { -3, 2 }, { -2, 3 }, { 0, 3 }, { 2, 3 }, { 3, 4 }, { 4, 4 }, { 5, 5 }, { 6, 5 }, { 7, 6 }, { math.huge, 6 }, {} }
 		local function has(found, token, what)
 			local want = { Kit.Theme.Colour(token) }
 			for i = 1, 3 do near(found[i], want[i], 1e-6, what .. ": " .. token) end
@@ -304,7 +304,8 @@ describe("what the pages show", function()
 				for tone, of in pairs(tones) do
 					for _, one in ipairs(steps) do
 						local what = ("%s %s %s %s"):format(palette, tostring(shape), tone, tostring(one[1]))
-						local number = tone == "self" and "health-self" or one[2] and "plate-level-" .. one[2] or "plate-unknown"
+						local number = tone == "self" and "health-self" or tone == "boss" and "plate-level-6" or one[2] and "plate-level-" .. one[2]
+							or "plate-unknown"
 						ns.Bar.Draw(bar, { tone = tone, level = "60", difference = one[1], health = .5, greatest = 3000, shape = shape or nil,
 							who = "elite", above = "returns" }, "md")
 						has({ bar.pools.text[1]:GetTextColor() }, number, what .. ", the number")
@@ -331,10 +332,11 @@ describe("what the pages show", function()
 		for _, one in ipairs(ns.BarCases()) do
 			if one[1]:find("^BAR_LEVEL") then
 				seen[#seen + 1] = one[2].difference or "hidden"
+				if one[1] == "BAR_LEVEL_BOSS" then eq(one[2].who, "boss") end
 				truthy(shown[one[3] and ns.L[one[1]]:format(unpack(one[3])) or ns.L[one[1]]], one[1])
 			end
 		end
-		deepEq(seen, { -7, -6, 0, 1, 2, 3, 4, 5, 6, 7, math.huge, "hidden" })
+		deepEq(seen, { -7, -6, -3, -2, 0, 2, 3, 4, 5, 6, 7, math.huge, "hidden", -7 })
 		truthy(shown["Level -7 beside yours: step 1 of 6"])
 		truthy(shown["Level +7 beside yours: step 6 of 6"])
 	end)
@@ -737,23 +739,25 @@ describe("the bars over the real units", function()
 		local function is(unit, level, number, ground, what)
 			ns.Live.Draw(bar, unit, "md")
 			eq(bar.case.level, level, what)
-			deepEq({ Kit.LevelScale.Tokens(bar.case.difference, unit == "player") }, { number, ground }, what)
+			deepEq({ Kit.LevelScale.Tokens(bar.case.difference, unit == "player", bar.case.who == "boss") }, { number, ground }, what)
 			local have, want = { bar.pools.text[1]:GetTextColor() }, { Kit.Theme.Colour(number) }
 			for i = 1, 3 do near(have[i], want[i], 1e-6, what) end
 		end
 		local unit = units.nameplate2
 		is("player", "60", "health-self", "health-self-back", "yourself, always yellow")
 		is("nameplate2", "14", "plate-level-1", "plate-level-1-back", "far under")
-		for reaction, over in pairs({ [2] = 5, [4] = 3, [6] = 1 }) do   -- an enemy, a neutral one, a friend
+		for reaction, over in pairs({ [2] = 5, [4] = 3, [6] = -2 }) do   -- an enemy, a neutral one, a friend
 			unit.reaction, unit.threat, unit.level = reaction, nil, 60 + over
-			local step = "plate-level-" .. (over + 5) / 2
+			local step = "plate-level-" .. ({ [5] = 5, [3] = 4, [-2] = 3 })[over]
 			is("nameplate2", tostring(60 + over), step, step .. "-back", "reaction " .. reaction)
 		end
 		unit.boss, unit.level = true, 62
-		is("nameplate2", "62", "plate-level-3", "plate-level-3-back", "a boss of a dungeon, with its number")
+		is("nameplate2", "62", "plate-level-6", "plate-level-6-back", "a boss of a dungeon, with its number")
 		unit.level = -1
 		is("nameplate2", "??", "plate-level-6", "plate-level-6-back", "unknown to the game")
 		unit.level = Mock.Secret(62)
+		is("nameplate2", "??", "plate-level-6", "plate-level-6-back", "a boss, its level hidden")
+		unit.boss = false
 		is("nameplate2", "??", "plate-unknown", "plate-other-back", "hidden")
 		unit.class = "worldboss"
 		is("nameplate2", "??", "plate-level-6", "plate-level-6-back", "a boss of the world, its level hidden")
@@ -790,14 +794,14 @@ describe("the bars over the real units", function()
 		command("plates on")
 		local one, two = barOn(plateFor("nameplate1")), barOn(plateFor("nameplate2"))
 		local function steps() return Kit.LevelScale.Step(one.case.difference) .. " " .. Kit.LevelScale.Step(two.case.difference) end
-		eq(steps(), "3 2")
+		eq(steps(), "3 2", "+1 and -6")
 		local before = reads
 		for _ = 1, 5 do Mock.Fire("UNIT_FACTION", "nameplate1") end
 		eq(reads, before, "no bar asks it")
 		-- the function still says the old level: the event brings the new one
 		Mock.Fire("PLAYER_LEVEL_CHANGED", 60, 61, true)
 		eq(reads, before)
-		eq(steps(), "2 1")
+		eq(steps(), "3 1", "0 and -7")
 		local want, have = { Kit.Theme.Colour("plate-level-1") }, { two.pools.text[1]:GetTextColor() }
 		for i = 1, 3 do near(have[i], want[i], 1e-6) end
 		-- a value that cannot be used: the function is asked

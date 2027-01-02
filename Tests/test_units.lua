@@ -231,6 +231,59 @@ describe("what a frame is told", function()
 		deepEq(Mock.errors, {})
 	end)
 
+	it("has the level of every boss violet on a frame that follows it, and changes it with who it is", function()
+		local function colour(frame)
+			local r, g, b = frame.kit.square.level:GetTextColor()
+			for _, token in ipairs({ "plate-level-2", "plate-level-3", "plate-level-6", "health-worth", "health-self" }) do
+				local want = { Kit.Theme.Colour(token) }
+				if math.abs(r - want[1]) < 1e-6 and math.abs(g - want[2]) < 1e-6 and math.abs(b - want[3]) < 1e-6 then return token end
+			end
+		end
+		-- of a dungeon: `elite` for the game, with a number that stays shown
+		local one = wolf({ classification = "elite", boss = true, level = 55, reaction = 2 })
+		local frame = Kit.Widgets.UnitFrame(UIParent, { variant = "main" })
+		Units.Follow(frame, "target")
+		local function is(power, who, token, what)
+			eq(frame:Get("power"), power, what)
+			eq(frame:Get("who"), who, what)
+			eq(colour(frame), token, what)
+			eq(frame.kit.square.level:GetText(), "55", what)
+		end
+		is("boss", "boss", "plate-level-6", "a boss of a dungeon")
+		one.reaction = 6
+		Mock.Fire("UNIT_FLAGS", "target")
+		is("ally", "boss", "plate-level-6", "friendly")
+		one.reaction, one.tapDenied = 2, true
+		Mock.Fire("UNIT_FLAGS", "target")
+		is("tapped", "boss", "plate-level-6", "taken by others")
+		-- a kind of change that asks what it is to the player asks who it is too
+		one.tapDenied, one.boss = false, false
+		Mock.Fire("UNIT_THREAT_LIST_UPDATE", "target")
+		is("hostile", "elite", "plate-level-2", "no boss any more")
+		one.boss = true
+		Mock.Fire("UNIT_THREAT_SITUATION_UPDATE", "target")
+		is("boss", "boss", "plate-level-6", "a boss again")
+		one.boss = Mock.Secret(true)
+		Mock.Fire("UNIT_CLASSIFICATION_CHANGED", "target")
+		Mock.NextFrame()
+		is("hostile", "elite", "plate-level-2", "a hidden answer: the level decides")
+		Units.Leave(frame)
+		deepEq(Mock.errors, {})
+	end)
+
+	it("keeps away what is not wanted, also when only what it is to you changes", function()
+		local one = wolf({ classification = "elite", reaction = 2 })
+		local frame = Kit.Widgets.UnitFrame(UIParent, { variant = "main" })
+		Units.Follow(frame, "target", { without = { "who" } })
+		isNil(frame:Get("who"))
+		one.reaction = 4
+		Mock.Fire("UNIT_FLAGS", "target")
+		eq(frame:Get("power"), "neutral")
+		isNil(frame:Get("who"))
+		Units.Leave(frame)
+		deepEq(Mock.errors, {})
+	end)
+
 	it("colours a health nobody can read by how much of it is left", function()
 		local frame = Kit.Widgets.UnitFrame(UIParent, { variant = "main", colours = "wounds" })
 		for now, token in pairs({ [100] = "wound-none", [40] = "wound-serious", [5] = "wound-grave" }) do

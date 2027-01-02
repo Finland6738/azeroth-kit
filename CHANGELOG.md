@@ -4,6 +4,16 @@ Each version has a part **What an addon must do**: the steps for an addon that r
 
 ## Unreleased
 
+- **Other limits for the colours of a level, and a boss is always violet** (K3.37), decided by the owner on 2027-01-02. The unit's level less yours: grey at -7 and less, **green -6 to -3** (was -6 to 0), **yellow -2 to +2** (was +1 and +2); orange, red and violet as before.
+  A boss is violet whatever its level, also in a dungeon where the game gives a number, and also when a level cannot be read. Your own number stays yellow. `LevelScale.Tokens` and `Step` take an optional last argument, `isBoss`; the calls of before work as they did.
+  A `UnitFrame` followed by `Units` asks who it is again together with what it is to you, and keeps the options of `without` away then too. Not seen in the game.
+
+### What an addon must do
+
+- **An addon that draws the level of a unit by itself** passes the boss: `ns.Kit.LevelScale.Tokens(difference, isPlayer, ns.Kit.Units.IsBoss(unit))`. Without it a boss has the colour of its level.
+- **An addon that uses `UnitFrame` with `Units`** does nothing. One that takes `who` away with `without` has the violet only for a boss that can be fought, which `power` says.
+- **An addon that gives a `UnitFrame` its values itself** gives `who = "boss"` for a boss.
+
 ## v1.1.0 — 2027-01-02
 
 What Threatwarden needs before its refactor, and what the other addons asked with it ([K4](docs/roadmap/K4-addons.md#what-the-addons-ask-of-the-kit)). Nothing of it was seen in the game. Two names changed: `Charts.xml` wants `LineChart.xml` before it, and the lists `letters` and `lacks` of `UI/MediaData.lua` are gone. No addon loads the kit yet, so the owner chose `v1.1.0` and not a new first number.

@@ -18,7 +18,7 @@ local SCENES = { { "dark", "vital-back", "call-leaf", 0.16 }, { "light", "on-rol
 
 -- The examples are beside a player of this level. The level of somebody who is not known cannot be read.
 local OWN = 60
-local LEVELS = { -7, -6, 0, 1, 2, 3, 4, 5, 6, 7 }   -- both sides of each limit of the colours of a level
+local LEVELS = { -7, -6, -3, -2, 0, 2, 3, 4, 5, 6, 7 }   -- both sides of each limit of the colours of a level
 
 local function bar(tone, level, who, health, greatest, more)
 	local case = { tone = tone, level = level, who = who, health = health, greatest = greatest }
@@ -66,6 +66,8 @@ local function cases()
 	local hidden = bar("hostile", "??", nil, 0.7, 2600)
 	hidden.difference = nil
 	table.insert(out, 8 + #LEVELS, { "BAR_LEVEL_HIDDEN", hidden })
+	-- a boss is violet whatever its number: that of a dungeon, far under the player
+	table.insert(out, 9 + #LEVELS, { "BAR_LEVEL_BOSS", bar("boss", tostring(OWN - 7), "boss", 0.7, 45000) })
 	-- what a shield absorbs, white at the end of the health
 	for _, one in ipairs({ { "YOU", bar("self", "60", "player", 1, 3400, { absorb = 0.2, resource = MANA }) },
 		{ "FRIEND", bar("ally", "58", "player", 0.6, 4200, { absorb = 0.2 }) }, { "ENEMY", beast({ absorb = 0.25 }, 0.65) },

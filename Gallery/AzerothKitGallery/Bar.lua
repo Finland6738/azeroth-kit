@@ -4,7 +4,8 @@
 --
 -- What there is to say of somebody:
 --   tone "self", "ally", "hostile", "boss", "neutral", "tapped" or "unknown": the health, and the sign under the square;
---   level (a text) and difference, what Kit.LevelScale.Difference gives: the number and the inside of the square;
+--   level (a text) and difference, what Kit.LevelScale.Difference gives: the number and the inside of the square, violet for a boss (who or
+--   tone "boss");
 --   who, above, shape: a key of healthSigns;
 --   health (a part); absorb (the part of a whole health a shield takes yet, white at the end of the health); greatest (0: the game does not say it); resource { token, part }; marks { { kind, "more" or "less" } };
 --   loss (a key); name, threat ("safe", "ward", "warning" or "danger") and percent: as beside a bar of an enemy.
@@ -126,7 +127,7 @@ end
 
 local function square(frame, case, m, signs, cx, middle, top, tone, inside, edge)
 	local side = m.square
-	local number, ground = Kit.LevelScale.Tokens(case.difference, case.tone == "self")
+	local number, ground = Kit.LevelScale.Tokens(case.difference, case.tone == "self", case.who == "boss" or case.tone == "boss")
 	if case.shape then
 		local name = signs.shape[case.shape][1]
 		sign(frame, name, ground, m.guard, cx, middle, true, 0)
