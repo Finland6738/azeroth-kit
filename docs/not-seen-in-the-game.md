@@ -28,7 +28,7 @@ Each is in [the corrections](roadmap/K3-widgets.md#corrections-from-the-check-in
 | The fifth badge of a state ([K3.32](roadmap/K3-widgets.md)) and a text at a size of its own ([K3.33](roadmap/K3-widgets.md)) | `/kitg look bars`, `/kitg components` |
 | [A name in any alphabet](look.md#a-name-in-any-alphabet) ([K3.35](roadmap/K3-widgets.md#k335--the-font-follows-the-letters-of-a-name)): that no name is boxes, with the three choices of the font; how it sits in a row, on a bar and when it is cut | `/kitg look texts`, and the name of a player in Korean or Cyrillic in an addon |
 | [A family in a second folder](../UI/README.md#a-family-in-a-folder-of-its-own) ([K3.36](roadmap/K3-widgets.md#k336--a-family-in-a-folder-loaded-when-it-is-needed)): that the game loads it and its table and charts are drawn; whether it can be loaded in a fight; the package with its two folders made by the packager | the first addon that takes it; the gallery has no second folder |
-| Lines 52, 64, 65 and 66 to 69 of [the checks for the game](client-facts.md#checks-for-the-game) | `/kitg auto`, `/kitg eye` |
+| Lines 52, 64, 65 and 66 to 70 of [the checks for the game](client-facts.md#checks-for-the-game) | `/kitg auto`, `/kitg eye` |
 | The kit inside an addon that people use, for hours, in raids | the first addon, [K4.3](roadmap/K4-addons.md) |
 
 Also never tried for real: the [workflows](../tools/README.md#the-workflows) of the release, the wiki and CurseForge, which ran only as trials.

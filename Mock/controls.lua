@@ -1,8 +1,8 @@
 -- Part 13: the types of frame that do something: buttons, edit box, slider, status bar, scroll frame.
 --
 -- Imitates: Button, CheckButton, EditBox, Slider, StatusBar, ScrollFrame and the template UIPanelScrollFrameTemplate (as a
--- plain scroll frame: what the template adds in the game is not here). Facts I1 to I5, I10, I22, I23, W15 and W22 of
--- docs/client-facts.md.
+-- plain scroll frame: what the template adds in the game is not here). Facts I1 to I5, I10, I22, I23, W15, W22, W23 and W25
+-- of docs/client-facts.md.
 --
 -- Gives the parts after it: ui.click(record, button, down) and ui.insert(record, text) for what the player does,
 -- ui.selectTo(record, from, to) and ui.disturb(record) for a selection with the mouse.
@@ -62,7 +62,12 @@ function b.RegisterForClicks(self, ...)
 	local record = ui.rec(self, "RegisterForClicks")
 	if ui.blocked(record, "RegisterForClicks") then return end
 	record.clicks = {}
-	for _, word in ipairs({ ... }) do record.clicks[lua.string.lower(ui.text(word, "RegisterForClicks"))] = true end
+	local given = {}   -- W23
+	for i, word in ipairs({ ... }) do
+		given[i] = ui.text(word, "RegisterForClicks")
+		record.clicks[lua.string.lower(given[i])] = true
+	end
+	record.look.clicks = given
 end
 function b.SetText(self, value)
 	local record = ui.rec(self, "SetText")
@@ -254,11 +259,13 @@ function s.SetValueStep(self, step) ui.rec(self, "SetValueStep").step = ui.numbe
 function s.SetObeyStepOnDrag(self, value) ui.rec(self, "SetObeyStepOnDrag").obeyStep = ui.boolean(value) end
 ui.keep(slider, "SetOrientation", "orientation", ui.check.one("HORIZONTAL VERTICAL"))
 
-local function part(record, field, asset, layer)
+-- `layer` is the one the client is known to give it; without one the mock client cannot say which it is (G24).
+local function part(record, field, asset, layer, method)
 	local texture = record[field]
 	if not texture then
 		texture = record.object:CreateTexture(nil, layer or "ARTWORK")
 		record[field] = texture
+		if not layer then records[texture].layerUnknown = method end
 	end
 	if asset ~= nil then
 		if ui.is(asset, "Texture") then
@@ -268,11 +275,22 @@ local function part(record, field, asset, layer)
 		end
 	end
 end
-function s.SetThumbTexture(self, asset) part(ui.rec(self, "SetThumbTexture"), "thumb", asset) end
+function s.SetThumbTexture(self, asset) part(ui.rec(self, "SetThumbTexture"), "thumb", asset, nil, "SetThumbTexture") end
 function s.GetThumbTexture(self) return ui.rec(self, "GetThumbTexture").thumb end
 -- LibDBIcon gives its button on the minimap one: a texture of the layer HIGHLIGHT.
 function b.SetHighlightTexture(self, asset)
 	part(ui.rec(self, "SetHighlightTexture"), "highlight", asset, "HIGHLIGHT")
+end
+-- W25: the texture of a pressed button, given back once one was set. Whether the client shows it is a matter of the press, not imitated.
+function b.SetPushedTexture(self, asset)
+	part(ui.rec(self, "SetPushedTexture"), "pushed", asset, nil, "SetPushedTexture")
+end
+function b.GetPushedTexture(self)
+	local record = ui.rec(self, "GetPushedTexture")
+	if not record.pushed then
+		error("GetPushedTexture: SetPushedTexture was not called, and what a button without one answers is not known (W25)", 2)
+	end
+	return record.pushed
 end
 
 local bar, sb = type_("StatusBar", nil, function(record) record.minimum, record.maximum, record.value = 0, 0, 0 end)
@@ -304,7 +322,7 @@ end
 function sb.SetStatusBarTexture(self, asset)
 	local record = ui.rec(self, "SetStatusBarTexture")
 	if record.barTexture then records[record.barTexture].fillOf = nil end
-	part(record, "barTexture", asset)
+	part(record, "barTexture", asset, nil, "SetStatusBarTexture")
 	records[record.barTexture].fillOf = self   -- for the size of what hangs on it (V13)
 end
 function sb.GetStatusBarTexture(self) return ui.rec(self, "GetStatusBarTexture").barTexture end

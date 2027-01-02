@@ -135,5 +135,8 @@ G.LOOT_ITEM_PUSHED_SELF_MULTIPLE = "You receive item: %sx%d."
 function Mock.ui.tooltipData(tooltip, field, value)
 	local id = field == "item" and value or field == "link" and tonumber(match(value, "item:(%d+)"))
 	local one = id and items[id]
-	if one and one.cached then tooltip:AddLine(one.name) end
+	if one and one.cached then
+		tooltip:AddLine(one.name)
+		Mock.ui.showTooltipData(tooltip, G.Enum.TooltipDataType.Item, id)   -- I29
+	end
 end

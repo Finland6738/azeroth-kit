@@ -329,6 +329,8 @@ function m.IsTruncated(self)
 end
 
 ui.keep(text, "SetWordWrap", "wordWrap", ui.check.flag)
+-- X12: a text wraps until it is told not to.
+function m.CanWordWrap(self) return ui.rec(self, "CanWordWrap").look.wordWrap ~= false end
 ui.keep(text, "SetNonSpaceWrap", "nonSpaceWrap", ui.check.flag)
 ui.keep(text, "SetMaxLines", "maxLines", ui.check.number)
 ui.keep(text, "SetRotation", "rotation", ui.check.number)

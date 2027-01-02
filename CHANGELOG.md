@@ -4,6 +4,20 @@ Each version has a part **What an addon must do**: the steps for an addon that r
 
 ## Unreleased
 
+What the tests of Threatwarden and of Accord found missing in the mock client (K1.12). No name of the interface changes. Nothing of it was seen in the game.
+
+- **A defect of the mock client**: at a scale that is not 1, `IsMouseOver` after `Mock.MoveMouse` and `Mock.Hover` looked at another point. The cursor and the place of a widget are both in the points of the screen, and it scaled one of them again.
+- **New getters**, each with its fact and refusing what nobody knows: `GetTexCoord`, `IsSnappingToPixelGrid`, `GetStartPoint`, `GetEndPoint`, `GetThickness`, `GetDrawLayer`, `GetHitRectInsets`, `IsMouseWheelEnabled`, `GetResizeBounds`, `CanWordWrap`, `GetPushedTexture` (with `SetPushedTexture`).
+- **New for a test**: `Mock.KeyUp` for `OnKeyUp`, `TooltipDataProcessor.AddTooltipPostCall` with `Mock.ShowTooltipData` and `Mock.TooltipLines`, the template and the clicks in `Mock.Look`, six values from `GetBuildInfo`.
+- **The level of a frame whose holder moves**: as before, a level that was given stays. It is now a fact marked as a guess (W24), with line 70 of the checks for the game to settle it.
+- **Not added**: a `bit` with signed results (the game gives none), a size given as a text ([why](Mock/README.md)).
+
+### What an addon must do
+
+- **An addon whose tests moved the pointer or put `IsMouseOver` of their own in the mock client** takes those lines away: `Mock.MoveMouse` takes points of the screen, a widget's own units times its effective scale.
+- **A test that expects four values of `GetBuildInfo`** expects six.
+- **A file of tests that adds one of the names above with `Mock.AddMethod`** takes that line away: a name that is there already is refused.
+
 ## v1.2.0 — 2027-01-02
 
 The colours of a level as the owner decided them again, the same in every addon. No name changes. Nothing of it was seen in the game. The whole suite was not run for this version, by the owner's choice: only the tests of what changed.

@@ -6,7 +6,7 @@
 No addon is touched.
 
 *State (2026-12-27): K1.1 to K1.7 done (nothing of K1.3 and K1.4 was tried in the game; the tools of K1.5 were tried only on temporary folders; the package of K1.6 was made with local copies in place of GitHub and not loaded in the game; the workflows of K1.7 published nothing). K1.8 is
-built and was run once in the game: most answers are in, three lines are still to ask (52, 64 and 65). The fonts of the kit did not load in that run, and were seen later the same day (K2.7). K1.9 is written. K1.10 is written (2027-01-01); its four lines for the game, 66 to 69, were not asked. K1.11 is written (2027-01-01): nothing of it was seen in the game. K1.12 to K1.16 are open since 2027-01-02 (the owner's choice): what Threatwarden and Accord found missing in the tools, one step at a time.*
+built and was run once in the game: most answers are in, three lines are still to ask (52, 64 and 65). The fonts of the kit did not load in that run, and were seen later the same day (K2.7). K1.9 is written. K1.10 is written (2027-01-01); its four lines for the game, 66 to 69, were not asked. K1.11 is written (2027-01-01): nothing of it was seen in the game. K1.12 to K1.16 are open since 2027-01-02 (the owner's choice): what Threatwarden and Accord found missing in the tools, one step at a time. K1.12 is written (2027-01-02): nothing of it was seen in the game.*
 
 ### K1.1 — Foundations
 - Scope: licence, README, rules, folders, documentation check, how the kit reaches an addon.
@@ -135,8 +135,8 @@ built and was run once in the game: most answers are in, three lines are still t
 - Each name with its fact: what is not known of the game is said as such, or refused.
 - Proposed: Sonnet, high effort. The list is known; the care is in not making the mock client kinder than the game.
 - Done when:
-  - [ ] A test at a scale that is not 1 fails without the correction, for `IsMouseOver` and for `Mock.Hover`.
-  - [ ] Each name has its fact and a test, or a line that says why it is not there.
+  - [x] A test at a scale that is not 1 fails without the correction, for `IsMouseOver` and for `Mock.Hover`.
+  - [x] Each name has its fact and a test, or a line that says why it is not there ([Mock/README.md](../../Mock/README.md)).
 
 ### K1.13 — The mock client, as the tests of an addon need it
 - Depends on: K1.12 (the same files).

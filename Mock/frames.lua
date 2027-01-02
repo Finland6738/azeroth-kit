@@ -149,6 +149,15 @@ end
 function drawn.methods.SetDrawLayer(self, layer, sublevel)
 	local record = ui.rec(self, "SetDrawLayer")
 	record.look.layer, record.look.sublevel = ui.layer(layer, "SetDrawLayer"), ui.optional(sublevel, "SetDrawLayer")
+	record.layerUnknown = nil
+end
+-- G24: the layer and the level in it, 0 when none was given.
+function drawn.methods.GetDrawLayer(self)
+	local record = ui.rec(self, "GetDrawLayer")
+	if record.layerUnknown then
+		error("GetDrawLayer: " .. record.layerUnknown .. " made this texture, and the layer the client gives it is not known (G24)", 2)
+	end
+	return record.look.layer, record.look.sublevel or 0
 end
 
 -- V18: the numbers of a colour may be secret.
@@ -249,6 +258,7 @@ function f.GetEffectiveAlpha(self)
 	end
 	return hidden and Mock.Secret(alpha) or alpha
 end
+-- W24, guessed: a level that was given stays when the frame, or what holds it, moves to another parent.
 function f.GetFrameLevel(self) ui.rec(self, "GetFrameLevel") return level(self) end
 function f.SetFrameLevel(self, value)
 	local record = ui.rec(self, "SetFrameLevel")
@@ -306,6 +316,17 @@ function f.IsClampedToScreen(self)
 end
 ui.keep(frame, "SetClampRectInsets", "clampInsets", ui.check.numbers(4))
 ui.keep(frame, "SetHitRectInsets", "hitInsets", ui.check.numbers(4))
+-- G25: left, right, top, bottom. A frame made from a template and never told may have some of its own.
+function f.GetHitRectInsets(self)
+	local record = ui.rec(self, "GetHitRectInsets")
+	local told = record.look.hitInsets
+	if told then return told[1], told[2], told[3], told[4] end
+	if record.template then
+		error("GetHitRectInsets: SetHitRectInsets was not called, and what " .. record.template .. " sets in the client is not known (G25)",
+			2)
+	end
+	return 0, 0, 0, 0
+end
 
 -- SetAttribute keeps a value and runs OnAttributeChanged, also for the value it had (K11); a secret one is refused, nobody knows what a secure frame
 -- does with it.
@@ -336,6 +357,15 @@ function f.SetResizeBounds(self, minWidth, minHeight, maxWidth, maxHeight)
 	record.bounds = { ui.number(minWidth, "SetResizeBounds"), ui.number(minHeight, "SetResizeBounds"),
 		ui.optional(maxWidth, "SetResizeBounds"), ui.optional(maxHeight, "SetResizeBounds") }
 	record.look.resizeBounds = record.bounds
+end
+-- G26: only what SetResizeBounds was told is known, all four limits of it.
+function f.GetResizeBounds(self)
+	local bounds = ui.rec(self, "GetResizeBounds").bounds
+	if not (bounds and bounds[3] and bounds[4]) then
+		error("GetResizeBounds: SetResizeBounds was not called with all four limits, and what the client answers for one it was not "
+			.. "given is not known (G26)", 2)
+	end
+	return bounds[1], bounds[2], bounds[3], bounds[4]
 end
 function f.RegisterForDrag(self, ...)
 	local record = ui.rec(self, "RegisterForDrag")
@@ -562,6 +592,7 @@ function G.CreateFrame(typeName, name, parent, template, id)
 	end
 	local widget, record = ui.create(made.kind, name, parent)   -- W16: without a parent it has none
 	record.id = ui.optional(id, "CreateFrame(id)")
+	if from then record.template, record.look.template = template, template end   -- W23
 	if made.setup then made.setup(record) end
 	if from and from.setup then from.setup(record) end
 	return widget

@@ -1,7 +1,7 @@
 -- Part 11: textures, lines, masks and colours.
 --
 -- Imitates: CreateTexture, CreateMaskTexture, CreateLine, CreateColor and what is set on a texture or a line. Facts G9, G11, G13, G15, G16,
--- G18 and V1 of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
+-- G18, G21 to G23 and V1 of docs/client-facts.md. Nothing is drawn: what was set is kept, and Mock.Look gives it to a test.
 --
 -- Gives the tests:
 --   Mock.MissingFile(path, ...)   the client does not have this file or atlas: SetTexture answers true and keeps nothing (G11),
@@ -75,6 +75,7 @@ function t.SetAtlas(self, atlas, useAtlasSize)
 	if missing[atlas] then return false end
 	look.atlas, look.texture, look.color, look.useAtlasSize = atlas, nil, nil, ui.boolean(useAtlasSize)
 	records[self].cutByAtlas = true   -- G18
+	records[self].coordsUnknown = "SetAtlas"   -- G21
 	return true
 end
 function t.GetAtlas(self) return ui.rec(self, "GetAtlas").look.atlas end
@@ -88,7 +89,23 @@ function t.SetTexCoord(self, ...)
 	if n ~= 4 and n ~= 8 then error("SetTexCoord: 4 or 8 numbers", 2) end
 	local out = { ... }
 	for i = 1, n do ui.number(out[i], "SetTexCoord") end
-	ui.rec(self, "SetTexCoord").look.texCoord = out
+	local record = ui.rec(self, "SetTexCoord")
+	record.look.texCoord, record.coordsUnknown = out, nil
+end
+-- G21: the eight numbers of the four corners. Only what the client was told, or the whole file for a texture that was told nothing.
+function t.GetTexCoord(self)
+	local record = ui.rec(self, "GetTexCoord")
+	if record.fillOf then
+		error("GetTexCoord: this is the fill of a StatusBar, and what the bar does with its coordinates is not known (G21)", 2)
+	end
+	if record.coordsUnknown then
+		error("GetTexCoord: " .. record.coordsUnknown .. " gave the texture its coordinates, and which they are is not known (G21)", 2)
+	end
+	local told = record.look.texCoord
+	if not told then return 0, 0, 0, 1, 1, 0, 1, 1 end
+	if #told == 8 then return unpack(told) end
+	local left, right, top, bottom = unpack(told)
+	return left, top, left, bottom, right, top, right, bottom
 end
 -- G9: the alpha of the vertex colour and the alpha of a texture are one value.
 function t.SetVertexColor(self, red, green, blue, alpha)
@@ -114,6 +131,10 @@ ui.keep(base, "SetDesaturated", "desaturated", ui.check.flag)
 ui.keep(base, "SetHorizTile", "horizTile", ui.check.flag)
 ui.keep(base, "SetRotation", "rotation", ui.check.number)
 ui.keep(base, "SetSnapToPixelGrid", "snapToPixelGrid", ui.check.flag)
+-- G22: a texture snaps until it is told not to.
+function t.IsSnappingToPixelGrid(self)
+	return ui.rec(self, "IsSnappingToPixelGrid").look.snapToPixelGrid ~= false
+end
 ui.keep(base, "SetTexelSnappingBias", "texelSnappingBias", ui.check.number)
 function t.SetTextureSliceMargins(self, left, top, right, bottom)
 	local record = ui.rec(self, "SetTextureSliceMargins")
@@ -161,8 +182,9 @@ function t.SetGradient(self, orientation, from, to)
 		ui.colour("SetGradient", to.r, to.g, to.b, to.a) }
 end
 function t.SetSpriteSheetCell(self, cell, ...)
-	local look = ui.rec(self, "SetSpriteSheetCell").look
-	look.spriteCell = { ui.number(cell, "SetSpriteSheetCell"), ... }
+	local record = ui.rec(self, "SetSpriteSheetCell")
+	record.look.spriteCell = { ui.number(cell, "SetSpriteSheetCell"), ... }
+	record.coordsUnknown = "SetSpriteSheetCell"   -- G21
 end
 
 local texture = ui.kind("Texture", { base }, {})
@@ -185,6 +207,27 @@ end
 ends("SetStartPoint", "startPoint")
 ends("SetEndPoint", "endPoint")
 ui.keep(line, "SetThickness", "thickness", ui.check.number)
+
+-- G23: a line gives back what it was told, and what a new one answers is not known.
+local function end_(name, field, setter)
+	line.methods[name] = function(self)
+		local told = ui.rec(self, name).look[field]
+		if not told then
+			error(name .. ": " .. setter .. " was not called, and what a new line answers is not known (G23)", 2)
+		end
+		if not told[2] then
+			error(name .. ": " .. setter .. " was given no region, and what the client answers for it is not known (G23)", 2)
+		end
+		return told[1], told[2], told[3], told[4]
+	end
+end
+end_("GetStartPoint", "startPoint", "SetStartPoint")
+end_("GetEndPoint", "endPoint", "SetEndPoint")
+function line.methods.GetThickness(self)
+	local told = ui.rec(self, "GetThickness").look.thickness
+	if not told then error("GetThickness: SetThickness was not called, and what a new line answers is not known (G23)", 2) end
+	return told
+end
 
 -- On a frame ------------------------------------------------------------------------------------------------------------
 

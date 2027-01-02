@@ -2,10 +2,11 @@
 --
 -- Imitates: EnableMouse, EnableMouseWheel, SetMouseClickEnabled, IsMouseEnabled, IsMouseOver, EnableKeyboard,
 -- SetPropagateKeyboardInput, IsKeyboardEnabled, GetPropagateKeyboardInput, IsShiftKeyDown, IsControlKeyDown, IsAltKeyDown,
--- IsMouseButtonDown, GLOBAL_MOUSE_DOWN, UISpecialFrames. Facts I1 to I16, I19 to I21, I24 and I25 of docs/client-facts.md.
+-- IsMouseWheelEnabled, IsMouseButtonDown, GLOBAL_MOUSE_DOWN, UISpecialFrames. Facts G19, I1 to I16, I19 to I21, I24, I25, I27 and I28
+-- of docs/client-facts.md.
 --
 -- For the tests: Mock.Hover, Mock.Unhover, Mock.MouseDown, Mock.MouseUp, Mock.Click, Mock.MoveMouse, Mock.Drag, Mock.Wheel,
--- Mock.Slide, Mock.PressAt, Mock.Select, Mock.Key, Mock.Type, Mock.Link, Mock.Modifiers, Mock.Under. A helper that acts on a widget the player could not reach
+-- Mock.Slide, Mock.PressAt, Mock.Select, Mock.Key, Mock.KeyUp, Mock.Type, Mock.Link, Mock.Modifiers, Mock.Under. A helper that acts on a widget the player could not reach
 -- is an error of the test.
 local Mock, G, H = ...
 local lua = H.lua
@@ -32,7 +33,11 @@ function ui.ScriptRegion.methods.EnableMouse(self, on)
 	if ui.blocked(record, "EnableMouse") then return end
 	record.mouse, record.noClicks, record.mouseScript = ui.boolean(on), nil, nil
 end
-switch(ui.ScriptRegion, "EnableMouseWheel", "wheel")
+function ui.ScriptRegion.methods.EnableMouseWheel(self, on)
+	local record = ui.rec(self, "EnableMouseWheel")
+	if ui.blocked(record, "EnableMouseWheel") then return end
+	record.wheel, record.wheelScript = ui.boolean(on), nil
+end
 -- I24: without its clicks a frame still hears the pointer come and go, and a press is for what is under it.
 function ui.ScriptRegion.methods.SetMouseClickEnabled(self, on)
 	local record = ui.rec(self, "SetMouseClickEnabled")
@@ -44,6 +49,20 @@ end
 local MOUSE_SCRIPTS = { OnEnter = true, OnLeave = true, OnMouseDown = true, OnMouseUp = true }
 ui.watchers[#ui.watchers + 1] = function(record, name)
 	if MOUSE_SCRIPTS[name] and record.scripts[name] then record.mouseScript = true end
+	if name == "OnMouseWheel" and record.scripts[name] then record.wheelScript = true end
+end
+-- I27: as the mouse (I25), and a template of the game may turn the wheel on.
+function ui.ScriptRegion.methods.IsMouseWheelEnabled(self)
+	local record = ui.rec(self, "IsMouseWheelEnabled")
+	if record.wheel == nil and record.template then
+		error("IsMouseWheelEnabled: EnableMouseWheel was not called, and what " .. record.template .. " does in the client is not known "
+			.. "(I27)", 2)
+	end
+	if record.wheelScript and not record.wheel then
+		error("IsMouseWheelEnabled: the " .. record.kind.name .. " has a script for the wheel and no EnableMouseWheel after it, and "
+			.. "whether the script turns the wheel on is not known (I27)", 2)
+	end
+	return record.wheel or false
 end
 function ui.ScriptRegion.methods.IsMouseEnabled(self)
 	local record = ui.rec(self, "IsMouseEnabled")
@@ -61,11 +80,11 @@ function ui.Frame.methods.GetPropagateKeyboardInput(self)
 	return ui.rec(self, "GetPropagateKeyboardInput").propagate or false
 end
 
+-- G19: the cursor and ui.rect are both in the points of the screen, so neither is scaled here.
 local function over(record)
 	local left, bottom, width, height = ui.rect(record.object)
 	if not left then return false end
-	local scale = ui.effectiveScale(record.object)
-	local x, y = ui.cursor.x / scale, ui.cursor.y / scale
+	local x, y = ui.cursor.x, ui.cursor.y
 	return x >= left and x <= left + width and y >= bottom and y <= bottom + height
 end
 
@@ -82,8 +101,8 @@ function ui.ScriptRegion.methods.IsMouseOver(self)
 	return ui.visible(self) and over(record)
 end
 
-ui.scripts(ui.Frame, "OnEnter OnLeave OnMouseDown OnMouseUp OnMouseWheel OnDragStart OnDragStop OnKeyDown",
-	"OnKeyUp OnReceiveDrag")
+ui.scripts(ui.Frame, "OnEnter OnLeave OnMouseDown OnMouseUp OnMouseWheel OnDragStart OnDragStop OnKeyDown OnKeyUp",
+	"OnReceiveDrag")
 
 -- What the player can do ------------------------------------------------------------------------------------------------
 
@@ -120,10 +139,7 @@ end
 function Mock.Hover(widget)
 	local record = hoverable(widget, "Mock.Hover")
 	local left, bottom, width, height = ui.rect(widget)
-	if left then
-		local scale = ui.effectiveScale(widget)
-		ui.cursor.x, ui.cursor.y = (left + width / 2) * scale, (bottom + height / 2) * scale
-	end
+	if left then ui.cursor.x, ui.cursor.y = left + width / 2, bottom + height / 2 end   -- G19
 	if moves(record) then ui.run(widget, "OnEnter", true) end
 end
 function Mock.Unhover(widget)
@@ -343,6 +359,15 @@ function Mock.Key(key)
 	end
 	if key == "ESCAPE" and closeSpecialWindows() then return "windows" end
 	return "game"
+end
+
+-- I28: a key let go. Which frames the client tells, in which order, and what SetPropagateKeyboardInput does to it are not known, so
+-- the test names the frame: one that hears the keyboard and is on the screen.
+function Mock.KeyUp(widget, key)
+	if type(key) ~= "string" or key ~= supper(key) then error("Mock.KeyUp: the name of a key, in capitals", 2) end
+	local record = seen(widget, "Mock.KeyUp")
+	if not record.keyboard then error("Mock.KeyUp: the keyboard is not enabled on this " .. record.kind.name .. " (I28)", 2) end
+	ui.run(widget, "OnKeyUp", key)
 end
 
 -- Text typed in the edit box that has the focus.

@@ -37,6 +37,32 @@ for itself, and the mock client stays strict for every other name.
 Five getters are there for tests to ask: `IsClampedToScreen`, `NumLines`, `IsMouseEnabled`, `GetMinMaxValues` and `GetTextureSliceMargins`. Where nobody knows what the client
 answers, as on a widget that was never told, they refuse ([W21, W22, G18, I25, I26](../docs/client-facts.md)).
 
+So do the getters that the tests of Threatwarden and of Accord asked next (K1.12):
+
+| Asked | What it answers, and when it refuses | Fact |
+|---|---|---|
+| `GetTexCoord`, `IsSnappingToPixelGrid` of a texture or a line | what was told, or what a new one has; coordinates after `SetAtlas`, `SetSpriteSheetCell`, or of the fill of a bar, are refused | G21, G22 |
+| `GetStartPoint`, `GetEndPoint`, `GetThickness` of a line | what was told; a new line is refused | G23 |
+| `GetDrawLayer` | the layer and its level; refused for the texture a bar, a slider or a pushed button makes, until it is told | G24 |
+| `GetHitRectInsets`, `IsMouseWheelEnabled` | what was told, none or off for a new frame; refused where a template, or a script for the wheel, may have set it | G25, I27 |
+| `GetResizeBounds` | the four limits; refused unless all four were told | G26 |
+| `CanWordWrap` | what was told, true for a new text | X12 |
+| `SetPushedTexture`, `GetPushedTexture` | the texture that was set; refused before | W25 |
+| the template of a frame, the clicks of a button | `Mock.Look(widget).template` and `.clicks` | W23 |
+| `OnKeyUp` | runs when the test says `Mock.KeyUp(frame, key)`: which frame the client tells is not known | I28 |
+| `TooltipDataProcessor.AddTooltipPostCall`, `Enum.TooltipDataType` (`Item`, `Spell`, `Unit`) | the calls run for an item the domain `items` knows, with `type` and `id` only; for the rest the test says what is shown with `Mock.ShowTooltipData(tooltip, data)` | I29 |
+| the lines of a tooltip | `Mock.TooltipLines(tooltip)`: a text for each line, the two halves of a double one with a space between; only the lines that were written | I26, I29 |
+
+And `GetBuildInfo` of the domain `client` gives six values (Z1). A level given to a frame stays when its holder moves to another parent: a guess, asked to the game (W24, line 70).
+
+**Asked, and not added:**
+
+| Asked | Why |
+|---|---|
+| a `bit` with signed results | the game gave results from 0 to 2^32 - 1 (B2, seen): a client with negative ones is a "what if" of the addon's own tests, and stays theirs |
+| a size given as a text | nobody saw what the client does with it: it stays refused (G20) |
+| `GetHitRectThickness` of a line | the mock client does not have its setter, and nobody asked it |
+
 The functions of the game that are neither widgets nor in a domain are not here yet. The template `CommunitiesFrameTabTemplate` of the
 game is not here: Accord makes a plain button when it is missing.
 
@@ -58,7 +84,7 @@ Mock.Use("units", "guild")
 | `spells` | `C_Spell`, auras and the container that draws them, casts and channels, the objects that count a time and what writes it on a text | `Mock.Spell`, `Mock.Auras`, `Mock.AurasSecret`, `Mock.AuraRows`, `Mock.AuraButtons`, `Mock.Cast`, `Mock.OnDuration` |
 | `secure` | the client's two headers of a group and of its pets, `RegisterUnitWatch`, the frames of the units of the game | `Mock.GameFrames()`, `Mock.HeaderChanges()` |
 | `encoding` | `C_EncodingUtil`: CBOR, compression, Base64 | none |
-| `client` | `GetLocale`, `GetBuildInfo`, `GetFramerate`, which project the client is, a `/reload` | `Mock.Client(fields)`, `Mock.reloads` |
+| `client` | `GetLocale`, `GetBuildInfo` (six values), `GetFramerate`, which project the client is, a `/reload` | `Mock.Client(fields)`, `Mock.reloads` |
 | `addons` | `C_AddOns`: which are there and loaded, their metadata, loading one on demand; the memory of an addon | `Mock.AddOn(name, fields)` |
 | `screens` | the window of options (`Settings`, `SettingsPanel`), the box of the chat with a text, a film that runs, sounds | `Mock.categories`, `Mock.openedCategory`, `Mock.typed`, `Mock.sounds`, `Mock.SoundKit`, `Mock.Cinematic` |
 | `player` | the zone and its map, rest, stealth, who is near, the queue of a battlefield, a name for a link | `Mock.Player(fields)`, `Mock.Map(id, fields)` |
@@ -104,9 +130,10 @@ end)
 | look at what happened | `Mock.errors` and `Mock.ClearErrors()`, `Mock.output` (the lines of `print`), `Mock.PendingTimers()` |
 | allow a name to be missing, or take one away | `Mock.MayAsk("Name")`, `Mock.Remove("C_Timer.NewTicker")` |
 | send a game event | `Mock.Fire(event, ...)`; `Mock.KnowEvent(name)` for one the mock client does not know |
-| see what only the eye sees | `Mock.Look(widget)`: colours, textures, settings, the lines of a tooltip or of a message frame |
-| use the mouse | `Mock.Click(widget, button)`, `Mock.Hover`, `Mock.Unhover`, `Mock.MouseDown`, `Mock.MouseUp`, `Mock.Drag(widget, dx, dy)`, `Mock.MoveMouse(x, y)`, `Mock.PressAt(x, y)` (who is there takes it), `Mock.Select(editBox, from, to)`, `Mock.CursorAgain(true)` (a scroll, and a size given to an edit box, are answered with its scripts), `Mock.Wheel(widget, delta)`, `Mock.Slide(slider, value)`, `Mock.Link(widget, link)` |
-| use the keyboard | `Mock.Key("ESCAPE")`, `Mock.Type(text)`, `Mock.Modifiers({ shift = true })` |
+| see what only the eye sees | `Mock.Look(widget)`: colours, textures, settings, the lines of a tooltip or of a message frame, the template and the clicks asked for |
+| use the mouse | `Mock.Click(widget, button)`, `Mock.Hover`, `Mock.Unhover`, `Mock.MouseDown`, `Mock.MouseUp`, `Mock.Drag(widget, dx, dy)`, `Mock.MoveMouse(x, y)`, `Mock.PressAt(x, y)` (who is there takes it), `Mock.Select(editBox, from, to)`, `Mock.CursorAgain(true)` (a scroll, and a size given to an edit box, are answered with its scripts), `Mock.Wheel(widget, delta)`, `Mock.Slide(slider, value)`, `Mock.Link(widget, link)`. The places of `Mock.MoveMouse` and `Mock.PressAt` are in the points of the screen: a widget's own units times its effective scale (G19) |
+| use the keyboard | `Mock.Key("ESCAPE")`, `Mock.KeyUp(frame, "ESCAPE")` (I28), `Mock.Type(text)`, `Mock.Modifiers({ shift = true })` |
+| fill a tooltip as the game does | `Mock.ShowTooltipData(tooltip, data)` runs the calls of `TooltipDataProcessor`; `Mock.TooltipLines(tooltip)` reads its lines |
 | fight | `Mock.EnterCombat()`, `Mock.LeaveCombat()`; `Mock.AllowBlocked()` and `Mock.blocked` for a test that wants a protected call to be refused; `Mock.secured`: what the clicks on the button of a unit asked the client |
 | change the screen or lose a file | `Mock.SetScreen(width, height, uiScale)`, `Mock.MissingFile(path)` |
 | ask how large the corners of a texture cut in nine are drawn (G13) | `Mock.FileSize(path, width, height)` says how large the file is, then `Mock.Slice(texture)`: the width and the height of a corner, and the scale |

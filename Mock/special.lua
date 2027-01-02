@@ -10,6 +10,7 @@ local type, error, ipairs, tostring, floor, max, min = lua.type, lua.error, lua.
 local gsub, gmatch, lower = lua.string.gsub, lua.string.gmatch, lua.string.lower
 
 local ui = Mock.ui
+local records = ui.records
 
 local function type_(name, setup)
 	local kind = ui.kind(name, { ui.Frame }, { name })
@@ -133,6 +134,7 @@ end
 -- GameTooltip -------------------------------------------------------------------------------------------------------------
 
 local tooltip = ui.kind("GameTooltip", { ui.Frame }, { "GameTooltip" })
+local own   -- the GameTooltip of the game, made below
 local t = tooltip.methods
 ui.scripts(tooltip, "OnTooltipCleared")
 
@@ -185,6 +187,50 @@ asked("SetSpellByID", "spell", ui.number)
 asked("SetHyperlink", "link", ui.text)
 function t.GetUnit(self) ui.rec(self, "GetUnit") end
 
+-- I29: who adds lines of its own asks to be called when a tooltip shows something: those for every type first, then those of its
+-- type, each with the tooltip and its data, after the lines of the game (Blizzard's TooltipDataHandler.lua).
+local calls = {}
+Mock.Into("Enum", { TooltipDataType = Mock.Namespace("Enum.TooltipDataType", { Item = 0, Spell = 1, Unit = 2 }) })
+G.TooltipDataProcessor = Mock.Namespace("TooltipDataProcessor", {
+	AllTypes = "ALL",
+	AddTooltipPostCall = function(kind, fn)
+		if type(fn) ~= "function" then error("TooltipDataProcessor.AddTooltipPostCall: a function expected", 2) end
+		if kind == nil then return end   -- as the client's own code
+		calls[kind] = calls[kind] or {}
+		calls[kind][#calls[kind] + 1] = fn
+	end,
+})
+local function show(widget, data)
+	for _, kind in ipairs({ "ALL", data.type }) do
+		for _, fn in ipairs({ lua.unpack(calls[kind] or {}) }) do Mock.Run(fn, widget, data) end
+	end
+end
+
+-- What the mock client itself knows of what a tooltip shows: its type and its id. The rest is the game's data.
+function ui.showTooltipData(widget, kind, id)
+	show(widget, lua.setmetatable({ type = kind, id = id }, { __index = function(_, key)
+		error("the mock client does not have '" .. tostring(key) .. "' of the data of a tooltip: Mock.ShowTooltipData takes what "
+			.. "the test says (I29)", 2)
+	end }))
+end
+
+function Mock.ShowTooltipData(widget, data)
+	local record = records[widget]
+	if not record or record.kind ~= tooltip then error("Mock.ShowTooltipData: a tooltip", 2) end
+	if type(data) ~= "table" or type(data.type) ~= "number" then
+		error("Mock.ShowTooltipData: the data of the tooltip, with its type (Enum.TooltipDataType)", 2)
+	end
+	show(widget, data)
+end
+
+function Mock.TooltipLines(widget)
+	local record = records[widget or own]
+	if not record or record.kind ~= tooltip then error("Mock.TooltipLines: a tooltip", 2) end
+	local out = {}
+	for i, one in ipairs(record.lines) do out[i] = one.right and (one.left .. " " .. one.right) or one.left end
+	return out
+end
+
 -- I26: the lines the addon or the test wrote; 0 for an empty one. How many an item, a spell or a link has is the game's data, and
 -- whether leaving the screen empties a tooltip is not known.
 ui.hidden[#ui.hidden + 1] = function(record)
@@ -208,5 +254,6 @@ local function hidden(record)
 end
 ui.types.GameTooltip = { kind = tooltip, setup = hidden }
 ui.templates.GameTooltipTemplate = { type = "GameTooltip" }
-local _, own = ui.create(tooltip, "GameTooltip", G.UIParent)
-hidden(own)
+local record
+own, record = ui.create(tooltip, "GameTooltip", G.UIParent)
+hidden(record)

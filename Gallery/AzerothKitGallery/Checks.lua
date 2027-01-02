@@ -305,4 +305,7 @@ ns.Checks = {
 		code = [[/run ChatFrame_OpenChat("/s Kit")print("Z12")print("Z13",PlaySound(8959))]],
 		expected = [[the box of the chat opens with `/s Kit` typed in and nothing is sent; `Z12`, `Z13 true` and a number, and a sound is heard. Close the box with Escape]],
 		want = { "Z12", "Z13 true…" } },
+	{ n = 70, mode = "auto", ids = { "W24" }, wait = 0.1, want = { "W24 5 9", "W24 9" },
+		code = [[/run local C=CreateFrame local a,b=C("Frame"),C("Frame")a:SetFrameLevel(5)b:SetFrameLevel(20)local c=C("Frame",nil,a)c:SetFrameLevel(9)a:SetParent(b)print("W24",a:GetFrameLevel(),c:GetFrameLevel())c:SetParent(b)print("W24",c:GetFrameLevel())]],
+		expected = [[`W24 5 9`, then `W24 9`: a level that was given stays when the frame, or what holds it, moves to another parent. Other numbers would be news: the client gives a new level at a move]] },
 }
